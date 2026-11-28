@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { calcularCusto, somarCustos } from '../lib/custos.mjs'
+import { calcularCusto, somarCustos, estimarEquivalenteApi } from '../lib/custos.mjs'
 test('entrada em cache não é contada duas vezes', () => {
   assert.equal(calcularCusto({input_tokens: 1000000, cached_input_tokens: 500000, output_tokens: 1000000}, {entrada: 2, cache: 1, saida: 4}), 5.5)
 })
@@ -10,4 +10,17 @@ test('preço ou uso desconhecido não vira zero', () => {
   assert.equal(calcularCusto({input_tokens: 1, cached_input_tokens: 0, output_tokens: 1, cache_write_input_tokens: 1}, {entrada: 2, cache: 1, saida: 4}), null)
   assert.equal(somarCustos([1, null]), null)
   assert.equal(somarCustos([0.1, 0.2]), 0.1 + 0.2)
+})
+
+test('equivalente por tokens usa aritmética decimal e tabela explícita', () => {
+ const x=estimarEquivalenteApi({input_tokens:100000, cached_input_tokens:40000, cache_write_input_tokens:0, output_tokens:10000},'gpt-6.1-sol')
+ assert.equal(x.valorUsd,'0.224'); assert.equal(x.tipo,'equivalente_api_padrao')
+ assert.equal(estimarEquivalenteApi({input_tokens:1,cached_input_tokens:1,cache_write_input_tokens:0,output_tokens:0},'gpt-6.2-sol').valorUsd,'0.0000001')
+})
+test('não estima quando tarifa, cache ou faixa por requisição é desconhecida', () => {
+ const u={input_tokens:1,cached_input_tokens:0,cache_write_input_tokens:0,output_tokens:1}
+ assert.equal(estimarEquivalenteApi(u,'modelo-desconhecido'),null)
+ assert.equal(estimarEquivalenteApi(u,'toString'),null)
+ assert.equal(estimarEquivalenteApi({...u,cache_write_input_tokens:1},'gpt-6.1-sol'),null)
+ assert.equal(estimarEquivalenteApi({...u,input_tokens:272001},'gpt-6.1-sol'),null)
 })

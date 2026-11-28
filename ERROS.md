@@ -18,7 +18,7 @@
 
 ## HC-005 — gastos ainda não mensurados
 
-**Aberto.** É necessário medir uso do Codex, incluindo sessão principal e filhos, e obter preço aplicável. Tokens sem preço verificável resultam em custo desconhecido, não zero.
+**Aberto.** Os despachos registram tokens e, para modelos suportados e identificados, calculam um equivalente pela tabela oficial da API padrão. Isso não é faturamento da assinatura ChatGPT. Ainda falta medir a sessão principal e integrar a medição ao ciclo completo; tokens sem tarifa verificável resultam em custo desconhecido.
 
 ## HC-006 — negação escondia risco posterior
 
@@ -50,7 +50,7 @@
 
 ## HC-013 — limite monetário não suportado pelo Codex CLI
 
-**Aberto.** O ciclo herdado passa teto em dólares a cada despacho. A CLI disponível não informa custo faturado nem permite impor esse teto; o adaptador recusa esses despachos. Tokens foram observados em chamadas reais, mas não comprovam gasto financeiro nem garantem teto. O ciclo completo não deve contornar essa recusa silenciosamente.
+**Aberto.** O ciclo herdado passa teto em dólares a cada despacho. A CLI disponível não informa custo faturado nem permite impor esse teto; o adaptador recusa esses despachos. Tokens foram observados em chamadas reais e permitem calcular um equivalente pela tabela da API em condições explícitas, mas não comprovam gasto da assinatura nem garantem teto durante a chamada. O ciclo completo não deve contornar essa recusa silenciosamente.
 
 ## HC-014 — documentação ocultava risco explícito
 
