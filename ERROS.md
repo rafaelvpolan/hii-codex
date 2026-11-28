@@ -107,3 +107,7 @@
 ## HC-027 — comparador aceitava notas impossíveis
 
 **Corrigido.** A comparação aceitava qualquer número finito como nota de inteligência ou qualidade. Ela agora exige a escala de 0 a 10 e rejeita números fora dela. A nota ainda depende de avaliação cega e de evidência cuja autenticidade não é verificada pelo comparador.
+
+## HC-028 — medição por sessão não comprova todos os processos
+
+**Aberto.** Os registros de uma sessão Codex permitem calcular o equivalente das respostas presentes, com deduplicação e validação de modelo e tokens. Isso não prova que o arquivo contém todas as respostas ou que sessões filhas foram incluídas. A arena precisa associar e conferir as sessões e despachos de cada execução antes de apresentar um custo total.
