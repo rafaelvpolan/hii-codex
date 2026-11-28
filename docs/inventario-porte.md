@@ -64,3 +64,20 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `workflow-despacho.mjs` | somente cópia local; não publicado |
 | `workflow-zambot.mjs` | somente cópia local; não publicado |
 | `zambot.mjs` | extraído; integração por validar |
+
+## bin: 2 arquivos na cópia local
+
+- `motor.mjs` — revisão e integração pendentes.
+- `statusline.mjs` — revisão e integração pendentes.
+
+## config: 5 arquivos na cópia local
+
+- `cadeia.json` — revisão e integração pendentes.
+- `contrato.json` — revisão e integração pendentes.
+- `especialistas.json` — revisão e integração pendentes.
+- `perfis.json` — revisão e integração pendentes.
+- `review-criteria.json` — revisão e integração pendentes.
+
+## test: 58 arquivos na cópia local
+
+Os testes herdados precisam ser classificados individualmente por comportamento e adaptados ao protocolo Codex; a suíte completa ainda não passa.
