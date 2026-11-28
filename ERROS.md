@@ -10,7 +10,7 @@
 
 ## HC-003 — isolamento de arena não é portátil
 
-**Aberto.** O hook do laboratório é específico do Claude. A prova local de namespace sem rota e ponte com destinos permitidos passou, mas não está integrada ao Codex nem prova proteção de autenticação ou ausência de outros canais. Não atribuir validade aos resultados antes de testar o conjunto.
+**Aberto.** O hook do laboratório é específico do Claude. Uma prova com perfil de permissões do Codex bloqueou leitura externa, symlink, rede de shell e leitura da credencial; uma chamada real também exercitou o perfil. O perfil ainda não foi integrado ao executor completo nem auditado para todos os canais de ferramenta. Não atribuir validade aos resultados antes de testar o conjunto.
 
 ## HC-004 — suíte de referência falha no checkout parcial
 
@@ -59,3 +59,7 @@
 ## HC-015 — gate não verificava mudança da árvore durante a coleta
 
 **Corrigido.** O gate comparava apenas resultado do processo e podia aprovar uma cópia que já não correspondia à entrega. Agora calcula fingerprint de caminhos, modos, links e conteúdo antes da cópia, confere a cópia e verifica a árvore novamente ao final; alteração reprova. Há teste que modifica um arquivo durante o gate. Isso não impede um processo adversário de alterar e restaurar exatamente o conteúdo entre as leituras.
+
+## HC-016 — desativar `code_mode_host` inutiliza shell do Codex
+
+**Corrigido na configuração em teste.** A desativação dessa feature fez a execução real responder sem criar arquivo e relatar `code-mode host is disabled`. O perfil não a desativa mais; ainda é necessário verificar o isolamento de todas as ferramentas disponíveis, não apenas do shell.

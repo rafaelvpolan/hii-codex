@@ -1,0 +1,31 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { criarAmbiente } from '../arena/codex/ambiente.mjs'
+import { perfilArena } from '../arena/codex/perfil.mjs'
+
+test('variantes têm homes separados e somente HII recebe skills', () => {
+ const d=mkdtempSync(join(tmpdir(),'ambiente-')), w=join(d,'w'), auth=join(d,'auth'); mkdirSync(w); writeFileSync(auth,'fake')
+ const args={workspace:w,repo:resolve('.'),authFile:auth}
+ const a=criarAmbiente({...args,variante:'hii-codex'}),b=criarAmbiente({...args,variante:'codex-puro'})
+ try {
+  assert.notEqual(a.home,b.home); assert.equal(existsSync(join(a.home,'skills','hii','SKILL.md')),true); assert.equal(existsSync(join(b.home,'skills')),false); assert.ok(a.hiiHome); assert.equal(b.hiiHome,null)
+  assert.equal(a.env.CODEX_HOME,a.home); assert.equal(b.env.CODEX_HOME,b.home)
+ } finally { a.limpar(); b.limpar() }
+ assert.equal(existsSync(a.dir),false); assert.equal(existsSync(b.dir),false)
+})
+
+test('perfil deixa ler skill e nega credencial separada', t => {
+ if (process.platform !== 'linux' || spawnSync('codex',['--version']).status !== 0) { t.skip('Codex CLI Linux indisponível'); return }
+ const d=mkdtempSync(join(tmpdir(),'ambiente-')), w=join(d,'w'), auth=join(d,'auth'); mkdirSync(w); writeFileSync(auth,'fake')
+ const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'hii-codex'})
+ try {
+  const flags=perfilArena(a.perfil), skill=join(a.home,'skills','hii','SKILL.md')
+  const script='cat "$1" >/dev/null || exit 10; if cat "$2" >/dev/null 2>&1; then exit 11; fi'
+  const r=spawnSync('codex',['sandbox','-P','arena',...flags,'-C',w,'--','sh','-c',script,'--',skill,a.credencial],{encoding:'utf8',timeout:10000,env:a.env})
+  assert.equal(r.status,0,r.stderr || r.error?.message)
+ } finally { a.limpar() }
+})

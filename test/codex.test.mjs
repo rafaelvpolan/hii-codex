@@ -41,3 +41,11 @@ test('sob node --test nunca invoca Codex real implicitamente', async () => {
  const d=dir(); const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},prompt:'oi'})
  assert.equal(r.ok,false); assert.match(r.motivo,/binário Codex falso/)
 })
+
+test('aplica perfil da arena somente ao workspace correspondente', async () => {
+ const d=dir(), bin=join(d,'fake'), args=join(d,'args')
+ writeFileSync(bin, `#!/bin/sh\nprintf '%s\n' "$@" > '${args}'\ncat >/dev/null\nprintf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`); chmodSync(bin,0o755)
+ const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'escreve'},prompt:'oi',perfilArena:{workspace:d}},{bin})
+ assert.equal(r.ok,true); assert.match(readFileSync(args,'utf8'),/default_permissions="arena"/); assert.doesNotMatch(readFileSync(args,'utf8'),/--sandbox/)
+ const outro=dir(); const x=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'escreve'},prompt:'oi',perfilArena:{workspace:outro}},{bin}); assert.equal(x.ok,false); assert.match(x.motivo,/não corresponde/)
+})
