@@ -8,6 +8,7 @@ export function comparar(a, b) {
     if (!a?.[campo] || !b?.[campo] || a[campo] !== b[campo]) problemas.push(`condição incompatível: ${campo}`)
   }
   if (a?.competidor !== 'hii-codex' || b?.competidor !== 'codex-puro') problemas.push('competidores inválidos')
+  if (a?.motor?.cicloComprovado !== true || !a?.motor?.evidenciaHash) problemas.push('execução do ciclo completo não comprovada')
   if (a?.isolamento !== 'validado' || b?.isolamento !== 'validado') problemas.push('isolamento não validado')
   if (a?.gate?.executado !== true || b?.gate?.executado !== true || a.gate.comandoHash !== b.gate.comandoHash || !a.gate.comandoHash) problemas.push('gate neutro ausente ou diferente')
   if (a?.juiz?.cego !== true || b?.juiz?.cego !== true) problemas.push('avaliação cega ausente')

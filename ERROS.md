@@ -87,3 +87,7 @@
 ## HC-022 — saída de ferramentas podia gravar segredos no log
 
 **Parcialmente corrigido.** Os logs JSONL são redigidos por chave e por valores de variáveis sensíveis conhecidas, além de padrões comuns de Bearer; o arquivo é criado com modo 0600. A redação não garante detecção de todo segredo possível, e a saída estruturada consumida pelo motor ainda exige revisão de fluxo.
+
+## HC-023 — skill não comprova execução do ciclo do motor
+
+**Aberto.** O prompt da arena pede a skill `$hii`, mas a skill disponível usa o classificador e orientações; não executa o ciclo completo herdado. Além disso, o perfil nega às ferramentas a credencial e a rede, e ainda não foi demonstrado como despachos internos do motor operarão sob esse perfil sem abrir acesso ao competidor. O comparador agora exige uma evidência declarada da execução do ciclo e continua exigindo isolamento validado; esses campos não autenticam a evidência sozinhos. O executor permanece bloqueado até integração e validação reais.
