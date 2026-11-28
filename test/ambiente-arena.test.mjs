@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { criarAmbiente } from '../arena/codex/ambiente.mjs'
 import { perfilArena } from '../arena/codex/perfil.mjs'
+import { verificarPerfil } from '../arena/codex/preflight.mjs'
 
 test('variantes têm homes separados e somente HII recebe skills', () => {
  const d=mkdtempSync(join(tmpdir(),'ambiente-')), w=join(d,'w'), auth=join(d,'auth'); mkdirSync(w); writeFileSync(auth,'fake')
@@ -13,7 +14,7 @@ test('variantes têm homes separados e somente HII recebe skills', () => {
  const a=criarAmbiente({...args,variante:'hii-codex'}),b=criarAmbiente({...args,variante:'codex-puro'})
  try {
   assert.notEqual(a.home,b.home); assert.equal(existsSync(join(a.home,'skills','hii','SKILL.md')),true); assert.equal(existsSync(join(b.home,'skills')),false); assert.ok(a.hiiHome); assert.equal(b.hiiHome,null)
-  assert.equal(a.env.CODEX_HOME,a.home); assert.equal(b.env.CODEX_HOME,b.home)
+  assert.equal(a.env.CODEX_HOME,a.home); assert.equal(b.env.CODEX_HOME,b.home); assert.equal(a.env.GH_TOKEN,undefined); assert.equal(a.env.OPENAI_API_KEY,undefined)
  } finally { a.limpar(); b.limpar() }
  assert.equal(existsSync(a.dir),false); assert.equal(existsSync(b.dir),false)
 })
@@ -28,4 +29,11 @@ test('perfil deixa ler skill e nega credencial separada', t => {
   const r=spawnSync('codex',['sandbox','-P','arena',...flags,'-C',w,'--','sh','-c',script,'--',skill,a.credencial],{encoding:'utf8',timeout:10000,env:a.env})
   assert.equal(r.status,0,r.stderr || r.error?.message)
  } finally { a.limpar() }
+})
+
+test('preflight valida o perfil e não deixa arquivos no workspace', t => {
+ if (process.platform !== 'linux' || spawnSync('codex',['--version']).status !== 0) { t.skip('Codex CLI Linux indisponível'); return }
+ const d=mkdtempSync(join(tmpdir(),'preflight-')), w=join(d,'w'), auth=join(d,'auth'); mkdirSync(w); writeFileSync(auth,'fake')
+ const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'codex-puro'})
+ try { const r=verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs')}); assert.equal(r.ok,true,r.erro) } finally { a.limpar() }
 })

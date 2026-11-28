@@ -1,4 +1,4 @@
-import { chmodSync, copyFileSync, cpSync, lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { perfilArena } from './perfil.mjs'
@@ -11,7 +11,7 @@ export function criarAmbiente({ workspace, variante, repo, authFile, runtimeNode
   try {
     const home=join(dir,'codex-home'); mkdirSync(home,{mode:0o700})
     const credencial=join(home,'auth.json'); copyFileSync(authFile,credencial); chmodSync(credencial,0o600)
-    const runtimePaths=[runtimeNode], env={...process.env, CODEX_HOME:home}
+    const runtimePaths=[runtimeNode], env={PATH:process.env.PATH ?? '/usr/bin:/bin', HOME:home, CODEX_HOME:home, LANG:'C.UTF-8'}
     let hiiHome=null
     if (variante === 'hii-codex') {
       const skills=join(home,'skills'); mkdirSync(skills,{mode:0o700})
@@ -21,6 +21,13 @@ export function criarAmbiente({ workspace, variante, repo, authFile, runtimeNode
       copyFileSync(join(repo,'bin','hii.mjs'),join(hiiHome,'bin','hii.mjs'))
       copyFileSync(join(repo,'lib','modo.mjs'),join(hiiHome,'lib','modo.mjs'))
       cpSync(join(repo,'motor-core'),join(hiiHome,'motor-core'),{recursive:true})
+      if (existsSync(join(repo,'nucleo','bin','motor.mjs'))) {
+        mkdirSync(join(hiiHome,'nucleo'))
+        for (const nome of ['lib','bin','config']) cpSync(join(repo,'nucleo',nome),join(hiiHome,'nucleo',nome),{recursive:true})
+        for (const nome of ['codex.mjs','custos.mjs']) copyFileSync(join(repo,'lib',nome),join(hiiHome,'lib',nome))
+        mkdirSync(join(hiiHome,'arena','codex'),{recursive:true})
+        copyFileSync(join(repo,'arena','codex','perfil.mjs'),join(hiiHome,'arena','codex','perfil.mjs'))
+      }
       runtimePaths.push(skills,hiiHome)
     }
     const perfil={workspace:resolve(workspace),runtimePaths,denyPaths:[resolve(repo),credencial],hiiHome}
