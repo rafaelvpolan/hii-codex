@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { fingerprint } from './fingerprint.mjs'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
 const [rodadaArg, competidor] = process.argv.slice(2)
@@ -18,7 +19,9 @@ if (!lstatSync(workspace).isDirectory()) throw new Error('workspace inválido')
 const diretorio = mkdtempSync(join(tmpdir(), 'hii-arena-gate-'))
 try {
   const copia = join(diretorio, 'workspace')
-  cpSync(workspace, copia, { recursive: true, dereference: false, filter: caminho => basename(caminho) !== '.git' })
+  const arvoreAntes = fingerprint(workspace)
+  cpSync(workspace, copia, { recursive: true, dereference: false, verbatimSymlinks: true, filter: caminho => basename(caminho) !== '.git' })
+  if (fingerprint(copia) !== arvoreAntes || fingerprint(workspace) !== arvoreAntes) throw new Error('arvore mudou durante a copia')
   // A entrega não pode substituir o gate por um link simbólico que aponte ao host.
   const arquivoGate = join(copia, 'gate.test.mjs')
   rmSync(arquivoGate, { recursive: true, force: true })
@@ -36,7 +39,8 @@ try {
   const contagem = nome => { const m = [...relatorio.matchAll(new RegExp(`^# ${nome} (\\d+)$`, 'gm'))]; return m.length ? Number(m.at(-1)[1]) : null }
   const esperados = { simples: 2, media: 2, complexa: 3 }[manifesto.caso]
   const completos = contagem('tests') === esperados && contagem('pass') === esperados && contagem('fail') === 0 && contagem('skipped') === 0 && contagem('cancelled') === 0
-  const resultado = { executado, passou: executado && r.status === 0 && completos, testesCompletos: completos, comandoHash: hash, codigo: r.status,
+  const arvoreEstavel = fingerprint(workspace) === arvoreAntes
+  const resultado = { executado, passou: executado && r.status === 0 && completos && arvoreEstavel, testesCompletos: completos, arvoreEstavel, fingerprint: arvoreAntes, comandoHash: hash, codigo: r.status,
     erro: r.error?.message ?? null, saida: r.stdout ?? '', diagnostico: r.stderr ?? '' }
   console.log(JSON.stringify(resultado, null, 2))
   if (!resultado.passou) process.exitCode = executado ? 1 : 2
