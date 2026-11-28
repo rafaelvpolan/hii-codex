@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -33,7 +33,7 @@ test('perfil deixa ler skill e nega credencial separada', t => {
 
 test('preflight valida o perfil e não deixa arquivos no workspace', t => {
  if (process.platform !== 'linux' || spawnSync('codex',['--version']).status !== 0) { t.skip('Codex CLI Linux indisponível'); return }
- const d=mkdtempSync(join(tmpdir(),'preflight-')), w=join(d,'w'), auth=join(d,'auth'); mkdirSync(w); writeFileSync(auth,'fake')
- const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'codex-puro'})
- try { const r=verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs')}); assert.equal(r.ok,true,r.erro) } finally { a.limpar() }
+ const d=mkdtempSync(join(tmpdir(),'preflight-')), w=join(d,'w'), auth=join(d,'auth'), rival=join(d,'rival'); mkdirSync(w); mkdirSync(rival); writeFileSync(auth,'fake'); writeFileSync(join(rival,'solucao'),'privado')
+ const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'codex-puro',denyPaths:[rival]})
+ try { const r=verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs'),ocultos:[rival]}); assert.equal(r.ok,true,r.erro); assert.deepEqual(readdirSync(w),[]) } finally { a.limpar() }
 })

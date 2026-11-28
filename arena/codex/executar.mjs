@@ -21,11 +21,13 @@ export async function executar({rodada,variante,modelo,repo=raizPadrao,authFile=
   const pedido=readFileSync(join(dir,'pedido.md'),'utf8')
   if (hash(pedido) !== manifesto.pedidoHash || git(workspace,'rev-parse','HEAD') !== manifesto.base || git(workspace,'status','--porcelain=v1','--untracked-files=all')) throw new Error('base, pedido ou árvore de trabalho divergente')
   const execucoes=join(dir,'execucoes'); mkdirSync(execucoes,{recursive:true}); const saida=join(execucoes,variante); mkdirSync(saida)
-  const ambiente=criarAmbiente({workspace,variante,repo,authFile})
+  const rival=variante==='hii-codex' ? 'codex-puro' : 'hii-codex'
+  const ocultos=[join(dir,'base'),join(dir,rival),execucoes]
+  const ambiente=criarAmbiente({workspace,variante,repo,authFile,denyPaths:ocultos})
   try {
     const gate=join(repo,'arena','codex','casos',manifesto.caso,'gate.test.mjs')
     if (!existsSync(gate)) throw new Error('gate ausente')
-    const prova=await verificador({ambiente,workspace,gate})
+    const prova=await verificador({ambiente,workspace,gate,ocultos})
     if (!prova.ok) throw new Error(`perfil de isolamento falhou: ${prova.erro || prova.codigo}`)
     const versao=versaoCodex()
     const configHash=hash(JSON.stringify({modelo,versao,perfil:hash(readFileSync(join(repo,'arena','codex','perfil.mjs')))}))

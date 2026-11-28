@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { perfilArena } from './perfil.mjs'
 
 // Os arquivos de autenticação ficam fora do workspace e são negados às ferramentas.
-export function criarAmbiente({ workspace, variante, repo, authFile, runtimeNode = dirname(dirname(process.execPath)) }) {
+export function criarAmbiente({ workspace, variante, repo, authFile, denyPaths = [], runtimeNode = dirname(dirname(process.execPath)) }) {
   if (!['hii-codex','codex-puro'].includes(variante)) throw new Error('variante inválida')
   if (!lstatSync(authFile).isFile()) throw new Error('authFile deve ser um arquivo regular')
   const dir=mkdtempSync(join(tmpdir(),'hii-arena-ambiente-')); chmodSync(dir,0o700)
@@ -30,7 +30,7 @@ export function criarAmbiente({ workspace, variante, repo, authFile, runtimeNode
       }
       runtimePaths.push(skills,hiiHome)
     }
-    const perfil={workspace:resolve(workspace),runtimePaths,denyPaths:[resolve(repo),credencial],hiiHome}
+    const perfil={workspace:resolve(workspace),runtimePaths,denyPaths:[resolve(repo),credencial,...denyPaths.map(p => resolve(p))],hiiHome}
     perfilArena(perfil) // valida todos os caminhos antes de retornar
     return { dir, home, credencial, hiiHome, env, perfil, limpar: () => rmSync(dir,{recursive:true,force:true}) }
   } catch (e) { rmSync(dir,{recursive:true,force:true}); throw e }
