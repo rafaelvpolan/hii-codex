@@ -33,3 +33,13 @@ test('gate aprova solução e oculta arquivo fora do sandbox', t => {
  if (r.status === 2) { t.skip('bubblewrap ou namespaces indisponíveis neste ambiente'); return }
  assert.equal(r.status,0,r.stdout+r.stderr); assert.equal(JSON.parse(r.stdout).passou,true)
 })
+
+test('gate não aprova saída prematura antes dos testes', t => {
+ const pai=mkdtempSync(join(tmpdir(),'arena-exit-')), dir=join(pai,'rodada')
+ execFileSync(process.execPath,[script,'simples',dir])
+ writeFileSync(join(dir,'hii-codex','slug.mjs'),'process.exit(0)\nexport function slug(){}\n')
+ const r=spawnSync(process.execPath,[resolve('arena/codex/executar-gate.mjs'),dir,'hii-codex'],{encoding:'utf8'})
+ if (r.status === 2) { t.skip('bubblewrap ou namespaces indisponíveis neste ambiente'); return }
+ assert.equal(r.status,1,r.stdout+r.stderr); const result=JSON.parse(r.stdout)
+ assert.equal(result.passou,false); assert.equal(result.testesCompletos,false)
+})

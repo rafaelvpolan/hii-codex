@@ -35,3 +35,7 @@
 ## HC-009 — gates públicos podem contaminar a arena
 
 **Aberto.** Os casos e testes estão no repositório público. A separação de diretórios não impede que competidores leiam a arena ou a cópia na rede. Para validar uma rodada é preciso comprovar a barreira de leitura e de rede para ambos e executar o gate isoladamente após cada entrega.
+
+## HC-010 — saída prematura aprova gate sem testes
+
+**Corrigido.** Uma entrega com `process.exit(0)` no import fazia o Node reportar sucesso sem executar os testes. O gate exige as contagens esperadas, todas aprovadas, sem testes ignorados ou cancelados. Teste de regressão cobre o cenário. Essa checagem não equivale a um sandbox à prova de código deliberadamente hostil.

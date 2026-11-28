@@ -23,16 +23,20 @@ try {
   const arquivoGate = join(copia, 'gate.test.mjs')
   rmSync(arquivoGate, { recursive: true, force: true })
   copyFileSync(gate, arquivoGate)
-  const hash = createHash('sha256').update('node --test gate.test.mjs\n').update(readFileSync(gate)).digest('hex')
+  const hash = createHash('sha256').update('node --test --test-reporter=tap gate.test.mjs\n').update(readFileSync(gate)).digest('hex')
   const args = ['--unshare-net', '--unshare-pid', '--die-with-parent', '--new-session',
     '--ro-bind', '/usr', '/usr', '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64',
     '--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp', '--ro-bind', process.execPath, '/node',
     '--ro-bind', copia, '/workspace', '--chdir', '/workspace', '/usr/bin/sh', '-c',
-    'printf ready >&3; exec 3>&-; exec /node --test gate.test.mjs']
+    'printf ready >&3; exec 3>&-; exec /node --test --test-reporter=tap gate.test.mjs']
   const r = spawnSync('bwrap', args, { encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024,
     env: { PATH: '/usr/bin:/bin', HOME: '/tmp', LANG: 'C.UTF-8' }, stdio: ['ignore', 'pipe', 'pipe', 'pipe'] })
   const executado = !r.error && r.status !== null && r.output?.[3] === 'ready'
-  const resultado = { executado, passou: executado && r.status === 0, comandoHash: hash, codigo: r.status,
+  const relatorio = r.stdout ?? ''
+  const contagem = nome => { const m = [...relatorio.matchAll(new RegExp(`^# ${nome} (\\d+)$`, 'gm'))]; return m.length ? Number(m.at(-1)[1]) : null }
+  const esperados = { simples: 2, media: 2, complexa: 3 }[manifesto.caso]
+  const completos = contagem('tests') === esperados && contagem('pass') === esperados && contagem('fail') === 0 && contagem('skipped') === 0 && contagem('cancelled') === 0
+  const resultado = { executado, passou: executado && r.status === 0 && completos, testesCompletos: completos, comandoHash: hash, codigo: r.status,
     erro: r.error?.message ?? null, saida: r.stdout ?? '', diagnostico: r.stderr ?? '' }
   console.log(JSON.stringify(resultado, null, 2))
   if (!resultado.passou) process.exitCode = executado ? 1 : 2
