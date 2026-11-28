@@ -11,3 +11,5 @@ A API aplica faixa diferente acima de 272 mil tokens de entrada por requisição
 Um valor calculado após o encerramento não é um teto rígido durante o despacho. Enquanto não houver mecanismo verificável para limitar o custo em dólares em execução, o adaptador recusa pedido que declare esse teto.
 
 A soma de equivalentes usa aritmética decimal e só retorna total quando todas as parcelas e a tabela são conhecidas e compatíveis. Ela não inclui automaticamente chamadas que ainda não foram integradas ao registro da execução; por isso não comprova o custo total da arena.
+
+`medirRegistrosCodex` lê eventos `token_usage_record` de um JSONL de sessão fornecido pelo chamador, relaciona cada resposta ao modelo do contexto anterior e deduplica pelo identificador da resposta. Ausência de contexto, conflito, tarifa desconhecida ou uso incompleto impede o total. Essa função não seleciona nem autentica a sessão e ainda não está integrada ao ciclo ou à arena; não se deve confundir seu resultado com o custo total de uma execução distribuída.

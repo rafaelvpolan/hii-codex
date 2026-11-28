@@ -1,0 +1,18 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { medirRegistrosCodex } from '../lib/sessoes-codex.mjs'
+const uso={input_tokens:100,cached_input_tokens:50,cache_write_input_tokens:0,output_tokens:10}
+const evento=(type,payload)=>({type,payload})
+const meta=evento('session_meta',{id:'sessao'})
+const ctx=evento('turn_context',{root_turn_id:'turno',model:'gpt-6.1-sol'})
+const registro=(id,u=uso)=>evento('token_usage_record',{session_id:'sessao',root_turn_id:'turno',response_id:id,usage:u})
+const jsonl=items=>items.map(JSON.stringify).join('\n')
+test('mede respostas da sessão Codex sem duplicar registros repetidos',()=>{
+ const r=medirRegistrosCodex(jsonl([meta,ctx,registro('a'),registro('a'),registro('b')]))
+ assert.equal(r.completo,true); assert.equal(r.respostas,2); assert.equal(r.custoEquivalenteApi.valorUsd,'0.00041')
+})
+test('não calcula total com conflitos, modelo desconhecido ou dados incompletos',()=>{
+ for(const entradas of [[meta,ctx,registro('a'),registro('a',{...uso,output_tokens:11})],[meta,registro('a')],[meta,ctx,registro('a',{...uso,cache_write_input_tokens:1})],[meta,ctx,registro('a',{...uso,output_tokens:null})],[meta,ctx,registro('a'),evento('token_usage_record',{session_id:'outra',root_turn_id:'turno',response_id:'b',usage:uso})]]) {
+  const r=medirRegistrosCodex(jsonl(entradas)); assert.equal(r.completo,false); assert.equal(r.custoEquivalenteApi,null)
+ }
+})
