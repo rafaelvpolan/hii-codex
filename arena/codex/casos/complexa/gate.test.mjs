@@ -1,0 +1,6 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { criarSingleFlight } from './singleflight.mjs'
+test('compartilha trabalho e permite novas execuções', async () => { const run=criarSingleFlight(); let n=0; let liberar; const trava=new Promise(r=>liberar=r); const tarefa=async()=>{n++; await trava; return 7}; const a=run('x',tarefa), b=run('x',tarefa); await new Promise(r=>setTimeout(r,10)); assert.equal(n,1); liberar(); assert.deepEqual(await Promise.all([a,b]),[7,7]); assert.equal(await run('x',async()=>++n),2) })
+test('propaga falha e não retém chave', async () => { const run=criarSingleFlight(); const erro=new Error('falhou'); let n=0; const f=async()=>{n++; await new Promise(r=>setTimeout(r,10)); throw erro}; const res=await Promise.allSettled([run('x',f),run('x',f)]); assert.equal(n,1); assert.equal(res[0].reason,erro); assert.equal(res[1].reason,erro); assert.equal(await run('x',()=>3),3) })
+test('chaves distintas não bloqueiam e entrada inválida rejeita', async () => { const run=criarSingleFlight(); let liberar; const espera=new Promise(r=>liberar=r); const a=run('a',()=>espera); assert.equal(await run('b',()=>9),9); liberar(); await a; await assert.rejects(run('',()=>1),TypeError); await assert.rejects(run('a',null),TypeError) })

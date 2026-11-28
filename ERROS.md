@@ -31,3 +31,7 @@
 ## HC-008 — término de subprocessos do Codex
 
 **Parcialmente corrigido.** O adaptador usa grupo de processos POSIX e encerra o grupo no timeout e no fechamento; teste cobre subprocesso no mesmo grupo. Um descendente pode criar outro grupo ou sessão, portanto a contenção completa ainda não está demonstrada. Escrita continua bloqueada; no Windows o despacho é recusado.
+
+## HC-009 — gates públicos podem contaminar a arena
+
+**Aberto.** Os casos e testes estão no repositório público. A separação de diretórios não impede que competidores leiam a arena ou a cópia na rede. Para validar uma rodada é preciso comprovar a barreira de leitura e de rede para ambos e executar o gate isoladamente após cada entrega.

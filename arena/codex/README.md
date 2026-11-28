@@ -5,3 +5,11 @@ Reservado para casos, execuções pareadas e resultados auditáveis. Nenhuma com
 Sonda de conectividade do adaptador read-only: uma chamada real retornou texto e uso de tokens, sem preço mensurado. É teste de integração, não resultado de arena. A bateria exige porte completo do ciclo, controles de isolamento, medição e testes independentes.
 
 `comparar.mjs` confere a compatibilidade dos dados declarados de um par e mostra o custo como `null` quando desconhecido. A ferramenta não verifica a autenticidade das evidências; o executor e o juiz da arena ainda precisam produzi-las e validá-las.
+
+## Preparar uma rodada
+
+```sh
+node arena/codex/preparar.mjs simples /tmp/hii-arena-rodada-1
+```
+
+Troque `simples` por `media` ou `complexa`. O diretório precisa não existir. O comando cria duas cópias Git com o mesmo commit, pedido e manifesto. Os gates ficam no repositório da arena, fora dos clones. Os casos e gates são públicos: sem bloquear leitura do repositório da arena **e acesso à sua cópia pública na rede**, uma execução pode consultar as respostas dos testes e não constitui comparação cega. O preparador não executa competidores, gates ou isolamento.

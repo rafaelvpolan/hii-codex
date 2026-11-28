@@ -1,0 +1,1 @@
+Implemente `slug(texto)`: remova acentos, converta para minúsculas, substitua sequências de caracteres que não sejam letras ASCII ou dígitos por um hífen e remova hífens das pontas. Rejeite entradas que não sejam strings com TypeError. A função deve ser pura.
