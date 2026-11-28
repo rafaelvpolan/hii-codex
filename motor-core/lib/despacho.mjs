@@ -67,7 +67,7 @@ export function perfilDePapel(papel, perfis) {
         if ((p.papeis ?? []).includes(papel))
             return { nome, modelo: p.modelo, effort: p.effort };
     }
-    return { nome: 'executor', modelo: 'opus', effort: 'medium' };
+    return { nome: 'executor', modelo: 'padrao-cli-codex', effort: 'medium' };
 }
 export function perfilDaLente(lente, elenco) {
     const id = typeof lente === 'string' ? lente : (lente?.base ?? lente?.id ?? '');

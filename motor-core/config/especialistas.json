@@ -149,7 +149,7 @@
   ],
   "perfisDeExecucao": {
     "executor": {
-      "modelo": "codex-configurado",
+      "modelo": "padrao-cli-codex",
       "effort": "medium",
       "papeis": [
         "implementador",
@@ -157,21 +157,21 @@
       ]
     },
     "reparo": {
-      "modelo": "codex-configurado",
+      "modelo": "padrao-cli-codex",
       "effort": "high",
       "papeis": [
         "reparador"
       ]
     },
     "leitor": {
-      "modelo": "codex-configurado",
+      "modelo": "padrao-cli-codex",
       "effort": "low",
       "papeis": [
         "explorador"
       ]
     },
     "juiz": {
-      "modelo": "codex-configurado",
+      "modelo": "padrao-cli-codex",
       "effort": "high",
       "papeis": [
         "auditor",
@@ -179,12 +179,12 @@
       ]
     },
     "revisor": {
-      "modelo": "codex-configurado",
+      "modelo": "padrao-cli-codex",
       "effort": "medium",
       "papeis": []
     },
     "revisor-correcao": {
-      "modelo": "codex-configurado",
+      "modelo": "padrao-cli-codex",
       "effort": "high",
       "papeis": []
     }

@@ -33,8 +33,8 @@ test('timeout termina processos no grupo antes de uma escrita tardia', async () 
 test('seleciona sandbox de escrita apenas para escopo escritor', async () => {
  const d = dir(), bin = join(d, 'fake'), args = join(d, 'args')
  writeFileSync(bin, `#!/bin/sh\nprintf '%s\n' "$@" > '${args}'\ncat >/dev/null\nprintf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`); chmodSync(bin, 0o755)
- const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'escreve'},prompt:'oi'},{bin})
- assert.equal(r.ok,true); assert.match(readFileSync(args,'utf8'), /--sandbox\nworkspace-write/)
+ const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'escreve'},prompt:'oi',modelo:'modelo-teste'},{bin})
+ assert.equal(r.ok,true); assert.match(readFileSync(args,'utf8'), /--sandbox\nworkspace-write/); assert.match(readFileSync(args,'utf8'), /--model\nmodelo-teste/); assert.equal(r.modeloSolicitado,'modelo-teste')
 })
 
 test('sob node --test nunca invoca Codex real implicitamente', async () => {

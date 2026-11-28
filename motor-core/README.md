@@ -1,5 +1,5 @@
 # Núcleo determinístico
 
-Este diretório porta o classificador de modo e suas dependências do hii-claude no commit `672ac32`. Os módulos foram formatados sem comentários e exemplos particulares; as referências específicas a projetos foram substituídas por nomes genéricos. O elenco usa o modelo configurado no Codex.
+Este diretório porta o classificador de modo e suas dependências do hii-claude no commit `672ac32`. Os módulos foram formatados sem comentários e exemplos particulares; as referências específicas a projetos foram substituídas por nomes genéricos. O elenco identifica o modelo padrão da CLI; o adaptador pode receber um modelo explicitamente e ignora a configuração de usuário para não herdar integrações não solicitadas.
 
 Esta extração não inclui o executor completo, nem prova equivalência do ciclo. A recomendação não é um gate e não garante que todos os riscos foram detectados.
