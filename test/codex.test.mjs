@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { despacharCodex } from '../lib/codex.mjs'
 const dir = () => mkdtempSync(join(tmpdir(), 'hii-test-'))
-test('recusa escrita e limite que não consegue comprovar', async () => {
-  assert.equal((await despacharCodex({spec:{escopo:'escreve'}})).ok, false)
+test('recusa escopo e limite que não consegue comprovar', async () => {
+  assert.equal((await despacharCodex({spec:{escopo:'desconhecido'}})).ok, false)
   assert.match((await despacharCodex({spec:{escopo:'read-only'}, tetoUsd: 2})).motivo, /limite/)
 })
 test('coleta resposta e uso, sem inventar custo', async () => {
@@ -28,4 +28,16 @@ test('timeout termina processos no grupo antes de uma escrita tardia', async () 
   assert.equal(r.timeout, true); assert.equal(r.ok, false)
   await new Promise(resolve => setTimeout(resolve, 1300))
   assert.equal(existsSync(marker), false)
+})
+
+test('seleciona sandbox de escrita apenas para escopo escritor', async () => {
+ const d = dir(), bin = join(d, 'fake'), args = join(d, 'args')
+ writeFileSync(bin, `#!/bin/sh\nprintf '%s\n' "$@" > '${args}'\ncat >/dev/null\nprintf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`); chmodSync(bin, 0o755)
+ const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'escreve'},prompt:'oi'},{bin})
+ assert.equal(r.ok,true); assert.match(readFileSync(args,'utf8'), /--sandbox\nworkspace-write/)
+})
+
+test('sob node --test nunca invoca Codex real implicitamente', async () => {
+ const d=dir(); const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},prompt:'oi'})
+ assert.equal(r.ok,false); assert.match(r.motivo,/binário Codex falso/)
 })

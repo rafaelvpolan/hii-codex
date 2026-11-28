@@ -2,7 +2,7 @@
 
 ## HC-001 — despacho original depende de Claude
 
-**Aberto.** O harness de origem usa protocolo, lista de ferramentas e configuração MCP do Claude. Não equivale ao Codex. Há adaptador Codex inicial somente para leitura; escrita e tetos em dólares são recusados. Validar isolamento, cancelamento, timeout, formato de saída e custos antes de habilitar o ciclo completo.
+**Aberto.** O harness de origem usa protocolo, lista de ferramentas e configuração MCP do Claude. Não equivale ao Codex. Há adaptador Codex para leitura e escrita, com chamada real de escrita em fixture temporária. Tetos em dólares são recusados. Validar isolamento, cancelamento, timeout, formato de saída e custos antes de habilitar o ciclo completo.
 
 ## HC-002 — confirmação humana depende do transcript Claude
 
@@ -30,7 +30,7 @@
 
 ## HC-008 — término de subprocessos do Codex
 
-**Parcialmente corrigido.** O adaptador usa grupo de processos POSIX e encerra o grupo no timeout e no fechamento; teste cobre subprocesso no mesmo grupo. Um descendente pode criar outro grupo ou sessão, portanto a contenção completa ainda não está demonstrada. Escrita continua bloqueada; no Windows o despacho é recusado.
+**Parcialmente corrigido.** O adaptador usa grupo de processos POSIX e encerra o grupo no timeout e no fechamento; teste cobre subprocesso no mesmo grupo. Um descendente pode criar outro grupo ou sessão, portanto a contenção completa ainda não está demonstrada. O despacho escritor usa o sandbox do Codex, mas a contenção de descendentes fora do grupo ainda precisa ser demonstrada; no Windows o despacho é recusado.
 
 ## HC-009 — gates públicos podem contaminar a arena
 
@@ -39,3 +39,15 @@
 ## HC-010 — saída prematura aprova gate sem testes
 
 **Corrigido.** Uma entrega com `process.exit(0)` no import fazia o Node reportar sucesso sem executar os testes. O gate exige as contagens esperadas, todas aprovadas, sem testes ignorados ou cancelados. Teste de regressão cobre o cenário. Essa checagem não equivale a um sandbox à prova de código deliberadamente hostil.
+
+## HC-011 — clone da arena apontava para a pasta da base
+
+**Corrigido.** O clone expunha o caminho local do repositório-base no remote `origin`. O preparador remove esse remote e um teste verifica a ausência. Ainda é obrigatório isolar a leitura do restante do filesystem.
+
+## HC-012 — testes herdados podem lançar o provedor real
+
+**Aberto.** Testes da origem configuram o binário falso de Claude, que o adaptador Codex ignora. Uma suíte foi interrompida ao identificar o risco; não há medição de custo dessa tentativa. O adaptador agora recusa binário padrão sob `node --test`; a execução seguinte usou `HII_CODEX_BIN=/usr/bin/false`. Resta portar os mocks da suíte herdada.
+
+## HC-013 — limite monetário não suportado pelo Codex CLI
+
+**Aberto.** O ciclo herdado passa teto em dólares a cada despacho. A CLI disponível não informa custo faturado nem permite impor esse teto; o adaptador recusa esses despachos. Tokens foram observados em chamadas reais, mas não comprovam gasto financeiro nem garantem teto. O ciclo completo não deve contornar essa recusa silenciosamente.

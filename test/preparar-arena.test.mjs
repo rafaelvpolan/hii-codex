@@ -11,6 +11,7 @@ test('prepara dois clones na mesma base e recusa sobrescrever', () => {
  const sha = cwd => execFileSync('git',['rev-parse','HEAD'],{cwd,encoding:'utf8'}).trim()
  const a=sha(join(dir,'hii-codex')), b=sha(join(dir,'codex-puro'))
  assert.equal(a,b); assert.equal(JSON.parse(readFileSync(join(dir,'manifesto.json'))).base,a)
+ assert.equal(execFileSync('git',['remote'],{cwd:join(dir,'hii-codex'),encoding:'utf8'}).trim(),'')
  assert.equal(spawnSync(process.execPath,[script,'simples',dir]).status,2)
 })
 
