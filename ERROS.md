@@ -71,3 +71,7 @@
 ## HC-018 — identificador de lente permitia sair da pasta de vereditos
 
 **Corrigido no núcleo portado.** Um rótulo com `../` gravava o JSON fora de `lentes/`, reproduzido em diretório temporário. Os identificadores agora são validados e uma pasta de lentes que seja symlink é recusada. Testes cobrem travessia e symlink. A checagem de symlink não elimina uma troca concorrente entre validação e escrita; o diretório de estado deve permanecer protegido das ferramentas.
+
+## HC-019 — gate de lotes aprovava sem veredito ou cobertura classificada
+
+**Corrigido no núcleo portado.** A origem retornava `APPROVED` para lista vazia; um veredito desconhecido podia ainda mascarar um `BLOCKED` posterior. Se a lista de produção não vista fosse omitida, arquivos omitidos também podiam manter aprovação. Agora ausência e valor inválido são `CONDITIONAL`, `BLOCKED` prevalece e cobertura sem classificação é tratada conservadoramente. Testes cobrem os três cenários.
