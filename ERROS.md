@@ -63,3 +63,7 @@
 ## HC-016 — desativar `code_mode_host` inutiliza shell do Codex
 
 **Corrigido na configuração em teste.** A desativação dessa feature fez a execução real responder sem criar arquivo e relatar `code-mode host is disabled`. O perfil não a desativa mais; ainda é necessário verificar o isolamento de todas as ferramentas disponíveis, não apenas do shell.
+
+## HC-017 — criação da onda removia diretório preexistente
+
+**Corrigido no núcleo portado.** A origem removia recursivamente uma pasta temporária derivada do ID antes de criar a onda, sem verificar se pertencia à execução; IDs fora do contrato também podiam gerar caminhos indevidos. A implementação valida IDs, cria diretório único com `mkdtemp` e só remove worktrees registrados pelo processo. Testes cobrem ID inválido, limpeza alheia e preservação de pasta preexistente. Uma interrupção pode deixar diretórios temporários órfãos, que não são apagados automaticamente.
