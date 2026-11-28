@@ -26,7 +26,7 @@
 
 ## HC-007 — custo desconhecido tratado como zero em agregação de revisão
 
-**Aberto.** No código de origem `motor/lib/comandos.mjs` há agregações que convertem `custoUsd: null` para zero. Isso não prova custo zero e invalida freio e comparação por custo. Na cópia local, a agregação da revisão de PR passou a propagar custo desconhecido; faltam teste específico e revisão de todos os caminhos, inclusive o freio de orçamento. A cópia local ainda não está versionada.
+**Aberto.** No código de origem `motor/lib/comandos.mjs` há agregações que convertem `custoUsd: null` para zero. Isso não prova custo zero e invalida freio e comparação por custo. Na cópia local, a agregação da revisão de PR e o acumulado do laço propagam custo desconhecido; a retomada e o gate recusam quando não podem verificar o limite. Uma verificação local cobre custo desconhecido, inválido e soma conhecida; ainda falta revisar os demais caminhos e integrar a medição ao ciclo publicado. A cópia local ainda não está versionada.
 
 ## HC-008 — término de subprocessos do Codex
 
