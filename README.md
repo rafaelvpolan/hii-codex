@@ -1,0 +1,18 @@
+# hii-codex
+
+Skills de desenvolvimento para Codex, baseadas nas lições práticas do HII e do hii-claude. Mantêm estudo, desenho e implementação na sessão principal; usam revisão proporcional e só afirmam evidência quando uma verificação realmente executou. Não dependem de Nexus.
+
+## Estado
+
+Protótipo inicial para avaliação. A CLI hoje recomenda um modo; ela **não** executa o motor completo e não oferece os gates, certificado nem despacho automático do hii-claude. Não há medição que demonstre equivalência ou superioridade. Veja [histórico e limites](docs/historico.md).
+
+## Usar
+
+Requer Node.js 20+ e Codex. Clone o repositório. Execute `bash instalar.sh` para instalar as quatro skills no diretório de skills do Codex; o script recusa substituir skills existentes. Defina `HII_CODEX_HOME` com o caminho absoluto deste clone no ambiente em que o Codex inicia. Reinicie a sessão para carregar as skills. Invoque `$hii`, `$hii-plan`, `$hii-review` ou `$hii-review-pr`.
+
+```sh
+node bin/hii.mjs modo 'criar job com concorrência'
+node --test test/*.test.mjs
+```
+
+O modo é uma sugestão conservadora, não um gate de segurança. A autorização para subagentes depende do ambiente e das instruções da sessão. Não executa publicação nem envia mensagens por conta própria.
