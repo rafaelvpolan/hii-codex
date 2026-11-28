@@ -1,0 +1,691 @@
+{
+  "versao": 1,
+  "sobre": "Perfis de projeto: como o motor descobre os criterios executaveis de UM repositorio qualquer. Equivale ao contrato do alvo do hii (motor/cordel/bussola/), que sonda o projeto e resolve build/test/typecheck/lint. Primeiro perfil cujo gatilho casa vence; <repo>/.motor/perfil.json sobrepoe tudo.",
+  "perfis": [
+    {
+      "id": "codefox",
+      "quando": [
+        "\\.codefox\\.yaml$"
+      ],
+      "criterios": {
+        "fonte": "codefox"
+      },
+      "sobre": "monorepo exemplo: as tools: do .codefox.yaml sao a fonte unica do gate"
+    },
+    {
+      "id": "deno",
+      "quando": [
+        "^deno\\.jsonc?$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "lint",
+            "binario": "deno",
+            "preferir": [
+              "deno"
+            ],
+            "argumentos": [
+              "lint"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "typecheck",
+            "binario": "deno",
+            "preferir": [
+              "deno"
+            ],
+            "argumentos": [
+              "check",
+              "."
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "test",
+            "binario": "deno",
+            "preferir": [
+              "deno"
+            ],
+            "argumentos": [
+              "test",
+              "-A"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "node",
+      "quando": [
+        "^package\\.json$"
+      ],
+      "criterios": {
+        "fonte": "npm-scripts",
+        "kinds": {
+          "lint": [
+            "lint",
+            "eslint"
+          ],
+          "typecheck": [
+            "typecheck",
+            "type-check",
+            "tsc"
+          ],
+          "test": [
+            "test:unit",
+            "test"
+          ],
+          "build": [
+            "build"
+          ]
+        },
+        "obrigatorios": [
+          "lint",
+          "typecheck",
+          "test"
+        ]
+      }
+    },
+    {
+      "id": "go",
+      "quando": [
+        "^go\\.mod$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "build",
+            "binario": "go",
+            "argumentos": [
+              "build",
+              "./..."
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "go"
+            ]
+          },
+          {
+            "id": "vet",
+            "binario": "go",
+            "argumentos": [
+              "vet",
+              "./..."
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "go"
+            ]
+          },
+          {
+            "id": "test",
+            "binario": "go",
+            "argumentos": [
+              "test",
+              "./..."
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "go"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rust",
+      "quando": [
+        "^Cargo\\.toml$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "build",
+            "binario": "cargo",
+            "argumentos": [
+              "build",
+              "--locked"
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "cargo"
+            ]
+          },
+          {
+            "id": "clippy",
+            "binario": "cargo",
+            "argumentos": [
+              "clippy",
+              "--",
+              "-D",
+              "warnings"
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "cargo"
+            ]
+          },
+          {
+            "id": "test",
+            "binario": "cargo",
+            "argumentos": [
+              "test"
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "cargo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "laravel",
+      "quando": [
+        "^artisan$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "pint",
+            "binario": "./vendor/bin/pint",
+            "argumentos": [
+              "--test"
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "./vendor/bin/pint"
+            ]
+          },
+          {
+            "id": "phpstan",
+            "binario": "./vendor/bin/phpstan",
+            "argumentos": [
+              "analyse",
+              "--no-progress"
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "./vendor/bin/phpstan"
+            ]
+          },
+          {
+            "id": "test",
+            "binario": "php",
+            "argumentos": [
+              "artisan",
+              "test"
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "php"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "php-composer",
+      "quando": [
+        "^composer\\.json$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "lint",
+            "binario": "vendor/bin/pint",
+            "preferir": [
+              "vendor/bin/pint",
+              "vendor/bin/php-cs-fixer"
+            ],
+            "argumentos": [
+              "--test"
+            ],
+            "obrigatorio": false
+          },
+          {
+            "id": "analyse",
+            "binario": "vendor/bin/phpstan",
+            "preferir": [
+              "vendor/bin/phpstan",
+              "vendor/bin/psalm"
+            ],
+            "argumentos": [
+              "analyse",
+              "--no-progress"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "test",
+            "binario": "vendor/bin/phpunit",
+            "preferir": [
+              "vendor/bin/phpunit",
+              "vendor/bin/pest"
+            ],
+            "argumentos": [],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "python",
+      "quando": [
+        "^pyproject\\.toml$",
+        "^requirements\\.txt$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "lint",
+            "binario": "ruff",
+            "argumentos": [
+              "check",
+              "."
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "ruff"
+            ]
+          },
+          {
+            "id": "test",
+            "binario": "pytest",
+            "argumentos": [
+              "-q"
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "pytest"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ruby",
+      "quando": [
+        "^Gemfile$",
+        "^\\.ruby-version$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "lint",
+            "binario": "bundle",
+            "preferir": [
+              "bundle"
+            ],
+            "argumentos": [
+              "exec",
+              "rubocop",
+              "--parallel"
+            ],
+            "obrigatorio": false
+          },
+          {
+            "id": "test",
+            "binario": "bundle",
+            "preferir": [
+              "bundle"
+            ],
+            "argumentos": [
+              "exec",
+              "rspec"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "java-gradle",
+      "quando": [
+        "^build\\.gradle(?:\\.kts)?$",
+        "^settings\\.gradle(?:\\.kts)?$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "build",
+            "binario": "./gradlew",
+            "preferir": [
+              "./gradlew",
+              "gradle"
+            ],
+            "argumentos": [
+              "build",
+              "-x",
+              "test",
+              "--console=plain"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "test",
+            "binario": "./gradlew",
+            "preferir": [
+              "./gradlew",
+              "gradle"
+            ],
+            "argumentos": [
+              "test",
+              "--console=plain"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "java-maven",
+      "quando": [
+        "^pom\\.xml$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "build",
+            "binario": "./mvnw",
+            "preferir": [
+              "./mvnw",
+              "mvn"
+            ],
+            "argumentos": [
+              "-B",
+              "-q",
+              "compile"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "test",
+            "binario": "./mvnw",
+            "preferir": [
+              "./mvnw",
+              "mvn"
+            ],
+            "argumentos": [
+              "-B",
+              "test"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dotnet",
+      "quando": [
+        "\\.sln$",
+        "\\.csproj$",
+        "\\.fsproj$",
+        "^global\\.json$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "build",
+            "binario": "dotnet",
+            "preferir": [
+              "dotnet"
+            ],
+            "argumentos": [
+              "build",
+              "--nologo"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "test",
+            "binario": "dotnet",
+            "preferir": [
+              "dotnet"
+            ],
+            "argumentos": [
+              "test",
+              "--nologo"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "elixir",
+      "quando": [
+        "^mix\\.exs$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "build",
+            "binario": "mix",
+            "preferir": [
+              "mix"
+            ],
+            "argumentos": [
+              "compile",
+              "--warnings-as-errors"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "lint",
+            "binario": "mix",
+            "preferir": [
+              "mix"
+            ],
+            "argumentos": [
+              "format",
+              "--check-formatted"
+            ],
+            "obrigatorio": false
+          },
+          {
+            "id": "test",
+            "binario": "mix",
+            "preferir": [
+              "mix"
+            ],
+            "argumentos": [
+              "test"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dart",
+      "quando": [
+        "^pubspec\\.yaml$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "analyze",
+            "binario": "flutter",
+            "preferir": [
+              "flutter",
+              "dart"
+            ],
+            "argumentos": [
+              "analyze"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "test",
+            "binario": "flutter",
+            "preferir": [
+              "flutter",
+              "dart"
+            ],
+            "argumentos": [
+              "test"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "swift",
+      "quando": [
+        "^Package\\.swift$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "build",
+            "binario": "swift",
+            "preferir": [
+              "swift"
+            ],
+            "argumentos": [
+              "build"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "test",
+            "binario": "swift",
+            "preferir": [
+              "swift"
+            ],
+            "argumentos": [
+              "test"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "zig",
+      "quando": [
+        "^build\\.zig$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "build",
+            "binario": "zig",
+            "preferir": [
+              "zig"
+            ],
+            "argumentos": [
+              "build"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "test",
+            "binario": "zig",
+            "preferir": [
+              "zig"
+            ],
+            "argumentos": [
+              "build",
+              "test"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "gleam",
+      "quando": [
+        "^gleam\\.toml$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "build",
+            "binario": "gleam",
+            "preferir": [
+              "gleam"
+            ],
+            "argumentos": [
+              "build"
+            ],
+            "obrigatorio": true
+          },
+          {
+            "id": "test",
+            "binario": "gleam",
+            "preferir": [
+              "gleam"
+            ],
+            "argumentos": [
+              "test"
+            ],
+            "obrigatorio": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "make",
+      "quando": [
+        "^Makefile$"
+      ],
+      "criterios": {
+        "fonte": "comandos",
+        "comandos": [
+          {
+            "id": "lint",
+            "binario": "make",
+            "argumentos": [
+              "lint"
+            ],
+            "obrigatorio": false,
+            "preferir": [
+              "make"
+            ]
+          },
+          {
+            "id": "test",
+            "binario": "make",
+            "argumentos": [
+              "test"
+            ],
+            "obrigatorio": true,
+            "preferir": [
+              "make"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "manual",
+      "quando": [],
+      "criterios": {
+        "fonte": "manual"
+      },
+      "sobre": "nada reconhecido: escreva o criterio executavel a mao no plano"
+    }
+  ]
+}
