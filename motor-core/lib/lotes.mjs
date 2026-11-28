@@ -155,13 +155,11 @@ export function lotesDoDiff(blocos, opcoes) {
 }
 const GRAVIDADE = { APPROVED: 0, CONDITIONAL: 1, BLOCKED: 2 };
 export function piorVeredito(vereditos) {
-    if (!Array.isArray(vereditos) || vereditos.length === 0)
-        return 'CONDITIONAL';
-    return vereditos.reduce((pior, v) => {
-        const normal = String(v?.verdict ?? '').trim().toUpperCase();
-        const atual = Object.hasOwn(GRAVIDADE, normal) ? normal : 'CONDITIONAL';
-        return GRAVIDADE[atual] > GRAVIDADE[pior] ? atual : pior;
-    }, 'APPROVED');
+    if (!Array.isArray(vereditos) || vereditos.length === 0) throw new Error('nenhum veredito para consolidar');
+    const valores = vereditos.map(v => String(v?.verdict ?? '').trim().toUpperCase());
+    if (valores.includes('BLOCKED')) return 'BLOCKED';
+    if (valores.some(v => !Object.hasOwn(GRAVIDADE, v))) throw new Error('veredito invalido na consolidacao');
+    return valores.includes('CONDITIONAL') ? 'CONDITIONAL' : 'APPROVED';
 }
 export function aplicarCobertura(veredito, cobertura = {}) {
     const fora = [...(cobertura.naoVistos ?? []), ...(cobertura.parciais ?? []).map(c => `${c} (parcial)`)];
@@ -170,6 +168,7 @@ export function aplicarCobertura(veredito, cobertura = {}) {
     const producao = cobertura.producaoNaoVista ?? fora;
     return {
         ...veredito,
+        coberturaIncompleta: producao.length > 0,
         verdict: producao.length && veredito.verdict === 'APPROVED' ? 'CONDITIONAL' : veredito.verdict,
         reason: `${veredito.reason} · arquivos nao vistos pelo gate${producao.length ? ` (de producao: ${producao.join(', ')} — por isso, no maximo CONDITIONAL)` : ''}: ${fora.join(', ')}`,
     };

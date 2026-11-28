@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync, chmodSync, readFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, chmodSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { despacharCodex } from '../lib/codex.mjs'
@@ -48,4 +48,25 @@ test('aplica perfil da arena somente ao workspace correspondente', async () => {
  const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'escreve'},prompt:'oi',perfilArena:{workspace:d}},{bin})
  assert.equal(r.ok,true); assert.match(readFileSync(args,'utf8'),/default_permissions="arena"/); assert.doesNotMatch(readFileSync(args,'utf8'),/--sandbox/)
  const outro=dir(); const x=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'escreve'},prompt:'oi',perfilArena:{workspace:outro}},{bin}); assert.equal(x.ok,false); assert.match(x.motivo,/não corresponde/)
+})
+
+test('propaga erro do provedor sem gravar segredo em log', async () => {
+ const d=dir(),bin=join(d,'fake'),segredo='segredo-teste-123'
+ const ev=JSON.stringify({type:'error',message:`Invalid schema: ${segredo}`,api_key:segredo})
+ writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\nprintf '%s\n' '${ev}'\nexit 1\n`); chmodSync(bin,0o755)
+ const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'erro',escopo:'read-only'},prompt:'oi'},{bin,env:{...process.env,HII_TEST_SECRET:segredo}})
+ assert.equal(r.ok,false); assert.match(r.motivo,/Invalid schema/); assert.doesNotMatch(r.motivo,new RegExp(segredo))
+ const log=readFileSync(r.log,'utf8'); assert.doesNotMatch(log,new RegExp(segredo)); assert.doesNotThrow(()=>JSON.parse(log.trim()))
+})
+
+test('despachos com mesmo rótulo preservam logs separados e privados', async () => {
+ const d=dir(), bin=join(d,'fake')
+ writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\nprintf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`); chmodSync(bin,0o755)
+ const req={raiz:d,dirLog:d,spec:{id:'mesmo',escopo:'read-only'},prompt:'oi'}, a=await despacharCodex(req,{bin}), b=await despacharCodex(req,{bin})
+ assert.equal(a.ok,true); assert.equal(b.ok,true); assert.notEqual(a.log,b.log); assert.equal(statSync(a.log).mode & 0o777,0o600); assert.match(readFileSync(a.log,'utf8'),/turn.completed/)
+})
+test('não declara sucesso se não consegue gravar o log', async () => {
+ const d=dir(),bin=join(d,'fake'); writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\nprintf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' '{"type":"turn.completed"}'\n`); chmodSync(bin,0o755)
+ const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},rotulo:'x'.repeat(400),prompt:'oi'},{bin})
+ assert.equal(r.ok,false); assert.match(r.motivo,/falha ao gravar log/)
 })

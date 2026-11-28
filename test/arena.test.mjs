@@ -10,3 +10,10 @@ test('recusa base diferente, isolamento não validado e gate diferente', () => {
  const r = comparar({...base,competidor:'hii-codex'}, {...base,competidor:'codex-puro',base:'outra',isolamento:'ausente',gate:{executado:true,comandoHash:'outro'}})
  assert.equal(r.valido,false); assert.ok(r.problemas.length >= 3)
 })
+
+test('compara equivalentes somente com mesma tarifa e sem confundir cobrança real', () => {
+ const preco={tipo:'equivalente_api_padrao',modelo:'m',fonte:'https://example.test',tarifaObservadaEm:'2026-11-28',valorUsd:'0.001'}
+ const a={...base,competidor:'hii-codex',custoEquivalenteApi:preco}, b={...base,competidor:'codex-puro',custoEquivalenteApi:{...preco,valorUsd:'0.002'}}
+ const r=comparar(a,b); assert.equal(r.custoEquivalenteApi.hii,'0.001'); assert.equal(r.custoUsd.hii,null)
+ assert.equal(comparar(a,{...b,custoEquivalenteApi:{...preco,tarifaObservadaEm:'2026-11-27'}}).custoEquivalenteApi,null)
+})

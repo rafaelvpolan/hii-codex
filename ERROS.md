@@ -74,4 +74,16 @@
 
 ## HC-019 — gate de lotes aprovava sem veredito ou cobertura classificada
 
-**Corrigido no núcleo portado.** A origem retornava `APPROVED` para lista vazia; um veredito desconhecido podia ainda mascarar um `BLOCKED` posterior. Se a lista de produção não vista fosse omitida, arquivos omitidos também podiam manter aprovação. Agora ausência e valor inválido são `CONDITIONAL`, `BLOCKED` prevalece e cobertura sem classificação é tratada conservadoramente. Testes cobrem os três cenários.
+**Corrigido no núcleo portado.** A origem retornava `APPROVED` para lista vazia; um veredito desconhecido podia ainda mascarar um `BLOCKED` posterior. Se a lista de produção não vista fosse omitida, arquivos omitidos também podiam manter aprovação. Agora a consolidação recusa ausência e valor inválido, `BLOCKED` prevalece e cobertura sem classificação é tratada conservadoramente. A decisão do gate para quando há produção não vista, evitando que um `CONDITIONAL` de cobertura seja tratado como liberação. Testes cobrem os cenários e o encadeamento da decisão.
+
+## HC-020 — schema do veredito incompatível com Codex
+
+**Corrigido na branch.** O schema herdado usava `if`/`then`, rejeitado pela saída estruturada do Codex. A versão adaptada usa o subconjunto aceito e a validação local continua exigindo critério conhecido para `BLOCKED`. Uma chamada real com o schema adaptado retornou JSON e passou pela validação local; há testes automatizados.
+
+## HC-021 — erro do provedor era ocultado
+
+**Corrigido na branch.** O adaptador ignorava o conteúdo de eventos `error` e mostrava apenas erro genérico. Agora preserva a mensagem com redação de segredos conhecidos; o teste cobre o caso.
+
+## HC-022 — saída de ferramentas podia gravar segredos no log
+
+**Parcialmente corrigido.** Os logs JSONL são redigidos por chave e por valores de variáveis sensíveis conhecidas, além de padrões comuns de Bearer; o arquivo é criado com modo 0600. A redação não garante detecção de todo segredo possível, e a saída estruturada consumida pelo motor ainda exige revisão de fluxo.

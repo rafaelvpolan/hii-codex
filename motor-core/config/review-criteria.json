@@ -1,0 +1,141 @@
+{
+  "versao": 3,
+  "sobre": "Critérios escritos de revisão para o motor; as regras do repositório prevalecem sobre convenções genéricas.",
+  "criterios": [
+    {
+      "id": "c-tipos",
+      "classe": "qualidade",
+      "titulo": "Tipagem estrita",
+      "checa": "Nada de any nem unknown frouxo. Tipo que descreve o dado de verdade, nao um molde que aceita tudo."
+    },
+    {
+      "id": "c-tamanho",
+      "classe": "qualidade",
+      "titulo": "Arquivo nao vira monolito",
+      "checa": "Arquivo com mais de 350 linhas, ou com muitas funcoes e poucos exports (god-file), precisa de justificativa explicita."
+    },
+    {
+      "id": "c-comentario",
+      "classe": "qualidade",
+      "titulo": "Sem comentario de prosa",
+      "checa": "Comentario explica o PORQUE de uma decisao nao obvia. Comentario que narra o que a linha faz sai."
+    },
+    {
+      "id": "c-erro",
+      "classe": "correcao",
+      "titulo": "Erro nunca silenciado",
+      "checa": "catch vazio, erro engolido ou fallback que esconde falha sao reprovacao. Falhar visivel e melhor que passar errado."
+    },
+    {
+      "id": "c-costura",
+      "classe": "correcao",
+      "titulo": "Costura entre etapas",
+      "checa": "A refatoracao desfez a feature? O teste cobre o caminho que a mudanca abriu? Ha regressao entre um passo e o seguinte — inclusive entre camadas que o diff liga (o processor e o registro da fila, o use case e a rota)?"
+    },
+    {
+      "id": "c-acoplamento",
+      "classe": "qualidade",
+      "titulo": "Acoplamento e nivel de abstracao",
+      "checa": "Modulo novo importa o que precisa, no nivel certo. Nada de detalhe de implementacao vazando entre camadas."
+    },
+    {
+      "id": "c-guarda-vazia",
+      "classe": "correcao",
+      "titulo": "Guarda que pode nao guardar nada",
+      "checa": "Varredura, filtro ou laco que aprova quando nao encontra nada precisa de assercao anti-vacuidade. Guarda que vira no-op em silencio e pior que guarda nenhuma."
+    },
+    {
+      "id": "c-concorrencia",
+      "classe": "correcao",
+      "titulo": "Corrida e mudanca perdida",
+      "checa": "Dois eventos ao mesmo tempo, retry, fila, cron, trava, cache, transacao, idempotencia, marca d'agua: alguma mudanca se perde? Retry ou fila que esgota e descarta (removeOnFail depois das tentativas), job que vira erro em vez de adiar, marca d'agua que avanca antes de o trabalho estar seguro. Confira cada linha da TABELA DE CORRIDAS do plano contra o codigo; primitiva de biblioteca (BullMQ, ioredis, TypeORM) e conferida no node_modules."
+    },
+    {
+      "id": "c-regressao-base",
+      "classe": "correcao",
+      "titulo": "Garantia da base preservada",
+      "checa": "O que as fases anteriores ja garantiam continua garantido: rota, resposta, codigo HTTP, chave de cache, contrato. Confira cada item das GARANTIAS DA BASE do plano contra o codigo, e o teste de nao-regressao de cada um."
+    },
+    {
+      "id": "c-contrato-consumidor",
+      "classe": "correcao",
+      "titulo": "Saida bate com o consumidor",
+      "checa": "A saida que outro pacote le (DTO, resposta de rota, evento, tipo exportado, o que vira card ou tela) bate com o CONSUMIDOR: nome, unidade, formato e valores de cada campo. Confira cada linha dos CONTRATOS DO CONSUMIDOR do plano contra o arquivo do consumidor e o diff: frase inteira onde o componente encaixa um valor, chave em outro idioma ou unidade trocada e divergencia."
+    },
+    {
+      "id": "c-estrutura",
+      "classe": "qualidade",
+      "titulo": "Estrutura conforme o repositório",
+      "checa": "Respeite a arquitetura e os limites entre camadas documentados no repositório; aponte acoplamento ou duplicação concretos."
+    },
+    {
+      "id": "c-contrato",
+      "classe": "qualidade",
+      "titulo": "Conformidade com o contrato do repositório",
+      "checa": "Confira AGENTS.md e os contratos locais aplicáveis; ao apontar violação, cite a regra concreta."
+    },
+    {
+      "id": "c-reuso",
+      "classe": "qualidade",
+      "titulo": "Reuso em vez de copia",
+      "checa": "Regra, calculo ou leitura que ja existe na base (outro use case, rota irma, config, repositorio) e chamada, nao reescrita. Rota nova ao lado de uma existente herda guards, contexto e flag da mesma classe ou do mesmo decorator, por construcao. Quando o pedido exige que duas saidas concordem (a rota de lista e a de detalhe, duas telas que mostram o mesmo numero), as duas saem do MESMO codigo e um teste prova a igualdade. Aponte a copia e o original."
+    },
+    {
+      "id": "c-teste-que-prova",
+      "classe": "qualidade",
+      "titulo": "Teste que falha quando o comportamento quebra",
+      "checa": "Cada teste novo falharia se o comportamento que o nome dele promete quebrasse. Reprova: teste que repete a implementacao (calcula o esperado com a mesma funcao), que so confere o mock que ele mesmo montou, que afirma constante, ou que nao exercita o caminho que nomeia. Aponte o teste e a mudanca de codigo que ele deixaria passar. Quando o plano traz a TABELA DE REQUISITOS (requisito -> prova), confira cada linha: requisito sem teste ou criterio que o prove e que passe, e comportamento implicito do tipo da entrega esquecido (recurso assincrono: cancelar, abandono pelo cliente, expirar, falha; lista paginada: vazio, limite, ordem; endpoint: dois tenants, erro para status), e achado de correcao."
+    },
+    {
+      "id": "c-cache-de-quem-pede",
+      "classe": "correcao",
+      "titulo": "Cache compartilhado sem dado de quem pede",
+      "checa": "Valor guardado em cache de escopo compartilhado (por empresa, por campanha, global) nao carrega campo que depende de quem pediu (marca de que o item e o proprio usuario, permissao, dado pessoal): ele e marcado depois de ler. A chave tem o tenant e uma versao; o valor lido e validado antes de usar; Redis fora cai no calculo, sem erro para o usuario."
+    }
+  ],
+  "matrizDeCenario": {
+    "sobre": "O teste da mudanca precisa cobrir isto, nao 'um teste qualquer que passa'. O avaliador reprova quando a matriz nao esta coberta e a feature pedia.",
+    "obrigatorios": [
+      {
+        "id": "m-acerto",
+        "cenario": "Caminho de acerto",
+        "quando": "sempre"
+      },
+      {
+        "id": "m-erro",
+        "cenario": "Caminho de erro conhecido",
+        "quando": "sempre"
+      },
+      {
+        "id": "m-entrada",
+        "cenario": "Validacao de entrada",
+        "quando": "sempre"
+      },
+      {
+        "id": "m-saida",
+        "cenario": "Validacao de saida",
+        "quando": "sempre"
+      },
+      {
+        "id": "m-borda",
+        "cenario": "Caminho alternativo ou de borda",
+        "quando": "quando o planejamento identificou um"
+      },
+      {
+        "id": "m-corrida",
+        "cenario": "Uma linha da tabela de corridas por teste",
+        "quando": "quando o plano traz a tabela de corridas"
+      },
+      {
+        "id": "m-base",
+        "cenario": "Nao-regressao de cada garantia da base",
+        "quando": "quando o plano lista garantias da base"
+      },
+      {
+        "id": "m-contrato",
+        "cenario": "Nomes e formato da saida que o consumidor le, um teste por contrato",
+        "quando": "quando o plano traz contratos do consumidor"
+      }
+    ]
+  }
+}

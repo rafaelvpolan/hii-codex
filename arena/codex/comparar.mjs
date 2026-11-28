@@ -17,8 +17,10 @@ export function comparar(a, b) {
     if (r?.custoUsd != null && (!Number.isFinite(r.custoUsd) || r.custoUsd < 0)) problemas.push('custo inválido')
   }
   if (problemas.length) return { valido: false, problemas }
+  const x=a.custoEquivalenteApi, y=b.custoEquivalenteApi
+  const equivalente = x?.tipo === 'equivalente_api_padrao' && y?.tipo === x.tipo && x.modelo === a.modelo && y.modelo === b.modelo && x.fonte && x.fonte === y.fonte && x.tarifaObservadaEm && x.tarifaObservadaEm === y.tarifaObservadaEm && typeof x.valorUsd === 'string' && typeof y.valorUsd === 'string' && /^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(x.valorUsd ?? '') && /^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(y.valorUsd ?? '') ? { hii: x.valorUsd, puro: y.valorUsd, fonte: x.fonte, tarifaObservadaEm: x.tarifaObservadaEm } : null
   return { valido: true, caso: a.caso, gate: { hii: a.gate.passou, puro: b.gate.passou },
-    tempoMs: { hii: a.tempoMs, puro: b.tempoMs }, custoUsd: { hii: a.custoUsd ?? null, puro: b.custoUsd ?? null },
+    tempoMs: { hii: a.tempoMs, puro: b.tempoMs }, custoUsd: { hii: a.custoUsd ?? null, puro: b.custoUsd ?? null }, custoEquivalenteApi: equivalente,
     inteligencia: { hii: a.juiz.inteligencia, puro: b.juiz.inteligencia }, qualidade: { hii: a.juiz.qualidade, puro: b.juiz.qualidade } }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
