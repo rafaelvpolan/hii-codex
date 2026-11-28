@@ -1,0 +1,66 @@
+# Inventário do porte do núcleo
+
+Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em `motor-core`. A presença do arquivo não comprova equivalência nem integração. A cópia `nucleo/` não está versionada e contém adaptações e referências que ainda precisam de revisão antes de publicação.
+
+| Módulo | Estado |
+| --- | --- |
+| `achados.mjs` | extraído; integração por validar |
+| `aprendizados.mjs` | somente cópia local; não publicado |
+| `argv.mjs` | somente cópia local; não publicado |
+| `aval-humano.mjs` | somente cópia local; não publicado |
+| `base.mjs` | extraído; integração por validar |
+| `cadeia.mjs` | somente cópia local; não publicado |
+| `chave-humana.mjs` | somente cópia local; não publicado |
+| `comandos-cadeia.mjs` | somente cópia local; não publicado |
+| `comandos.mjs` | somente cópia local; não publicado |
+| `conjunto.mjs` | extraído; integração por validar |
+| `contrato-do-repo.mjs` | extraído; integração por validar |
+| `contrato.mjs` | extraído; integração por validar |
+| `contratos.mjs` | extraído; integração por validar |
+| `custo-por-papel.mjs` | somente cópia local; não publicado |
+| `decisao.mjs` | somente cópia local; não publicado |
+| `decisoes-do-dono.mjs` | extraído; integração por validar |
+| `derivados.mjs` | somente cópia local; não publicado |
+| `desenhar.mjs` | extraído; integração por validar |
+| `despacho.mjs` | extraído; integração por validar |
+| `dispensa-de-fase.mjs` | extraído; integração por validar |
+| `escopo-da-entrega.mjs` | extraído; integração por validar |
+| `esqueleto.mjs` | extraído; integração por validar |
+| `estado.mjs` | extraído; integração por validar |
+| `evidencias.mjs` | extraído; integração por validar |
+| `faltando.mjs` | somente cópia local; não publicado |
+| `git.mjs` | extraído; integração por validar |
+| `grafo-do-diff.mjs` | extraído; integração por validar |
+| `harness.mjs` | somente cópia local; não publicado |
+| `incremental.mjs` | somente cópia local; não publicado |
+| `independencia.mjs` | extraído; integração por validar |
+| `isolamento.mjs` | extraído; integração por validar |
+| `laco.mjs` | somente cópia local; não publicado |
+| `lente-microtask.mjs` | somente cópia local; não publicado |
+| `lotes.mjs` | extraído; integração por validar |
+| `medicao-total.mjs` | somente cópia local; não publicado |
+| `medicao.mjs` | somente cópia local; não publicado |
+| `modo-de-trabalho.mjs` | extraído; integração por validar |
+| `modo-execucao.mjs` | somente cópia local; não publicado |
+| `modo.mjs` | somente cópia local; não publicado |
+| `operacoes-de-arquivo.mjs` | extraído; integração por validar |
+| `perfil.mjs` | extraído; integração por validar |
+| `pre-checagem.mjs` | somente cópia local; não publicado |
+| `preservacao.mjs` | somente cópia local; não publicado |
+| `progresso.mjs` | somente cópia local; não publicado |
+| `refino.mjs` | somente cópia local; não publicado |
+| `requisitos.mjs` | extraído; integração por validar |
+| `review-pr.mjs` | somente cópia local; não publicado |
+| `revisao-humana.mjs` | extraído; integração por validar |
+| `revisao.mjs` | somente cópia local; não publicado |
+| `risco.mjs` | extraído; integração por validar |
+| `sabotagem.mjs` | extraído; integração por validar |
+| `saida-curta.mjs` | somente cópia local; não publicado |
+| `texto.mjs` | extraído; integração por validar |
+| `valvulas.mjs` | somente cópia local; não publicado |
+| `veredito.mjs` | extraído; integração por validar |
+| `vermelho.mjs` | somente cópia local; não publicado |
+| `vizinhanca.mjs` | extraído; integração por validar |
+| `workflow-despacho.mjs` | somente cópia local; não publicado |
+| `workflow-zambot.mjs` | somente cópia local; não publicado |
+| `zambot.mjs` | extraído; integração por validar |
