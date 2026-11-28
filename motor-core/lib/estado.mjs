@@ -19,7 +19,12 @@ export function homeDoMotor(env = process.env) {
 export function dirDoRepo(raizDoRepo) {
     return join(homeDoMotor(), slugDoRepo(raizDoRepo));
 }
+function validarId(id) {
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) throw new Error('id de execução inválido');
+    return id;
+}
 export function dirDaExecucao(raizDoRepo, id) {
+    validarId(id);
     return join(dirDoRepo(raizDoRepo), id);
 }
 export function idAtual(raizDoRepo) {
@@ -29,6 +34,7 @@ export function idAtual(raizDoRepo) {
     return readFileSync(ponteiro, 'utf8').trim();
 }
 export function fixarAtual(raizDoRepo, id) {
+    validarId(id);
     mkdirSync(dirDoRepo(raizDoRepo), { recursive: true });
     escreverAtomico(join(dirDoRepo(raizDoRepo), 'ATUAL'), `${id}\n`);
 }
@@ -107,6 +113,7 @@ export function anotar(estado, linha) {
     return estado;
 }
 export function salvarPlano(dir, plano, revisao) {
+    if (!Number.isSafeInteger(revisao) || revisao < 1) throw new Error('revisão inválida');
     const documento = JSON.stringify(plano, null, 2) + '\n';
     const hash = createHash('sha256').update(documento).digest('hex');
     mkdirSync(join(dir, 'planos'), { recursive: true });
@@ -114,6 +121,7 @@ export function salvarPlano(dir, plano, revisao) {
     return { plano, revisao, hash };
 }
 export function lerPlano(dir, revisao) {
+    if (!Number.isSafeInteger(revisao) || revisao < 1) throw new Error('revisão inválida');
     const arquivo = join(dir, 'planos', `revisao-${revisao}.json`);
     if (!existsSync(arquivo))
         throw new Error(`revisao ${revisao} do plano nao existe`);

@@ -115,3 +115,7 @@
 ## HC-029 — registro de uso sem identidade da sessão
 
 **Corrigido.** A medição aceitava registros sem identificador de sessão ou anteriores aos metadados, impedindo conferir a qual sessão pertenciam. Agora exige metadados anteriores e identificador coincidente em cada registro; testes cobrem os dois casos. Isso não autentica a origem do arquivo.
+
+## HC-030 — identificadores de estado podiam atravessar diretórios
+
+**Corrigido no núcleo extraído.** Identificadores de execução eram concatenados ao diretório sem validação, e a revisão do plano também compunha caminhos. A versão extraída exige identificador simples e revisão inteira positiva. O teste verifica persistência e rejeição de travessia. A integração do ciclo completo e a resistência a trocas concorrentes de diretório ainda precisam ser verificadas.
