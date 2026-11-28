@@ -111,3 +111,7 @@
 ## HC-028 — medição por sessão não comprova todos os processos
 
 **Aberto.** Os registros de uma sessão Codex permitem calcular o equivalente das respostas presentes, com deduplicação e validação de modelo e tokens. Isso não prova que o arquivo contém todas as respostas ou que sessões filhas foram incluídas. A arena precisa associar e conferir as sessões e despachos de cada execução antes de apresentar um custo total.
+
+## HC-029 — registro de uso sem identidade da sessão
+
+**Corrigido.** A medição aceitava registros sem identificador de sessão ou anteriores aos metadados, impedindo conferir a qual sessão pertenciam. Agora exige metadados anteriores e identificador coincidente em cada registro; testes cobrem os dois casos. Isso não autentica a origem do arquivo.

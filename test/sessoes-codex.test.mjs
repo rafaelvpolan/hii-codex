@@ -16,3 +16,10 @@ test('não calcula total com conflitos, modelo desconhecido ou dados incompletos
   const r=medirRegistrosCodex(jsonl(entradas)); assert.equal(r.registrosValidos,false); assert.equal(r.custoEquivalenteApi,null)
  }
 })
+
+
+test('recusa registro sem identidade da sessão ou anterior aos metadados',()=>{
+ for (const es of [[ctx,registro('a'),meta],[meta,ctx,evento('token_usage_record',{root_turn_id:'turno',response_id:'a',usage:uso})]]) {
+  const r=medirRegistrosCodex(jsonl(es)); assert.equal(r.registrosValidos,false); assert.equal(r.custoEquivalenteApi,null)
+ }
+})
