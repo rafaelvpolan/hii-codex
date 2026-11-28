@@ -67,3 +67,7 @@
 ## HC-017 — criação da onda removia diretório preexistente
 
 **Corrigido no núcleo portado.** A origem removia recursivamente uma pasta temporária derivada do ID antes de criar a onda, sem verificar se pertencia à execução; IDs fora do contrato também podiam gerar caminhos indevidos. A implementação valida IDs, cria diretório único com `mkdtemp` e só remove worktrees registrados pelo processo. Testes cobrem ID inválido, limpeza alheia e preservação de pasta preexistente. Uma interrupção pode deixar diretórios temporários órfãos, que não são apagados automaticamente.
+
+## HC-018 — identificador de lente permitia sair da pasta de vereditos
+
+**Corrigido no núcleo portado.** Um rótulo com `../` gravava o JSON fora de `lentes/`, reproduzido em diretório temporário. Os identificadores agora são validados e uma pasta de lentes que seja symlink é recusada. Testes cobrem travessia e symlink. A checagem de symlink não elimina uma troca concorrente entre validação e escrita; o diretório de estado deve permanecer protegido das ferramentas.
