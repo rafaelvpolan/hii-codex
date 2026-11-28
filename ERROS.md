@@ -10,7 +10,7 @@
 
 ## HC-003 — isolamento de arena não é portátil
 
-**Aberto.** O hook do laboratório é específico do Claude. Ainda não há barreira de leitura equivalente comprovada para Codex ou Kimi. Não atribuir validade aos resultados antes de testá-la.
+**Aberto.** O hook do laboratório é específico do Claude. A prova local de namespace sem rota e ponte com destinos permitidos passou, mas não está integrada ao Codex nem prova proteção de autenticação ou ausência de outros canais. Não atribuir validade aos resultados antes de testar o conjunto.
 
 ## HC-004 — suíte de referência falha no checkout parcial
 
