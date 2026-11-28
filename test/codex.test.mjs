@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync, chmodSync, readFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, chmodSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { despacharCodex } from '../lib/codex.mjs'
@@ -19,4 +19,13 @@ test('coleta resposta e uso, sem inventar custo', async () => {
 test('saída parcial não aprova', async () => {
   const d = dir(), bin = join(d, "fake"); writeFileSync(bin, `#!/bin/sh\ncat >/dev/null\nprintf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}'\n`); chmodSync(bin, 0o755)
   assert.equal((await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},prompt:'oi'},{bin})).ok, false)
+})
+
+test('timeout termina processos no grupo antes de uma escrita tardia', async () => {
+  const d = dir(), bin = join(d, 'fake'), marker = join(d, 'marker')
+  writeFileSync(bin, `#!/bin/sh\n(sleep 1; printf x > '${marker}') >/dev/null 2>&1 &\nsleep 10\n`); chmodSync(bin, 0o755)
+  const r = await despacharCodex({raiz:d, dirLog:d, spec:{id:'x',escopo:'read-only'}, prompt:'oi',timeoutMs:100},{bin})
+  assert.equal(r.timeout, true); assert.equal(r.ok, false)
+  await new Promise(resolve => setTimeout(resolve, 1300))
+  assert.equal(existsSync(marker), false)
 })

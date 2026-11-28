@@ -26,8 +26,8 @@
 
 ## HC-007 — custo desconhecido tratado como zero em agregação de revisão
 
-**Aberto.** No código de origem `motor/lib/comandos.mjs` há agregações que convertem `custoUsd: null` para zero. Isso não prova custo zero e invalida freio e comparação por custo. Revisar todos os caminhos de soma e propagar custo desconhecido.
+**Aberto.** No código de origem `motor/lib/comandos.mjs` há agregações que convertem `custoUsd: null` para zero. Isso não prova custo zero e invalida freio e comparação por custo. Na cópia local, a agregação da revisão de PR passou a propagar custo desconhecido; faltam teste específico e revisão de todos os caminhos, inclusive o freio de orçamento. A cópia local ainda não está versionada.
 
 ## HC-008 — término de subprocessos do Codex
 
-**Aberto.** O adaptador inicial envia sinais ao processo Codex, mas não comprova término de seus descendentes após timeout. Não liberar despacho de escrita antes de testar e garantir término da árvore de processos.
+**Parcialmente corrigido.** O adaptador usa grupo de processos POSIX e encerra o grupo no timeout e no fechamento; teste cobre subprocesso no mesmo grupo. Um descendente pode criar outro grupo ou sessão, portanto a contenção completa ainda não está demonstrada. Escrita continua bloqueada; no Windows o despacho é recusado.
