@@ -51,3 +51,7 @@
 ## HC-013 — limite monetário não suportado pelo Codex CLI
 
 **Aberto.** O ciclo herdado passa teto em dólares a cada despacho. A CLI disponível não informa custo faturado nem permite impor esse teto; o adaptador recusa esses despachos. Tokens foram observados em chamadas reais, mas não comprovam gasto financeiro nem garantem teto. O ciclo completo não deve contornar essa recusa silenciosamente.
+
+## HC-014 — documentação ocultava risco explícito
+
+**Corrigido no núcleo em porte.** O classificador original tratava qualquer lista apenas de arquivos de documentação como simples antes de verificar o objetivo. Um pedido para alterar autenticação era rebaixado caso viesse com `README.md`. A prioridade agora é detectar risco e contrato incerto antes da exceção documental. O teste em `test/modo.test.mjs` cobre o caso.

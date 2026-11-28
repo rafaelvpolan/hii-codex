@@ -1,0 +1,52 @@
+{
+  "versao": 1,
+  "sobre": "Cadeia de execucao: as fases que o plano cumpre, em ordem. Equivale ao pipeline.json do hii (arquitetura/testes/seguranca/limpeza), com duas diferencas: a fase so existe se a condicao DETERMINISTICA dela for verdadeira — fase que nao se aplica nao custa chamada — e quem atende cada fase sai do despacho, nao de um agente fixo generico. Polir foi removida de proposito: limpeza de comentario e regra de lint com exit code, e como criterio ela passa a ter garantia em vez de tentativa. Assentar so entra quando a tarefa PEDE refatoracao — fase fixa de arquitetura paga turno de modelo forte para frequentemente nao mudar nada. Desenhar roda antes de existir codigo, e por isso exige 'diff-sem-codigo': desenho depois de codigo escrito ja e a lente de arquitetura do 'hii revisar', nao desenho. E so onde paga ('desenho-pago', arena2 rodada 1): o motor recomenda o Desenhar por codigo (lib/modo-de-trabalho.mjs) — risco alto (concorrencia, fila, persistencia que muda, auth, contrato publico que muda) ou contrato incerto, este numa passada; consumidor de TIPO ja definido, funcao pura e config nao o chamam. Provar vem ANTES de Construir (D6, 15/10/2026): o Chagas escreve os testes do comportamento novo, o MOTOR roda esses testes e exige que falhem (o vermelho, registrado no diario com comando e exit code), e depois do Construir a evidencia exige que os mesmos testes passem (o verde). Provar vale tambem com 'sem-diff' (plano aprovado antes de existir diff): sem isso a fase sumia do aviso do 'hii plano' e so reaparecia no fechar.",
+  "fases": [
+    {
+      "id": "desenhar",
+      "rotulo": "Desenhar",
+      "quando": ["gatilho:martins+diff-sem-codigo+desenho-pago", "risco+diff-sem-codigo+desenho-pago", "diff-sem-codigo+desenho-pago+contrato"],
+      "especialista": "martins",
+      "paralelo": false,
+      "gate": "nenhum",
+      "instrucao": "Esta fase roda ANTES de existir codigo e nao produz diff. Quando a mudanca toca fila, job, cron, trava, cache, retry, transacao, concorrencia, idempotencia ou marca d'agua, entregue a TABELA DE CORRIDAS (estado x evento -> desfecho esperado, com 'a mudanca se perde?' e o nome do teste de cada linha) no formato do campo \"corridas\" do plano; com base de fases anteriores, a lista \"garantias\" (o que a base ja garante e a mudanca toca); quando a saida e lida por outro pacote, leia o consumidor e entregue a tabela \"contratos\" (os arquivos dele, os campos com nome, unidade, formato e significado, e o teste). Sem elas, nenhuma microtask que escreve abre."
+    },
+    {
+      "id": "provar",
+      "rotulo": "Provar",
+      "quando": ["diff-toca-codigo", "sem-diff"],
+      "especialista": "chagas",
+      "paralelo": false,
+      "gate": "evidencia",
+      "instrucao": "Escreva so os testes do comportamento novo; o codigo e do Construir, que vem depois, e quem prova o vermelho e o motor."
+    },
+    {
+      "id": "construir",
+      "rotulo": "Construir",
+      "quando": "sempre",
+      "papel": "implementador",
+      "paralelo": true,
+      "gate": "evidencia",
+      "instrucao": "Se o Provar ja escreveu os testes, eles estao falhando: o codigo desta fase e o que os faz passar, sem altera-los."
+    },
+    {
+      "id": "blindar",
+      "rotulo": "Blindar",
+      "quando": "gatilho:vital",
+      "especialista": "vital",
+      "paralelo": false,
+      "gate": "evidencia",
+      "instrucao": "Nomeie a ameaca concreta deste diff e corrija so o critico.",
+      "revalidarSe": "fingerprint-mudou"
+    },
+    {
+      "id": "assentar",
+      "rotulo": "Assentar",
+      "quando": "gatilho:lina",
+      "especialista": "lina",
+      "paralelo": false,
+      "gate": "evidencia",
+      "instrucao": "Estrutura sem mudar comportamento observavel. Sem ganho claro, nao mexa."
+    }
+  ]
+}

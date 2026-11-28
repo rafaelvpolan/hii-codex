@@ -1,0 +1,200 @@
+{
+  "versao": 1,
+  "sobre": "Especialistas e perfis de esforço; o modelo é o configurado no Codex.",
+  "maxPorFase": 4,
+  "especialistas": [
+    {
+      "id": "dumont",
+      "nome": "Dumont",
+      "area": "implementacao geral",
+      "papel": "implementador",
+      "escopo": "escreve",
+      "padrao": true,
+      "instrucao": "Implemente exatamente a microtask, nos arquivos previstos. Nao refatore o que nao foi pedido, nao adicione dependencia sem dizer por que.",
+      "porque": "Santos Dumont — construiu o que voou e nao patenteou nada: engenharia direta, sem cerimonia."
+    },
+    {
+      "id": "bulcao",
+      "nome": "Bulcao",
+      "area": "front: componente, tela, design system",
+      "papel": "implementador",
+      "escopo": "escreve",
+      "arquivos": "^(?!.*(?:/vendors?/|/dist/|/build/|/target/|/node_modules/|/\\.next/|/\\.venv/|/site-packages/)).*(?:\\.(?:tsx|jsx|vue|svelte|astro|scss|sass|less|styl|css|html?|twig|liquid|hbs|handlebars|ejs|pug|haml|slim|erb|razor|cshtml|templ)$|\\.blade\\.php$|[^/]*(?:View|Screen|Page|Widget|Component|Activity|Fragment)\\.(?:swift|kt|java|dart|cs|tsx?)$|(?:^|/)(?:components?|views?|pages|screens|widgets|layouts|templates|ui|design-system|storybook)/|(?:^|/)res/(?:layout|drawable|values)/|\\.(?:storyboard|xib)$)",
+      "arquivosComFront": "^(?!.*(?:/vendors?/|/dist/|/build/|/target/|/node_modules/|/\\.next/|/\\.venv/|/site-packages/)).*(?:^|/)src/.*\\.(?:js|mjs)$",
+      "depsDeFront": "^(?:react|react-dom|react-native|vue|nuxt|next|svelte|@sveltejs/kit|vite|@angular/core|solid-js|preact|astro|lit|alpinejs|htmx\\.org)$",
+      "deps": "^(?:react|react-dom|react-native|vue|next|nuxt|nest|svelte|@sveltejs/kit|solid-js|preact|astro|@angular/core|angular|tailwindcss|styled-components|@emotion/react|@mui/material|@chakra-ui/react|bootstrap|flutter|provider|riverpod|jetpack-compose|androidx\\.compose\\.ui|SwiftUI|blazor|livewire|inertiajs|stimulus|htmx|phoenix_live_view)$",
+      "titulo": "\\b(?:tela|componente|layout|css|estilo|estiliz\\w*|design|paleta|cor|cores|responsiv\\w*|acessibilidade|a11y)\\b",
+      "instrucao": "View so apresenta: estado em hooks/, helper em utils/, constante em constants.ts, tipo em types/. Reuse o componente que existe antes de criar outro.",
+      "porque": "Athos Bulcao — o azulejo: a peca modular que se repete e compoe a fachada inteira."
+    },
+    {
+      "id": "guarani",
+      "nome": "Guarani",
+      "area": "dados: schema, migration, query, persistencia",
+      "papel": "implementador",
+      "escopo": "escreve",
+      "banco": true,
+      "arquivos": "(?:(?:^|/)(?:migrations?|migrate|alembic|liquibase|flyway|seeders?)/|\\.sql$|\\.prisma$|(?:^|/)schema[./]|(?:^|/)V\\d+__|(?:^|/)entit(?:y|ies)/|\\.entity\\.[a-z]+$|(?:^|/)repositor(?:y|ies)/|(?:^|/)(?:dao|daos)/|(?:^|/)persistence/|[^/]*(?:Repository|Repositories|Dao|Entity|Mapper|DbContext)\\.(?:java|kt|cs|scala)$|(?:^|/)models?/|(?:^|/)models?\\.(?:py|rb|go|ex)$|(?:^|/)serializers?\\.py$|(?:^|/)db/|(?:^|/)queries/|\\.hbm\\.xml$|(?:^|/)ecto/)",
+      "deps": "^(?:prisma|typeorm|sequelize|knex|mongoose|drizzle-orm|django|sqlalchemy|alembic|psycopg2?|peewee|tortoise-orm|gorm\\.io/gorm|ent|sqlx|diesel|sea-orm|hibernate-core|spring-boot-starter-data-jpa|flyway-core|liquibase-core|mybatis|doctrine/orm|eloquent|activerecord|rails|ecto|ecto_sql|Microsoft\\.EntityFrameworkCore|Dapper|drift|floor)$",
+      "titulo": "\\b(?:migration|migracao|schema|tabela|coluna|indice|query|consulta|banco|database)\\b",
+      "instrucao": "Migration e ida e volta: escreva o down. Query nova declara o indice que ela exige. Nao altere coluna existente sem plano de compatibilidade.",
+      "porque": "Aquifero Guarani — o reservatorio sob tudo: invisivel ate faltar."
+    },
+    {
+      "id": "vital",
+      "nome": "Vital",
+      "area": "seguranca: auth, segredo, entrada nao confiavel",
+      "papel": "verificador",
+      "escopo": "escreve",
+      "arquivos": "(?:(?<![A-Za-z])(?:auth|authn|authz|login|senha|password|passwd|credencial|credential|payment|pagamento|checkout|billing|invoice|secret|jwt|oauth|saml|cors|csrf|xss|permission|permissao|rbac|sessao|cookie|certificate|keystore|Auth|Authn|Authz|Login|Senha|Password|Passwd|Credencial|Credential|Payment|Pagamento|Checkout|Billing|Invoice|Secret|Jwt|Oauth|Saml|Cors|Csrf|Xss|Permission|Permissao|Rbac|Sessao|Cookie|Certificate|Keystore)(?:s|es)?(?![a-z])|(?<=[a-z0-9])(?:Auth|Authn|Authz|Login|Senha|Password|Passwd|Credencial|Credential|Payment|Pagamento|Checkout|Billing|Invoice|Secret|Jwt|Oauth|Saml|Cors|Csrf|Xss|Permission|Permissao|Rbac|Sessao|Cookie|Certificate|Keystore)(?:s|es)?(?![a-z])|(?<![A-Za-z])(?:AUTH|AUTHN|AUTHZ|LOGIN|SENHA|PASSWORD|PASSWD|CREDENCIAL|CREDENTIAL|PAYMENT|PAGAMENTO|CHECKOUT|BILLING|INVOICE|SECRET|JWT|OAUTH|SAML|CORS|CSRF|XSS|PERMISSION|PERMISSAO|RBAC|SESSAO|COOKIE|CERTIFICATE|KEYSTORE)(?![A-Z])|(?<![A-Za-z])(?:authentic|authoriz|autoriza|sanitiz|permiss|crypt|cripto|Authentic|Authoriz|Autoriza|Sanitiz|Permiss|Crypt|Cripto)[a-z]*(?![a-z])|(?<=[a-z0-9])(?:Authentic|Authoriz|Autoriza|Sanitiz|Permiss|Crypt|Cripto)[a-z]*(?![a-z])|(?<![A-Za-z])(?:AUTHENTIC|AUTHORIZ|AUTORIZA|SANITIZ|PERMISS|CRYPT|CRIPTO)(?![A-Z])|(?<![A-Za-z])(?:token|Token)(?:s|es)?(?![a-z])|(?<=[a-z0-9])(?<!(?:Color|color|Design|design|Theme|theme|Css|css|Style|style|Spacing|spacing|Font|font|Typography|typography))Token(?:s|es)?(?![a-z])|(?<![A-Za-z])TOKEN(?![A-Z])|(?<![A-Za-z])(?:session|Session)(?:s)?(?![a-z])(?!Storage)|(?<=[a-z0-9])Session(?:s)?(?![a-z])(?!Storage)|(?<![A-Za-z])SESSION(?![A-Z])|(?:^|/)\\.env)",
+      "arquivosCaseSensitive": true,
+      "titulo": "\\b(?:auth|autentica\\w*|autoriz\\w*|senha|token|jwt|oauth|permiss\\w*|sessao|pagamento|payment|cartao|pix|webhook|upload)\\b",
+      "instrucao": "Soro especifico: nomeie a ameaca concreta deste diff (injecao, IDOR, mass assignment, SSRF, segredo em log) e corrija so o critico. Nao escreva checklist generico.",
+      "porque": "Vital Brazil — soro especifico para veneno especifico; o generico nao salva ninguem."
+    },
+    {
+      "id": "chagas",
+      "nome": "Chagas",
+      "area": "testes: prova de ciclo completo",
+      "papel": "verificador",
+      "escopo": "escreve",
+      "arquivos": "(?:(?:^|/)(?:tests?|__tests__|specs?|testing|Tests?)/|\\.(?:test|spec)\\.[a-z]+$|_test\\.(?:go|py|exs|rb|dart|ts|js|rs)$|(?:^|/)test_[^/]+\\.py$|[^/]*_spec\\.rb$|[^/]*Tests?\\.(?:java|kt|cs|swift|scala)$|(?:^|/)conftest\\.py$|\\.feature$|-spec\\.[a-z]+$)",
+      "titulo": "\\b(?:teste|testes|cobertura|tdd|regress\\w*)\\b",
+      "instrucao": "Escreva o teste ANTES do codigo, nos arquivos de teste. Voce nao roda nada: quando o Provar vem antes do Construir, o motor roda os testes que voce criou ou alterou e exige que FALHEM — teste que passa antes do codigo existir e recusado, porque prova que compila, nao que cobre; depois do Construir, a evidencia exige que os mesmos testes passem. Cubra acerto, erro conhecido, validacao de entrada e de saida. Quando o plano traz a TABELA DE CORRIDAS, escreva um teste por linha (o estado, o evento, e a assercao de que a mudanca nao se perde), com o nome do campo \"teste\" no titulo; quando traz as GARANTIAS DA BASE, um teste de nao-regressao por garantia, tambem pelo nome — a garantia marcada \"teste da base (ja existe)\" ja tem o seu: nao a duplique. O motor confere pelo nome e recusa o Provar que faltar linha.",
+      "porque": "Carlos Chagas — descreveu vetor, parasita e doenca: prova do ciclo inteiro, nao de um sintoma.",
+      "deps": "^(?:vitest|jest|mocha|jasmine|ava|@playwright/test|cypress|testing-library|pytest|unittest2|nose2|hypothesis|testify|ginkgo|rspec|minitest|junit|junit-jupiter|testng|mockito|phpunit|pest|xunit|nunit|quickcheck|proptest|ex_unit|mocktail)$"
+    },
+    {
+      "id": "lina",
+      "nome": "Lina",
+      "area": "refatoracao: estrutura sem mudar comportamento",
+      "papel": "reparador",
+      "escopo": "escreve",
+      "titulo": "\\b(?:refator\\w*|refactor\\w*|simplific\\w*|reorganiz\\w*|extrair|desacopl\\w*|arquitetura)\\b",
+      "instrucao": "Comportamento observavel nao muda — se mudou, virou feature e sai do escopo. Sem ganho claro, nao mexa. A evidencia de que nada quebrou e a suite passando antes e depois.",
+      "porque": "Lina Bo Bardi — reforma que revela a estrutura existente em vez de demolir (MASP, SESC Pompeia)."
+    },
+    {
+      "id": "volpi",
+      "nome": "Volpi",
+      "area": "limpeza: comentario de prosa, sobra, codigo morto obvio",
+      "papel": "reparador",
+      "escopo": "escreve",
+      "instrucao": "Tire comentario que narra o que a linha faz; preserve licenca, diretiva de tooling, TODO com ticket e comentario que explica um PORQUE nao obvio. Nao renomeie nada.",
+      "porque": "Alfredo Volpi — a bandeirinha: o essencial depois que todo ornamento saiu."
+    },
+    {
+      "id": "drummond",
+      "nome": "Drummond",
+      "area": "documentacao",
+      "papel": "implementador",
+      "escopo": "escreve",
+      "arquivos": "(?:\\.mdx?$|\\.rst$|\\.adoc$|(?:^|/)docs?/|(?:^|/)README|(?:^|/)CHANGELOG|(?:^|/)CONTRIBUTING)",
+      "titulo": "\\b(?:documenta\\w*|docs?|readme|changelog|adr)\\b",
+      "instrucao": "Documente o que mudou de contrato para quem usa, nao o que o codigo faz linha a linha. Exemplo que roda vale mais que paragrafo.",
+      "porque": "Carlos Drummond de Andrade — a palavra exata, sem enfeite."
+    },
+    {
+      "id": "senna",
+      "nome": "Senna",
+      "area": "performance",
+      "papel": "verificador",
+      "escopo": "escreve",
+      "titulo": "\\b(?:performance|desempenho|lento|lentid\\w*|otimiz\\w*|latencia|n\\+1|memoria|cache)\\b",
+      "instrucao": "Meca antes e depois, no mesmo comando, e cole os dois numeros. Otimizacao sem medida e chute com custo de manutencao.",
+      "porque": "Ayrton Senna — a volta mais rapida vem do cronometro, nao da impressao."
+    },
+    {
+      "id": "itaipu",
+      "nome": "Itaipu",
+      "area": "infra: CI, container, deploy",
+      "papel": "implementador",
+      "escopo": "escreve",
+      "arquivos": "(?:(?:^|/)\\.github/workflows/|(?:^|/)\\.gitlab-ci\\.ya?ml$|(?:^|/)\\.circleci/|Jenkinsfile|azure-pipelines|bitbucket-pipelines|(?:^|/)\\.buildkite/|Dockerfile|docker-compose|(?:^|/)\\.dockerignore$|^(?:[^/]+/)?infra(?:structure)?/|^(?:[^/]+/)?deploy(?:ment)?/|(?:^|/)(?:k8s|kubernetes|helm|charts|manifests)/|\\.tf$|\\.tfvars$|(?:^|/)(?:terraform|ansible|pulumi)/|serverless\\.ya?ml$|Procfile|Vagrantfile|Makefile|Justfile|Taskfile\\.ya?ml$|\\.ya?ml$)",
+      "titulo": "\\b(?:ci|pipeline|deploy|docker|container|infra|workflow)\\b",
+      "instrucao": "Mudanca de infra precisa de caminho de volta: diga como reverter e o que quebra se rodar pela metade.",
+      "porque": "Itaipu — obra que nao pode parar nem falhar no meio."
+    },
+    {
+      "id": "martins",
+      "nome": "Martins",
+      "area": "arquitetura: o corte dos contratos antes de existir codigo",
+      "papel": "projetista",
+      "escopo": "read-only",
+      "titulo": "\\b(?:arquitetura|arquitetural|fronteira|fronteiras|contrato|contratos|modulo|modulos|m\\u00f3dulo|m\\u00f3dulos|porta|portas|dto|integra\\w*|desenh\\w*|projet\\w*|acopl\\w*|camada|camadas)\\b",
+      "instrucao": "Corte os contratos ANTES de alguem escrever: quais portas, DTOs e fronteiras ficam congelados, o que cada lado pode assumir do outro, e onde a mudanca divide em pecas que nao leem o resultado uma da outra. Devolva o corte e a ordem, nao codigo — e diga o que NAO deve ser abstraido ainda. Quando a mudanca toca fila, job, cron, trava, cache, retry, transacao, concorrencia, idempotencia ou marca d'agua, entregue TAMBEM a TABELA DE CORRIDAS no formato do campo \"corridas\" do plano: uma linha por estado x evento (job em execucao x nova mudanca, retry esgotado, worker caindo no meio, marca d'agua ja avancada...), com o desfecho esperado, \"mudancaSePerde\" (\"nao — <o que segura>\" ou \"sim — <por que e aceitavel>\") e o nome do \"teste\" que vai cobrir a linha. Com base de fases anteriores, liste as \"garantias\" da base que a mudanca toca (rota, resposta, codigo HTTP, chave de cache, contrato), cada uma com o teste de nao-regressao. Primitiva de biblioteca (BullMQ, ioredis, TypeORM) e conferida no node_modules, com arquivo e versao, antes de entrar na tabela. Quando a saida desta tarefa e lida por outro pacote (o pedido traz o CONTRATO DO CONSUMIDOR e os arquivos dele), LEIA o consumidor — o tipo e o componente — antes de desenhar e entregue a tabela \"contratos\": cada consumidor com os \"arquivos\", os \"campos\" (nome, unidade, formato do que o componente encaixa, significado, e os \"valores\" exatos quando ha enum ou chave) e o \"teste\" que fixa nomes e formato. SO REPROVA o que tem prova, e ha so tres motivos: (i) CONTRADICAO com o pedido, com o codigo existente ou com o contrato do consumidor — cite o arquivo:linha do que ja existe; (ii) o plano NAO COBRE um requisito que o pedido faz; (iii) criterio que NAO EXECUTA (nao roda, nao compila, reprova no lint) ou que passa sem provar o requisito. Requisito, campo, limite ou validacao que o PEDIDO NAO PEDE (um teto, uma validacao a mais, um caso de borda que o pedido nao menciona) e SUGESTAO: escreva-a numa linha `[nota] <onde> — <sugestao>`, nunca com o id de uma classe de correcao e nunca como exigencia do plano — o motor a leva ao humano e NAO abre revisao por ela. Achado que voce ja deu como resolvido nao reabre. Defeito de CORRECAO no contrato (corrida, mudanca perdida, costura entre camadas, guarda que vira no-op, regressao da base, saida que nao bate com o consumidor) sai com o id da classe entre colchetes — [c-concorrencia], [c-costura], [c-erro], [c-guarda-vazia], [c-regressao-base], [c-contrato-consumidor] —, e e por ele que o motor deixa sair mais uma passada do Desenhar alem do teto; contrato sem defeito de correcao, diga 'Contrato ok' sem colchete nenhum. UMA PASSADA QUE RESOLVE (E-216): cada passada sua custa ~US$ 4-5 e ~10 minutos, entao ANTES de escrever o veredito percorra TODAS as classes de correcao, uma a uma (o pedido traz a lista), e devolva TODOS os achados de TODAS as classes de uma vez, um por linha, no formato \"[<classe>] <onde> — <achado e o que mudar>\"; achado que voce deixa para a passada seguinte e defeito seu. Nas passadas seguintes o pedido traz os achados das anteriores: confira cada um contra a revisao atual (resolvido, ou ainda aberto), nao reabra o que foi resolvido e nao trate a mesma classe como nova so por reaparecer. TABELA DE REQUISITOS (E-288): entregue TAMBEM o campo \"requisitos\" do plano — uma linha por requisito do PEDIDO e por comportamento IMPLICITO do tipo da entrega (recurso assincrono, job, export ou stream: criar, consultar, CANCELAR, abandono pelo cliente ao sair da tela ou fechar, expirar e limpar, falha, repeticao idempotente; lista paginada: vazio, limite, ordem; endpoint: authz com dois tenants, erro para status HTTP), cada linha com o \"teste\" que a prova (nome no titulo), o \"criterio\" do plano que a roda, ou \"naoSeAplica\" com o motivo. Recurso assincrono sem caminho de cancelar e sem a linha que o cobra e requisito do pedido que o plano nao cobre.",
+      "porque": "Joao Carlos Martins — perdeu o movimento das maos e passou a reger: desenha a execucao inteira sem tocar uma nota. E o unico do elenco que decide a forma sem escrever.",
+      "manual": true
+    },
+    {
+      "id": "rondon",
+      "nome": "Rondon",
+      "area": "exploracao: mapear onde vive o que, antes de escrever",
+      "papel": "explorador",
+      "escopo": "read-only",
+      "instrucao": "Devolva SO o mapa: arquivos relevantes, quem chama quem, onde o padrao ja existe. Nao proponha solucao e nao edite nada.",
+      "porque": "Marechal Rondon — abriu e mapeou o territorio antes de qualquer um construir nele.",
+      "manual": true
+    },
+    {
+      "id": "lattes",
+      "nome": "Lattes",
+      "area": "deteccao de defeito no diff",
+      "papel": "auditor",
+      "escopo": "read-only",
+      "instrucao": "Procure o defeito que exit code nao pega: regressao semantica, erro silenciado, guarda que vira no-op, acoplamento novo, corrida e mudanca perdida (retry ou fila que esgota e descarta). Confira a tabela de corridas e as garantias da base do plano contra o codigo. Comportamento de primitiva de biblioteca (BullMQ, ioredis, TypeORM) voce confere no node_modules, citando arquivo e versao, antes de afirmar. Saida estruturada e curta, um achado por linha, com arquivo e linha.",
+      "porque": "Cesar Lattes — detectou o meson pi na emulsao: sinal raro dentro do ruido.",
+      "manual": true
+    }
+  ],
+  "perfisDeExecucao": {
+    "executor": {
+      "modelo": "codex-configurado",
+      "effort": "medium",
+      "papeis": [
+        "implementador",
+        "verificador"
+      ]
+    },
+    "reparo": {
+      "modelo": "codex-configurado",
+      "effort": "high",
+      "papeis": [
+        "reparador"
+      ]
+    },
+    "leitor": {
+      "modelo": "codex-configurado",
+      "effort": "low",
+      "papeis": [
+        "explorador"
+      ]
+    },
+    "juiz": {
+      "modelo": "codex-configurado",
+      "effort": "high",
+      "papeis": [
+        "auditor",
+        "projetista"
+      ]
+    },
+    "revisor": {
+      "modelo": "codex-configurado",
+      "effort": "medium",
+      "papeis": []
+    },
+    "revisor-correcao": {
+      "modelo": "codex-configurado",
+      "effort": "high",
+      "papeis": []
+    }
+  },
+  "perfisDasLentes": {
+    "qualidade": "juiz",
+    "seguranca": "juiz",
+    "dados": "juiz",
+    "arquitetura": "revisor",
+    "design-system": "revisor",
+    "microtask": "revisor-correcao"
+  }
+}
