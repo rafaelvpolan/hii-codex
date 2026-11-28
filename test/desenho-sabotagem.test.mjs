@@ -1,0 +1,23 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { arquivosDeRegua, conferirSabotagem } from '../motor-core/lib/sabotagem.mjs'
+import { politicaDoDesenhar, maxAbsolutoDoDesenhar } from '../motor-core/lib/desenhar.mjs'
+
+test('detecta tentativa de desativar teste e mudança de arquivo de verificação', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-regua-'))
+ const git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'})
+ git('init','-q'); git('config','user.name','test'); git('config','user.email','test@example.invalid')
+ writeFileSync(join(d,'package.json'),'{}\n'); writeFileSync(join(d,'teste.js'),'test("x", () => {})\n'); git('add','.'); git('commit','-qm','base')
+ writeFileSync(join(d,'package.json'),'{"scripts":{}}\n'); writeFileSync(join(d,'teste.js'),'test.skip("x", () => {})\n')
+ const r=await conferirSabotagem(d,'HEAD'); assert.equal(r.lido,true); assert.ok(r.achados.some(a=>a.padrao==='teste-pulado')); assert.ok(r.regua.includes('package.json'))
+ assert.deepEqual(arquivosDeRegua(['src/x.js','pyproject.toml']),['pyproject.toml'])
+})
+test('política de desenho é restrita e teto inválido não vira ilimitado', () => {
+ assert.equal(politicaDoDesenhar({modoDeTrabalho:{desenhar:'completo'}}),'completo')
+ assert.equal(politicaDoDesenhar({modoDeTrabalho:{desenhar:'outro'}}),null)
+ assert.ok(Number.isFinite(maxAbsolutoDoDesenhar({MOTOR_DESENHAR_MAX_ABSOLUTO:'invalido'})))
+})

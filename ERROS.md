@@ -91,3 +91,11 @@
 ## HC-023 — skill não comprova execução do ciclo do motor
 
 **Aberto.** O prompt da arena pede a skill `$hii`, mas a skill disponível usa o classificador e orientações; não executa o ciclo completo herdado. Além disso, o perfil nega às ferramentas a credencial e a rede, e ainda não foi demonstrado como despachos internos do motor operarão sob esse perfil sem abrir acesso ao competidor. O comparador agora exige uma evidência declarada da execução do ciclo e continua exigindo isolamento validado; esses campos não autenticam a evidência sozinhos. O executor permanece bloqueado até integração e validação reais.
+
+## HC-024 — esforço dos perfis não chegava ao Codex
+
+**Corrigido no adaptador.** O motor escolhia `effort` por papel e risco, mas o despacho não transmitia essa escolha. O adaptador agora valida o nível e o envia como `model_reasoning_effort`, registrando o valor solicitado; teste verifica os argumentos e rejeita configuração inválida. A aceitação efetiva continua sujeita ao modelo e à versão da CLI.
+
+## HC-025 — uso de múltiplos turnos era subcontado
+
+**Corrigido no adaptador.** O último evento `turn.completed` substituía os anteriores. Agora contadores presentes em todos os turnos são somados; métricas ausentes ou inválidas não são inventadas, e um turno sem uso torna o agregado desconhecido. O teste cobre dois turnos e ausência de métricas.

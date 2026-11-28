@@ -25,3 +25,14 @@ test('não estima quando tarifa, cache ou faixa por requisição é desconhecida
  assert.equal(estimarEquivalenteApi({...u,cache_write_input_tokens:1},'gpt-6.1-sol'),null)
  assert.equal(estimarEquivalenteApi({...u,input_tokens:272001},'gpt-6.1-sol'),null)
 })
+
+
+test('soma equivalentes sem arredondar e não esconde parcela desconhecida', async () => {
+ const { somarEquivalentesApi } = await import('../lib/custos.mjs')
+ const a={tipo:'equivalente_api_padrao',modelo:'m',fonte:'f',tarifaObservadaEm:'d',valorUsd:'0.00000001'}
+ assert.equal(somarEquivalentesApi([a,a,{...a,valorUsd:'0.99999999'}]).valorUsd,'1.00000001')
+ assert.equal(somarEquivalentesApi([a,null]),null)
+ assert.equal(somarEquivalentesApi([a,{...a,modelo:'outro'}]),null)
+ assert.equal(somarEquivalentesApi([{...a,valorUsd:'0.000000001'}]),null)
+ assert.equal(somarEquivalentesApi([]),null)
+})

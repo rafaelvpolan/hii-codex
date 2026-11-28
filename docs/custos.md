@@ -9,3 +9,5 @@ O resultado é um equivalente matemático pela tabela aplicado aos tokens inform
 A API aplica faixa diferente acima de 272 mil tokens de entrada por requisição. Como a CLI pode devolver uso agregado de várias requisições, quando o total excede esse limite a função recusa estimar: não sabe quais requisições cruzaram a faixa. Também recusa quando há escrita em cache sem retenção conhecida, dados incompletos ou modelo sem tabela. Não multiplica tokens de raciocínio separadamente quando eles já fazem parte da saída.
 
 Um valor calculado após o encerramento não é um teto rígido durante o despacho. Enquanto não houver mecanismo verificável para limitar o custo em dólares em execução, o adaptador recusa pedido que declare esse teto.
+
+A soma de equivalentes usa aritmética decimal e só retorna total quando todas as parcelas e a tabela são conhecidas e compatíveis. Ela não inclui automaticamente chamadas que ainda não foram integradas ao registro da execução; por isso não comprova o custo total da arena.

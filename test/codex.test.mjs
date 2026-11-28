@@ -70,3 +70,24 @@ test('não declara sucesso se não consegue gravar o log', async () => {
  const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},rotulo:'x'.repeat(400),prompt:'oi'},{bin})
  assert.equal(r.ok,false); assert.match(r.motivo,/falha ao gravar log/)
 })
+
+
+test('aplica nível de raciocínio do perfil e recusa valores inválidos', async () => {
+ const d=dir(),bin=join(d,'fake'),args=join(d,'args')
+ writeFileSync(bin, `#!/bin/sh\nprintf '%s\n' "$@" > '${args}'\ncat >/dev/null\nprintf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`); chmodSync(bin,0o755)
+ const req={raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only',perfil:{effort:'high'}},prompt:'oi'}
+ const r=await despacharCodex(req,{bin}); assert.equal(r.ok,true); assert.equal(r.effortSolicitado,'high'); assert.match(readFileSync(args,'utf8'),/model_reasoning_effort="high"/)
+ const invalido=await despacharCodex({...req,effort:'high\nextra=1'},{bin}); assert.equal(invalido.ok,false); assert.match(invalido.motivo,/raciocínio inválido/)
+})
+
+
+test('soma uso de todas as voltas e não estima turno sem métricas', async () => {
+ const d=dir(),bin=join(d,'fake')
+ const events=[{type:'item.completed',item:{type:'agent_message',text:'ok'}},{type:'turn.completed',usage:{input_tokens:10,cached_input_tokens:2,cache_write_input_tokens:0,output_tokens:1}},{type:'turn.completed',usage:{input_tokens:20,cached_input_tokens:3,cache_write_input_tokens:0,output_tokens:2}}]
+ writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\nprintf '%s\n' '${events.map(JSON.stringify).join("' '")}'\n`); chmodSync(bin,0o755)
+ const req={raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},modelo:'gpt-6.1-sol',prompt:'oi'}
+ const r=await despacharCodex(req,{bin}); assert.equal(r.turnos,2); assert.equal(r.usage.input_tokens,30); assert.equal(r.usage.cached_input_tokens,5); assert.equal(r.usage.output_tokens,3)
+ events[2]={type:'turn.completed'}
+ writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\nprintf '%s\n' '${events.map(JSON.stringify).join("' '")}'\n`); chmodSync(bin,0o755)
+ const incompleto=await despacharCodex(req,{bin}); assert.equal(incompleto.usage,null); assert.equal(incompleto.custoEquivalenteApi,null)
+})
