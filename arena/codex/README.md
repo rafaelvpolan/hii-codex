@@ -25,3 +25,5 @@ A ponte CONNECT em `ponte.mjs` aceita somente destinos explícitos. Os testes lo
 `executar.mjs <rodada> <hii-codex|codex-puro> <modelo>` valida a base e o pedido, usa home descartável e executa um preflight do perfil antes de chamar o Codex. Ele **recusa iniciar** enquanto `motor-core/capacidades.json` indicar que o ciclo completo não está pronto. O registro de isolamento permanece `parcial`; ainda não é uma rodada válida para o comparador. O executor não publica, não executa o gate nem avalia inteligência automaticamente.
 
 O preflight do executor verifica que o shell não lê o gate, a credencial, o clone rival, a base nem os registros de execução, e não abre conexão direta. A prova cobre essas operações e não substitui auditoria dos demais canais de ferramenta; o resultado continua marcado como isolamento parcial.
+
+As notas declaradas de inteligência e qualidade usam a escala de 0 a 10; o comparador rejeita valores fora dela. A escala, isoladamente, não substitui uma rubrica nem comprova que a avaliação foi cega.

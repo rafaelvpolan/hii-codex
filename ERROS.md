@@ -103,3 +103,7 @@
 ## HC-026 — operações de arquivo não são atômicas sob falha ou concorrência
 
 **Aberto.** O módulo herdado verifica o pedido inteiro antes de executar e recusa caminhos fora do escopo e symlinks observados. Porém uma falha durante a aplicação pode deixar operações anteriores aplicadas, e a validação de caminhos não impede troca concorrente entre verificação e uso. O retorno informa as operações aplicadas e a recusa; não se deve descrever esse conjunto como transação atômica ou usá-lo em diretório que outro processo possa alterar simultaneamente. São necessários mecanismos de isolamento e uma estratégia transacional verificável para fechar o achado.
+
+## HC-027 — comparador aceitava notas impossíveis
+
+**Corrigido.** A comparação aceitava qualquer número finito como nota de inteligência ou qualidade. Ela agora exige a escala de 0 a 10 e rejeita números fora dela. A nota ainda depende de avaliação cega e de evidência cuja autenticidade não é verificada pelo comparador.

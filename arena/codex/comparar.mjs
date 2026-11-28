@@ -14,6 +14,7 @@ export function comparar(a, b) {
   if (a?.juiz?.cego !== true || b?.juiz?.cego !== true) problemas.push('avaliação cega ausente')
   for (const r of [a, b]) {
     if (!Number.isFinite(r?.tempoMs) || r.tempoMs <= 0 || !Number.isFinite(r?.juiz?.inteligencia) || !Number.isFinite(r?.juiz?.qualidade)) problemas.push('métricas ausentes')
+    for (const campo of ['inteligencia', 'qualidade']) if (Number.isFinite(r?.juiz?.[campo]) && (r.juiz[campo] < 0 || r.juiz[campo] > 10)) problemas.push(`nota fora da escala 0 a 10: ${campo}`)
     if (typeof r?.gate?.passou !== 'boolean') problemas.push('resultado do gate ausente')
     if (r?.custoUsd != null && (!Number.isFinite(r.custoUsd) || r.custoUsd < 0)) problemas.push('custo inválido')
   }

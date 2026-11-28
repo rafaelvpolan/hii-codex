@@ -22,3 +22,9 @@ test('recusa comparação quando a execução do ciclo não foi comprovada', () 
  const r=comparar({...base,competidor:'hii-codex'}, {...base,competidor:'codex-puro'})
  assert.equal(r.valido,false); assert.ok(r.problemas.includes('execução do ciclo completo não comprovada'))
 })
+
+
+test('recusa notas de avaliação fora da escala', () => {
+ const a={...base,competidor:'hii-codex',motor:{cicloComprovado:true,evidenciaHash:'e'}}, b={...base,competidor:'codex-puro',juiz:{cego:true,inteligencia:11,qualidade:-1}}
+ const r=comparar(a,b); assert.equal(r.valido,false); assert.ok(r.problemas.some(p=>p.includes('fora da escala')))
+})
