@@ -327,3 +327,7 @@
 ## HC-082 — data inexistente de decisão era aceita
 
 **Corrigido no núcleo extraído.** A validação aceitava datas normalizadas pelo interpretador, como dia inexistente no mês. Agora exige que a data resultante seja exatamente a informada; testes cobrem ano bissexto e datas inválidas.
+
+## HC-083 — conferência de valores aceitava resposta não booleana
+
+**Corrigido no núcleo extraído.** A preservação tratava qualquer retorno verdadeiro em JavaScript como conferência aprovada, inclusive objeto de erro ou texto. Agora exige `true` booleano explícito; teste cobre respostas inválidas e conserva o comportamento de falha fechada. A chamada pelo ciclo completo permanece pendente.

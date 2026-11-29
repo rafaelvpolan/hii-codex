@@ -454,7 +454,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-268: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-269: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-270: cenários adaptados de seleção e contrato verificados; ciclo pendente.
-- E-271: análise funcional e teste correspondente pendentes.
+- E-271: cenários adaptados de preservação e reparo testados; ciclo pendente.
 - E-272: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-273: validação depende de comandos do ciclo ainda não publicados.
 - E-274: teto e corte testados; perfil inválido é recusado deliberadamente (HC-077); ciclo pendente.

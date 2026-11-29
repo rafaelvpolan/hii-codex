@@ -46,7 +46,7 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `operacoes-de-arquivo.mjs` | Diferente; revisar | `operacoes-core.test.mjs` |
 | `perfil.mjs` | Diferente; revisar | `ambiente-arena.test.mjs`, `executar-arena.test.mjs`, `perfil-arena.test.mjs`, `perfil-core.test.mjs` |
 | `pre-checagem.mjs` | Diferente; revisar | `pre-checagem-core.test.mjs` |
-| `preservacao.mjs` | Igual sem comentários | `preservacao-core.test.mjs` |
+| `preservacao.mjs` | Diferente; revisar | `preservacao-core.test.mjs`, `preservacao-historico.test.mjs` |
 | `progresso.mjs` | Diferente; revisar | `progresso-core.test.mjs` |
 | `refino.mjs` | Diferente; revisar | `refino-core.test.mjs` |
 | `requisitos.mjs` | Diferente; revisar | `requisitos-historico.test.mjs` |
@@ -65,4 +65,4 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `workflow-zambot.mjs` | Ausente | Nenhum import direto identificado |
 | `zambot.mjs` | Diferente; revisar | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Resultado: 15 iguais sem comentários, 37 diferentes e 8 ausentes, após as adaptações de contratos, requisitos, decisões, detecção de testes, teto e dispensa de fases. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.
+Resultado: 14 iguais sem comentários, 38 diferentes e 8 ausentes, após as adaptações de contratos, requisitos, decisões, detecção de testes, teto, dispensa e preservação. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.

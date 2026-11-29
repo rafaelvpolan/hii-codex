@@ -73,7 +73,7 @@ export async function decidirPreservacao(p) {
             continue;
         }
         if (valoresMudaram && (m.escopo !== 'read-only' || p.ehProjetista(m))) {
-            valoresConferem ??= !!(await p.valoresConferem?.());
+            valoresConferem ??= (await p.valoresConferem?.()) === true;
             if (!valoresConferem) {
                 refaz('mudou: valores dos contratos (o codigo entregue nao traz os valores novos, ou a conferencia nao rodou)');
                 continue;
