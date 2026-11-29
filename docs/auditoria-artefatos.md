@@ -452,10 +452,10 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-266: cenários adaptados verificados; integração do ciclo pendente.
 - E-267: cenários adaptados verificados; integração do ciclo pendente.
 - E-268: cenários adaptados verificados; integração do ciclo pendente.
-- E-269: análise funcional e teste correspondente pendentes.
+- E-269: cenários da pré-checagem verificados; integração do ciclo pendente.
 - E-270: análise funcional e teste correspondente pendentes.
 - E-271: análise funcional e teste correspondente pendentes.
-- E-272: análise funcional e teste correspondente pendentes.
+- E-272: cenários da pré-checagem verificados; integração do ciclo pendente.
 - E-273: validação depende de comandos do ciclo ainda não publicados.
 - E-274: análise funcional e teste correspondente pendentes.
 - E-275: dois cenários da pré-checagem verificados; integração do ciclo pendente.
