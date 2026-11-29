@@ -147,3 +147,7 @@
 ## HC-037 — harness mantinha sintaxe e promessa de isolamento anteriores
 
 **Corrigido no núcleo extraído e na cópia local.** O prompt agora invoca skills pela sintaxe `$nome`; o aviso de `node_modules` externo não afirma uma política `--restricted` que o adaptador Codex não implementa. Teste verifica ambos. A cópia local permanece não versionada.
+
+## HC-038 — lente aceitava escopo escritor
+
+**Corrigido no núcleo extraído e na cópia local.** A lente de microtask encaminhava o escopo do chamador sem exigir leitura, apesar de seu contrato de revisão. Agora recusa despacho que não seja `read-only`. Testes cobrem a recusa e o fluxo estruturado offline; a integração ao ciclo completo continua pendente.

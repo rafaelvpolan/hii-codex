@@ -36,7 +36,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `independencia.mjs` | extraído; integração por validar |
 | `isolamento.mjs` | extraído; integração por validar |
 | `laco.mjs` | somente cópia local; não publicado |
-| `lente-microtask.mjs` | somente cópia local; não publicado |
+| `lente-microtask.mjs` | extraído; integração por validar |
 | `lotes.mjs` | extraído; integração por validar |
 | `medicao-total.mjs` | somente cópia local; não publicado |
 | `medicao.mjs` | somente cópia local; não publicado |
