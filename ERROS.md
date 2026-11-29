@@ -198,4 +198,4 @@
 
 ## HC-050 — decisão opcional usava provedor externo
 
-**Parcialmente corrigido.** A segunda opinião foi adaptada para usar exclusivamente Codex em modo read-only, com respostas booleanas estruturadas sem probabilidades inventadas. Ela só acrescenta revisão; falha em modo `aplicar` solicita revisão preventiva. A cópia local foi conectada ao novo contrato, mas permanece não versionada. O uso dessa chamada fica registrado na decisão e ainda precisa ser incorporado ao total e ao freio do ciclo antes de habilitar a capacidade completa.
+**Parcialmente corrigido.** A segunda opinião foi adaptada para usar exclusivamente Codex em modo read-only, com respostas booleanas estruturadas sem probabilidades inventadas. Ela só acrescenta revisão; falha em modo `aplicar` solicita revisão preventiva. A cópia local foi conectada ao novo contrato, mas permanece não versionada. O uso é registrado na decisão e incorporado ao estado do ciclo local, com deduplicação por id e cobrança real desconhecida. A soma total, o freio e a integração de ponta a ponta ainda precisam ser validados antes de habilitar a capacidade completa.

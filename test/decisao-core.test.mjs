@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { modoDaDecisao, PERGUNTAS_DE_RISCO, segundaOpiniaoDaLente, schemaDaDecisao } from '../motor-core/lib/decisao.mjs'
+import { modoDaDecisao, PERGUNTAS_DE_RISCO, segundaOpiniaoDaLente, schemaDaDecisao, registrarMedicaoDaDecisao } from '../motor-core/lib/decisao.mjs'
 const p={raiz:'/tmp/projeto',dir:'/tmp/logs',m:{id:'m',titulo:'ajuste',arquivos:['a.js']},plano:{objetivo:'corrigir'}}
 const respostas=valor=>Object.fromEntries(Object.keys(PERGUNTAS_DE_RISCO).map(id=>[id,valor]))
 test('modo desligado não despacha e configuração inválida é recusada',async()=>{
@@ -26,4 +26,11 @@ test('erro ou resposta incompleta pede revisão preventiva no modo aplicar',asyn
 test('falha de resposta preserva uso conhecido',async()=>{
  const x=await segundaOpiniaoDaLente(p,{env:{MOTOR_DECISAO:'aplicar'},despachar:async()=>({ok:true,estruturado:{acesso:false},usage:{input_tokens:42},custoEquivalenteApi:{valorUsd:'0.1'}})})
  assert.equal(x.acrescentar,true);assert.equal(x.registro.codex.usage.input_tokens,42);assert.equal(x.registro.codex.custoEquivalenteApi.valorUsd,'0.1')
+})
+
+
+test('uso da decisão entra no estado uma vez sem inventar cobrança',async()=>{
+ const estado={},x=await segundaOpiniaoDaLente(p,{env:{MOTOR_DECISAO:'aplicar'},despachar:async()=>({ok:true,estruturado:respostas(false),usage:{input_tokens:42},custoEquivalenteApi:{valorUsd:'0.1'},modeloSolicitado:'gpt-6.1-sol',sessionId:'sessao',turnos:2,ferramentas:3,timeout:false})})
+ assert.equal(registrarMedicaoDaDecisao(estado,x.registro),true);assert.equal(registrarMedicaoDaDecisao(estado,x.registro),false)
+ assert.equal(estado.agentes.length,1);assert.equal(estado.agentes[0].usage.input_tokens,42);assert.equal(estado.agentes[0].sessionId,'sessao');assert.equal(estado.agentes[0].turnos,2);assert.equal(estado.agentes[0].ferramentas,3);assert.equal(estado.agentes[0].custoUsd,null);assert.equal(estado.agentes[0].custoEquivalenteApi.valorUsd,'0.1')
 })
