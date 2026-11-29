@@ -142,4 +142,4 @@
 
 ## HC-036 — modo herdado grava APPROVED sem revisão
 
-**Aberto.** A cópia local `nucleo/lib/modo-execucao.mjs` permite que `MOTOR_SO_EXECUCAO=1` dispense o gate e grave `APPROVED` com origem `so-execucao`. O registro declara a dispensa, mas um consumidor que leia apenas o veredito pode tratá-lo como revisão efetiva. O comparador da arena não deve aceitar esse registro como prova de execução do ciclo completo. É necessário adaptar o estado e seus consumidores para representar dispensa separadamente de aprovação auditada, e testar a integração antes de habilitar a capacidade.
+**Parcialmente corrigido na cópia local.** Novas dispensas registram `DISPENSADO` em vez de `APPROVED`. O laço e o fecho recusam tratar registros de origem `so-execucao` como gate liberado quando o modo não está ativo; isso também cobre registros antigos com `APPROVED` nesses consumidores. A verificação local cobre registro, modo ativo/inativo e árvore divergente, e 130 testes selecionados passaram. A cópia ainda não está publicada; falta auditar todos os consumidores e integrar a distinção à arena e ao certificado antes de fechar o achado.
