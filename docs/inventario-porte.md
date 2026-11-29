@@ -20,7 +20,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `custo-por-papel.mjs` | somente cópia local; não publicado |
 | `decisao.mjs` | somente cópia local; não publicado |
 | `decisoes-do-dono.mjs` | extraído; integração por validar |
-| `derivados.mjs` | somente cópia local; não publicado |
+| `derivados.mjs` | extraído; integração por validar |
 | `desenhar.mjs` | extraído; integração por validar |
 | `despacho.mjs` | extraído; integração por validar |
 | `dispensa-de-fase.mjs` | extraído; integração por validar |
