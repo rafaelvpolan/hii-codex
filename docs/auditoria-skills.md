@@ -11,3 +11,23 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Esta comparação exa
 | `hii-refinar` | Ausente | A origem descreve refino conforme padrões locais e lente pós-refino. `motor-core/lib/refino.mjs` existe, mas não substitui a skill nem comprova fluxo completo. |
 
 As referências individuais de `skills/hii/references/` e a referência de `hii-plan` não têm correspondência individual no destino: parte foi condensada em `skills/hii/references.md` e precisa ser comparada item a item. `instalar.sh` instala as quatro skills existentes e exige `HII_CODEX_HOME`; ele não instala refino nem torna disponível a CLI completa. A execução real do motor e sua integração com a arena seguem bloqueadas por HC-023 e HC-066.
+
+## Referências da skill principal
+
+A classificação abaixo compara o conteúdo e os comandos citados com o destino público. “Parcial” não indica integração do ciclo.
+
+| Referência da origem | Função | Situação no destino |
+| --- | --- | --- |
+| `aprovacao.md` | Aprovação de plano, autoaprovação e aval humano. | Parcial: há módulo de assinatura; verificação de sessão Codex e comandos ausentes (HC-002). |
+| `cadeia.md` | Seleção e execução de fases. | Parcial: regras de cadeia extraídas; comandos de fases e ciclo ausentes. |
+| `diagnostico.md` | Diagnóstico de estados e próximos comandos. | Ausente como fluxo: a CLI publicada não oferece os comandos citados. |
+| `direto.md` | Modos proporcionais e checklist de entrega. | Parcial: classificação e checklist existem; especialização e revisão independente dependem de capacidades autorizadas pela sessão. |
+| `elenco.md` | Seleção e papel dos especialistas. | Parcial: elenco e regras extraídos; despacho pelo ciclo não comprovado. |
+| `executar.md` | Microtasks, operações, reconciliação, limites de voltas e lente. | Parcial: componentes existem; comandos e recuperação ponta a ponta pendentes, inclusive HC-026. |
+| `fechar.md` | Revisão humana, evidências e fecho. | Parcial: componentes isolados existem; fecho e certificado não estão integrados. |
+| `lentes.md` | Configuração e uso de lentes. | Parcial: módulos de revisão extraídos; comando e fluxo completo ausentes. |
+| `planejar.md` | Abertura, planejamento, base do diff e critérios. | Parcial: estado, esqueleto e validações extraídos; CLI de ciclo e validação integrada ausentes. |
+| `revisar.md` | Gate de múltiplas lentes. | Parcial: agregação e testes isolados; gate integrado não comprovado. |
+| `zambot.md` | Gate adversarial, achados e reparo. | Parcial: componentes extraídos; despacho, reparo e fecho não demonstrados no ciclo público. |
+
+Essas classificações não substituem a auditoria por comportamento e testes dos documentos; em particular, orientações específicas do provedor anterior precisam de adaptação ou justificativa explícita.
