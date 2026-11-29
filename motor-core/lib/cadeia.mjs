@@ -182,8 +182,29 @@ function umaCondicao(c, ctx, elenco) {
     }
     return { vale: false, motivo: '' };
 }
+function validarCondicoesDaCadeia(condicoes, elenco) {
+  const simples = new Set(['sempre', 'houve-escrita', 'diff-toca-codigo', 'diff-sem-codigo', 'sem-diff', 'risco', 'contrato', 'desenho-pago'])
+  if (!condicoes.length) throw new Error('condição de fase vazia')
+  for (const c of condicoes) {
+    if (typeof c !== 'string' || !c.trim()) throw new Error('condição de fase inválida')
+    for (const parte of c.split('+').map(x => x.trim())) {
+      if (simples.has(parte)) continue
+      if (parte.startsWith('gatilho:')) {
+        const id = parte.slice('gatilho:'.length)
+        if (!id || !elenco?.especialistas?.some(e => e.id === id)) throw new Error(`gatilho aponta especialista inexistente: ${id}`)
+        continue
+      }
+      if (parte.startsWith('diff-maior-que:')) {
+        const valor = parte.slice('diff-maior-que:'.length)
+        if (valor.trim() && Number.isFinite(Number(valor)) && Number(valor) >= 0) continue
+      }
+      throw new Error(`condição de fase desconhecida ou inválida: ${parte}`)
+    }
+  }
+}
 export function avaliarQuando(quando, ctx, elenco) {
-    const condicoes = Array.isArray(quando) ? quando : [quando];
+    const condicoes = Array.isArray(quando) ? quando : [quando]
+  validarCondicoesDaCadeia(condicoes, elenco);
     for (const c of condicoes) {
         const partes = String(c).split('+').map(x => x.trim()).filter(Boolean);
         if (!partes.length)

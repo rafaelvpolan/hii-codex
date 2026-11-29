@@ -12,3 +12,9 @@ test('fase aplicável não desaparece quando especialista não existe',()=>{
 test('condição sempre permanece aplicável',()=>{
  assert.equal(avaliarQuando('sempre',{},{}).vale,true)
 })
+
+
+test('condições inválidas ou gatilho sem especialista não escondem fases',()=>{
+ for(const c of ['desconhecida','sempre+','diff-maior-que:-1','gatilho:ausente']) assert.throws(()=>avaliarQuando(c,{arquivos:[]},{especialistas:[]}),/inválida|desconhecida|inexistente/)
+ assert.throws(()=>avaliarQuando(['sempre','desconhecida'],{arquivos:[]},{especialistas:[]}),/desconhecida/)
+})

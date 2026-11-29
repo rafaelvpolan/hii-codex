@@ -175,3 +175,7 @@
 ## HC-044 — fase aplicável podia desaparecer por falta de especialista
 
 **Corrigido no núcleo extraído e na cópia local.** Uma fase com especialista inexistente ou sem especialista selecionável podia ser omitida. A cadeia agora recusa essa configuração, com teste para referência inexistente. A validação de todas as expressões de gatilho e a integração com o ciclo completo ainda precisam ser auditadas.
+
+## HC-045 — condição inválida podia ocultar fase
+
+**Corrigido no núcleo extraído e na cópia local.** Condições desconhecidas e gatilhos sem especialista eram tratados como condição falsa. A cadeia agora valida todas as alternativas antes de avaliá-las e recusa sintaxe, limite ou especialista inválido. Testes cobrem inclusive alternativa inválida após `sempre`; a integração do ciclo completo continua pendente.
