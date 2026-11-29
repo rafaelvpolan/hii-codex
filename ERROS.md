@@ -259,3 +259,7 @@
 ## HC-065 — configuração instalada de contratos ausente
 
 **Aberto.** `contrato-do-repo.mjs` procura `motor-core/config/contrato.json`, inexistente no destino, e usa regras vazias quando não há configuração local. A configuração da origem aponta para contratos particulares e não deve ser copiada para o repositório público. É necessário definir comportamento genérico para descobrir e selecionar instruções e contratos locais, registrar quando não houver referência e testar a integração com o ciclo. A simples presença de `AGENTS.md` não demonstra que o bloco de contrato do motor o inclua.
+
+## HC-066 — skills e auxiliares não preservam o fluxo da origem
+
+**Aberto.** As skills publicadas resumem orientações, mas não chamam o ciclo completo da CLI. A skill específica de refino e os auxiliares determinísticos de revisão de PR da origem não estão publicados. Os comandos de plano, despacho, gate e fecho descritos na origem ainda não estão disponíveis na CLI pública. É necessário adaptar os fluxos ao Codex e testar suas referências, preservando a autorização do usuário para publicação e efeitos externos. A skill atual não comprova execução do motor na arena (HC-023).
