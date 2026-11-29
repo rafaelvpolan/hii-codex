@@ -195,3 +195,7 @@
 ## HC-049 — identidade do arquivo de aprendizados não era conferida
 
 **Corrigido no núcleo extraído e na cópia local.** O leitor usava o nome derivado da chave, mas aceitava conteúdo cuja identidade de repositório fosse diferente. Agora recusa o arquivo divergente. Teste cobre isolamento entre dois repositórios e conteúdo adulterado; concorrência e promoção pelo ciclo completo ainda precisam ser validadas.
+
+## HC-050 — decisão opcional usava provedor externo
+
+**Parcialmente corrigido.** A segunda opinião foi adaptada para usar exclusivamente Codex em modo read-only, com respostas booleanas estruturadas sem probabilidades inventadas. Ela só acrescenta revisão; falha em modo `aplicar` solicita revisão preventiva. A cópia local foi conectada ao novo contrato, mas permanece não versionada. O uso dessa chamada fica registrado na decisão e ainda precisa ser incorporado ao total e ao freio do ciclo antes de habilitar a capacidade completa.
