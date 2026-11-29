@@ -135,3 +135,7 @@
 ## HC-034 — nome de arquivo interpretado como opção de pré-checagem
 
 **Corrigido no núcleo extraído e na cópia local.** Um arquivo cujo nome começa com hífen era passado como argumento à ferramenta e poderia ser interpretado como opção. A pré-checagem agora recusa o comando escopado nesses casos, inclusive quando há outros arquivos; não declara a verificação executada. Testes cobrem ESLint, Prettier e Jest.
+
+## HC-035 — ajuste automático seguia symlink para fora da árvore
+
+**Parcialmente corrigido.** A seleção de arquivos para ajuste agora rejeita caminhos absolutos, travessia e symlinks em qualquer componente observado; o teste cobre arquivo externo e diretório symlinkado. A validação não elimina troca concorrente após a verificação, e o diretório de execução da ferramenta ainda requer proteção equivalente. A cópia do ciclo segue local e não publicada.

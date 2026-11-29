@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { basename, relative, resolve } from 'node:path';
+import { existsSync, readFileSync, statSync, lstatSync } from 'node:fs';
+import { basename, relative, resolve, isAbsolute, sep } from 'node:path';
 import { run } from './git.mjs';
 import { ocultarSegredos } from './evidencias.mjs';
 const EXTENSOES_DE_CODIGO = /\.(?:[cm]?[jt]sx?)$/;
@@ -84,10 +84,25 @@ export function comandoDeAjuste(comando, arquivos) {
         : ['--fix', ...escopado.argumentos.filter(a => a !== '--fix')];
     return { ...escopado, argumentos };
 }
+function caminhoSemSymlink(raiz, caminho) {
+  if (typeof caminho !== 'string' || isAbsolute(caminho)) return false
+  const base = resolve(raiz), alvo = resolve(base, caminho), rel = relative(base, alvo)
+  if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return false
+  let atual = base
+  try {
+    if (lstatSync(atual).isSymbolicLink()) return false
+    for (const parte of rel.split(sep).filter(Boolean)) {
+      atual = resolve(atual, parte)
+      if (lstatSync(atual).isSymbolicLink()) return false
+    }
+    return true
+  } catch { return false }
+}
 export function arquivosParaAjustar(raiz, declarados, tocados) {
     const arquivos = new Set();
     const pastas = [];
     for (const a of declarados) {
+        if (!caminhoSemSymlink(raiz, a)) continue
         let st = null;
         try {
             st = statSync(resolve(raiz, a));
@@ -101,7 +116,7 @@ export function arquivosParaAjustar(raiz, declarados, tocados) {
             pastas.push(a.endsWith('/') ? a : `${a}/`);
     }
     for (const t of tocados ?? []) {
-        if (pastas.some(d => t.startsWith(d)) && existsSync(resolve(raiz, t)))
+        if (pastas.some(d => t.startsWith(d)) && caminhoSemSymlink(raiz, t) && existsSync(resolve(raiz, t)))
             arquivos.add(t);
     }
     return [...arquivos];
