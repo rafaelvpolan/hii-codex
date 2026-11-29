@@ -27,3 +27,12 @@ test('schema Codex evita condicionais e valida BLOCKED localmente', () => {
  const schema=schemaDoVeredito(['c-erro']); assert.equal('if' in schema,false); assert.equal('then' in schema,false)
  assert.throws(()=>validarVeredito({verdict:'BLOCKED',reason:'erro',criterio:'',questions:[]},['c-erro']),/criterio/)
 })
+
+test('veredito ausente ou desconhecido não vira aprovação condicional',()=>{
+ for(const verdict of [undefined,'', 'INVENTADO', 42]) {
+  const v={verdict,reason:'resultado sem prova',criterio:'',questions:[]}
+  assert.throws(()=>validarVeredito(v,['c-erro']),/veredito ausente ou invalido/)
+  assert.equal(decidirPeloVeredito({zambot:{voltas:0,ultimaAssinatura:''}},v).acao,'parar')
+  assert.equal(decidirPeloVeredito({zambot:{voltas:0,ultimaAssinatura:''}},v,{bloqueioSoDecidido:true}).acao,'parar')
+ }
+})

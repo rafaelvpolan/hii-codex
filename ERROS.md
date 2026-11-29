@@ -291,3 +291,7 @@
 ## HC-073 — pré-checagem insegura podia ser tratada como concluída
 
 **Corrigido no núcleo extraído.** Caminhos externos ou symlinkados, diretórios inseguros e nomes ambíguos podiam ser pulados sem criar motivo de parada, pois o consumidor herdado só examinava comandos reprovados. Agora esses casos retornam `inconclusivos`, e `motivoDaPreChecagem` produz motivo mesmo sem comando executado; pulos legítimos seguem separados. Testes cobrem symlink, opção ambígua e caminho externo inexistente. A ligação ao ciclo publicado e proteção contra trocas concorrentes continuam pendentes.
+
+## HC-074 — veredito desconhecido podia seguir como condicional
+
+**Corrigido no núcleo extraído.** O validador normalizava veredito ausente ou inválido para `CONDITIONAL`, e a decisão podia prosseguir sem achado de correção. O validador agora recusa o valor; a decisão também para quando recebe dado inválido diretamente, inclusive com opção de bloqueio assumido. Testes cobrem ausência, texto desconhecido e tipo inválido. A integração ao ciclo continua pendente.

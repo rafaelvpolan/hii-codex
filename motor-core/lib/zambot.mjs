@@ -140,6 +140,8 @@ export function assinaturaDeVeredicto(texto) {
     return String(texto || '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 export function decidirPeloVeredito(estado, veredito, opcoes = {}) {
+    const original = typeof veredito?.verdict === 'string' ? veredito.verdict.trim().toUpperCase() : '';
+    if (!VEREDITOS.includes(original)) return { acao: 'parar', motivo: 'veredito ausente ou invalido', correcao: [] };
     const verdict = opcoes.bloqueioSoDecidido ? 'CONDITIONAL' : normalizarVeredito(veredito.verdict);
     let correcao = [];
     if (Array.isArray(opcoes.correcao))
@@ -168,7 +170,9 @@ export function decidirPeloVeredito(estado, veredito, opcoes = {}) {
 export function validarVeredito(veredito, ids = idsDeCriterio()) {
     if (!veredito || typeof veredito !== 'object')
         throw new Error('veredito precisa ser um objeto JSON');
-    const verdict = normalizarVeredito(veredito.verdict);
+    const original = typeof veredito.verdict === 'string' ? veredito.verdict.trim().toUpperCase() : '';
+    if (!VEREDITOS.includes(original)) throw new Error('veredito ausente ou invalido');
+    const verdict = normalizarVeredito(original);
     const reason = String(veredito.reason ?? '').replace(/\s+/g, ' ').trim();
     if (!reason)
         throw new Error('veredito sem "reason"');
