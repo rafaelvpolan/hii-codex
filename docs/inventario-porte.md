@@ -28,7 +28,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `esqueleto.mjs` | extraído; integração por validar |
 | `estado.mjs` | extraído; integração por validar |
 | `evidencias.mjs` | extraído; integração por validar |
-| `faltando.mjs` | somente cópia local; não publicado |
+| `faltando.mjs` | extraído; integração por validar |
 | `git.mjs` | extraído; integração por validar |
 | `grafo-do-diff.mjs` | extraído; integração por validar |
 | `harness.mjs` | somente cópia local; não publicado |
