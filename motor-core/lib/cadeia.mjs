@@ -23,7 +23,10 @@ export function lerCadeia(raiz = '') {
     const fases = (cru.fases ?? []).filter(f => f.habilitada !== false);
     if (!fases.length)
         throw new Error('cadeia.json sem fase nenhuma');
-    for (const f of fases) {
+    const ids = new Set()
+  for (const f of fases) {
+    if (typeof f.id !== 'string' || !f.id.trim() || ids.has(f.id)) throw new Error('id de fase inválido ou duplicado')
+    ids.add(f.id)
         if (!f.id || !f.rotulo || !f.quando || (!f.especialista && !f.papel))
             throw new Error(`fase incompleta: ${JSON.stringify(f).slice(0, 120)}`);
     }

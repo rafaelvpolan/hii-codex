@@ -179,3 +179,7 @@
 ## HC-045 — condição inválida podia ocultar fase
 
 **Corrigido no núcleo extraído e na cópia local.** Condições desconhecidas e gatilhos sem especialista eram tratados como condição falsa. A cadeia agora valida todas as alternativas antes de avaliá-las e recusa sintaxe, limite ou especialista inválido. Testes cobrem inclusive alternativa inválida após `sempre`; a integração do ciclo completo continua pendente.
+
+## HC-046 — fases com identificador duplicado
+
+**Corrigido no núcleo extraído e na cópia local.** A configuração aceitava fases ativas com o mesmo identificador, o que poderia confundir o acompanhamento por fase. Agora a cadeia recusa identificadores vazios, não textuais ou duplicados. Teste cobre duplicidade; a integração completa permanece pendente.
