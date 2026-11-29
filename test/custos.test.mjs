@@ -36,3 +36,14 @@ test('soma equivalentes sem arredondar e não esconde parcela desconhecida', asy
  assert.equal(somarEquivalentesApi([{...a,valorUsd:'0.000000001'}]),null)
  assert.equal(somarEquivalentesApi([]),null)
 })
+
+
+test('resume somente despachos identificados com tokens e modelos verificáveis',async()=>{
+ const {resumirEquivalenteDeAgentes}=await import('../lib/custos.mjs')
+ const usage={input_tokens:1000,cached_input_tokens:0,cache_write_input_tokens:0,output_tokens:100}
+ const a={sessionId:'s1',modeloSolicitado:'gpt-6.1-sol',usage},b={sessionId:'s2',modeloSolicitado:'gpt-6.2-sol',usage}
+ const r=resumirEquivalenteDeAgentes([a,b]);assert.equal(r.completo,true);assert.equal(r.valorUsd,'0.006');assert.equal(r.componentes.length,2);assert.equal(r.tipo,'equivalente_api_padrao_despachos')
+ for(const x of [[a,{...b,sessionId:'s1'}],[a,{...b,sessionId:null}],[a,{...b,usage:null}],[a,{...b,modeloSolicitado:'desconhecido'}],[]]) {
+  const incompleto=resumirEquivalenteDeAgentes(x);assert.equal(incompleto.completo,false);assert.equal(incompleto.valorUsd,null)
+ }
+})

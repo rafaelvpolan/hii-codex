@@ -199,3 +199,7 @@
 ## HC-050 — decisão opcional usava provedor externo
 
 **Parcialmente corrigido.** A segunda opinião foi adaptada para usar exclusivamente Codex em modo read-only, com respostas booleanas estruturadas sem probabilidades inventadas. Ela só acrescenta revisão; falha em modo `aplicar` solicita revisão preventiva. A cópia local foi conectada ao novo contrato, mas permanece não versionada. O uso é registrado na decisão e incorporado ao estado do ciclo local, com deduplicação por id e cobrança real desconhecida. A soma total, o freio e a integração de ponta a ponta ainda precisam ser validados antes de habilitar a capacidade completa.
+
+## HC-051 — relatório de agentes não consolidava equivalentes Codex
+
+**Parcialmente corrigido.** Uma função extraída soma os equivalentes calculados dos despachos identificados, inclusive modelos diferentes, e recusa total quando há dados ausentes ou sessão duplicada. A cópia local usa a função no relatório e não apresenta zero como cobrança quando nenhum valor foi informado. Sessão condutora, orçamento e ciclo completo ainda não estão integrados; a cópia local não está versionada.
