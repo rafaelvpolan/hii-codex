@@ -50,7 +50,7 @@
 
 ## HC-013 — limite monetário não suportado pelo Codex CLI
 
-**Aberto.** O ciclo herdado passa teto em dólares a cada despacho. A CLI disponível não informa custo faturado nem permite impor esse teto; o adaptador recusa esses despachos. Tokens foram observados em chamadas reais e permitem calcular um equivalente pela tabela da API em condições explícitas, mas não comprovam gasto da assinatura nem garantem teto durante a chamada. O ciclo completo não deve contornar essa recusa silenciosamente.
+**Aberto.** O ciclo herdado passa teto em dólares a cada despacho. A CLI disponível não informa custo faturado nem permite impor esse teto; o adaptador recusa esses despachos. Tokens foram observados em chamadas reais e permitem calcular um equivalente pela tabela da API em condições explícitas, mas não comprovam gasto da assinatura nem garantem teto durante a chamada. Foi adicionada uma função separada para avaliar um freio de equivalente entre despachos, com limites decimais explícitos e recusa de dados incompletos. Ela não impõe teto durante a chamada, não mede cobrança e ainda não está ligada ao laço. O ciclo completo não deve contornar a recusa de teto rígido silenciosamente.
 
 ## HC-014 — documentação ocultava risco explícito
 

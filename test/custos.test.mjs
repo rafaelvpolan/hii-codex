@@ -47,3 +47,15 @@ test('resume somente despachos identificados com tokens e modelos verificáveis'
   const incompleto=resumirEquivalenteDeAgentes(x);assert.equal(incompleto.completo,false);assert.equal(incompleto.valorUsd,null)
  }
 })
+
+
+test('freio de equivalente só compara despachos conhecidos e explicita que não é rígido',async()=>{
+ const {avaliarLimiteEquivalente}=await import('../lib/custos.mjs')
+ const usage={input_tokens:1000,cached_input_tokens:0,cache_write_input_tokens:0,output_tokens:100}
+ const a={sessionId:'s1',modeloSolicitado:'gpt-6.1-sol',usage}
+ assert.equal(avaliarLimiteEquivalente([],'0.003').permitir,true)
+ const atingiu=avaliarLimiteEquivalente([a],'0.003');assert.equal(atingiu.permitir,false);assert.equal(atingiu.gastoEquivalenteUsd,'0.003');assert.equal(atingiu.limiteRigido,false)
+ assert.equal(avaliarLimiteEquivalente([a],'0.00300001').permitir,true)
+ assert.equal(avaliarLimiteEquivalente([{...a,usage:null}],'1').permitir,false)
+ assert.throws(()=>avaliarLimiteEquivalente([],0.1),/inválido/);assert.throws(()=>avaliarLimiteEquivalente([],'0'),/positivo/)
+})
