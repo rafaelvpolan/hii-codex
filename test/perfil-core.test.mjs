@@ -36,3 +36,23 @@ test('contrato genérico não segue AGENTS.md apontando para fora do repositóri
   assert.doesNotMatch(contratoParaOsArquivos(d,['src/a.js']).texto,/Conteúdo de outro repositório/)
  } finally { rmSync(d,{recursive:true,force:true}); rmSync(outro,{recursive:true,force:true}) }
 })
+
+test('instruções do Codex respeitam diretórios afetados e prioridade de override', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-agents-niveis-'))
+ try {
+  mkdirSync(join(d,'src','api'),{recursive:true}); mkdirSync(join(d,'outro'))
+  writeFileSync(join(d,'AGENTS.md'),'RAIZ NORMAL')
+  writeFileSync(join(d,'AGENTS.override.md'),'RAIZ OVERRIDE')
+  writeFileSync(join(d,'src','AGENTS.md'),'REGRA SRC')
+  writeFileSync(join(d,'src','api','AGENTS.md'),'API NORMAL')
+  writeFileSync(join(d,'src','api','AGENTS.override.md'),'API OVERRIDE')
+  writeFileSync(join(d,'outro','AGENTS.md'),'NÃO INCLUIR')
+  const r=contratoParaOsArquivos(d,['src/api/arquivo.js','src/segundo.js'])
+  assert.match(r.texto,/RAIZ OVERRIDE/); assert.match(r.texto,/REGRA SRC/); assert.match(r.texto,/API OVERRIDE/)
+  assert.doesNotMatch(r.texto,/RAIZ NORMAL|API NORMAL|NÃO INCLUIR/)
+  assert.ok(r.texto.indexOf('RAIZ OVERRIDE') < r.texto.indexOf('REGRA SRC'))
+  assert.ok(r.texto.indexOf('REGRA SRC') < r.texto.indexOf('API OVERRIDE'))
+  assert.equal(r.citadas.filter(x=>x.includes('src/AGENTS.md')).length,1)
+  assert.throws(()=>contratoParaOsArquivos(d,['../fora.js']),/inválido/)
+ } finally { rmSync(d,{recursive:true,force:true}) }
+})

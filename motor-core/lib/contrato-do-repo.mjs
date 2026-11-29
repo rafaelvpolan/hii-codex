@@ -1,7 +1,7 @@
-import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { escreverAtomico } from './evidencias.mjs';
 import { createHash } from 'node:crypto';
-import { join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { RAIZ_MOTOR } from './estado.mjs';
 export function arquivoDeRegras(raiz = '') {
     const local = raiz ? join(raiz, '.motor', 'contrato.json') : '';
@@ -17,7 +17,7 @@ export function arquivoLocal(raiz) {
 }
 export function lerRegras(raiz = '') {
     const local = raiz && existsSync(arquivoLocal(raiz)) ? JSON.parse(readFileSync(arquivoLocal(raiz), 'utf8')) : null;
-    const instalado = existsSync(arquivoInstalado()) ? JSON.parse(readFileSync(arquivoInstalado(), 'utf8')) : { regras: [{ id: 'agents-raiz', quando: 'sempre', arquivo: 'AGENTS.md', integral: true, somenteDentro: true }] };
+    const instalado = existsSync(arquivoInstalado()) ? JSON.parse(readFileSync(arquivoInstalado(), 'utf8')) : { regras: [{ id: 'agents-codex', quando: 'sempre', instrucoesCodex: true }] };
     if (!local)
         return { tetoDeCaracteres: Number(instalado.tetoDeCaracteres) || 12000, regras: instalado.regras ?? [] };
     const herdar = local.herdar !== false;
@@ -41,12 +41,40 @@ export function secoesDoDocumento(texto) {
     }
     return secoes.filter(s => s.corpo.some(l => l.trim())).map(s => ({ titulo: s.titulo, texto: `## ${s.titulo}\n${s.corpo.join('\n').trim()}` }));
 }
+function existeEntrada(caminho) {
+    try { lstatSync(caminho); return true; } catch (e) { if (e?.code === 'ENOENT' || e?.code === 'ENOTDIR') return false; throw e; }
+}
+function instrucoesDosArquivos(raiz, arquivos) {
+    if (!Array.isArray(arquivos)) throw new Error('arquivos do contrato devem ser uma lista');
+    const diretorios = new Set(['']);
+    for (const arquivo of arquivos) {
+        if (typeof arquivo !== 'string' || !arquivo.trim() || isAbsolute(arquivo) || /^[A-Za-z]:/.test(arquivo) || arquivo.replace(/\\/g, '/').split('/').includes('..')) throw new Error('caminho de arquivo inválido para seleção de instruções');
+        const alvo = resolve(raiz, arquivo.replace(/\\/g, '/'));
+        let pasta = dirname(alvo);
+        try { if (statSync(alvo).isDirectory()) pasta = alvo; } catch (e) { if (e?.code !== 'ENOENT' && e?.code !== 'ENOTDIR') throw e; }
+        let rel = relative(resolve(raiz), pasta);
+        if (isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`)) throw new Error('arquivo fora do repositório');
+        while (rel && rel !== '.') {
+            diretorios.add(rel);
+            const anterior = dirname(rel);
+            rel = anterior === '.' ? '' : anterior;
+        }
+    }
+    const ordenados = [...diretorios].sort((a, b) => a.split(sep).length - b.split(sep).length || a.localeCompare(b));
+    return ordenados.flatMap(dir => {
+        const prefixo = dir ? `${dir}${sep}` : '';
+        const override = `${prefixo}AGENTS.override.md`;
+        const normal = `${prefixo}AGENTS.md`;
+        const arquivo = existeEntrada(join(raiz, override)) ? override : normal;
+        return existeEntrada(join(raiz, arquivo)) ? [{ quando: 'sempre', arquivo, integral: true, somenteDentro: true }] : [];
+    });
+}
 export function contratoParaOsArquivos(raiz, arquivos) {
     const { tetoDeCaracteres, regras } = lerRegras(raiz);
     const escolhidas = [];
     const citadas = [];
     const jaVistas = new Set();
-    for (const regra of regras) {
+    for (const regra of regras.flatMap(r => r.instrucoesCodex ? instrucoesDosArquivos(raiz, arquivos) : [r])) {
         const vale = regra.quando === 'sempre' || arquivos.some(a => new RegExp(regra.quando, 'i').test(a));
         if (!vale)
             continue;
@@ -61,7 +89,7 @@ export function contratoParaOsArquivos(raiz, arquivos) {
                 if (rel === '..' || rel.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`) || resolve(realpathSync(raiz), rel) !== real) continue;
             }
             const conteudo = readFileSync(real, 'utf8');
-            secoes = regra.integral ? [{ titulo: 'documento completo', texto: conteudo.trim() }].filter(s => s.texto) : secoesDoDocumento(conteudo);
+            secoes = regra.integral ? [{ titulo: 'documento completo', texto: `## ${regra.arquivo}\n${conteudo.trim()}` }].filter(s => conteudo.trim()) : secoesDoDocumento(conteudo);
         }
         catch {
             continue;

@@ -258,7 +258,7 @@
 
 ## HC-065 — configuração instalada de contratos ausente
 
-**Parcialmente corrigido no núcleo extraído.** Quando falta configuração instalada, o seletor agora inclui o conteúdo integral de `AGENTS.md` na raiz, respeitando o limite do payload e recusando symlink que aponte para fora do repositório; testes cobrem texto sem título e symlink externo. Configurações locais podem desativar herança. Ainda faltam suporte e testes para instruções em subdiretórios, comportamento quando não há referência, e integração com o ciclo. A configuração particular da origem não foi copiada.
+**Parcialmente corrigido no núcleo extraído.** Quando falta configuração instalada, o seletor agora inclui instruções da raiz e dos diretórios dos arquivos informados, priorizando `AGENTS.override.md` em cada diretório e respeitando o limite do payload. Recusa links externos e caminhos que saem do repositório. Testes cobrem texto sem título, symlink externo, escopo, ordem e prioridade. Configurações locais podem desativar herança. Ainda faltam verificar comportamento quando não há referência, configuração de nomes alternativos, instruções globais e integração com o ciclo. A configuração particular da origem não foi copiada.
 
 ## HC-066 — skills e auxiliares não preservam o fluxo da origem
 
