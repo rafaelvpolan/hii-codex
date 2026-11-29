@@ -203,3 +203,7 @@
 ## HC-051 — relatório de agentes não consolidava equivalentes Codex
 
 **Parcialmente corrigido.** Uma função extraída soma os equivalentes calculados dos despachos identificados, inclusive modelos diferentes, e recusa total quando há dados ausentes ou sessão duplicada. A cópia local usa a função no relatório e não apresenta zero como cobrança quando nenhum valor foi informado. Sessão condutora, orçamento e ciclo completo ainda não estão integrados; a cópia local não está versionada.
+
+## HC-052 — árvore descartável podia seguir diretório symlinkado
+
+**Parcialmente corrigido no núcleo extraído e na cópia local.** O refazer de testes aceitava caminhos sem validar travessia e podia criar o link de `node_modules` através de um diretório symlinkado na árvore descartável. Agora recusa caminhos absolutos ou com `..` e não cria o link por componentes symlinkados observados. Testes cobrem árvore real, travessia e alvo externo. Trocas concorrentes e a integração completa da prova de vermelho ainda precisam ser avaliadas.

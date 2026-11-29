@@ -59,7 +59,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `texto.mjs` | extraído; integração por validar |
 | `valvulas.mjs` | somente cópia local; não publicado |
 | `veredito.mjs` | extraído; integração por validar |
-| `vermelho.mjs` | somente cópia local; não publicado |
+| `vermelho.mjs` | extraído; integração por validar |
 | `vizinhanca.mjs` | extraído; integração por validar |
 | `workflow-despacho.mjs` | somente cópia local; não publicado |
 | `workflow-zambot.mjs` | somente cópia local; não publicado |
