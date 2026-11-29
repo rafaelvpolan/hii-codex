@@ -23,7 +23,7 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `derivados.mjs` | Diferente; revisar | `derivados-core.test.mjs` |
 | `desenhar.mjs` | Diferente; revisar | `desenho-sabotagem.test.mjs` |
 | `despacho.mjs` | Diferente; revisar | Nenhum import direto identificado |
-| `dispensa-de-fase.mjs` | Igual sem comentários | Nenhum import direto identificado |
+| `dispensa-de-fase.mjs` | Diferente; revisar | `dispensa-historico.test.mjs` |
 | `escopo-da-entrega.mjs` | Diferente; revisar | `nucleo-contratos.test.mjs` |
 | `esqueleto.mjs` | Igual sem comentários | Nenhum import direto identificado |
 | `estado.mjs` | Diferente; revisar | `estado-core.test.mjs` |
@@ -65,4 +65,4 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `workflow-zambot.mjs` | Ausente | Nenhum import direto identificado |
 | `zambot.mjs` | Diferente; revisar | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Resultado: 17 iguais sem comentários, 35 diferentes e 8 ausentes, após as adaptações de contratos, requisitos, detecção de testes e validação do teto. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.
+Resultado: 16 iguais sem comentários, 36 diferentes e 8 ausentes, após as adaptações de contratos, requisitos, detecção de testes, teto e dispensa de fases. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.

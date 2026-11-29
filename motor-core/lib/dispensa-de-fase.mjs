@@ -26,6 +26,8 @@ export function problemaDaDispensaDeFase(plano) {
     return null;
 }
 export function dispensasDoPlano(plano) {
+    const problema = problemaDaDispensaDeFase(plano);
+    if (problema) throw new Error(`${problema.campo}: ${problema.mensagem}`);
     return Array.isArray(plano?.dispensaDeFase)
         ? plano.dispensaDeFase.filter(x => x && typeof x.fase === 'string' && typeof x.motivo === 'string').map(x => ({ fase: chave(x.fase), motivo: x.motivo.replace(/\s+/g, ' ').trim() }))
         : [];

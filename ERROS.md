@@ -315,3 +315,7 @@
 ## HC-079 — critério escopado podia omitir arquivos previstos
 
 **Corrigido no núcleo extraído.** A comparação aceitava qualquer subconjunto não vazio dos arquivos previstos, mesmo quando o comando derivado selecionava outros arquivos também. Agora exige o conjunto selecionado pelo escopo derivado; teste cobre omissão e cobertura completa. É uma regra mais estrita que a origem E-282, que aceitava alguns subconjuntos; substituições justificadas seguem pelo mecanismo explícito do plano. Integração do ciclo pendente.
+
+## HC-080 — consumidor aceitava dispensa de fase inválida
+
+**Corrigido no núcleo extraído.** A validação do plano recusava dispensas inválidas, inclusive da fase de construção, mas os consumidores de `dispensasDoPlano` não revalidavam os dados recebidos. Agora a leitura recusa a estrutura inválida antes de remover fases. Testes cobrem fase proibida, justificativa vazia, duplicidade e formato inválido; a integração com o fecho continua pendente.
