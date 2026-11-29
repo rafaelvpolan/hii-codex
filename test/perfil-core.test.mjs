@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { detectarPerfil, criteriosDoPerfil } from '../motor-core/lib/perfil.mjs'
@@ -17,4 +17,22 @@ test('contrato local injeta apenas seção que corresponde ao diff', () => {
  writeFileSync(join(d,'docs','regras.md'),'## Código\nValidar entrada.\n\n## Dados\nNão apagar dados.\n')
  writeFileSync(join(d,'.motor','contrato.json'),JSON.stringify({regras:[{id:'codigo',quando:'^src/',arquivo:'docs/regras.md',secoes:['^Código']},{id:'dados',quando:'^db/',arquivo:'docs/regras.md',secoes:['^Dados']}]}))
  const r=contratoParaOsArquivos(d,['src/app.js']); assert.match(r.texto,/Validar entrada/); assert.doesNotMatch(r.texto,/Não apagar dados/); assert.equal(r.truncado,false)
+})
+
+test('contrato genérico inclui AGENTS.md integral quando não há configuração instalada', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-agents-'))
+ try {
+  writeFileSync(join(d,'AGENTS.md'),'Orientação inicial sem título.\n\n## Testes\nExecute os testes.\n')
+  const r=contratoParaOsArquivos(d,['src/a.js'])
+  assert.match(r.texto,/Orientação inicial sem título/); assert.match(r.texto,/Execute os testes/); assert.ok(r.citadas.some(x=>x.includes('AGENTS.md')))
+ } finally { rmSync(d,{recursive:true,force:true}) }
+})
+
+test('contrato genérico não segue AGENTS.md apontando para fora do repositório', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-agents-')), outro=mkdtempSync(join(tmpdir(),'hii-agents-externo-'))
+ try {
+  writeFileSync(join(outro,'instrucoes.md'),'Conteúdo de outro repositório')
+  symlinkSync(join(outro,'instrucoes.md'),join(d,'AGENTS.md'))
+  assert.doesNotMatch(contratoParaOsArquivos(d,['src/a.js']).texto,/Conteúdo de outro repositório/)
+ } finally { rmSync(d,{recursive:true,force:true}); rmSync(outro,{recursive:true,force:true}) }
 })

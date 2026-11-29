@@ -258,7 +258,7 @@
 
 ## HC-065 — configuração instalada de contratos ausente
 
-**Aberto.** `contrato-do-repo.mjs` procura `motor-core/config/contrato.json`, inexistente no destino, e usa regras vazias quando não há configuração local. A configuração da origem aponta para contratos particulares e não deve ser copiada para o repositório público. É necessário definir comportamento genérico para descobrir e selecionar instruções e contratos locais, registrar quando não houver referência e testar a integração com o ciclo. A simples presença de `AGENTS.md` não demonstra que o bloco de contrato do motor o inclua.
+**Parcialmente corrigido no núcleo extraído.** Quando falta configuração instalada, o seletor agora inclui o conteúdo integral de `AGENTS.md` na raiz, respeitando o limite do payload e recusando symlink que aponte para fora do repositório; testes cobrem texto sem título e symlink externo. Configurações locais podem desativar herança. Ainda faltam suporte e testes para instruções em subdiretórios, comportamento quando não há referência, e integração com o ciclo. A configuração particular da origem não foi copiada.
 
 ## HC-066 — skills e auxiliares não preservam o fluxo da origem
 

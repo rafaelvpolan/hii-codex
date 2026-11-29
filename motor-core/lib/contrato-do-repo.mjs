@@ -17,7 +17,7 @@ export function arquivoLocal(raiz) {
 }
 export function lerRegras(raiz = '') {
     const local = raiz && existsSync(arquivoLocal(raiz)) ? JSON.parse(readFileSync(arquivoLocal(raiz), 'utf8')) : null;
-    const instalado = existsSync(arquivoInstalado()) ? JSON.parse(readFileSync(arquivoInstalado(), 'utf8')) : { regras: [] };
+    const instalado = existsSync(arquivoInstalado()) ? JSON.parse(readFileSync(arquivoInstalado(), 'utf8')) : { regras: [{ id: 'agents-raiz', quando: 'sempre', arquivo: 'AGENTS.md', integral: true, somenteDentro: true }] };
     if (!local)
         return { tetoDeCaracteres: Number(instalado.tetoDeCaracteres) || 12000, regras: instalado.regras ?? [] };
     const herdar = local.herdar !== false;
@@ -55,12 +55,18 @@ export function contratoParaOsArquivos(raiz, arquivos) {
             continue;
         let secoes;
         try {
-            secoes = secoesDoDocumento(readFileSync(realpathSync(doc), 'utf8'));
+            const real = realpathSync(doc);
+            if (regra.somenteDentro) {
+                const rel = relative(realpathSync(raiz), real);
+                if (rel === '..' || rel.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`) || resolve(realpathSync(raiz), rel) !== real) continue;
+            }
+            const conteudo = readFileSync(real, 'utf8');
+            secoes = regra.integral ? [{ titulo: 'documento completo', texto: conteudo.trim() }].filter(s => s.texto) : secoesDoDocumento(conteudo);
         }
         catch {
             continue;
         }
-        for (const alvo of regra.secoes ?? []) {
+        for (const alvo of regra.integral ? ['^documento completo$'] : regra.secoes ?? []) {
             const rx = new RegExp(alvo);
             for (const s of secoes) {
                 if (!rx.test(s.titulo))

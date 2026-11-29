@@ -14,7 +14,7 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `comandos-cadeia.mjs` | Ausente | Nenhum import direto identificado |
 | `comandos.mjs` | Ausente | Nenhum import direto identificado |
 | `conjunto.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `contrato-do-repo.mjs` | Igual sem comentários | `perfil-core.test.mjs` |
+| `contrato-do-repo.mjs` | Diferente; revisar | `perfil-core.test.mjs` |
 | `contrato.mjs` | Igual sem comentários | Nenhum import direto identificado |
 | `contratos.mjs` | Diferente; revisar | Nenhum import direto identificado |
 | `custo-por-papel.mjs` | Diferente; revisar | `custo-por-papel.test.mjs` |
@@ -65,4 +65,4 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `workflow-zambot.mjs` | Ausente | Nenhum import direto identificado |
 | `zambot.mjs` | Diferente; revisar | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Resultado: 22 iguais sem comentários, 30 diferentes e 8 ausentes. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.
+Resultado: 21 iguais sem comentários, 31 diferentes e 8 ausentes, após a adaptação do fallback de contratos. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.

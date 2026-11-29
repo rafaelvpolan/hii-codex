@@ -8,7 +8,7 @@ Comparação estrutural JSON com a origem `672ac32d95e80ba474f52c12bad2ac536bf07
 | `especialistas.json` | Adaptado | IDs e instruções preservados; seis modelos alterados para marcador de modelo padrão Codex e metadados explicativos retirados. O uso do modelo do perfil foi corrigido em HC-064. Validar todos os despachos. |
 | `perfis.json` | Adaptado | Uma descrição foi generalizada; regras e comandos restantes são iguais na comparação estrutural. Validar perfis em repositórios-alvo. |
 | `review-criteria.json` | Adaptado | Dois critérios de arquitetura e contrato foram generalizados; os demais campos comparados, incluindo a matriz, são iguais. Conferir se os contratos específicos do repositório são aplicados sem perder verificações pertinentes. |
-| `contrato.json` | Ausente | A origem contém caminhos particulares. O fallback atual fica com regras vazias; HC-065 permanece aberto até haver seleção genérica e prova no ciclo. |
+| `contrato.json` | Ausente | A origem contém caminhos particulares. O fallback seleciona `AGENTS.md` da raiz quando não há configuração instalada; HC-065 permanece aberto para instruções aninhadas, ausência de referência e integração. |
 | `precos.json` | Substituição parcial por `lib/custos.mjs` | O formato de cobrança anterior não se aplica; equivalentes da API Codex não são cobrança da assinatura, e faltam sessão condutora e integração. |
 | `mcp.json` | Não portado | Configuração específica do provedor anterior; não introduzir Nexus. A política de ferramentas do Codex ainda deve ser validada no ciclo. |
 | `especialistas.json.antes`, `perfis.json.antes` | Não usados como configuração ativa | São snapshots históricos; diferenças devem ser consideradas na análise de histórico, sem aplicar arquivos antigos em produção. |
