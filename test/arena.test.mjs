@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { comparar } from '../arena/codex/comparar.mjs'
-const base = { caso:'simples-1', base:'abc', pedidoHash:'p', modelo:'m', configHash:'c', isolamento:'validado', tempoMs:10, custoUsd:null, gate:{executado:true, passou:true, comandoHash:'g'}, juiz:{cego:true,inteligencia:8,qualidade:9} }
+const base = { ok:true, caso:'simples-1', base:'abc', pedidoHash:'p', modelo:'m', configHash:'c', isolamento:'validado', tempoMs:10, custoUsd:null, gate:{executado:true, passou:true, comandoHash:'g'}, juiz:{cego:true,inteligencia:8,qualidade:9} }
 test('aceita par com custo desconhecido sem inventar zero', () => {
  const r = comparar({...base,competidor:'hii-codex',motor:{cicloComprovado:true,evidenciaHash:'e'}}, {...base,competidor:'codex-puro'})
  assert.equal(r.valido,true); assert.equal(r.custoUsd.hii,null)
@@ -27,4 +27,10 @@ test('recusa comparação quando a execução do ciclo não foi comprovada', () 
 test('recusa notas de avaliação fora da escala', () => {
  const a={...base,competidor:'hii-codex',motor:{cicloComprovado:true,evidenciaHash:'e'}}, b={...base,competidor:'codex-puro',juiz:{cego:true,inteligencia:11,qualidade:-1}}
  const r=comparar(a,b); assert.equal(r.valido,false); assert.ok(r.problemas.some(p=>p.includes('fora da escala')))
+})
+
+
+test('recusa comparação quando o competidor não terminou', () => {
+ const a={...base,competidor:'hii-codex',motor:{cicloComprovado:true,evidenciaHash:'e'}}, b={...base,competidor:'codex-puro',ok:false}
+ const r=comparar(a,b); assert.equal(r.valido,false); assert.ok(r.problemas.includes('execução do competidor não concluída'))
 })
