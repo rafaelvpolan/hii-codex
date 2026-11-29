@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, chmodSync, readFileSync, existsSync, statSync } from 'node:fs'
@@ -90,4 +91,22 @@ test('soma uso de todas as voltas e não estima turno sem métricas', async () =
  events[2]={type:'turn.completed'}
  writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\nprintf '%s\n' '${events.map(JSON.stringify).join("' '")}'\n`); chmodSync(bin,0o755)
  const incompleto=await despacharCodex(req,{bin}); assert.equal(incompleto.usage,null); assert.equal(incompleto.custoEquivalenteApi,null)
+})
+
+
+test('Codex contido encerra descendente que abre sessão própria', {skip:process.platform!=='linux'}, async t=>{
+ const probe=spawnSync('bwrap',['--unshare-pid','--die-with-parent','--bind','/','/','--proc','/proc','--','/bin/true'],{encoding:'utf8'})
+ if(probe.status!==0) return t.skip('namespace de PID indisponível neste ambiente')
+ const d=dir(),bin=join(d,'fake'),marker=join(d,'atrasado')
+ writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\nsetsid /bin/sh -c "sleep 1; printf x > '${marker}'" >/dev/null 2>&1 &\nprintf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`);chmodSync(bin,0o755)
+ const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},prompt:'oi',conterDescendentes:true},{bin})
+ assert.equal(r.ok,true); await new Promise(resolve=>setTimeout(resolve,1300)); assert.equal(existsSync(marker),false)
+})
+
+
+test('Codex não contorna contenção se Bubblewrap não estiver disponível', {skip:process.platform!=='linux'}, async()=>{
+ const d=dir(),bin=join(d,'fake')
+ writeFileSync(bin,'#!/bin/sh\nexit 0\n');chmodSync(bin,0o755)
+ const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},prompt:'oi',conterDescendentes:true},{bin,env:{...process.env,PATH:'/nao-existe'}})
+ assert.equal(r.ok,false);assert.match(r.motivo,/ENOENT/)
 })

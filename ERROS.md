@@ -187,3 +187,7 @@
 ## HC-047 — timeout de verificação deixava subprocessos ativos
 
 **Parcialmente corrigido.** O executor de comandos encerrava somente o processo principal. Em sistemas POSIX agora cria grupo próprio e sinaliza o grupo ao atingir o tempo limite e ao fechar; teste cobre subprocesso que tentaria escrever depois do timeout. Um descendente que crie outra sessão ou grupo pode escapar, e a contenção equivalente no Windows não está demonstrada. A cópia local do ciclo não está versionada.
+
+## HC-048 — namespace de processos incompatível com perfil real da arena
+
+**Aberto.** Foi adicionado modo opcional `conterDescendentes` usando namespace de PID do Bubblewrap, sem fallback silencioso. Testes locais incluem descendente com `setsid`, timeout e controle de escrita; uma chamada Codex real read-only funcionou. Porém, com o perfil real de escrita da arena, a variante com `/proc` privado falhou ao montar o sandbox interno, e a variante usando `/proc` do host expirou sem criar o arquivo. O mesmo perfil sem o namespace adicional passou no controle. O modo não está integrado nem ativado na arena; a chamada que expirou não informou uso. Resolver a compatibilidade e validar os canais antes de considerar o isolamento pronto. O namespace de PID, por si, não é isolamento de rede ou de arquivos.

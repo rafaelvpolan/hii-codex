@@ -14,7 +14,10 @@ export function run(binario, argumentos, opcoes = {}) {
         let estourou = false;
         let filho;
         try {
-            filho = spawn(binario, [...argumentos], { cwd, env: ambienteDoFilho(opcoes.env), detached: process.platform !== 'win32' });
+            if (opcoes.conterDescendentes && process.platform !== 'linux') throw new Error('contenção por namespace exige Linux e Bubblewrap');
+            const programa = opcoes.conterDescendentes ? 'bwrap' : binario;
+            const args = opcoes.conterDescendentes ? ['--unshare-pid', '--die-with-parent', '--bind', '/', '/', '--proc', '/proc', '--', binario, ...argumentos] : [...argumentos];
+            filho = spawn(programa, args, { cwd, env: ambienteDoFilho(opcoes.env), detached: process.platform !== 'win32' });
         }
         catch (e) {
             resolve({ stdout: '', stderr: '', bruto: Buffer.alloc(0), timeout: false, err: { code: null, signal: '', message: String(e && e.message) } });
