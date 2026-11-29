@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { contemTrecho } from './texto.mjs';
@@ -19,7 +19,7 @@ export function problemaDosContratos(plano) {
             if (!c || typeof c !== 'object')
                 return { campo: `contratos[${i}]`, mensagem: 'item precisa ser objeto' };
             if (!preenchido(c.consumidor))
-                return { campo: `contratos[${i}].consumidor`, mensagem: 'quem le a saida (o pacote e o tipo/componente: "barbeiro-frontend · PlanTrail / LeagueMaintenanceCard")' };
+                return { campo: `contratos[${i}].consumidor`, mensagem: 'quem le a saida (o pacote e o tipo ou componente consumidor)' };
             if (!Array.isArray(c.arquivos) || !c.arquivos.length || !c.arquivos.every(referenciaDoConsumidor))
                 return { campo: `contratos[${i}].arquivos`, mensagem: `os arquivos do consumidor (o tipo e o componente que leem a saida): caminho relativo a raiz do repo; fora da arvore, o caminho no checkout irmao do mesmo repositorio ("../checkout-irmao/<caminho>") ou "${PREFIXO_DO_REF}<branch-ou-sha>:<caminho>"` };
             if (!Array.isArray(c.campos) || !c.campos.length)
@@ -90,7 +90,12 @@ export function lerConsumidor(raiz, declarado, fixado = null) {
             return { ok: false, erro: `${a}: caminho invalido` };
         let texto = null;
         try {
-            texto = readFileSync(join(raiz, a), 'utf8');
+            const baseReal = realpathSync(raiz);
+            const caminhoReal = realpathSync(join(baseReal, a));
+            const rel = relative(baseReal, caminhoReal);
+            if (isAbsolute(rel) || rel === '..' || rel.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`))
+                return { ok: false, erro: `${a}: consumidor local aponta para fora da arvore` };
+            texto = readFileSync(caminhoReal, 'utf8');
         }
         catch { }
         if (texto === null)

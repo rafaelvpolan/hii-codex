@@ -1,66 +1,68 @@
 # Dependências do núcleo
 
-Auditoria automática da cópia local: referências incluem comentários e não são prova de dependência funcional. Ausência de referência também não prova equivalência.
+Comparação dos módulos versionados na origem `672ac32d95e80ba474f52c12bad2ac536bf07c02` com o núcleo público. A análise examina imports diretos com caminhos literais relativos; imports indiretos e dinâmicos não literais exigem revisão. Presença não comprova integração ou equivalência.
 
-| Módulo | Estado | Imports locais ausentes no núcleo publicado | Referências para revisão |
-| --- | --- | --- | --- |
-| `achados.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `aprendizados.mjs` | não extraído | nenhuma | cashbarber |
-| `argv.mjs` | não extraído | nenhuma | nenhuma |
-| `aval-humano.mjs` | não extraído | medicao.mjs, valvulas.mjs | cashbarber, claude |
-| `base.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `cadeia.mjs` | não extraído | modo-execucao.mjs | cashbarber |
-| `chave-humana.mjs` | não extraído | nenhuma | claude |
-| `comandos-cadeia.mjs` | não extraído | aprendizados.mjs, cadeia.mjs, comandos.mjs, derivados.mjs, faltando.mjs, harness.mjs, medicao-total.mjs, medicao.mjs, modo-execucao.mjs, modo.mjs, pre-checagem.mjs, refino.mjs, vermelho.mjs, workflow-despacho.mjs | nexus, podium |
-| `comandos.mjs` | não extraído | aprendizados.mjs, aval-humano.mjs, cadeia.mjs, chave-humana.mjs, custo-por-papel.mjs, decisao.mjs, derivados.mjs, harness.mjs, incremental.mjs, lente-microtask.mjs, medicao.mjs, modo-execucao.mjs, modo.mjs, pre-checagem.mjs, preservacao.mjs, review-pr.mjs, revisao.mjs, valvulas.mjs, vermelho.mjs, workflow-zambot.mjs | cashbarber, claude |
-| `conjunto.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `contrato-do-repo.mjs` | extraído; conferir equivalência | nenhuma | claude |
-| `contrato.mjs` | extraído; conferir equivalência | nenhuma | podium |
-| `contratos.mjs` | extraído; conferir equivalência | nenhuma | cashbarber, claude |
-| `custo-por-papel.mjs` | não extraído | medicao.mjs | claude |
-| `decisao.mjs` | não extraído | nenhuma | nenhuma |
-| `decisoes-do-dono.mjs` | extraído; conferir equivalência | nenhuma | cashbarber |
-| `derivados.mjs` | não extraído | pre-checagem.mjs | cashbarber |
-| `desenhar.mjs` | extraído; conferir equivalência | nenhuma | cashbarber |
-| `despacho.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `dispensa-de-fase.mjs` | extraído; conferir equivalência | nenhuma | cashbarber |
-| `escopo-da-entrega.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `esqueleto.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `estado.mjs` | extraído; conferir equivalência | nenhuma | cashbarber |
-| `evidencias.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `faltando.mjs` | não extraído | nenhuma | nenhuma |
-| `git.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `grafo-do-diff.mjs` | extraído; conferir equivalência | nenhuma | cashbarber |
-| `harness.mjs` | não extraído | nenhuma | nenhuma |
-| `incremental.mjs` | não extraído | vermelho.mjs | nenhuma |
-| `independencia.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `isolamento.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `laco.mjs` | não extraído | comandos-cadeia.mjs, comandos.mjs, harness.mjs, modo-execucao.mjs, modo.mjs | nenhuma |
-| `lente-microtask.mjs` | não extraído | harness.mjs | cashbarber, nexus |
-| `lotes.mjs` | extraído; conferir equivalência | nenhuma | cashbarber |
-| `medicao-total.mjs` | não extraído | custo-por-papel.mjs, medicao.mjs | cashbarber, claude |
-| `medicao.mjs` | não extraído | nenhuma | cashbarber, claude |
-| `modo-de-trabalho.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `modo-execucao.mjs` | não extraído | nenhuma | nexus |
-| `modo.mjs` | não extraído | medicao.mjs | nenhuma |
-| `operacoes-de-arquivo.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `perfil.mjs` | extraído; conferir equivalência | nenhuma | cashbarber |
-| `pre-checagem.mjs` | não extraído | nenhuma | cashbarber |
-| `preservacao.mjs` | não extraído | nenhuma | cashbarber |
-| `progresso.mjs` | não extraído | nenhuma | claude |
-| `refino.mjs` | não extraído | harness.mjs | nenhuma |
-| `requisitos.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `review-pr.mjs` | não extraído | nenhuma | nenhuma |
-| `revisao-humana.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `revisao.mjs` | não extraído | harness.mjs | claude, podium |
-| `risco.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `sabotagem.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `saida-curta.mjs` | não extraído | nenhuma | nenhuma |
-| `texto.mjs` | extraído; conferir equivalência | nenhuma | cashbarber |
-| `valvulas.mjs` | não extraído | nenhuma | claude, nexus |
-| `veredito.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `vermelho.mjs` | não extraído | cadeia.mjs | cashbarber |
-| `vizinhanca.mjs` | extraído; conferir equivalência | nenhuma | nenhuma |
-| `workflow-despacho.mjs` | não extraído | nenhuma | nexus, podium |
-| `workflow-zambot.mjs` | não extraído | nenhuma | nenhuma |
-| `zambot.mjs` | extraído; conferir equivalência | nenhuma | claude |
+| Módulo de origem | Situação no destino | Imports diretos ausentes no destino |
+| --- | --- | --- |
+| `achados.mjs` | Publicado; validar integração | Nenhum identificado |
+| `aprendizados.mjs` | Publicado; validar integração | Nenhum identificado |
+| `argv.mjs` | Publicado; validar integração | Nenhum identificado |
+| `aval-humano.mjs` | Não publicado | Não analisados no destino |
+| `base.mjs` | Publicado; validar integração | Nenhum identificado |
+| `cadeia.mjs` | Publicado; validar integração | Nenhum identificado |
+| `chave-humana.mjs` | Publicado; validar integração | Nenhum identificado |
+| `comandos-cadeia.mjs` | Não publicado | Não analisados no destino |
+| `comandos.mjs` | Não publicado | Não analisados no destino |
+| `conjunto.mjs` | Publicado; validar integração | Nenhum identificado |
+| `contrato-do-repo.mjs` | Publicado; validar integração | Nenhum identificado |
+| `contrato.mjs` | Publicado; validar integração | Nenhum identificado |
+| `contratos.mjs` | Publicado; validar integração | Nenhum identificado |
+| `custo-por-papel.mjs` | Publicado; validar integração | Nenhum identificado |
+| `decisao.mjs` | Publicado; validar integração | Nenhum identificado |
+| `decisoes-do-dono.mjs` | Publicado; validar integração | Nenhum identificado |
+| `derivados.mjs` | Publicado; validar integração | Nenhum identificado |
+| `desenhar.mjs` | Publicado; validar integração | Nenhum identificado |
+| `despacho.mjs` | Publicado; validar integração | Nenhum identificado |
+| `dispensa-de-fase.mjs` | Publicado; validar integração | Nenhum identificado |
+| `escopo-da-entrega.mjs` | Publicado; validar integração | Nenhum identificado |
+| `esqueleto.mjs` | Publicado; validar integração | Nenhum identificado |
+| `estado.mjs` | Publicado; validar integração | Nenhum identificado |
+| `evidencias.mjs` | Publicado; validar integração | Nenhum identificado |
+| `faltando.mjs` | Publicado; validar integração | Nenhum identificado |
+| `git.mjs` | Publicado; validar integração | Nenhum identificado |
+| `grafo-do-diff.mjs` | Publicado; validar integração | Nenhum identificado |
+| `harness.mjs` | Publicado; validar integração | Nenhum identificado |
+| `incremental.mjs` | Publicado; validar integração | Nenhum identificado |
+| `independencia.mjs` | Publicado; validar integração | Nenhum identificado |
+| `isolamento.mjs` | Publicado; validar integração | Nenhum identificado |
+| `laco.mjs` | Não publicado | Não analisados no destino |
+| `lente-microtask.mjs` | Publicado; validar integração | Nenhum identificado |
+| `lotes.mjs` | Publicado; validar integração | Nenhum identificado |
+| `medicao-total.mjs` | Não publicado | Não analisados no destino |
+| `medicao.mjs` | Publicado; validar integração | Nenhum identificado |
+| `modo-de-trabalho.mjs` | Publicado; validar integração | Nenhum identificado |
+| `modo-execucao.mjs` | Publicado; validar integração | Nenhum identificado |
+| `modo.mjs` | Publicado; validar integração | Nenhum identificado |
+| `operacoes-de-arquivo.mjs` | Publicado; validar integração | Nenhum identificado |
+| `perfil.mjs` | Publicado; validar integração | Nenhum identificado |
+| `pre-checagem.mjs` | Publicado; validar integração | Nenhum identificado |
+| `preservacao.mjs` | Publicado; validar integração | Nenhum identificado |
+| `progresso.mjs` | Publicado; validar integração | Nenhum identificado |
+| `refino.mjs` | Publicado; validar integração | Nenhum identificado |
+| `requisitos.mjs` | Publicado; validar integração | Nenhum identificado |
+| `review-pr.mjs` | Publicado; validar integração | Nenhum identificado |
+| `revisao-humana.mjs` | Publicado; validar integração | Nenhum identificado |
+| `revisao.mjs` | Publicado; validar integração | Nenhum identificado |
+| `risco.mjs` | Publicado; validar integração | Nenhum identificado |
+| `sabotagem.mjs` | Publicado; validar integração | Nenhum identificado |
+| `saida-curta.mjs` | Publicado; validar integração | Nenhum identificado |
+| `texto.mjs` | Publicado; validar integração | Nenhum identificado |
+| `valvulas.mjs` | Não publicado | Não analisados no destino |
+| `veredito.mjs` | Publicado; validar integração | Nenhum identificado |
+| `vermelho.mjs` | Publicado; validar integração | Nenhum identificado |
+| `vizinhanca.mjs` | Publicado; validar integração | Nenhum identificado |
+| `workflow-despacho.mjs` | Não publicado | Não analisados no destino |
+| `workflow-zambot.mjs` | Não publicado | Não analisados no destino |
+| `zambot.mjs` | Publicado; validar integração | Nenhum identificado |
+
+A matriz de [comparação sintática](auditoria-modulos.md) descreve diferenças em relação à origem; a [análise das diferenças](auditoria-diferencas.md) registra os itens efetivamente examinados.

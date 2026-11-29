@@ -271,3 +271,11 @@
 ## HC-068 — achado de desenho rebaixado por palavra ambígua
 
 **Corrigido no núcleo extraído.** O classificador tratava uma linha como sugestão ao detectar palavras como “validar”, mesmo sem prova de que o requisito estava fora do pedido. Isso podia converter em nota uma correção de contrato. Agora esse rebaixamento exige indicação textual explícita de que a exigência não foi solicitada; achados ambíguos permanecem como correção. Teste cobre o caso. A integração ao gate completo permanece pendente.
+
+## HC-069 — consumidor local podia escapar por symlink
+
+**Parcialmente corrigido no núcleo extraído.** A leitura de um consumidor apresentado como caminho local seguia symlink para fora da árvore sem aplicar a verificação de origem exigida para checkout externo. Agora resolve o caminho e recusa o alvo externo; testes cobrem leitura interna e link externo. Troca concorrente após a validação e integração do ciclo continuam pendentes.
+
+## HC-070 — exemplo particular em diagnóstico público
+
+**Corrigido no conteúdo atual.** Um diagnóstico de contrato continha nomes de projeto da origem. A mensagem foi generalizada, e a tabela de dependências antiga foi substituída por uma análise dos imports do núcleo público. Isso não reescreve o histórico Git já publicado.
