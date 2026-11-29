@@ -27,3 +27,5 @@ A ponte CONNECT em `ponte.mjs` aceita somente destinos explícitos. Os testes lo
 O preflight do executor verifica que o shell não lê o gate, a credencial, o clone rival, a base nem os registros de execução, e não abre conexão direta. A prova cobre essas operações e não substitui auditoria dos demais canais de ferramenta; o resultado continua marcado como isolamento parcial.
 
 As notas declaradas de inteligência e qualidade usam a escala de 0 a 10; o comparador rejeita valores fora dela. A escala, isoladamente, não substitui uma rubrica nem comprova que a avaliação foi cega.
+
+O núcleo oferece uma contenção **opcional** por namespace de PID para comandos e despachos (`conterDescendentes`). Ela foi testada contra `setsid` em processos simulados e com uma chamada Codex real read-only. No perfil real de escrita da arena, as tentativas de combinar essa contenção com o sandbox interno falharam ou expiraram; o executor da arena não a habilita. Namespace de PID não fornece, por si só, isolamento de arquivos ou rede. Veja HC-048 em `ERROS.md`.
