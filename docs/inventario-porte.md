@@ -17,7 +17,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `contrato-do-repo.mjs` | extraído; integração por validar |
 | `contrato.mjs` | extraído; integração por validar |
 | `contratos.mjs` | extraído; integração por validar |
-| `custo-por-papel.mjs` | somente cópia local; não publicado |
+| `custo-por-papel.mjs` | adaptado para propagar custo desconhecido; integração por validar |
 | `decisao.mjs` | adaptado para Codex; integração e medição por validar |
 | `decisoes-do-dono.mjs` | extraído; integração por validar |
 | `derivados.mjs` | extraído; integração por validar |

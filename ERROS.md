@@ -243,3 +243,7 @@
 ## HC-061 — registro herdado podia aceitar custo de outra origem
 
 **Corrigido na interface de medição extraída.** O registro de agente para Codex agora mantém a cobrança desconhecida, calcula o equivalente de API a partir do uso e do modelo registrados e não aceita custo informado em campos herdados como cobrança do Codex. A soma rejeita valores negativos e não finitos. A associação da sessão condutora e a integração no ciclo permanecem pendentes.
+
+## HC-062 — custo desconhecido tratado como zero por papel
+
+**Corrigido no núcleo extraído.** O resumo herdado somava apenas custos conhecidos e podia apresentar como total o valor parcial. O resumo agora marca o papel e o total como desconhecidos se algum despacho não tiver custo válido; a sessão condutora desconhecida também impede um total. O equivalente de API permanece separado e a integração ao fecho ainda precisa ser validada.
