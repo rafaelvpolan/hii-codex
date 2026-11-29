@@ -1,6 +1,6 @@
 # Evidências das melhorias históricas
 
-Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A coluna de origem identifica arquivos de teste que mencionam o identificador; a do destino indica testes que importam algum módulo também importado pelo teste de origem. **Isso é associação por texto, não comprova equivalência ou cobertura do caso.** As [referências por entrada](referencias-historico.md) apontam às seções originais, e a [classificação reproduzível de dependências](dependencias-historico.md) detalha os módulos ausentes; a classificação funcional individual continua pendente.
+Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A coluna de origem identifica arquivos de teste que mencionam o identificador; a do destino indica testes que importam algum módulo também importado pelo teste de origem. **Isso é associação por texto, não comprova equivalência ou cobertura do caso.** As [referências por entrada](referencias-historico.md) apontam às seções originais, e a [classificação reproduzível de dependências](dependencias-historico.md) detalha os módulos ausentes; os [casos com ID literal](casos-historicos.md) apontam a títulos específicos; a classificação funcional individual continua pendente.
 
 | Melhoria | Testes de origem que mencionam o ID | Testes do destino a examinar | Situação |
 | --- | --- | --- | --- |
