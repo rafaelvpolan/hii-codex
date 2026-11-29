@@ -78,6 +78,6 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 - `perfis.json` — revisão e integração pendentes.
 - `review-criteria.json` — revisão e integração pendentes.
 
-## test: 58 arquivos na cópia local
+## test: 64 arquivos versionados na origem (incluindo fixtures)
 
-Os testes herdados precisam ser classificados individualmente por comportamento e adaptados ao protocolo Codex; a suíte completa ainda não passa.
+Os testes herdados precisam ser classificados individualmente por comportamento e adaptados ao protocolo Codex; a suíte completa ainda não passa. A [auditoria dos arquivos de teste](auditoria-testes.md) registra imports ausentes e o subconjunto executado.

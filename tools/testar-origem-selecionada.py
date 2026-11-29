@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TESTES = (
     'fatia04-e265.test.mjs', 'fatia05-e266.test.mjs', 'fatia05-e267.test.mjs',
     'fatia06-e268.test.mjs', 'fatia06-e269.test.mjs', 'fatia09-e275.test.mjs',
+    'base-empilhada.test.mjs', 'revisao-humana.test.mjs',
 )
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -29,6 +30,8 @@ def executar(origem: Path) -> bool:
     src = origem / 'hii' / 'test'
     env = {k: v for k, v in os.environ.items() if not k.startswith(('MOTOR_', 'HII_CODEX_'))}
     env['HII_CODEX_BIN'] = '/usr/bin/false'
+    env['GIT_CONFIG_NOSYSTEM'] = '1'
+    env['GIT_CONFIG_GLOBAL'] = '/dev/null'
     sucesso = True
     with tempfile.TemporaryDirectory(prefix='hii-testes-origem-') as temporario:
         tmp = Path(temporario)

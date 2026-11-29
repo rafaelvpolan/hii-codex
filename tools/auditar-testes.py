@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Inventaria testes/fixtures da origem sem executar testes nem publicar seu conteúdo."""
+import argparse
+import re
+import subprocess
+from pathlib import Path
+
+PIN = '672ac32d95e80ba474f52c12bad2ac536bf07c02'
+ROOT = Path(__file__).resolve().parent.parent
+EXECUTADOS = {
+    'fatia04-e265.test.mjs', 'fatia05-e266.test.mjs', 'fatia05-e267.test.mjs',
+    'fatia06-e268.test.mjs', 'fatia06-e269.test.mjs', 'fatia09-e275.test.mjs',
+    'base-empilhada.test.mjs', 'revisao-humana.test.mjs',
+}
+IMPORT = re.compile(r'''["'](?:\.\./)+lib/([A-Za-z0-9_-]+\.mjs)["']''')
+TESTE = re.compile(r'^\s*(?:test|it)\s*\(', re.M)
+
+
+def gerar(origem: Path) -> str:
+    origem = origem.resolve()
+    sha = subprocess.check_output(['git', '-C', str(origem), 'rev-parse', 'HEAD'], text=True).strip()
+    if sha != PIN:
+        raise ValueError('origem não corresponde ao commit fixado')
+    if subprocess.run(['git', '-C', str(origem), 'diff', '--quiet', 'HEAD', '--', 'hii/test']).returncode:
+        raise ValueError('testes da origem possuem alterações locais')
+    arquivos = subprocess.check_output(['git', '-C', str(origem), 'ls-files', '-z', '--', 'hii/test'], text=True).split('\0')
+    arquivos = sorted(x for x in arquivos if x)
+    linhas = ['# Auditoria dos arquivos de teste da origem', '',
+      f'Origem: `{PIN}`. Geração: `python3 tools/auditar-testes.py --origem <checkout> --saida docs/auditoria-testes.md`.', '',
+      'Inventário textual de arquivos versionados. A contagem de chamadas de teste é aproximada; imports dinâmicos, indiretos, padrões alternativos e dependências de skills podem não ser detectados. Menção a variáveis de mock antigas indica necessidade de revisão, não prova execução real. Somente o subconjunto explícito em `tools/testar-origem-selecionada.py` foi executado contra o núcleo público; nenhuma outra linha significa teste aprovado.', '',
+      '| Arquivo | Testes declarados (aprox.) | Imports locais ausentes | Indicadores | Situação |',
+      '| --- | ---: | --- | --- | --- |']
+    for nome in arquivos:
+        p = origem / nome
+        rel = p.relative_to(origem / 'hii' / 'test').as_posix()
+        if not nome.endswith('.mjs'):
+            linhas.append(f'| `{rel}` | — | — | Fixture | Conteúdo não publicado; avaliar uso nos testes |')
+            continue
+        conteudo = p.read_text(encoding='utf-8')
+        faltam = sorted(m for m in set(IMPORT.findall(conteudo)) if not (ROOT / 'motor-core' / 'lib' / m).is_file())
+        marcadores = []
+        if 'MOTOR_CLAUDE_BIN' in conteudo: marcadores.append('mock do provedor anterior')
+        if re.search(r'\b(?:semSkills|SKILLS|DIR_DA_SKILL|skills)\b', conteudo, re.I): marcadores.append('referência a skills')
+        if 'fixtures' in conteudo: marcadores.append('referência a fixtures')
+        if p.name in EXECUTADOS:
+            estado = 'Executado no subconjunto controlado; rever integração'
+        elif p.name == '_skill.mjs':
+            estado = 'Auxiliar; adaptar consumidores'
+        else:
+            estado = 'Não executado neste levantamento'
+        fmt = lambda xs: ', '.join(f'`{x}`' for x in xs) if xs else '—'
+        linhas.append(f'| `{rel}` | {len(TESTE.findall(conteudo))} | {fmt(faltam)} | {", ".join(marcadores) or "—"} | {estado} |')
+    linhas.extend(['', f'Total de arquivos versionados: {len(arquivos)}. Reproduza os testes selecionados com `python3 tools/testar-origem-selecionada.py --origem <checkout>`.', ''])
+    return '\n'.join(linhas)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--origem', type=Path, required=True)
+    p.add_argument('--saida', type=Path, required=True)
+    args = p.parse_args()
+    saida = gerar(args.origem)
+    args.saida.write_text(saida, encoding='utf-8')
+    print(next(l for l in saida.splitlines() if l.startswith('Total de arquivos')))
+
+
+if __name__ == '__main__':
+    main()
