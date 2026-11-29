@@ -207,3 +207,7 @@
 ## HC-052 — árvore descartável podia seguir diretório symlinkado
 
 **Parcialmente corrigido no núcleo extraído e na cópia local.** O refazer de testes aceitava caminhos sem validar travessia e podia criar o link de `node_modules` através de um diretório symlinkado na árvore descartável. Agora recusa caminhos absolutos ou com `..` e não cria o link por componentes symlinkados observados. Testes cobrem árvore real, travessia e alvo externo. Trocas concorrentes e a integração completa da prova de vermelho ainda precisam ser avaliadas.
+
+## HC-053 — revisão incremental podia pular lente sem histórico completo
+
+**Corrigido no núcleo extraído e na cópia local.** Sem vereditos anteriores identificáveis para todas as lentes, a seleção incremental podia pular verificações. Agora ela reexecuta todas se o histórico estiver ausente, incompleto, duplicado ou inválido. Testes cobrem esses casos e lotes ligados a achados abertos. A integração do ciclo completo continua pendente.
