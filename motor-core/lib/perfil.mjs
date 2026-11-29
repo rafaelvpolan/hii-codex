@@ -51,16 +51,22 @@ export function detectarPerfil(raiz, areas = []) {
 export const TETO_PADRAO_DE_ARQUIVOS = 30;
 export function tetoDeArquivosDaEntrega(raiz) {
     const nada = { teto: TETO_PADRAO_DE_ARQUIVOS, declarado: false };
-    try {
-        const cru = JSON.parse(readFileSync(join(raiz, '.motor', 'perfil.json'), 'utf8'));
-        const v = cru?.maxArquivosPorEntrega;
-        if (v === true)
-            return { teto: TETO_PADRAO_DE_ARQUIVOS, declarado: true };
-        if (Number.isInteger(v) && v > 0)
-            return { teto: v, declarado: true };
+    const arquivo = join(raiz, '.motor', 'perfil.json');
+    let conteudo;
+    try { conteudo = readFileSync(arquivo, 'utf8'); }
+    catch (e) {
+        if (e?.code === 'ENOENT') return nada;
+        throw new Error(`nao foi possivel ler perfil: ${e instanceof Error ? e.message : String(e)}`);
     }
-    catch { }
-    return nada;
+    let cru;
+    try { cru = JSON.parse(conteudo); }
+    catch { throw new Error('perfil de entrega possui JSON invalido'); }
+    if (!cru || typeof cru !== 'object' || Array.isArray(cru)) throw new Error('perfil de entrega invalido');
+    if (!Object.hasOwn(cru, 'maxArquivosPorEntrega')) return nada;
+    const v = cru.maxArquivosPorEntrega;
+    if (v === true) return { teto: TETO_PADRAO_DE_ARQUIVOS, declarado: true };
+    if (Number.isSafeInteger(v) && v > 0) return { teto: v, declarado: true };
+    throw new Error('teto maxArquivosPorEntrega invalido no perfil');
 }
 export function resolverBinario(raiz, dir, candidatos) {
     for (const candidato of candidatos) {

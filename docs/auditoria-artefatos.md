@@ -457,7 +457,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-271: análise funcional e teste correspondente pendentes.
 - E-272: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-273: validação depende de comandos do ciclo ainda não publicados.
-- E-274: análise funcional e teste correspondente pendentes.
+- E-274: teto e corte testados; perfil inválido é recusado deliberadamente (HC-077); ciclo pendente.
 - E-275: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-276: validação depende de comandos do ciclo ainda não publicados.
 - E-278: análise funcional e teste correspondente pendentes.

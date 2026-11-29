@@ -24,7 +24,7 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `desenhar.mjs` | Diferente; revisar | `desenho-sabotagem.test.mjs` |
 | `despacho.mjs` | Diferente; revisar | Nenhum import direto identificado |
 | `dispensa-de-fase.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `escopo-da-entrega.mjs` | Igual sem comentários | `nucleo-contratos.test.mjs` |
+| `escopo-da-entrega.mjs` | Diferente; revisar | `nucleo-contratos.test.mjs` |
 | `esqueleto.mjs` | Igual sem comentários | Nenhum import direto identificado |
 | `estado.mjs` | Diferente; revisar | `estado-core.test.mjs` |
 | `evidencias.mjs` | Diferente; revisar | `escrita-atomica.test.mjs`, `evidencia-core.test.mjs` |
@@ -44,7 +44,7 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `modo-execucao.mjs` | Diferente; revisar | `modo-execucao-core.test.mjs` |
 | `modo.mjs` | Diferente; revisar | `modo-core.test.mjs`, `modo.test.mjs` |
 | `operacoes-de-arquivo.mjs` | Diferente; revisar | `operacoes-core.test.mjs` |
-| `perfil.mjs` | Igual sem comentários | `ambiente-arena.test.mjs`, `executar-arena.test.mjs`, `perfil-arena.test.mjs`, `perfil-core.test.mjs` |
+| `perfil.mjs` | Diferente; revisar | `ambiente-arena.test.mjs`, `executar-arena.test.mjs`, `perfil-arena.test.mjs`, `perfil-core.test.mjs` |
 | `pre-checagem.mjs` | Diferente; revisar | `pre-checagem-core.test.mjs` |
 | `preservacao.mjs` | Igual sem comentários | `preservacao-core.test.mjs` |
 | `progresso.mjs` | Diferente; revisar | `progresso-core.test.mjs` |
@@ -65,4 +65,4 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `workflow-zambot.mjs` | Ausente | Nenhum import direto identificado |
 | `zambot.mjs` | Diferente; revisar | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Resultado: 19 iguais sem comentários, 33 diferentes e 8 ausentes, após as adaptações de contratos, requisitos e detecção de testes. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.
+Resultado: 17 iguais sem comentários, 35 diferentes e 8 ausentes, após as adaptações de contratos, requisitos, detecção de testes e validação do teto. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.

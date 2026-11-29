@@ -303,3 +303,7 @@
 ## HC-076 — título de teste pulado ou de grupo aceitava prova
 
 **Parcialmente corrigido no núcleo extraído.** O detector de títulos incluía grupos e chamadas `skip`, `todo`, `only` ou `failing`, permitindo associar um requisito a algo que não prova seu comportamento. O detector agora aceita somente chamadas de teste sem esses modificadores; teste cobre os casos. A análise ainda é textual: opções de skip, marcadores e estruturas de outras linguagens podem não ser detectados, e encontrar um título não demonstra execução. A ligação entre teste executado, resultado e requisito precisa ser comprovada no ciclo.
+
+## HC-077 — perfil inválido podia tornar teto declarado informativo
+
+**Corrigido no núcleo extraído.** O leitor ignorava JSON inválido e valores inválidos em `maxArquivosPorEntrega`, retornando um teto apenas informativo; a verificação também aceitava configuração não numérica. Agora ausência do arquivo ou do campo continua informativa, mas perfil ilegível/inválido e valor explícito inválido são recusados. Essa decisão difere deliberadamente do teste original E-274 para perfil inválido e exige adaptação do fluxo de erro no ciclo. Testes cobrem tetos válidos, ausência, entradas inválidas e o corte por dependências.

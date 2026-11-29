@@ -42,6 +42,7 @@ export function notaDoEscopoDaEntrega(fora, subprojetos) {
     return `ESCOPO DA ENTREGA: escreva so em ${subprojetos.map(s => `${s}/`).join(', ')}.${fora.length ? ` O veredito cita ${fora.join(', ')}, que fica FORA da entrega: nao e seu — se o achado so se corrige ali, relate isso em vez de escrever.` : ''}`;
 }
 export function conferirTetoDeArquivos(arquivos, cfg) {
+    if (!Array.isArray(arquivos) || !cfg || !Number.isSafeInteger(cfg.teto) || cfg.teto < 1 || typeof cfg.declarado !== 'boolean') throw new Error('configuracao de teto de arquivos invalida');
     const total = new Set(arquivos.map(a => String(a).replace(/^\.\//, ''))).size;
     const excede = total > cfg.teto;
     const informativo = !cfg.declarado;
