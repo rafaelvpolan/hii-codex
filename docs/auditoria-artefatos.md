@@ -182,7 +182,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 
 ## Histórico de melhorias
 
-Os identificadores abaixo foram encontrados nos títulos do histórico da origem. São índices de acompanhamento, não uma declaração de que cada melhoria foi portada. A avaliação individual, correspondência com código e teste no destino permanecem pendentes.
+Os identificadores abaixo foram encontrados nos títulos do histórico da origem. São índices de acompanhamento, não uma declaração de que cada melhoria foi portada. A [matriz de evidências](evidencias-historico.md) registra associações de testes e os casos verificados; a avaliação individual dos demais permanece pendente.
 
 - E-1: análise funcional e teste correspondente pendentes.
 - E-2: análise funcional e teste correspondente pendentes.
@@ -462,13 +462,13 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-276: análise funcional e teste correspondente pendentes.
 - E-278: análise funcional e teste correspondente pendentes.
 - E-279: análise funcional e teste correspondente pendentes.
-- E-280: análise funcional e teste correspondente pendentes.
+- E-280: casos de classificação verificados; integração do ciclo pendente.
 - E-281: análise funcional e teste correspondente pendentes.
 - E-282: análise funcional e teste correspondente pendentes.
 - E-283: análise funcional e teste correspondente pendentes.
 - E-284: análise funcional e teste correspondente pendentes.
 - E-285: análise funcional e teste correspondente pendentes.
-- E-286: análise funcional e teste correspondente pendentes.
+- E-286: casos de negação verificados; integração do ciclo pendente.
 - E-287: análise funcional e teste correspondente pendentes.
 - E-288: análise funcional e teste correspondente pendentes.
 - E-289: análise funcional e teste correspondente pendentes.
