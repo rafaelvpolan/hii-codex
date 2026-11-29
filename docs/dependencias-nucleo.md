@@ -65,4 +65,4 @@ Comparação dos módulos versionados na origem `672ac32d95e80ba474f52c12bad2ac5
 | `workflow-zambot.mjs` | Não publicado | Não analisados no destino |
 | `zambot.mjs` | Publicado; validar integração | Nenhum identificado |
 
-A matriz de [comparação sintática](auditoria-modulos.md) descreve diferenças em relação à origem; a [análise das diferenças](auditoria-diferencas.md) registra os itens efetivamente examinados.
+A [comparação de interfaces](interfaces-origem.md) registra imports da origem cujos arquivos ou símbolos não estão no núcleo público. A matriz de [comparação sintática](auditoria-modulos.md) descreve diferenças em relação à origem; a [análise das diferenças](auditoria-diferencas.md) registra os itens efetivamente examinados.
