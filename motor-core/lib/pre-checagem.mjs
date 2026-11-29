@@ -246,7 +246,7 @@ export function errosDeLintQueIndependem(saida) {
 }
 export async function lintDosTestesDoProvar(p) {
     const executar = p.executar ?? run;
-    const testes = p.testes.filter(a => existsSync(resolve(p.raiz, a)));
+    const testes = p.testes.filter(a => caminhoSemSymlink(p.raiz, a));
     const ids = new Set(p.ids ?? []);
     const recusas = [];
     const avisos = [];
@@ -289,6 +289,7 @@ const JEST_SEM_MODULO = /Cannot find module '([^']+)' from '([^']+)'/g;
 const TSC_SEM_MODULO = /^(\S+?\.[cm]?[jt]sx?)\(\d+,\d+\): error TS(?:2307|2834|2835): Cannot find module '([^']+)'/gm;
 const EXTENSOES_TENTADAS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '/index.ts', '/index.tsx', '/index.js'];
 function pathsDoTsconfig(dir) {
+  if (!caminhoSemSymlink(dir, 'tsconfig.json')) return { base: dir, paths: {} }
     try {
         const cru = readFileSync(resolve(dir, 'tsconfig.json'), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|[^:"])\/\/.*$/gm, '$1').replace(/,(\s*[}\]])/g, '$1');
         const opcoes = JSON.parse(cru)?.compilerOptions ?? {};
@@ -313,6 +314,7 @@ function alvoDoEspecificador(especificador, deArquivo, cwd, tsconfig) {
     return '';
 }
 export function modulosAusentes(saida, raiz, diretorio = '.') {
+  if (!caminhoSemSymlink(raiz, diretorio || '.')) return []
     const cwd = resolve(raiz, diretorio || '.');
     const tsconfig = pathsDoTsconfig(cwd);
     const vistos = new Set();
