@@ -255,3 +255,7 @@
 ## HC-064 — modelo do perfil do especialista ignorado
 
 **Corrigido no adaptador.** O despacho aplicava o effort do perfil, mas ignorava `spec.perfil.modelo`, usando o modelo do ambiente ou o padrão da CLI. Agora respeita modelo explícito do pedido, depois o modelo do perfil, depois o ambiente; o marcador `padrao-cli-codex` não é passado como nome de modelo. Teste cobre as três situações com CLI falsa. A integração ao ciclo completo ainda não foi validada.
+
+## HC-065 — configuração instalada de contratos ausente
+
+**Aberto.** `contrato-do-repo.mjs` procura `motor-core/config/contrato.json`, inexistente no destino, e usa regras vazias quando não há configuração local. A configuração da origem aponta para contratos particulares e não deve ser copiada para o repositório público. É necessário definir comportamento genérico para descobrir e selecionar instruções e contratos locais, registrar quando não houver referência e testar a integração com o ciclo. A simples presença de `AGENTS.md` não demonstra que o bloco de contrato do motor o inclua.
