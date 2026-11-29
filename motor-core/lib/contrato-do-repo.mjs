@@ -66,7 +66,7 @@ function instrucoesDosArquivos(raiz, arquivos) {
         const override = `${prefixo}AGENTS.override.md`;
         const normal = `${prefixo}AGENTS.md`;
         const arquivo = existeEntrada(join(raiz, override)) ? override : normal;
-        return existeEntrada(join(raiz, arquivo)) ? [{ quando: 'sempre', arquivo, integral: true, somenteDentro: true }] : [];
+        return existeEntrada(join(raiz, arquivo)) ? [{ quando: 'sempre', arquivo, integral: true, somenteDentro: true, obrigatoria: true }] : [];
     });
 }
 export function contratoParaOsArquivos(raiz, arquivos) {
@@ -79,19 +79,22 @@ export function contratoParaOsArquivos(raiz, arquivos) {
         if (!vale)
             continue;
         const doc = resolve(raiz, regra.arquivo);
-        if (!existsSync(doc))
+        if (!existsSync(doc)) {
+            if (regra.obrigatoria) throw new Error(`instruções não disponíveis: ${regra.arquivo}`);
             continue;
+        }
         let secoes;
         try {
             const real = realpathSync(doc);
             if (regra.somenteDentro) {
                 const rel = relative(realpathSync(raiz), real);
-                if (rel === '..' || rel.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`) || resolve(realpathSync(raiz), rel) !== real) continue;
+                if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) throw new Error('instruções apontam para fora do repositório');
             }
             const conteudo = readFileSync(real, 'utf8');
             secoes = regra.integral ? [{ titulo: 'documento completo', texto: `## ${regra.arquivo}\n${conteudo.trim()}` }].filter(s => conteudo.trim()) : secoesDoDocumento(conteudo);
         }
-        catch {
+        catch (e) {
+            if (regra.obrigatoria) throw new Error(`não foi possível ler instruções ${regra.arquivo}: ${e instanceof Error ? e.message : String(e)}`);
             continue;
         }
         for (const alvo of regra.integral ? ['^documento completo$'] : regra.secoes ?? []) {
@@ -109,7 +112,7 @@ export function contratoParaOsArquivos(raiz, arquivos) {
         }
     }
     if (!escolhidas.length)
-        return { texto: '', citadas: [], truncado: false };
+        return { texto: '', citadas: [], truncado: false, avisos: ['nenhuma instrução ou seção de contrato foi selecionada'] };
     const dentro = [];
     const fora = [];
     let orcamento = tetoDeCaracteres;
@@ -131,6 +134,7 @@ export function contratoParaOsArquivos(raiz, arquivos) {
         texto: `CONTRATO VINCULANTE DESTE REPOSITORIO (so as secoes que esta mudanca toca):\n\n${dentro.join('\n\n')}${rodape}`,
         citadas,
         truncado: fora.length > 0 || orcamento === 0,
+        avisos: fora.length > 0 || orcamento === 0 ? ['instruções de contrato truncadas pelo limite do payload'] : [],
     };
 }
 export function associarContrato(raiz, caminhos, opcoes = {}) {

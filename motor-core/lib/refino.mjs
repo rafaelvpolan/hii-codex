@@ -62,6 +62,7 @@ export async function despacharRefino(req) {
     const vizinhanca = vizinhancaDe(req.raiz, req.arquivos);
     const contrato = contratoParaOsArquivos(req.raiz, req.arquivos);
     process.stdout.write(`  vizinhanca: ${vizinhanca.pacotes.length} pasta(s) lida(s) do disco · contrato: ${contrato.citadas.length} secao(oes)\n`);
+    for (const aviso of contrato.avisos ?? []) process.stderr.write(`motor: AVISO ${aviso}\n`);
     const r = await despacharEspecialista({
         raiz: req.raiz,
         spec: escolhido,

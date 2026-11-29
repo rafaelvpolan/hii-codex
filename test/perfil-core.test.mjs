@@ -33,7 +33,7 @@ test('contrato genérico não segue AGENTS.md apontando para fora do repositóri
  try {
   writeFileSync(join(outro,'instrucoes.md'),'Conteúdo de outro repositório')
   symlinkSync(join(outro,'instrucoes.md'),join(d,'AGENTS.md'))
-  assert.doesNotMatch(contratoParaOsArquivos(d,['src/a.js']).texto,/Conteúdo de outro repositório/)
+  assert.throws(()=>contratoParaOsArquivos(d,['src/a.js']),/fora do repositório/)
  } finally { rmSync(d,{recursive:true,force:true}); rmSync(outro,{recursive:true,force:true}) }
 })
 
@@ -54,5 +54,22 @@ test('instruções do Codex respeitam diretórios afetados e prioridade de overr
   assert.ok(r.texto.indexOf('REGRA SRC') < r.texto.indexOf('API OVERRIDE'))
   assert.equal(r.citadas.filter(x=>x.includes('src/AGENTS.md')).length,1)
   assert.throws(()=>contratoParaOsArquivos(d,['../fora.js']),/inválido/)
+ } finally { rmSync(d,{recursive:true,force:true}) }
+})
+
+test('ausência de instruções selecionadas é indicada explicitamente', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-agents-ausentes-'))
+ try {
+  const r=contratoParaOsArquivos(d,['src/app.js'])
+  assert.equal(r.texto,''); assert.match(r.avisos[0],/nenhuma instrução/)
+ } finally { rmSync(d,{recursive:true,force:true}) }
+})
+
+test('instrução encontrada mas quebrada não é ignorada silenciosamente', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-agents-quebrado-'))
+ try {
+  symlinkSync(join(d,'inexistente'),join(d,'AGENTS.override.md'))
+  writeFileSync(join(d,'AGENTS.md'),'não deve ser usado no lugar do override')
+  assert.throws(()=>contratoParaOsArquivos(d,['src/app.js']),/instruções não disponíveis/)
  } finally { rmSync(d,{recursive:true,force:true}) }
 })

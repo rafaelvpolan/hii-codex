@@ -258,8 +258,12 @@
 
 ## HC-065 — configuração instalada de contratos ausente
 
-**Parcialmente corrigido no núcleo extraído.** Quando falta configuração instalada, o seletor agora inclui instruções da raiz e dos diretórios dos arquivos informados, priorizando `AGENTS.override.md` em cada diretório e respeitando o limite do payload. Recusa links externos e caminhos que saem do repositório. Testes cobrem texto sem título, symlink externo, escopo, ordem e prioridade. Configurações locais podem desativar herança. Ainda faltam verificar comportamento quando não há referência, configuração de nomes alternativos, instruções globais e integração com o ciclo. A configuração particular da origem não foi copiada.
+**Parcialmente corrigido no núcleo extraído.** Quando falta configuração instalada, o seletor agora inclui instruções da raiz e dos diretórios dos arquivos informados, priorizando `AGENTS.override.md` em cada diretório e respeitando o limite do payload. Recusa links externos e caminhos que saem do repositório. Testes cobrem texto sem título, symlink externo, escopo, ordem e prioridade. Configurações locais podem desativar herança. Ausência de instruções selecionadas e truncamento agora são avisados pelo seletor, e o refino apresenta os avisos. Arquivos de instrução detectados mas ilegíveis ou externos são recusados. Ainda faltam nomes alternativos, instruções globais e integração com o ciclo e os demais consumidores. A configuração particular da origem não foi copiada.
 
 ## HC-066 — skills e auxiliares não preservam o fluxo da origem
 
 **Aberto.** As skills publicadas resumem orientações, mas não chamam o ciclo completo da CLI. A skill específica de refino e os auxiliares determinísticos de revisão de PR da origem não estão publicados. Os comandos de plano, despacho, gate e fecho descritos na origem ainda não estão disponíveis na CLI pública. É necessário adaptar os fluxos ao Codex e testar suas referências, preservando a autorização do usuário para publicação e efeitos externos. A skill atual não comprova execução do motor na arena (HC-023).
+
+## HC-067 — instrução detectada podia ser ignorada silenciosamente
+
+**Corrigido no fallback extraído.** Uma instrução Codex encontrada, mas quebrada ou externa, podia desaparecer do contrato sem aviso, inclusive quando um override existia. O seletor agora recusa essas situações e sinaliza ausência de seções ou truncamento; o refino apresenta os avisos. Ainda é necessário validar todos os consumidores e o ciclo completo.
