@@ -223,3 +223,7 @@
 ## HC-056 — custo e duração fixos na instrução de desenho
 
 **Corrigido.** A instrução de revisão informava um custo e uma duração fixos sem evidência para o Codex. A orientação de varredura permanece, sem estimar valores que dependem da execução.
+
+## HC-057 — colisão de registros de progresso
+
+**Corrigido no núcleo extraído.** Dois despachos do mesmo processo com o mesmo rótulo sobrescreviam o mesmo registro. Cada abertura agora usa identificador independente; um teste verifica atualização e fechamento de ambos. A integração ao ciclo permanece pendente.
