@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { comandoEscopado, comandoDeAjuste, ferramentaDe, arquivosParaAjustar, preChecarMicrotask, lintDosTestesDoProvar, modulosAusentes } from '../motor-core/lib/pre-checagem.mjs'
+import { comandoEscopado, comandoDeAjuste, ferramentaDe, arquivosParaAjustar, preChecarMicrotask, lintDosTestesDoProvar, modulosAusentes, motivoDaPreChecagem } from '../motor-core/lib/pre-checagem.mjs'
 test('pré-checagem restringe eslint aos arquivos do pacote',()=>{
  const cmd={binario:'eslint',argumentos:['src','--max-warnings','0'],diretorio:'pacote'}
  assert.deepEqual(comandoEscopado(cmd,['pacote/a.js','outro/b.js']).argumentos,['--max-warnings','0','a.js'])
@@ -33,7 +33,7 @@ test('pré-checagem não executa comando em diretório symlinkado',async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-cwd-')), w=join(d,'w'), ext=join(d,'ext'); mkdirSync(w); mkdirSync(ext); writeFileSync(join(ext,'x.js'),'x'); symlinkSync(ext,join(w,'atalho'))
  let chamadas=0
  const r=await preChecarMicrotask({raiz:w,microtask:{escopo:'escreve',arquivos:['atalho/x.js'],criterios:['lint']},criterios:[{id:'lint',comando:{binario:'eslint',argumentos:[],diretorio:'atalho'}}],executar:async()=>{chamadas++;return {}}})
- assert.equal(chamadas,0); assert.equal(r.rodados.length,0); assert.ok(r.pulados.length)
+ assert.equal(chamadas,0); assert.equal(r.rodados.length,0); assert.ok(r.pulados.length); assert.match(motivoDaPreChecagem(r),/inconclusiva/)
 })
 
 
@@ -50,7 +50,7 @@ test('não recorre ao comando inteiro quando arquivo é opção ambígua',async(
  const d=mkdtempSync(join(tmpdir(),'hii-opcao-')); writeFileSync(join(d,'--arquivo.js'),'x')
  let chamadas=0
  const r=await preChecarMicrotask({raiz:d,microtask:{escopo:'escreve',arquivos:['--arquivo.js'],criterios:['teste']},criterios:[{id:'teste',comando:{binario:'jest',argumentos:[],diretorio:'.'}}],executar:async()=>{chamadas++;return {}}})
- assert.equal(chamadas,0); assert.equal(r.rodados.length,0); assert.match(r.pulados[0],/ambiguo/)
+ assert.equal(chamadas,0); assert.equal(r.rodados.length,0); assert.match(r.pulados[0],/ambiguo/); assert.match(motivoDaPreChecagem(r),/inconclusiva/)
 })
 
 test('E-275: ferramentas após env mantêm atribuições e escopo', () => {
@@ -72,4 +72,10 @@ test('E-275: executa critério não escopável quando há arquivo no diretório'
  assert.deepEqual(r.rodados.map(x=>[x.criterio,x.ok]),[['tipos',false],['testes',false]])
  const fora=await preChecarMicrotask({raiz,criterios:[{id:'tipos',comando:{...shell,diretorio:'outro'}}],microtask,tocados:['pacote/src/a.ts'],executar})
  assert.deepEqual(fora.rodados,[])
+})
+
+test('caminho externo inexistente torna a pré-checagem inconclusiva',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-caminho-inseguro-'))
+ const r=await preChecarMicrotask({raiz:d,microtask:{escopo:'escreve',arquivos:['../ausente.js'],criterios:['teste']},criterios:[{id:'teste',comando:{binario:'jest',argumentos:[],diretorio:'.'}}]})
+ assert.match(motivoDaPreChecagem(r),/inconclusiva/); assert.equal(r.rodados.length,0)
 })

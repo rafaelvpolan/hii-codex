@@ -98,6 +98,16 @@ function caminhoSemSymlink(raiz, caminho) {
     return true
   } catch { return false }
 }
+function caminhoDeclaradoInseguro(raiz, caminho) {
+    if (typeof caminho !== 'string' || !caminho || isAbsolute(caminho) || /^[A-Za-z]:/.test(caminho) || caminho.split(/[\\/]/).includes('..')) return true;
+    let atual = resolve(raiz);
+    for (const parte of caminho.split(/[\\/]/).filter(Boolean)) {
+        atual = resolve(atual, parte);
+        try { if (lstatSync(atual).isSymbolicLink()) return true; }
+        catch (e) { return e?.code !== 'ENOENT'; }
+    }
+    return false;
+}
 export function arquivosParaAjustar(raiz, declarados, tocados) {
     const arquivos = new Set();
     const pastas = [];
@@ -162,13 +172,19 @@ export async function preChecarMicrotask(p) {
     const rodados = [];
     const pulados = [];
     const alheios = [];
+    const inconclusivos = [];
     if (p.microtask.escopo === 'read-only')
-        return { rodados, pulados: ['microtask read-only'], alheios };
+        return { rodados, pulados: ['microtask read-only'], alheios, inconclusivos };
     const arquivos = Array.isArray(p.tocados)
         ? arquivosParaAjustar(p.raiz, p.microtask.arquivos ?? [], p.tocados)
         : (p.microtask.arquivos ?? []).filter(a => caminhoSemSymlink(p.raiz, a));
+    const candidatos = [...(p.microtask.arquivos ?? []), ...(Array.isArray(p.tocados) ? p.tocados : [])];
+    for (const caminho of candidatos) {
+        if (caminhoDeclaradoInseguro(p.raiz, caminho))
+            inconclusivos.push(`caminho inseguro na pre-checagem: ${caminho}`);
+    }
     if (!arquivos.length)
-        return { rodados, pulados: ['microtask sem arquivo previsto existente'], alheios };
+        return { rodados, pulados: ['microtask sem arquivo previsto existente'], alheios, inconclusivos };
     const ids = new Set(p.microtask.criterios ?? []);
     const vistos = new Set();
     const tocados = Array.isArray(p.tocados) ? new Set(p.tocados) : null;
@@ -186,7 +202,7 @@ export async function preChecarMicrotask(p) {
             }
         }
         const julgados = porArquivo ? arquivos.filter(a => tocados.has(a)) : arquivos;
-        if (julgados.some(a => a.split(/[\\/]/).some(parte => parte.startsWith('-')))) { pulados.push(`${c.id} (nome de arquivo ambiguo)`); continue };
+        if (julgados.some(a => a.split(/[\\/]/).some(parte => parte.startsWith('-')))) { const motivo = `${c.id} (nome de arquivo ambiguo)`; pulados.push(motivo); inconclusivos.push(motivo); continue };
         const escopado = comandoEscopado((c.comando), julgados)
             ?? (porArquivo ? null : comandoInteiroSeAlcanca((c.comando), julgados));
         if (!escopado) {
@@ -199,7 +215,8 @@ export async function preChecarMicrotask(p) {
         vistos.add(chave);
         const cwd = resolve(p.raiz, escopado.diretorio);
         if (!caminhoSemSymlink(p.raiz, escopado.diretorio)) {
-            pulados.push(`${c.id} (diretorio fora do worktree)`);
+            const motivo = `${c.id} (diretorio fora do worktree ou inseguro)`;
+            pulados.push(motivo); inconclusivos.push(motivo);
             continue;
         }
         const r = await executar(escopado.binario, escopado.argumentos, { cwd, timeoutMs: escopado.timeoutMs });
@@ -216,7 +233,7 @@ export async function preChecarMicrotask(p) {
             ...(!ok ? { modulosAusentes: modulosAusentes(completa, p.raiz, escopado.diretorio) } : {}),
         });
     }
-    return { rodados, pulados, alheios };
+    return { rodados, pulados, alheios, inconclusivos };
 }
 const POR_ARQUIVO = new Set(['eslint', 'prettier']);
 async function rodarEscopado(raiz, escopado, executar) {
@@ -363,11 +380,15 @@ export function comandosParaRodarAntesDeDevolver(r) {
 }
 export function motivoDaPreChecagem(r) {
     const falhas = r.rodados.filter(x => !x.ok);
-    if (!falhas.length)
+    const inconclusivos = Array.isArray(r.inconclusivos) ? [...new Set(r.inconclusivos)] : [];
+    if (!falhas.length && !inconclusivos.length)
         return '';
+    if (!falhas.length)
+        return `pre-checagem inconclusiva: ${inconclusivos.join('; ')}`;
     const comandos = comandosParaRodarAntesDeDevolver(r);
     return [
         `pre-checagem do write set reprovou: ${falhas.map(f => `${f.criterio} (${f.comando})${f.regras?.length ? `\nregra(s) que falharam: ${f.regras.join(', ')}` : ''}\n${f.saida}`).join('\n\n')}`,
+        ...(inconclusivos.length ? [`pre-checagem inconclusiva: ${inconclusivos.join('; ')}`] : []),
         `ANTES DE DEVOLVER rode o MESMO comando no seu write set e leia a saida INTEIRA (nao so a ultima regra); so devolva quando ele sair limpo: ${comandos.map(c => `\`${c}\``).join(' ; ')}`,
     ].join('\n\n');
 }

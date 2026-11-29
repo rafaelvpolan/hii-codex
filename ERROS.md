@@ -287,3 +287,7 @@
 ## HC-072 — soma de custo podia resultar em valor não finito
 
 **Corrigido no núcleo extraído.** Custos individuais finitos muito altos podiam produzir `Infinity` ao arredondar ou somar papéis. A agregação agora retorna total desconhecido quando a soma excede a capacidade numérica; teste cobre o caso. Isso não transforma equivalente de API em cobrança.
+
+## HC-073 — pré-checagem insegura podia ser tratada como concluída
+
+**Corrigido no núcleo extraído.** Caminhos externos ou symlinkados, diretórios inseguros e nomes ambíguos podiam ser pulados sem criar motivo de parada, pois o consumidor herdado só examinava comandos reprovados. Agora esses casos retornam `inconclusivos`, e `motivoDaPreChecagem` produz motivo mesmo sem comando executado; pulos legítimos seguem separados. Testes cobrem symlink, opção ambígua e caminho externo inexistente. A ligação ao ciclo publicado e proteção contra trocas concorrentes continuam pendentes.

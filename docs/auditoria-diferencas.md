@@ -19,6 +19,12 @@ Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Foram comparados os módulos
 | `medicao.mjs` | Interface parcial específica do Codex, sem custo faturado presumido; a sessão condutora permanece desconhecida. | `test/medicao-core.test.mjs`; HC-055 e HC-061. Parte das funções históricas não foi portada. |
 | `modo.mjs` | Mantém custo desconhecido e não libera laço com teto não verificável; distingue tarefas de desenho sem estimar passadas. | `test/modo-core.test.mjs`; HC-013 e HC-071. Integração e freio por equivalente pendentes. |
 | `revisao.mjs` | Despacha lentes em paralelo sem sinal de cache anterior; recusa respostas inválidas e sinaliza cobertura incompleta. | `test/revisao-core.test.mjs`; HC-040 a HC-043. Gate e certificado pendentes. |
+| `git.mjs` | Grupo de processos e namespace opcional para encerramento de descendentes. | `test/processo-core.test.mjs`; HC-047 e HC-048. Contenção completa não comprovada em todos os ambientes. |
+| `harness.mjs` | Substitui protocolo anterior pelo adaptador Codex, sem prometer equivalência de ferramentas. | `test/harness-core.test.mjs` e `test/codex.test.mjs`; HC-001 e HC-008. Ciclo e isolamento completo pendentes. |
+| `lente-microtask.mjs` | Exige escopo de leitura antes do despacho. | `test/lente-core.test.mjs`; HC-038. Gate integrado pendente. |
+| `refino.mjs` | Exige especialista escritor e apresenta avisos de contrato. | `test/refino-core.test.mjs`; HC-039 e HC-067. Skill e fluxo completos pendentes. |
+| `pre-checagem.mjs` | Restringe caminhos e nomes ambíguos, e marca rejeições inseguras como inconclusivas. | `test/pre-checagem-core.test.mjs` e `test/historico-pre-checagem.test.mjs`; HC-035 e HC-073. Concorrência e ciclo pendentes. |
+| `progresso.mjs` | Usa identificador único por despacho e compara checkout por caminho exato. | `test/progresso-core.test.mjs`; HC-057. Uso no ciclo pendente. |
 | `derivados.mjs` | Critérios derivados ausentes não viram validação vazia. | `test/derivados-core.test.mjs`; HC-033. Validar fluxo de aprovação. |
 | `desenhar.mjs` | Remove estimativa fixa de custo e preserva achados ambíguos como correção. | `test/desenho-sabotagem.test.mjs` e `test/historico-desenho.test.mjs`; HC-056 e HC-068. Gate integrado pendente. |
 | `despacho.mjs` | Perfil sem correspondência usa marcador do modelo padrão do Codex em vez de nome do provedor anterior. | `test/codex.test.mjs` cobre uso do modelo do perfil e marcador; HC-064. Validar passagem pelo ciclo. |
