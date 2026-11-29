@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { dispensarGateNoModoExecucao, faseDispensada, registroDeGateAuditado } from '../motor-core/lib/modo-execucao.mjs'
 
 test('dispensa registra estado distinto de aprovação e preserva o fingerprint',()=>{
- const estado={diario:[]}; assert.equal(dispensarGateNoModoExecucao(estado,'abc123'),true)
+ const estado={diario:[]}, env={MOTOR_SO_EXECUCAO:'1'}; assert.throws(()=>dispensarGateNoModoExecucao(estado,'abc123',{}),/exige modo/); assert.equal(dispensarGateNoModoExecucao(estado,'abc123',env),true)
  const h=estado.zambot.historico[0]; assert.equal(h.verdict,'DISPENSADO'); assert.equal(h.origem,'so-execucao'); assert.equal(h.token.fingerprint,'abc123')
- assert.equal(dispensarGateNoModoExecucao(estado,'abc123'),false)
+ assert.equal(dispensarGateNoModoExecucao(estado,'abc123',env),false)
  assert.equal(faseDispensada({id:'desenhar'},{}),false)
  assert.equal(faseDispensada({id:'desenhar'},{MOTOR_SO_EXECUCAO:'1'}),true)
 })

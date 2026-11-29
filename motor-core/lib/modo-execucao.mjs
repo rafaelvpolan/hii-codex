@@ -14,7 +14,8 @@ export function faseDispensada(fase, env = process.env) {
         return false;
     return FASES_DISPENSADAS.includes(String(fase?.id ?? '')) || fase?.papel === 'projetista' || fase?.especialista === 'martins';
 }
-export function dispensarGateNoModoExecucao(estado, fingerprint) {
+export function dispensarGateNoModoExecucao(estado, fingerprint, env = process.env) {
+  if (!soExecucao(env)) throw new Error('dispensa de gate exige modo so execucao explícito')
     estado.zambot ??= { voltas: 0, ultimaAssinatura: '', historico: [], pendente: null };
     estado.zambot.historico ??= [];
     const ja = [...estado.zambot.historico].reverse().find(h => h.acao === 'seguir' && h.token?.fingerprint === fingerprint);
