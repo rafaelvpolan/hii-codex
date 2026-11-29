@@ -445,20 +445,20 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-259: análise funcional e teste correspondente pendentes.
 - E-260: análise funcional e teste correspondente pendentes.
 - E-261: análise funcional e teste correspondente pendentes.
-- E-262: cenários sintéticos de achados verificados; fixtures de origem e ciclo pendentes.
+- E-262: fixture verificada em teste original E-265; restante e ciclo pendentes.
 - E-263: análise funcional e teste correspondente pendentes.
 - E-264: análise funcional e teste correspondente pendentes.
-- E-265: cenários sintéticos de achados verificados; fixtures de origem e ciclo pendentes.
-- E-266: cenários adaptados verificados; integração do ciclo pendente.
-- E-267: cenários adaptados verificados; integração do ciclo pendente.
-- E-268: cenários adaptados verificados; integração do ciclo pendente.
-- E-269: cenários da pré-checagem verificados; integração do ciclo pendente.
+- E-265: teste original associado passou no núcleo público; integração do ciclo pendente.
+- E-266: teste original associado passou no núcleo público; integração do ciclo pendente.
+- E-267: teste original associado passou no núcleo público; integração do ciclo pendente.
+- E-268: teste original associado passou no núcleo público; integração do ciclo pendente.
+- E-269: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-270: análise funcional e teste correspondente pendentes.
 - E-271: análise funcional e teste correspondente pendentes.
-- E-272: cenários da pré-checagem verificados; integração do ciclo pendente.
+- E-272: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-273: validação depende de comandos do ciclo ainda não publicados.
 - E-274: análise funcional e teste correspondente pendentes.
-- E-275: dois cenários da pré-checagem verificados; integração do ciclo pendente.
+- E-275: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-276: validação depende de comandos do ciclo ainda não publicados.
 - E-278: análise funcional e teste correspondente pendentes.
 - E-279: análise funcional e teste correspondente pendentes.

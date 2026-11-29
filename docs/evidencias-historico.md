@@ -265,20 +265,20 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-259 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-260 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-261 | `fatia03-e261-e264.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Validação funcional pendente |
-| E-262 | `fatia03-e261-e264.test.mjs`, `fatia04-e265.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Cenários sintéticos de achados verificados em `test/historico-desenho.test.mjs`; fixtures de origem e ciclo não reproduzidos |
+| E-262 | `fatia03-e261-e264.test.mjs`, `fatia04-e265.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Fixture E-262 verificada pelo teste original E-265; restante e ciclo pendentes |
 | E-263 | `fatia03-e261-e264.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Validação funcional pendente |
 | E-264 | `arena-sem-commit.test.mjs`, `fatia03-e261-e264.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `cadeia-core.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-265 | `fatia04-e265.test.mjs` | `desenho-sabotagem.test.mjs` | Cenários sintéticos de achados verificados em `test/historico-desenho.test.mjs`; fixtures de origem e ciclo não reproduzidos |
-| E-266 | `fatia05-e266.test.mjs` | `desenho-sabotagem.test.mjs` | Cenários adaptados verificados em `test/historico-desenho.test.mjs`; integração do ciclo pendente |
-| E-267 | `fatia05-e267.test.mjs` | `desenho-sabotagem.test.mjs` | Cenários adaptados verificados em `test/historico-desenho.test.mjs`; integração do ciclo pendente |
-| E-268 | `fatia06-e268.test.mjs` | Nenhum identificado por imports | Cenários adaptados verificados em `test/historico-desenho.test.mjs`; integração do ciclo pendente |
-| E-269 | `fatia06-e269.test.mjs` | `pre-checagem-core.test.mjs` | Cenários adaptados verificados em `test/historico-pre-checagem.test.mjs`; integração do ciclo pendente |
+| E-265 | `fatia04-e265.test.mjs` | `desenho-sabotagem.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
+| E-266 | `fatia05-e266.test.mjs` | `desenho-sabotagem.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
+| E-267 | `fatia05-e267.test.mjs` | `desenho-sabotagem.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
+| E-268 | `fatia06-e268.test.mjs` | Nenhum identificado por imports | Teste original associado passou no núcleo público; integração do ciclo pendente |
+| E-269 | `fatia06-e269.test.mjs` | `pre-checagem-core.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
 | E-270 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-271 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
-| E-272 | `fatia06-e269.test.mjs` | `pre-checagem-core.test.mjs` | Cenários adaptados verificados em `test/historico-pre-checagem.test.mjs`; integração do ciclo pendente |
+| E-272 | `fatia06-e269.test.mjs` | `pre-checagem-core.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
 | E-273 | `fatia08-e273.test.mjs` | Nenhum identificado por imports | Depende de `comandos.mjs` não publicado; validação ponta a ponta pendente |
 | E-274 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
-| E-275 | `fatia09-e275.test.mjs` | `pre-checagem-core.test.mjs` | Dois cenários da origem verificados em `test/pre-checagem-core.test.mjs`; integração do ciclo pendente |
+| E-275 | `fatia09-e275.test.mjs` | `pre-checagem-core.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
 | E-276 | `fatia09-e276.test.mjs` | `estado-core.test.mjs` | Depende de `comandos.mjs` não publicado; validação ponta a ponta pendente |
 | E-278 | `a10-fatiaA.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
 | E-279 | `a10-fatiaA.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
@@ -294,3 +294,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-289 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
 
 Total: 288 melhorias. Referências explícitas de origem encontradas: 252; a ausência de referência textual não prova ausência de teste.
+
+## Execução controlada de testes da origem
+
+`python3 tools/testar-origem-selecionada.py --origem <checkout-hii-claude>` valida o commit e exige testes da origem sem alterações. Copia somente seis testes e suas fixtures para um diretório temporário, usa o núcleo público e força um binário Codex falso. Em 29/11/2026, os seis arquivos passaram: E-265 (5 testes, incluindo fixture E-262), E-266 (2), E-267 (3), E-268 (2), E-269/E-272 (4) e E-275 (2): 18 testes, nenhum pulado. Os demais testes da origem e o ciclo completo não são cobertos por esse resultado.
