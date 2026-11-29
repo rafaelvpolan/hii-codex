@@ -2,7 +2,7 @@
 
 ## HC-001 — despacho original depende de Claude
 
-**Aberto.** O harness de origem usa protocolo, lista de ferramentas e configuração MCP do Claude. Não equivale ao Codex. Há adaptador Codex para leitura e escrita, com chamada real de escrita em fixture temporária. Tetos em dólares são recusados. Validar isolamento, cancelamento, timeout, formato de saída e custos antes de habilitar o ciclo completo.
+**Aberto.** O harness de origem usa protocolo, lista de ferramentas e configuração MCP do Claude. Não equivale ao Codex. Há adaptador Codex para leitura e escrita, com chamada real de escrita em fixture temporária, e o harness extraído encaminha ao adaptador com teste offline. Tetos em dólares são recusados. Validar isolamento, cancelamento, timeout, formato de saída e custos antes de habilitar o ciclo completo.
 
 ## HC-002 — confirmação humana depende do transcript Claude
 

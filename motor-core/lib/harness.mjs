@@ -1,0 +1,120 @@
+import { despacharCodex } from '../../lib/codex.mjs';
+import { existsSync, lstatSync, realpathSync, readdirSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { pacoteDe } from './vizinhanca.mjs';
+import { FONTE_DA_BIBLIOTECA } from './zambot.mjs';
+import { INSTRUCAO_DAS_OPERACOES } from './operacoes-de-arquivo.mjs';
+const NIVEIS_DO_NODE_MODULES = 2;
+const MARCA = randomBytes(4).toString('hex');
+const INICIO_DO_CONTRATO = `=== CONTRATO DO REPOSITORIO [m:${MARCA}] ===`;
+const FIM_DO_CONTRATO = `=== FIM DO CONTRATO [m:${MARCA}] ===`;
+function dolarPositivo(v) {
+    const n = Number(v);
+    return v !== undefined && v !== null && v !== '' && Number.isFinite(n) && n > 0 ? n : null;
+}
+export function arredondarTeto(n) {
+    if (!Number.isFinite(n) || n <= 0)
+        return 0;
+    return Math.ceil(Number((n * 1e4).toFixed(6))) / 1e4;
+}
+export function tetoDoAmbiente() {
+    return dolarPositivo(process.env.MOTOR_AGENTE_TETO_USD);
+}
+export function blocoDoContrato(texto) {
+    return texto ? `${INICIO_DO_CONTRATO}\n${texto}\n${FIM_DO_CONTRATO}` : '';
+}
+export function nodeModulesForaDaArvore(raiz) {
+    if (!raiz || !existsSync(raiz))
+        return [];
+    let real = '';
+    try {
+        real = realpathSync(raiz);
+    }
+    catch {
+        return [];
+    }
+    const achados = [];
+    const visitar = (dir, nivel) => {
+        const nm = join(dir, 'node_modules');
+        try {
+            if (lstatSync(nm).isSymbolicLink()) {
+                const alvo = realpathSync(nm);
+                if (alvo !== real && !alvo.startsWith(`${real}${sep}`))
+                    achados.push({ link: relative(raiz, nm), alvo });
+            }
+        }
+        catch { }
+        if (nivel >= NIVEIS_DO_NODE_MODULES)
+            return;
+        let filhos = [];
+        try {
+            filhos = readdirSync(dir, { withFileTypes: true });
+        }
+        catch {
+            return;
+        }
+        for (const f of filhos)
+            if (f.isDirectory() && !f.name.startsWith('.') && f.name !== 'node_modules')
+                visitar(join(dir, f.name), nivel + 1);
+    };
+    visitar(raiz, 0);
+    return achados.sort((a, b) => a.link.localeCompare(b.link));
+}
+export function comandoDeInstalacao(raiz, pacote) {
+    const ha = nome => existsSync(join(raiz, pacote, nome)) || existsSync(join(raiz, nome));
+    if (ha('pnpm-lock.yaml'))
+        return 'pnpm install --frozen-lockfile --ignore-scripts';
+    if (ha('yarn.lock'))
+        return 'yarn install --frozen-lockfile --ignore-scripts';
+    if (ha('bun.lockb') || ha('bun.lock'))
+        return 'bun install --frozen-lockfile --ignore-scripts';
+    return 'npm ci --ignore-scripts';
+}
+export function avisoDoNodeModulesFora(n, raiz) {
+    const pacote = dirname(n.link);
+    const onde = pacote === '.' ? raiz : join(raiz, pacote);
+    return `E-245: ${n.link} e symlink para ${n.alvo}, fora da worktree — o filho que escreve nao le a biblioteca ali (o --restricted nega o alvo; o read-only ganha o alvo so para leitura). Para quem escreve ler: rm ${n.link} && (cd ${onde} && ${comandoDeInstalacao(raiz, pacote === '.' ? '' : pacote)})`;
+}
+export function dirsDoConsumidorFora(origens) {
+    const dirs = new Set();
+    for (const o of Object.values(origens ?? {})) {
+        if (o?.tipo !== 'checkout' || !o.checkout || !o.caminho)
+            continue;
+        const pacote = pacoteDe(o.checkout, o.caminho);
+        if (pacote !== '.')
+            dirs.add(join(o.checkout, pacote));
+    }
+    return [...dirs].filter(d => existsSync(d)).sort();
+}
+export function promptDoEspecialista(p) {
+    const criterios = p.criterios.map(c => `- ${c.id}: ${c.descricao}`).join('\n');
+    return [
+        `Voce e ${p.spec.nome}, especialista em ${p.spec.area}.`,
+        p.spec.instrucao,
+        '',
+        `OBJETIVO DA ENTREGA: ${p.objetivo}`,
+        '',
+        `SUA TAREFA (${p.microtask.id}): ${p.microtask.titulo}`,
+        p.microtask.instrucao,
+        '',
+        `ARQUIVOS PREVISTOS: ${p.microtask.arquivos.join(', ') || 'inspecione o projeto e fique no escopo da tarefa'}`,
+        '',
+        `Esta entrega sera verificada por comando, nao por relato. Os validadores sao:\n${criterios}`,
+        '',
+        p.contrato ? `\n${blocoDoContrato(p.contrato)}\n` : '',
+        p.base ? `\n${p.base}\n` : '',
+        p.tabelas ? `\n${p.tabelas}\n` : '',
+        p.aprendizados ? `\n${p.aprendizados}\n` : '',
+        p.spec.escopo === 'read-only' ? '' : FONTE_DA_BIBLIOTECA,
+        p.spec.escopo === 'read-only' ? '' : INSTRUCAO_DAS_OPERACOES,
+        p.spec.skills?.length ? `\nESTE REPOSITORIO TEM SKILL PROPRIA PARA ISTO: rode ${p.spec.skills.map(s => `/${s}`).join(' e ')} sobre o que voce alterou, e siga o que ela mandar. Se a skill nao existir neste ambiente ("Unknown skill"), siga sem ela e diga isso no resumo. Nao rode verificacao de suite: quem roda comando e o motor.` : '',
+        p.reparo ? `\nA VOLTA ANTERIOR FOI REPROVADA (${p.reparo.origem}):\n${p.reparo.motivo}\nCorrija exatamente isso, sem quebrar o resto nem desfazer o que ja estava certo.\n` : '',
+        p.spec.escopo === 'read-only'
+            ? 'Voce NAO edita: devolva o achado/mapa, curto, com arquivo e linha.'
+            : 'Voce NAO roda comando de verificacao: quem roda e o motor, depois. Edite o codigo e pare. Nao commite.',
+        'Escreva em portugues do Brasil.',
+        'Termine com um resumo de 1 a 3 linhas do que mudou.',
+    ].join('\n');
+}
+export function despacharEspecialista(req) { return despacharCodex(req); }

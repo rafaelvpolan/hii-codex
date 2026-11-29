@@ -31,7 +31,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `faltando.mjs` | extraído; integração por validar |
 | `git.mjs` | extraído; integração por validar |
 | `grafo-do-diff.mjs` | extraído; integração por validar |
-| `harness.mjs` | somente cópia local; não publicado |
+| `harness.mjs` | extraído com adaptador Codex; integração do ciclo por validar |
 | `incremental.mjs` | somente cópia local; não publicado |
 | `independencia.mjs` | extraído; integração por validar |
 | `isolamento.mjs` | extraído; integração por validar |
