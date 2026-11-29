@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 import { escreverAtomico } from './evidencias.mjs';
 import { comandoEscopado } from './pre-checagem.mjs';
 export const ARQUIVO = 'criterios-derivados.json';
@@ -54,11 +54,13 @@ export function ehEscopoDoDerivado(deComando, paraComando, previstos) {
     if (!locais.size)
         return false;
     const escopado = comandoEscopado({ ...deComando, diretorio: norm(deComando.diretorio) }, previstos);
-    if (!escopado || basename(escopado.binario) !== basename(paraComando.binario))
+    if (!escopado || escopado.binario !== paraComando.binario)
         return false;
     const resto = args => args.filter(a => !locais.has(a) && !TOKENS_DE_ESCOPO.has(a));
     const doPlano = paraComando.argumentos ?? [];
-    if (!doPlano.some(a => locais.has(a)))
+    const esperados = new Set(escopado.argumentos.filter(a => locais.has(a)));
+    const declarados = new Set(doPlano.filter(a => locais.has(a)));
+    if (!esperados.size || esperados.size !== declarados.size || [...esperados].some(a => !declarados.has(a)))
         return false;
     return JSON.stringify(resto(escopado.argumentos)) === JSON.stringify(resto(doPlano));
 }

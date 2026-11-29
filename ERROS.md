@@ -307,3 +307,11 @@
 ## HC-077 — perfil inválido podia tornar teto declarado informativo
 
 **Corrigido no núcleo extraído.** O leitor ignorava JSON inválido e valores inválidos em `maxArquivosPorEntrega`, retornando um teto apenas informativo; a verificação também aceitava configuração não numérica. Agora ausência do arquivo ou do campo continua informativa, mas perfil ilegível/inválido e valor explícito inválido são recusados. Essa decisão difere deliberadamente do teste original E-274 para perfil inválido e exige adaptação do fluxo de erro no ciclo. Testes cobrem tetos válidos, ausência, entradas inválidas e o corte por dependências.
+
+## HC-078 — troca de binário com mesmo nome não era detectada
+
+**Corrigido no núcleo extraído.** A comparação de critérios escopados usava apenas o nome final do executável, aceitando um caminho diferente com o mesmo nome. Agora exige o mesmo binário declarado; teste cobre a troca. A integração ao plano permanece pendente.
+
+## HC-079 — critério escopado podia omitir arquivos previstos
+
+**Corrigido no núcleo extraído.** A comparação aceitava qualquer subconjunto não vazio dos arquivos previstos, mesmo quando o comando derivado selecionava outros arquivos também. Agora exige o conjunto selecionado pelo escopo derivado; teste cobre omissão e cobertura completa. É uma regra mais estrita que a origem E-282, que aceitava alguns subconjuntos; substituições justificadas seguem pelo mecanismo explícito do plano. Integração do ciclo pendente.

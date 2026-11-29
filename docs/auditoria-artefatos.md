@@ -464,7 +464,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-279: análise funcional e teste correspondente pendentes.
 - E-280: casos de classificação verificados; integração do ciclo pendente.
 - E-281: análise funcional e teste correspondente pendentes.
-- E-282: análise funcional e teste correspondente pendentes.
+- E-282: escopo testado com regra mais estrita para arquivos e binário; ciclo pendente.
 - E-283: análise funcional e teste correspondente pendentes.
 - E-284: análise funcional e teste correspondente pendentes.
 - E-285: análise funcional e teste correspondente pendentes.
