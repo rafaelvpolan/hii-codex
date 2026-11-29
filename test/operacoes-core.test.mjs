@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, symlinkSync, writeFileSync, existsSync } from 'node:fs'
+import { rmSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { aplicarOperacoes, lerPedidoDeOperacoes } from '../motor-core/lib/operacoes-de-arquivo.mjs'
@@ -18,4 +18,14 @@ test('nega travessia e symlinks mesmo quando constam do conjunto previsto', () =
  assert.ok(aplicarOperacoes(d,['../'],[{tipo:'apagar',caminho:'../x'}]).recusas.length)
  assert.equal(readFileSync(join(externo,'x'),'utf8'),'seguro')
  assert.equal(lerPedidoDeOperacoes('citação OPERACOES_DE_ARQUIVO no texto').pedido,false)
+})
+
+test('reverte exclusão anterior se operação seguinte falha', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-operacoes-reversao-'))
+ try {
+  writeFileSync(join(d,'primeiro'),'conteudo'); writeFileSync(join(d,'segundo'),'outro'); writeFileSync(join(d,'obstaculo'),'arquivo')
+  const r=aplicarOperacoes(d,['primeiro','segundo','obstaculo'],[{tipo:'apagar',caminho:'primeiro'},{tipo:'mover',de:'segundo',para:'obstaculo/destino'}])
+  assert.equal(r.aplicadas.length,0); assert.match(r.recusas[0],/revertidas/)
+  assert.equal(readFileSync(join(d,'primeiro'),'utf8'),'conteudo'); assert.equal(readFileSync(join(d,'segundo'),'utf8'),'outro')
+ } finally { rmSync(d,{recursive:true,force:true}) }
 })
