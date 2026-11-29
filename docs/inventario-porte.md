@@ -39,7 +39,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `lente-microtask.mjs` | extraído; integração por validar |
 | `lotes.mjs` | extraído; integração por validar |
 | `medicao-total.mjs` | somente cópia local; não publicado |
-| `medicao.mjs` | somente cópia local; não publicado |
+| `medicao.mjs` | interface central adaptada para Codex; faltam integração e medição da sessão condutora |
 | `modo-de-trabalho.mjs` | extraído; integração por validar |
 | `modo-execucao.mjs` | extraído; integração por validar |
 | `modo.mjs` | adaptado para custo desconhecido; integração por validar |

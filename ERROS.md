@@ -239,3 +239,7 @@
 ## HC-060 — arquivo de teste e documentação contado duas vezes
 
 **Corrigido no núcleo extraído.** Na classificação do escopo da revisão de PR, um arquivo Markdown em pasta de testes era contado nas duas categorias e podia gerar quantidade negativa de arquivos de produção. Agora cada arquivo conta em uma categoria, priorizando teste; testes cobrem a divisão e os portões de PR. A integração ao ciclo permanece pendente.
+
+## HC-061 — registro herdado podia aceitar custo de outra origem
+
+**Corrigido na interface de medição extraída.** O registro de agente para Codex agora mantém a cobrança desconhecida, calcula o equivalente de API a partir do uso e do modelo registrados e não aceita custo informado em campos herdados como cobrança do Codex. A soma rejeita valores negativos e não finitos. A associação da sessão condutora e a integração no ciclo permanecem pendentes.
