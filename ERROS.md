@@ -131,3 +131,7 @@
 ## HC-033 — ausência da referência dispensava critérios derivados
 
 **Corrigido no núcleo extraído e na cópia local.** Sem documento de critérios derivados, a conferência retornava listas vazias, que o fluxo interpretava como ausência de divergência. Agora registra referência ausente como bloqueio. Teste cobre ausência; a compatibilidade com os fluxos herdados ainda precisa ser validada na integração.
+
+## HC-034 — nome de arquivo interpretado como opção de pré-checagem
+
+**Corrigido no núcleo extraído e na cópia local.** Um arquivo cujo nome começa com hífen era passado como argumento à ferramenta e poderia ser interpretado como opção. A pré-checagem agora recusa o comando escopado nesses casos, inclusive quando há outros arquivos; não declara a verificação executada. Testes cobrem ESLint, Prettier e Jest.

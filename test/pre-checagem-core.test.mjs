@@ -7,3 +7,12 @@ test('pré-checagem restringe eslint aos arquivos do pacote',()=>{
  assert.equal(comandoEscopado(cmd,['outro/b.js']),null)
  assert.equal(ferramentaDe({binario:'env',argumentos:['CI=1','eslint']}),'eslint')
 })
+
+
+test('não envia nome de arquivo como opção da ferramenta',()=>{
+ for (const binario of ['eslint','prettier','jest']) {
+  const cmd={binario,argumentos:[],diretorio:'.'}
+  assert.equal(comandoEscopado(cmd,['--no-ignore.js']),null)
+  assert.equal(comandoEscopado(cmd,['ok.js','--no-ignore.js']),null)
+ }
+})

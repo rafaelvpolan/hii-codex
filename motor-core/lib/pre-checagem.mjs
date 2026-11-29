@@ -48,6 +48,7 @@ export function comandoEscopado(comando, arquivos) {
     if (!locais.length)
         return null;
     const codigo = locais.filter(a => EXTENSOES_DE_CODIGO.test(a));
+    if (codigo.some(a => a.startsWith('-'))) return null;
     switch (ferramenta) {
         case 'tsc':
             return codigo.length ? { ...comando } : null;
