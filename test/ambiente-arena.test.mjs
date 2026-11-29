@@ -1,3 +1,4 @@
+import { run } from '../motor-core/lib/git.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
@@ -31,11 +32,11 @@ test('perfil deixa ler skill e nega credencial separada', t => {
  } finally { a.limpar() }
 })
 
-test('preflight valida o perfil e não deixa arquivos no workspace', t => {
+test('preflight valida o perfil e não deixa arquivos no workspace', async t => {
  if (process.platform !== 'linux' || spawnSync('codex',['--version']).status !== 0) { t.skip('Codex CLI Linux indisponível'); return }
  const d=mkdtempSync(join(tmpdir(),'preflight-')), w=join(d,'w'), auth=join(d,'auth'), rival=join(d,'rival'); mkdirSync(w); mkdirSync(rival); writeFileSync(auth,'fake'); writeFileSync(join(rival,'solucao'),'privado')
  const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'codex-puro',denyPaths:[rival]})
- try { const r=verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs'),ocultos:[rival]}); assert.equal(r.ok,true,r.erro); assert.deepEqual(readdirSync(w),[]) } finally { a.limpar() }
+ try { const r=await verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs'),ocultos:[rival]}); assert.equal(r.ok,true,r.erro); assert.equal(r.descendenteContido,true); assert.deepEqual(readdirSync(w),[]) } finally { a.limpar() }
 })
 
 
@@ -44,4 +45,18 @@ test('propaga modelo ao runtime HII e rejeita configuração inválida', () => {
  const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'hii-codex',modelo:'gpt-6.1-sol'})
  try { assert.equal(a.env.HII_CODEX_MODEL,'gpt-6.1-sol'); assert.ok(perfilArena(a.perfil).some(x=>x.includes('shell_environment_policy.set.HII_CODEX_MODEL'))) } finally { a.limpar() }
  assert.throws(()=>criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'hii-codex',modelo:'invalido\nconfig'}),/modelo inválido/)
+})
+
+
+test('timeout do sandbox encerra descendente com sessão própria', async t => {
+ if (process.platform !== 'linux' || spawnSync('codex',['--version']).status !== 0) { t.skip('Codex CLI Linux indisponível'); return }
+ const d=mkdtempSync(join(tmpdir(),'sandbox-timeout-')), w=join(d,'w'), auth=join(d,'auth');mkdirSync(w);writeFileSync(auth,'fake')
+ const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'codex-puro'})
+ try {
+  const script=`setsid /bin/sh -c 'printf ok > pronto; sleep 5; printf x > escapou' >/dev/null 2>&1 & i=0; while [ ! -f pronto ]; do [ "$i" -ge 40 ] && exit 18; i=$((i+1)); sleep 0.05; done; sleep 10`
+  const args=['sandbox','-P','arena',...perfilArena(a.perfil),'-C',w,'--','sh','-c',script]
+  const r=await run('codex',args,{cwd:w,timeoutMs:3000,env:a.env})
+  assert.equal(r.timeout,true);assert.equal(existsSync(join(w,'pronto')),true)
+  await new Promise(resolve=>setTimeout(resolve,3000));assert.equal(existsSync(join(w,'escapou')),false)
+ } finally {a.limpar()}
 })

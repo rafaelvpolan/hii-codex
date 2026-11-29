@@ -29,3 +29,5 @@ O preflight do executor verifica que o shell não lê o gate, a credencial, o cl
 As notas declaradas de inteligência e qualidade usam a escala de 0 a 10; o comparador rejeita valores fora dela. A escala, isoladamente, não substitui uma rubrica nem comprova que a avaliação foi cega.
 
 O núcleo oferece uma contenção **opcional** por namespace de PID para comandos e despachos (`conterDescendentes`). Ela foi testada contra `setsid` em processos simulados e com uma chamada Codex real read-only. No perfil real de escrita da arena, as tentativas de combinar essa contenção com o sandbox interno falharam ou expiraram; o executor da arena não a habilita. Namespace de PID não fornece, por si só, isolamento de arquivos ou rede. Veja HC-048 em `ERROS.md`.
+
+O preflight também inicia um descendente que chama `setsid`, confirma que ele começou, e verifica se consegue escrever após o encerramento do comando no sandbox nativo. Há um teste separado de timeout e uma chamada real ao Codex confirmou esse cenário de shell. Essas provas não cobrem automaticamente outros canais de ferramenta, condições de corrida ou todos os tipos de descendente; o isolamento da arena continua parcial.
