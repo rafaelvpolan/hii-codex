@@ -186,6 +186,7 @@ export async function preChecarMicrotask(p) {
             }
         }
         const julgados = porArquivo ? arquivos.filter(a => tocados.has(a)) : arquivos;
+        if (julgados.some(a => a.split(/[\\/]/).some(parte => parte.startsWith('-')))) { pulados.push(`${c.id} (nome de arquivo ambiguo)`); continue };
         const escopado = comandoEscopado((c.comando), julgados)
             ?? (porArquivo ? null : comandoInteiroSeAlcanca((c.comando), julgados));
         if (!escopado) {

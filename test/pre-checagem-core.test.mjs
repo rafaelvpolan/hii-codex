@@ -44,3 +44,11 @@ test('lint dos testes e diagnóstico recusam diretório symlinkado',async()=>{
  assert.equal(chamadas,0); assert.equal(r.rodados.length,0)
  assert.deepEqual(modulosAusentes("Cannot find module './missing' from 'x.test.js'",w,'atalho'),[])
 })
+
+
+test('não recorre ao comando inteiro quando arquivo é opção ambígua',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-opcao-')); writeFileSync(join(d,'--arquivo.js'),'x')
+ let chamadas=0
+ const r=await preChecarMicrotask({raiz:d,microtask:{escopo:'escreve',arquivos:['--arquivo.js'],criterios:['teste']},criterios:[{id:'teste',comando:{binario:'jest',argumentos:[],diretorio:'.'}}],executar:async()=>{chamadas++;return {}}})
+ assert.equal(chamadas,0); assert.equal(r.rodados.length,0); assert.match(r.pulados[0],/ambiguo/)
+})
