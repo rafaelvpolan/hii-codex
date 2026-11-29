@@ -393,7 +393,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-207: cenários adaptados de seleção e contrato verificados; ciclo pendente.
 - E-208: análise funcional e teste correspondente pendentes.
 - E-209: cenários adaptados de seleção e contrato verificados; ciclo pendente.
-- E-210: análise funcional e teste correspondente pendentes.
+- E-210: extração e histórico testados; persistência no ciclo pendente.
 - E-211: análise funcional e teste correspondente pendentes.
 - E-212: análise funcional e teste correspondente pendentes.
 - E-213: análise funcional e teste correspondente pendentes.

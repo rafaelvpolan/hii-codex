@@ -213,7 +213,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-207 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Cenários adaptados verificados em `test/seletores-historico.test.mjs`; ciclo e demais casos pendentes |
 | E-208 | `causas-e216.test.mjs` | `ambiente-arena.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `operacoes-core.test.mjs`, `preservacao-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
 | E-209 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Cenários adaptados verificados em `test/seletores-historico.test.mjs`; ciclo e demais casos pendentes |
-| E-210 | `a10-fatiaC.test.mjs` | `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `revisao-core.test.mjs` | Validação funcional pendente |
+| E-210 | `a10-fatiaC.test.mjs` | `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `revisao-core.test.mjs` | Extração de regras e histórico testados em `test/pre-checagem-core.test.mjs`; persistência no ciclo pendente |
 | E-211 | `a10-fatiaC.test.mjs` | `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `revisao-core.test.mjs` | Validação funcional pendente |
 | E-212 | `sem-aprovacao-de-valor.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `modo-core.test.mjs`, `modo.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
 | E-213 | `review-pr-apoio.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |

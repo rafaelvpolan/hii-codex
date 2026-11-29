@@ -162,7 +162,7 @@ export async function ajustarFormatacao(p) {
         if (!caminhoSemSymlink(p.raiz, ajuste.diretorio))
             continue;
         await executar(ajuste.binario, ajuste.argumentos, { cwd, timeoutMs: ajuste.timeoutMs });
-        rodados.push(ocultarSegredos([ajuste.binario, ...ajuste.argumentos].join(' ')));
+        rodados.push(comandoParaExibir(ajuste.binario, ajuste.argumentos));
     }
     const alterados = arquivos.filter(a => ler(resolve(p.raiz, a)) !== antes.get(a));
     return { rodados, alterados };
@@ -227,7 +227,7 @@ export async function preChecarMicrotask(p) {
             ok,
             diretorio: escopado.diretorio,
             ...(!ok ? { regras: regrasDoEslint(completa) } : {}),
-            comando: ocultarSegredos([escopado.binario, ...escopado.argumentos].join(' ')),
+            comando: comandoParaExibir(escopado.binario, escopado.argumentos),
             saida: ocultarSegredos([r.stdout, r.stderr, r.err?.message ?? ''].filter(Boolean).join('\n')).split('\n').filter(Boolean).slice(-12).join('\n'),
             ...(!ok && basename(escopado.binario) === 'jest' ? { testesQueFalharam: testesQueFalharam(completa, escopado.diretorio) } : {}),
             ...(!ok ? { modulosAusentes: modulosAusentes(completa, p.raiz, escopado.diretorio) } : {}),
@@ -243,7 +243,7 @@ async function rodarEscopado(raiz, escopado, executar) {
     const r = await executar(escopado.binario, escopado.argumentos, { cwd, timeoutMs: escopado.timeoutMs });
     return {
         ok: !r.err && !r.timeout,
-        comando: ocultarSegredos([escopado.binario, ...escopado.argumentos].join(' ')),
+        comando: comandoParaExibir(escopado.binario, escopado.argumentos),
         saida: ocultarSegredos([r.stdout, r.stderr, r.err?.message ?? ''].filter(Boolean).join('\n')).split('\n').filter(Boolean).slice(-12).join('\n'),
     };
 }
@@ -375,8 +375,15 @@ const REGRA_DO_ESLINT = /^\s*\d+:\d+\s+(?:error|warning)\s+.*?\s{2,}(\S+)\s*$/;
 export function regrasDoEslint(saida) {
     return [...new Set(String(saida ?? '').split('\n').map(l => l.match(REGRA_DO_ESLINT)?.[1]).filter(Boolean))].sort();
 }
+function argumentoDeShell(valor) {
+    const texto = ocultarSegredos(String(valor));
+    return /^[A-Za-z0-9_./:@%+=,-]+$/.test(texto) ? texto : `'${texto.replace(/'/g, `'"'"'`)}'`;
+}
+function comandoParaExibir(binario, argumentos) {
+    return [binario, ...argumentos].map(argumentoDeShell).join(' ');
+}
 export function comandosParaRodarAntesDeDevolver(r) {
-    return [...new Set(r.rodados.filter(x => !x.ok).map(x => `${x.diretorio && x.diretorio !== '.' ? `cd ${x.diretorio} && ` : ''}${x.comando}`))];
+    return [...new Set(r.rodados.filter(x => !x.ok).map(x => `${x.diretorio && x.diretorio !== '.' ? `cd ${argumentoDeShell(x.diretorio)} && ` : ''}${x.comando}`))];
 }
 export function motivoDaPreChecagem(r) {
     const falhas = r.rodados.filter(x => !x.ok);

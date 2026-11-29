@@ -331,3 +331,7 @@
 ## HC-083 — conferência de valores aceitava resposta não booleana
 
 **Corrigido no núcleo extraído.** A preservação tratava qualquer retorno verdadeiro em JavaScript como conferência aprovada, inclusive objeto de erro ou texto. Agora exige `true` booleano explícito; teste cobre respostas inválidas e conserva o comportamento de falha fechada. A chamada pelo ciclo completo permanece pendente.
+
+## HC-084 — sugestão de reparo interpretava caracteres de shell
+
+**Corrigido para comandos gerados no núcleo extraído.** A pré-checagem executa argumentos separados, mas a linha de reparo concatenava diretório e argumentos sem escape; ao ser copiada para um shell POSIX, um nome de arquivo poderia executar expansão ou comando extra. A apresentação agora protege cada argumento e diretório. Teste executa a sugestão em fixture temporária com caracteres de shell e verifica os argumentos e a ausência de efeitos extras. Formatos de shell nativo Windows e consumidores externos de registros antigos ainda precisam de validação.

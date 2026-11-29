@@ -1,9 +1,10 @@
-import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, chmodSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { comandoEscopado, comandoDeAjuste, ferramentaDe, arquivosParaAjustar, preChecarMicrotask, lintDosTestesDoProvar, modulosAusentes, motivoDaPreChecagem } from '../motor-core/lib/pre-checagem.mjs'
+import { comandoEscopado, comandoDeAjuste, ferramentaDe, arquivosParaAjustar, preChecarMicrotask, lintDosTestesDoProvar, modulosAusentes, motivoDaPreChecagem, comandosParaRodarAntesDeDevolver, regrasDoEslint, linhaDasVoltasDaPreChecagem } from '../motor-core/lib/pre-checagem.mjs'
 test('pré-checagem restringe eslint aos arquivos do pacote',()=>{
  const cmd={binario:'eslint',argumentos:['src','--max-warnings','0'],diretorio:'pacote'}
  assert.deepEqual(comandoEscopado(cmd,['pacote/a.js','outro/b.js']).argumentos,['--max-warnings','0','a.js'])
@@ -78,4 +79,26 @@ test('caminho externo inexistente torna a pré-checagem inconclusiva',async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-caminho-inseguro-'))
  const r=await preChecarMicrotask({raiz:d,microtask:{escopo:'escreve',arquivos:['../ausente.js'],criterios:['teste']},criterios:[{id:'teste',comando:{binario:'jest',argumentos:[],diretorio:'.'}}]})
  assert.match(motivoDaPreChecagem(r),/inconclusiva/); assert.equal(r.rodados.length,0)
+})
+
+test('comando de reparo preserva caminhos literais sem executar substituições de shell',async()=>{
+ const raiz=mkdtempSync(join(tmpdir(),'hii-pre-shell-'))
+ try {
+  const pasta="pacote$(touch PWN)", arquivo="a'$(touch PWN2).js", binario=join(raiz,'eslint')
+  mkdirSync(join(raiz,pasta));writeFileSync(join(raiz,pasta,arquivo),'x')
+  writeFileSync(binario,'#!/bin/sh\nprintf "%s" "$1" > recebeu.txt\n');chmodSync(binario,0o755)
+  const caminho=`${pasta}/${arquivo}`, executar=async()=>({stdout:'',stderr:'erro',err:new Error('falhou')})
+  const r=await preChecarMicrotask({raiz,microtask:{arquivos:[caminho],criterios:['lint']},criterios:[{id:'lint',comando:{binario,argumentos:[],diretorio:pasta}}],executar})
+  const comando=comandosParaRodarAntesDeDevolver(r)[0]
+  assert.ok(comando);execFileSync('sh',['-c',comando],{cwd:raiz})
+  assert.equal(readFileSync(join(raiz,pasta,'recebeu.txt'),'utf8'),arquivo)
+  assert.equal(existsSync(join(raiz,'PWN')),false);assert.equal(existsSync(join(raiz,pasta,'PWN2')),false)
+ } finally {rmSync(raiz,{recursive:true,force:true})}
+})
+
+test('E-210: pré-checagem identifica regras e registra voltas anteriores',()=>{
+ assert.deepEqual(regrasDoEslint('   3:5  error  falha  react-hooks/refs\n   9:1  warning  aviso  react-hooks/exhaustive-deps'),['react-hooks/exhaustive-deps','react-hooks/refs'])
+ assert.equal(linhaDasVoltasDaPreChecagem([{regras:['a']}]),'')
+ const texto=linhaDasVoltasDaPreChecagem([{regras:['a']},{regras:['b']},{regras:['c']}])
+ assert.match(texto,/volta 1: a/);assert.match(texto,/volta 2: b/);assert.doesNotMatch(texto,/volta 3/)
 })
