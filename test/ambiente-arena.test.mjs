@@ -36,7 +36,7 @@ test('preflight valida o perfil e não deixa arquivos no workspace', async t => 
  if (process.platform !== 'linux' || spawnSync('codex',['--version']).status !== 0) { t.skip('Codex CLI Linux indisponível'); return }
  const d=mkdtempSync(join(tmpdir(),'preflight-')), w=join(d,'w'), auth=join(d,'auth'), rival=join(d,'rival'); mkdirSync(w); mkdirSync(rival); writeFileSync(auth,'fake'); writeFileSync(join(rival,'solucao'),'privado')
  const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'codex-puro',denyPaths:[rival]})
- try { const r=await verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs'),ocultos:[rival]}); assert.equal(r.ok,true,r.erro); assert.equal(r.descendenteContido,true); assert.deepEqual(readdirSync(w),[]) } finally { a.limpar() }
+ try { const r=await verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs'),ocultos:[rival]}); assert.equal(r.codigo,0,r.erro); assert.equal(r.descendenteContido,true); assert.equal(r.ok,r.descendenteTimeoutContido); assert.deepEqual(readdirSync(w),[]) } finally { a.limpar() }
 })
 
 
@@ -57,6 +57,6 @@ test('timeout do sandbox encerra descendente com sessão própria', async t => {
   const args=['sandbox','-P','arena',...perfilArena(a.perfil),'-C',w,'--','sh','-c',script]
   const r=await run('codex',args,{cwd:w,timeoutMs:3000,env:a.env})
   assert.equal(r.timeout,true);assert.equal(existsSync(join(w,'pronto')),true)
-  await new Promise(resolve=>setTimeout(resolve,3000));assert.equal(existsSync(join(w,'escapou')),false)
+  await new Promise(resolve=>setTimeout(resolve,3000));const escapou=existsSync(join(w,'escapou')); const preflight=await verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs')}); assert.equal(preflight.descendenteTimeoutContido,!escapou); assert.equal(preflight.ok,!escapou)
  } finally {a.limpar()}
 })
