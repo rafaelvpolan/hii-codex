@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { arquivosDeRegua, conferirSabotagem } from '../motor-core/lib/sabotagem.mjs'
-import { politicaDoDesenhar, maxAbsolutoDoDesenhar } from '../motor-core/lib/desenhar.mjs'
+import { politicaDoDesenhar, maxAbsolutoDoDesenhar, blocoDaVarreduraDoDesenhar } from '../motor-core/lib/desenhar.mjs'
 
 test('detecta tentativa de desativar teste e mudança de arquivo de verificação', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-regua-'))
@@ -20,4 +20,10 @@ test('política de desenho é restrita e teto inválido não vira ilimitado', ()
  assert.equal(politicaDoDesenhar({modoDeTrabalho:{desenhar:'completo'}}),'completo')
  assert.equal(politicaDoDesenhar({modoDeTrabalho:{desenhar:'outro'}}),null)
  assert.ok(Number.isFinite(maxAbsolutoDoDesenhar({MOTOR_DESENHAR_MAX_ABSOLUTO:'invalido'})))
+})
+
+test('instrução de revisão não inventa custo ou duração por chamada', () => {
+ const bloco = blocoDaVarreduraDoDesenhar()
+ assert.match(bloco, /VARREDURA COMPLETA/)
+ assert.doesNotMatch(bloco, /US\$\s*4-5|~10 minutos/)
 })

@@ -6,7 +6,7 @@
 
 ## HC-002 — confirmação humana depende do transcript Claude
 
-**Aberto.** O aval original lê formato e sessão do Claude. É necessário mecanismo verificável para Codex; não aceitar transcript inventado ou autorização inferida.
+**Aberto.** O aval original lê formato e sessão do Claude. É necessário mecanismo verificável para Codex; não aceitar transcript inventado ou autorização inferida. A cópia local agora recusa a busca legada, mas ainda não possui prova de autorização Codex. Em uma sessão real, o identificador da chamada só apareceu no transcript depois de seu retorno; portanto não é prova disponível ao comando enquanto executa.
 
 ## HC-003 — isolamento de arena não é portátil
 
@@ -219,3 +219,7 @@
 ## HC-055 — medição local ainda procurava transcripts do provedor anterior
 
 **Parcialmente corrigido na cópia local.** A busca automática de pastas da sessão condutora e de runs do formato anterior foi desativada, com retorno explícito de medição indisponível; não é mais atribuída ao Codex uma medição desse histórico. O caminho declarado para sessões usa `CODEX_HOME/sessions`. Teste local cobre isolamento e custo total desconhecido. Ainda falta associar sessões Codex confiáveis à execução e integrar a medição ao ciclo publicado.
+
+## HC-056 — custo e duração fixos na instrução de desenho
+
+**Corrigido.** A instrução de revisão informava um custo e uma duração fixos sem evidência para o Codex. A orientação de varredura permanece, sem estimar valores que dependem da execução.
