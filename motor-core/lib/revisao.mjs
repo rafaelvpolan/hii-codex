@@ -135,3 +135,10 @@ export function juntarLentes(vistos) {
         porLente: vistos.map(v => ({ lente: v.lente.id, verdict: v.veredito.verdict, reason: v.veredito.reason, criterio: v.veredito.criterio })),
     };
 }
+
+// Lentes que não julgaram não podem ser descritas como cobertura completa.
+export function marcarLentesAusentes(veredito, ausentes) {
+  if (!Array.isArray(ausentes)) throw new Error('lista de lentes ausentes inválida')
+  if (!ausentes.length) return veredito
+  return { ...veredito, coberturaIncompleta: true, verdict: veredito.verdict === 'APPROVED' ? 'CONDITIONAL' : veredito.verdict, reason: `${veredito.reason} · lentes sem julgamento: ${ausentes.join(', ')}` }
+}

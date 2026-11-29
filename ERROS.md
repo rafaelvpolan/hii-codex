@@ -163,3 +163,7 @@
 ## HC-041 — limite inválido podia eliminar lentes
 
 **Corrigido no núcleo extraído e na cópia local.** `MOTOR_MAX_LENTES=0`, valores negativos ou não numéricos podiam produzir seleção vazia ou incompleta sem erro claro. Agora o limite deve ser um inteiro positivo; teste executa importações isoladas com valores inválidos. A integração do ciclo completo continua pendente.
+
+## HC-042 — lentes ausentes podiam manter aprovação
+
+**Parcialmente corrigido.** O fluxo herdado podia consolidar `APPROVED` quando uma lente não respondia em risco não alto ou ficava fora do teto. A função extraída marca a cobertura incompleta, preserva `BLOCKED` e não mantém `APPROVED`; a cópia local a aplica nos fluxos de revisão e PR. O teste cobre a consolidação, mas os fluxos completos e a apresentação no certificado ainda precisam ser validados antes de fechar o achado.

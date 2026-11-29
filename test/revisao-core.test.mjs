@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { juntarLentes, despacharLentes, TODAS_AS_LENTES } from '../motor-core/lib/revisao.mjs'
+import { juntarLentes, despacharLentes, TODAS_AS_LENTES, marcarLentesAusentes } from '../motor-core/lib/revisao.mjs'
 test('consolidação não aprova ausência ou veredito inválido',()=>{
  assert.throws(()=>juntarLentes([]),/ausentes/)
  assert.throws(()=>juntarLentes([{lente:{id:'x'},veredito:{verdict:'invalido'}}]),/inválido/)
@@ -29,4 +29,12 @@ test('limite inválido não elimina a revisão silenciosamente',()=>{
   const r=spawnSync(process.execPath,['--input-type=module','-e',`await import(${JSON.stringify(modulo)})`],{encoding:'utf8',env:{...process.env,MOTOR_MAX_LENTES:valor}})
   assert.notEqual(r.status,0); assert.match(r.stderr,/inteiro positivo/)
  }
+})
+
+
+test('lente ausente ou cortada impede aprovação completa',()=>{
+ const v={verdict:'APPROVED',reason:'ok'}
+ assert.equal(marcarLentesAusentes(v,[]),v)
+ const r=marcarLentesAusentes(v,['seguranca']);assert.equal(r.verdict,'CONDITIONAL');assert.equal(r.coberturaIncompleta,true)
+ assert.equal(marcarLentesAusentes({...v,verdict:'BLOCKED'},['dados']).verdict,'BLOCKED')
 })
