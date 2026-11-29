@@ -335,3 +335,7 @@
 ## HC-084 — sugestão de reparo interpretava caracteres de shell
 
 **Corrigido para comandos gerados no núcleo extraído.** A pré-checagem executa argumentos separados, mas a linha de reparo concatenava diretório e argumentos sem escape; ao ser copiada para um shell POSIX, um nome de arquivo poderia executar expansão ou comando extra. A apresentação agora protege cada argumento e diretório. Teste executa a sugestão em fixture temporária com caracteres de shell e verifica os argumentos e a ausência de efeitos extras. Formatos de shell nativo Windows e consumidores externos de registros antigos ainda precisam de validação.
+
+## HC-085 — despacho lia manifesto fora do repositório
+
+**Corrigido para caminhos e links observados.** A detecção de dependências no despacho aceitava diretório vizinho com prefixo igual e seguia links simbólicos externos, permitindo que um manifesto externo influenciasse a seleção de especialistas. A busca agora confere limites lexicais e reais, inclusive o manifesto. `test/despacho-core.test.mjs` cobre travessia, links de diretório e manifesto e o caso interno válido. Trocas concorrentes de links entre a verificação e a leitura e a integração ao ciclo ainda não estão comprovadas.

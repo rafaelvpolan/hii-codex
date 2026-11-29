@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { RAIZ_MOTOR } from './estado.mjs';
 const PARALELO_DE_ESCRITA = process.env.MOTOR_PARALELO_ESCRITA === '1';
 export const CAMPOS_DO_MOTOR = Object.freeze(['ferramentas', 'negadas', 'escopo', 'permissionMode']);
@@ -84,12 +84,24 @@ function casa(e, campo, valor) {
 const DEPS_DE_FRONT = /^(?:react|react-dom|react-native|vue|nuxt|next|svelte|@sveltejs\/kit|vite|@angular\/core|solid-js|preact|astro)$/i;
 function depsDoPacote(raiz, arquivo, cache) {
     const limite = resolve(raiz);
+    const dentro = (raiz, caminho) => {
+        const rel = relative(raiz, caminho);
+        return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+    };
+    let realLimite;
+    try { realLimite = realpathSync(limite); } catch { return []; }
     let dir = dirname(resolve(limite, arquivo));
-    while (dir.startsWith(limite)) {
+    while (dentro(limite, dir)) {
+        if (existsSync(dir)) {
+            try { if (!dentro(realLimite, realpathSync(dir))) return []; }
+            catch { return []; }
+        }
         if (cache.has(dir))
             return cache.get(dir);
         const manifesto = join(dir, 'package.json');
         if (existsSync(manifesto)) {
+            try { if (!dentro(realLimite, realpathSync(manifesto))) return []; }
+            catch { return []; }
             let nomes = [];
             try {
                 const pkg = JSON.parse(readFileSync(manifesto, 'utf8'));
