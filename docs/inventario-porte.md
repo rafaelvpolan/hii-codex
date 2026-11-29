@@ -48,7 +48,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `pre-checagem.mjs` | extraído; integração por validar |
 | `preservacao.mjs` | extraído; integração por validar |
 | `progresso.mjs` | somente cópia local; não publicado |
-| `refino.mjs` | somente cópia local; não publicado |
+| `refino.mjs` | extraído; integração por validar |
 | `requisitos.mjs` | extraído; integração por validar |
 | `review-pr.mjs` | somente cópia local; não publicado |
 | `revisao-humana.mjs` | extraído; integração por validar |

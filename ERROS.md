@@ -151,3 +151,7 @@
 ## HC-038 — lente aceitava escopo escritor
 
 **Corrigido no núcleo extraído e na cópia local.** A lente de microtask encaminhava o escopo do chamador sem exigir leitura, apesar de seu contrato de revisão. Agora recusa despacho que não seja `read-only`. Testes cobrem a recusa e o fluxo estruturado offline; a integração ao ciclo completo continua pendente.
+
+## HC-039 — refino herdava modelo anterior e escopo não validado
+
+**Corrigido no núcleo extraído e na cópia local.** O fallback do refino indicava modelo de outro provedor, e o especialista escolhido não tinha escopo escritor verificado. A configuração agora identifica o modelo padrão da CLI Codex, e o refino recusa especialista sem escopo de escrita. Teste offline exercita despacho ao adaptador. A integração do ciclo completo ainda depende da cópia local não versionada.
