@@ -251,3 +251,7 @@
 ## HC-063 — teto monetário não numérico podia ser ignorado
 
 **Corrigido no adaptador.** O despacho recusava teto em dólares apenas quando o valor tinha tipo numérico. Agora recusa também strings e outros valores não nulos, em vez de executar sem o limite solicitado. A CLI não fornece garantia de teto faturado; a integração do controle de equivalente entre chamadas continua pendente.
+
+## HC-064 — modelo do perfil do especialista ignorado
+
+**Corrigido no adaptador.** O despacho aplicava o effort do perfil, mas ignorava `spec.perfil.modelo`, usando o modelo do ambiente ou o padrão da CLI. Agora respeita modelo explícito do pedido, depois o modelo do perfil, depois o ambiente; o marcador `padrao-cli-codex` não é passado como nome de modelo. Teste cobre as três situações com CLI falsa. A integração ao ciclo completo ainda não foi validada.

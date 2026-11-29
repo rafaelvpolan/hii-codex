@@ -112,3 +112,17 @@ test('Codex não contorna contenção se Bubblewrap não estiver disponível', {
  const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},prompt:'oi',conterDescendentes:true},{bin,env:{...process.env,PATH:'/nao-existe'}})
  assert.equal(r.ok,false);assert.match(r.motivo,/ENOENT/)
 })
+
+test('respeita modelo do perfil e não passa marcador interno como modelo', async () => {
+ const d=dir(), bin=join(d,'fake'), args=join(d,'args')
+ writeFileSync(bin,`#!/bin/sh\nprintf '%s\\n' "$@" > '${args}'\ncat >/dev/null\nprintf '%s\\n' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":1}}'\n`); chmodSync(bin,0o755)
+ const spec={id:'x',escopo:'read-only',perfil:{modelo:'gpt-6.1-sol'}}
+ const req={raiz:d,dirLog:d,spec,prompt:'oi'}
+ const ambiente={...process.env}; delete ambiente.HII_CODEX_MODEL
+ const perfil=await despacharCodex(req,{bin,env:ambiente})
+ assert.equal(perfil.modeloSolicitado,'gpt-6.1-sol'); assert.match(readFileSync(args,'utf8'),/--model\ngpt-6\.1-sol/)
+ const padrao=await despacharCodex({...req,spec:{...spec,perfil:{modelo:'padrao-cli-codex'}}},{bin,env:ambiente})
+ assert.equal(padrao.modeloSolicitado,null); assert.doesNotMatch(readFileSync(args,'utf8'),/--model/)
+ const escolhido=await despacharCodex({...req,modelo:'gpt-6.2-sol'},{bin,env:ambiente})
+ assert.equal(escolhido.modeloSolicitado,'gpt-6.2-sol')
+})

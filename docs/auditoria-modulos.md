@@ -1,6 +1,6 @@
 # Comparação sintática dos módulos
 
-Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árvores sintáticas de JavaScript reimpressas pelo TypeScript sem comentários; importações, declarações e literais permanecem. Igualdade sintática não comprova equivalência de dependências, configuração nem execução do ciclo. Os testes listados importam o módulo e exigem análise de cobertura funcional.
+Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árvores sintáticas de JavaScript reimpressas pelo TypeScript sem comentários; importações, declarações e literais permanecem. A [análise das diferenças](auditoria-diferencas.md) registra os primeiros módulos examinados. Igualdade sintática não comprova equivalência de dependências, configuração nem execução do ciclo. Os testes listados importam o módulo e exigem análise de cobertura funcional.
 
 | Módulo | Resultado da comparação | Testes públicos que importam o módulo |
 | --- | --- | --- |
