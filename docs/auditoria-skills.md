@@ -31,3 +31,19 @@ A classificação abaixo compara o conteúdo e os comandos citados com o destino
 | `zambot.md` | Gate adversarial, achados e reparo. | Parcial: componentes extraídos; despacho, reparo e fecho não demonstrados no ciclo público. |
 
 Essas classificações não substituem a auditoria por comportamento e testes dos documentos; em particular, orientações específicas do provedor anterior precisam de adaptação ou justificativa explícita.
+
+## Casos da arena histórica em `a10-fatiaD.test.mjs`
+
+O arquivo de origem verifica nove aspectos das referências de modo direto e plano enxuto. Abaixo, “orientação” significa texto disponível na skill, não execução ou prova automatizada do ciclo. Os nomes de modelo e ferramentas do provedor anterior não são requisitos para o Codex.
+
+| Aspecto verificado na origem | Situação no destino |
+| --- | --- |
+| Estudo proporcional em uma sessão | Orientação de estudo, desenho e implementação na mesma sessão em `hii` e `hii-plan`; a seleção de modelo específica da origem não se aplica diretamente. |
+| Requisitos implícitos e contratos publicados | Checklist pede cobertura de situações e preservação de contrato, com identificação de consumidores. Falta comprovar o fluxo completo de planejamento. |
+| Revisão de autorização e contrato em rotas | Checklist pede examinar esses pontos e registrar independência; despacho de lentes não está integrado. |
+| Evitar alteração não solicitada de contrato público | Checklist pede preservação, salvo solicitação, e análise de compatibilidade. Não é gate automático. |
+| Erros, isolamento e dados sensíveis | Checklist cita condições de erro, autorização, isolamento e dados sensíveis em logs, cache e identificadores; falta comprovar a aplicação no ciclo. |
+| Cobertura das situações narradas no pedido | Checklist pede relacionar cada situação ao comportamento e à verificação; o motor ainda não valida a cobertura ponta a ponta. |
+| Uma sessão para desenhar e implementar | Orientação explícita em `hii` e `hii-plan`; revisão independente só pode ser afirmada quando houver delegação autorizada. |
+
+Os testes originais são literais para as referências e ferramentas do provedor anterior e não foram executados como prova de equivalência Codex. Essas orientações não substituem as capacidades ausentes de HC-066.

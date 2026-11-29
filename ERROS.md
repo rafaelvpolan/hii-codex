@@ -262,7 +262,7 @@
 
 ## HC-066 — skills e auxiliares não preservam o fluxo da origem
 
-**Aberto.** As skills publicadas resumem orientações, mas não chamam o ciclo completo da CLI. A skill específica de refino e os auxiliares determinísticos de revisão de PR da origem não estão publicados. Os comandos de plano, despacho, gate e fecho descritos na origem ainda não estão disponíveis na CLI pública. É necessário adaptar os fluxos ao Codex e testar suas referências, preservando a autorização do usuário para publicação e efeitos externos. A skill atual não comprova execução do motor na arena (HC-023).
+**Aberto.** As skills publicadas resumem orientações, mas não chamam o ciclo completo da CLI. O checklist agora explicita cenários do pedido, preservação de contrato, autorização e dados sensíveis, mas isso é orientação e não validação automática. A skill específica de refino e os auxiliares determinísticos de revisão de PR da origem não estão publicados. Os comandos de plano, despacho, gate e fecho descritos na origem ainda não estão disponíveis na CLI pública. É necessário adaptar os fluxos ao Codex e testar suas referências, preservando a autorização do usuário para publicação e efeitos externos. A skill atual não comprova execução do motor na arena (HC-023).
 
 ## HC-067 — instrução detectada podia ser ignorada silenciosamente
 
