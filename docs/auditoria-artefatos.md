@@ -1,0 +1,476 @@
+# Matriz de artefatos da origem
+
+Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02` do hii-claude. Esta matriz enumera todos os arquivos versionados no commit. A presença do destino não comprova equivalência, e as entradas pendentes exigem análise funcional e testes.
+
+Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem; destinos, a este repositório.
+
+| Origem | Destino identificado | Classificação | Ação |
+| --- | --- | --- | --- |
+| `.gitignore` | `.gitignore` | Adaptado; validar | Conferir exclusões e dados não publicáveis. |
+| `README.md` | `README.md` | Adaptado; validar | Conferir instruções e compatibilidade com o estado real. |
+| `hii/DESENVOLVIMENTO.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
+| `hii/ERROS.md` | `ERROS.md` | Histórico não reconciliado | Classificar cada entrada da origem e relacionar testes e comportamento no destino. |
+| `hii/README.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
+| `hii/VERSAO` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
+| `hii/bin/motor.mjs` | `bin/hii.mjs` | Parcial | A CLI publicada expõe somente parte dos comandos. |
+| `hii/bin/statusline.mjs` | — | Não publicado | Verificar necessidade e integração com Codex. |
+| `hii/config/cadeia.json` | `motor-core/config/cadeia.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
+| `hii/config/contrato.json` | — | Não publicado | Classificar regras e portar as aplicáveis. |
+| `hii/config/especialistas.json` | `motor-core/config/especialistas.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
+| `hii/config/especialistas.json.antes` | — | Histórico | Snapshot anterior; comparar quando necessário, sem carregar como configuração ativa. |
+| `hii/config/mcp.json` | — | Não aplicável ao runtime Codex | Configuração MCP do provedor anterior; Codex usa perfil próprio e Nexus não é utilizado. |
+| `hii/config/perfis.json` | `motor-core/config/perfis.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
+| `hii/config/perfis.json.antes` | — | Histórico | Snapshot anterior; comparar quando necessário, sem carregar como configuração ativa. |
+| `hii/config/politica-de-banco.md` | — | Não publicado | Classificar regras e portar as aplicáveis. |
+| `hii/config/precos.json` | `lib/custos.mjs` | Adaptado; validar | Tabela de equivalente da API em código, distinta de faturamento. |
+| `hii/config/review-criteria.json` | `motor-core/config/review-criteria.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
+| `hii/docs/base-do-repositorio.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
+| `hii/docs/cobertura-poliglota.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
+| `hii/docs/plano-juizo.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
+| `hii/docs/plano-paralelo.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
+| `hii/lib/achados.mjs` | `motor-core/lib/achados.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/aprendizados.mjs` | `motor-core/lib/aprendizados.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/argv.mjs` | `motor-core/lib/argv.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/aval-humano.mjs` | `motor-core/lib/aval-humano.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/base.mjs` | `motor-core/lib/base.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/cadeia.mjs` | `motor-core/lib/cadeia.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/chave-humana.mjs` | `motor-core/lib/chave-humana.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/comandos-cadeia.mjs` | `motor-core/lib/comandos-cadeia.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/comandos.mjs` | `motor-core/lib/comandos.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/conjunto.mjs` | `motor-core/lib/conjunto.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/contrato-do-repo.mjs` | `motor-core/lib/contrato-do-repo.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/contrato.mjs` | `motor-core/lib/contrato.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/contratos.mjs` | `motor-core/lib/contratos.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/custo-por-papel.mjs` | `motor-core/lib/custo-por-papel.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/decisao.mjs` | `motor-core/lib/decisao.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/decisoes-do-dono.mjs` | `motor-core/lib/decisoes-do-dono.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/derivados.mjs` | `motor-core/lib/derivados.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/desenhar.mjs` | `motor-core/lib/desenhar.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/despacho.mjs` | `motor-core/lib/despacho.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/dispensa-de-fase.mjs` | `motor-core/lib/dispensa-de-fase.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/escopo-da-entrega.mjs` | `motor-core/lib/escopo-da-entrega.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/esqueleto.mjs` | `motor-core/lib/esqueleto.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/estado.mjs` | `motor-core/lib/estado.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/evidencias.mjs` | `motor-core/lib/evidencias.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/faltando.mjs` | `motor-core/lib/faltando.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/git.mjs` | `motor-core/lib/git.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/grafo-do-diff.mjs` | `motor-core/lib/grafo-do-diff.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/harness.mjs` | `motor-core/lib/harness.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/incremental.mjs` | `motor-core/lib/incremental.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/independencia.mjs` | `motor-core/lib/independencia.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/isolamento.mjs` | `motor-core/lib/isolamento.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/laco.mjs` | `motor-core/lib/laco.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/lente-microtask.mjs` | `motor-core/lib/lente-microtask.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/lotes.mjs` | `motor-core/lib/lotes.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/medicao-total.mjs` | `motor-core/lib/medicao-total.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/medicao.mjs` | `motor-core/lib/medicao.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/modo-de-trabalho.mjs` | `motor-core/lib/modo-de-trabalho.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/modo-execucao.mjs` | `motor-core/lib/modo-execucao.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/modo.mjs` | `motor-core/lib/modo.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/operacoes-de-arquivo.mjs` | `motor-core/lib/operacoes-de-arquivo.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/perfil.mjs` | `motor-core/lib/perfil.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/pre-checagem.mjs` | `motor-core/lib/pre-checagem.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/preservacao.mjs` | `motor-core/lib/preservacao.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/progresso.mjs` | `motor-core/lib/progresso.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/refino.mjs` | `motor-core/lib/refino.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/requisitos.mjs` | `motor-core/lib/requisitos.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/review-pr.mjs` | `motor-core/lib/review-pr.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/revisao-humana.mjs` | `motor-core/lib/revisao-humana.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/revisao.mjs` | `motor-core/lib/revisao.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/risco.mjs` | `motor-core/lib/risco.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/sabotagem.mjs` | `motor-core/lib/sabotagem.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/saida-curta.mjs` | `motor-core/lib/saida-curta.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/texto.mjs` | `motor-core/lib/texto.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/valvulas.mjs` | `motor-core/lib/valvulas.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/veredito.mjs` | `motor-core/lib/veredito.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/vermelho.mjs` | `motor-core/lib/vermelho.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/vizinhanca.mjs` | `motor-core/lib/vizinhanca.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/lib/workflow-despacho.mjs` | `motor-core/lib/workflow-despacho.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/workflow-zambot.mjs` | `motor-core/lib/workflow-zambot.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/zambot.mjs` | `motor-core/lib/zambot.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
+| `hii/test/_skill.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/a10-fatiaA.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/a10-fatiaB.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/a10-fatiaC.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/a10-fatiaD.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/arena-correcao1.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/arena-sem-commit.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/arena2-r1.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/autoaprovacao.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/banco-e-leitura-fora.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/base-empilhada.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/causas-e216.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/construir-sem-saida-e249.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/contornados-e241-e248.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/convergencia-f4.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao-20261102-g1.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao-20261102-g2.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao-20261102-g3.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao-20261102-g4.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao-20261102-g5.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao2-fechamento.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao2-fluxo.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao2-isolamento.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao3.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/correcao4.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/despacho-workflow.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/eficiencia-lote5.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/erros-pendentes.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia02-e255-e260.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia03-e261-e264.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia04-e265.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia05-e266.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia05-e267.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia06-e268.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia06-e269.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia08-e273.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia09-e275.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fatia09-e276.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/filho-e-medicao.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fixtures/e262-desenhar-passada3.md` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fixtures/e265-desenhar-passada3.md` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fixtures/e265-desenhar-passada4.md` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fixtures/e267-desenhar-passada2.md` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fixtures/e267-desenhar-passada4.md` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fixtures/f4-achados.json` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/fixtures/skill-hii-antes-da-dieta.md` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/isolamento-da-suite.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/lab-1810.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/lab-1910.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/lab-2010.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/lote6.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/lote7.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/lote8.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/lote9.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/motor.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/pacote-qi-revisao.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/pacote-qi.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/propagacao-skills.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/rechecagem-lote3.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/review-pr-apoio.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/review-pr-rodada.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/revisao-20261102.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/revisao-humana.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `hii/test/sem-aprovacao-de-valor.test.mjs` | — | Não portado individualmente | Identificar comportamento aplicável e teste correspondente; não presumir cobertura por nome. |
+| `instalar.sh` | `instalar.sh` | Adaptado; validar | Conferir instalação, atualização e isolamento. |
+| `skills/hii-plan/SKILL.md` | `skills/hii-plan/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
+| `skills/hii-plan/references/enxuto.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-refinar/SKILL.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/SKILL.md` | `skills/hii-review-pr/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
+| `skills/hii-review-pr/apoio.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/pilha.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/references/arquitetura-de-dados.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/references/criterios-da-arena.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/references/verificacao-local.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/rodada.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/triagem.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review/SKILL.md` | `skills/hii-review/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
+| `skills/hii/SKILL.md` | `skills/hii/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
+| `skills/hii/motor.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/aprovacao.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/cadeia.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/diagnostico.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/direto.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/elenco.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/executar.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/fechar.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/lentes.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/planejar.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/revisar.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/references/zambot.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii/statusline.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+
+## Histórico de melhorias
+
+Os identificadores abaixo foram encontrados nos títulos do histórico da origem. São índices de acompanhamento, não uma declaração de que cada melhoria foi portada. A avaliação individual, correspondência com código e teste no destino permanecem pendentes.
+
+- E-1: análise funcional e teste correspondente pendentes.
+- E-2: análise funcional e teste correspondente pendentes.
+- E-3: análise funcional e teste correspondente pendentes.
+- E-4: análise funcional e teste correspondente pendentes.
+- E-5: análise funcional e teste correspondente pendentes.
+- E-6: análise funcional e teste correspondente pendentes.
+- E-7: análise funcional e teste correspondente pendentes.
+- E-8: análise funcional e teste correspondente pendentes.
+- E-9: análise funcional e teste correspondente pendentes.
+- E-10: análise funcional e teste correspondente pendentes.
+- E-11: análise funcional e teste correspondente pendentes.
+- E-12: análise funcional e teste correspondente pendentes.
+- E-13: análise funcional e teste correspondente pendentes.
+- E-14: análise funcional e teste correspondente pendentes.
+- E-15: análise funcional e teste correspondente pendentes.
+- E-16: análise funcional e teste correspondente pendentes.
+- E-17: análise funcional e teste correspondente pendentes.
+- E-18: análise funcional e teste correspondente pendentes.
+- E-19: análise funcional e teste correspondente pendentes.
+- E-20: análise funcional e teste correspondente pendentes.
+- E-21: análise funcional e teste correspondente pendentes.
+- E-22: análise funcional e teste correspondente pendentes.
+- E-23: análise funcional e teste correspondente pendentes.
+- E-24: análise funcional e teste correspondente pendentes.
+- E-25: análise funcional e teste correspondente pendentes.
+- E-26: análise funcional e teste correspondente pendentes.
+- E-27: análise funcional e teste correspondente pendentes.
+- E-28: análise funcional e teste correspondente pendentes.
+- E-29: análise funcional e teste correspondente pendentes.
+- E-30: análise funcional e teste correspondente pendentes.
+- E-31: análise funcional e teste correspondente pendentes.
+- E-32: análise funcional e teste correspondente pendentes.
+- E-33: análise funcional e teste correspondente pendentes.
+- E-34: análise funcional e teste correspondente pendentes.
+- E-35: análise funcional e teste correspondente pendentes.
+- E-36: análise funcional e teste correspondente pendentes.
+- E-37: análise funcional e teste correspondente pendentes.
+- E-38: análise funcional e teste correspondente pendentes.
+- E-39: análise funcional e teste correspondente pendentes.
+- E-40: análise funcional e teste correspondente pendentes.
+- E-41: análise funcional e teste correspondente pendentes.
+- E-42: análise funcional e teste correspondente pendentes.
+- E-43: análise funcional e teste correspondente pendentes.
+- E-44: análise funcional e teste correspondente pendentes.
+- E-45: análise funcional e teste correspondente pendentes.
+- E-46: análise funcional e teste correspondente pendentes.
+- E-47: análise funcional e teste correspondente pendentes.
+- E-48: análise funcional e teste correspondente pendentes.
+- E-49: análise funcional e teste correspondente pendentes.
+- E-50: análise funcional e teste correspondente pendentes.
+- E-51: análise funcional e teste correspondente pendentes.
+- E-52: análise funcional e teste correspondente pendentes.
+- E-53: análise funcional e teste correspondente pendentes.
+- E-54: análise funcional e teste correspondente pendentes.
+- E-55: análise funcional e teste correspondente pendentes.
+- E-56: análise funcional e teste correspondente pendentes.
+- E-57: análise funcional e teste correspondente pendentes.
+- E-58: análise funcional e teste correspondente pendentes.
+- E-59: análise funcional e teste correspondente pendentes.
+- E-60: análise funcional e teste correspondente pendentes.
+- E-61: análise funcional e teste correspondente pendentes.
+- E-62: análise funcional e teste correspondente pendentes.
+- E-63: análise funcional e teste correspondente pendentes.
+- E-64: análise funcional e teste correspondente pendentes.
+- E-65: análise funcional e teste correspondente pendentes.
+- E-66: análise funcional e teste correspondente pendentes.
+- E-67: análise funcional e teste correspondente pendentes.
+- E-68: análise funcional e teste correspondente pendentes.
+- E-69: análise funcional e teste correspondente pendentes.
+- E-70: análise funcional e teste correspondente pendentes.
+- E-71: análise funcional e teste correspondente pendentes.
+- E-72: análise funcional e teste correspondente pendentes.
+- E-73: análise funcional e teste correspondente pendentes.
+- E-74: análise funcional e teste correspondente pendentes.
+- E-75: análise funcional e teste correspondente pendentes.
+- E-76: análise funcional e teste correspondente pendentes.
+- E-77: análise funcional e teste correspondente pendentes.
+- E-78: análise funcional e teste correspondente pendentes.
+- E-79: análise funcional e teste correspondente pendentes.
+- E-80: análise funcional e teste correspondente pendentes.
+- E-81: análise funcional e teste correspondente pendentes.
+- E-82: análise funcional e teste correspondente pendentes.
+- E-83: análise funcional e teste correspondente pendentes.
+- E-84: análise funcional e teste correspondente pendentes.
+- E-85: análise funcional e teste correspondente pendentes.
+- E-86: análise funcional e teste correspondente pendentes.
+- E-87: análise funcional e teste correspondente pendentes.
+- E-88: análise funcional e teste correspondente pendentes.
+- E-89: análise funcional e teste correspondente pendentes.
+- E-90: análise funcional e teste correspondente pendentes.
+- E-91: análise funcional e teste correspondente pendentes.
+- E-92: análise funcional e teste correspondente pendentes.
+- E-93: análise funcional e teste correspondente pendentes.
+- E-94: análise funcional e teste correspondente pendentes.
+- E-95: análise funcional e teste correspondente pendentes.
+- E-96: análise funcional e teste correspondente pendentes.
+- E-97: análise funcional e teste correspondente pendentes.
+- E-98: análise funcional e teste correspondente pendentes.
+- E-99: análise funcional e teste correspondente pendentes.
+- E-100: análise funcional e teste correspondente pendentes.
+- E-101: análise funcional e teste correspondente pendentes.
+- E-102: análise funcional e teste correspondente pendentes.
+- E-103: análise funcional e teste correspondente pendentes.
+- E-104: análise funcional e teste correspondente pendentes.
+- E-105: análise funcional e teste correspondente pendentes.
+- E-106: análise funcional e teste correspondente pendentes.
+- E-107: análise funcional e teste correspondente pendentes.
+- E-108: análise funcional e teste correspondente pendentes.
+- E-109: análise funcional e teste correspondente pendentes.
+- E-110: análise funcional e teste correspondente pendentes.
+- E-111: análise funcional e teste correspondente pendentes.
+- E-112: análise funcional e teste correspondente pendentes.
+- E-113: análise funcional e teste correspondente pendentes.
+- E-114: análise funcional e teste correspondente pendentes.
+- E-115: análise funcional e teste correspondente pendentes.
+- E-116: análise funcional e teste correspondente pendentes.
+- E-117: análise funcional e teste correspondente pendentes.
+- E-118: análise funcional e teste correspondente pendentes.
+- E-119: análise funcional e teste correspondente pendentes.
+- E-120: análise funcional e teste correspondente pendentes.
+- E-121: análise funcional e teste correspondente pendentes.
+- E-122: análise funcional e teste correspondente pendentes.
+- E-123: análise funcional e teste correspondente pendentes.
+- E-124: análise funcional e teste correspondente pendentes.
+- E-125: análise funcional e teste correspondente pendentes.
+- E-126: análise funcional e teste correspondente pendentes.
+- E-127: análise funcional e teste correspondente pendentes.
+- E-128: análise funcional e teste correspondente pendentes.
+- E-129: análise funcional e teste correspondente pendentes.
+- E-130: análise funcional e teste correspondente pendentes.
+- E-131: análise funcional e teste correspondente pendentes.
+- E-132: análise funcional e teste correspondente pendentes.
+- E-133: análise funcional e teste correspondente pendentes.
+- E-134: análise funcional e teste correspondente pendentes.
+- E-135: análise funcional e teste correspondente pendentes.
+- E-136: análise funcional e teste correspondente pendentes.
+- E-137: análise funcional e teste correspondente pendentes.
+- E-138: análise funcional e teste correspondente pendentes.
+- E-139: análise funcional e teste correspondente pendentes.
+- E-140: análise funcional e teste correspondente pendentes.
+- E-141: análise funcional e teste correspondente pendentes.
+- E-142: análise funcional e teste correspondente pendentes.
+- E-143: análise funcional e teste correspondente pendentes.
+- E-144: análise funcional e teste correspondente pendentes.
+- E-145: análise funcional e teste correspondente pendentes.
+- E-146: análise funcional e teste correspondente pendentes.
+- E-147: análise funcional e teste correspondente pendentes.
+- E-148: análise funcional e teste correspondente pendentes.
+- E-149: análise funcional e teste correspondente pendentes.
+- E-150: análise funcional e teste correspondente pendentes.
+- E-151: análise funcional e teste correspondente pendentes.
+- E-152: análise funcional e teste correspondente pendentes.
+- E-153: análise funcional e teste correspondente pendentes.
+- E-154: análise funcional e teste correspondente pendentes.
+- E-155: análise funcional e teste correspondente pendentes.
+- E-156: análise funcional e teste correspondente pendentes.
+- E-157: análise funcional e teste correspondente pendentes.
+- E-158: análise funcional e teste correspondente pendentes.
+- E-159: análise funcional e teste correspondente pendentes.
+- E-160: análise funcional e teste correspondente pendentes.
+- E-161: análise funcional e teste correspondente pendentes.
+- E-162: análise funcional e teste correspondente pendentes.
+- E-163: análise funcional e teste correspondente pendentes.
+- E-164: análise funcional e teste correspondente pendentes.
+- E-165: análise funcional e teste correspondente pendentes.
+- E-166: análise funcional e teste correspondente pendentes.
+- E-167: análise funcional e teste correspondente pendentes.
+- E-168: análise funcional e teste correspondente pendentes.
+- E-169: análise funcional e teste correspondente pendentes.
+- E-170: análise funcional e teste correspondente pendentes.
+- E-171: análise funcional e teste correspondente pendentes.
+- E-172: análise funcional e teste correspondente pendentes.
+- E-173: análise funcional e teste correspondente pendentes.
+- E-174: análise funcional e teste correspondente pendentes.
+- E-175: análise funcional e teste correspondente pendentes.
+- E-176: análise funcional e teste correspondente pendentes.
+- E-177: análise funcional e teste correspondente pendentes.
+- E-178: análise funcional e teste correspondente pendentes.
+- E-179: análise funcional e teste correspondente pendentes.
+- E-180: análise funcional e teste correspondente pendentes.
+- E-181: análise funcional e teste correspondente pendentes.
+- E-182: análise funcional e teste correspondente pendentes.
+- E-183: análise funcional e teste correspondente pendentes.
+- E-184: análise funcional e teste correspondente pendentes.
+- E-185: análise funcional e teste correspondente pendentes.
+- E-186: análise funcional e teste correspondente pendentes.
+- E-187: análise funcional e teste correspondente pendentes.
+- E-188: análise funcional e teste correspondente pendentes.
+- E-189: análise funcional e teste correspondente pendentes.
+- E-190: análise funcional e teste correspondente pendentes.
+- E-191: análise funcional e teste correspondente pendentes.
+- E-192: análise funcional e teste correspondente pendentes.
+- E-193: análise funcional e teste correspondente pendentes.
+- E-194: análise funcional e teste correspondente pendentes.
+- E-195: análise funcional e teste correspondente pendentes.
+- E-196: análise funcional e teste correspondente pendentes.
+- E-197: análise funcional e teste correspondente pendentes.
+- E-198: análise funcional e teste correspondente pendentes.
+- E-199: análise funcional e teste correspondente pendentes.
+- E-200: análise funcional e teste correspondente pendentes.
+- E-201: análise funcional e teste correspondente pendentes.
+- E-202: análise funcional e teste correspondente pendentes.
+- E-203: análise funcional e teste correspondente pendentes.
+- E-204: análise funcional e teste correspondente pendentes.
+- E-205: análise funcional e teste correspondente pendentes.
+- E-206: análise funcional e teste correspondente pendentes.
+- E-207: análise funcional e teste correspondente pendentes.
+- E-208: análise funcional e teste correspondente pendentes.
+- E-209: análise funcional e teste correspondente pendentes.
+- E-210: análise funcional e teste correspondente pendentes.
+- E-211: análise funcional e teste correspondente pendentes.
+- E-212: análise funcional e teste correspondente pendentes.
+- E-213: análise funcional e teste correspondente pendentes.
+- E-214: análise funcional e teste correspondente pendentes.
+- E-215: análise funcional e teste correspondente pendentes.
+- E-216: análise funcional e teste correspondente pendentes.
+- E-217: análise funcional e teste correspondente pendentes.
+- E-218: análise funcional e teste correspondente pendentes.
+- E-219: análise funcional e teste correspondente pendentes.
+- E-220: análise funcional e teste correspondente pendentes.
+- E-221: análise funcional e teste correspondente pendentes.
+- E-222: análise funcional e teste correspondente pendentes.
+- E-223: análise funcional e teste correspondente pendentes.
+- E-224: análise funcional e teste correspondente pendentes.
+- E-225: análise funcional e teste correspondente pendentes.
+- E-226: análise funcional e teste correspondente pendentes.
+- E-227: análise funcional e teste correspondente pendentes.
+- E-228: análise funcional e teste correspondente pendentes.
+- E-229: análise funcional e teste correspondente pendentes.
+- E-230: análise funcional e teste correspondente pendentes.
+- E-231: análise funcional e teste correspondente pendentes.
+- E-232: análise funcional e teste correspondente pendentes.
+- E-233: análise funcional e teste correspondente pendentes.
+- E-234: análise funcional e teste correspondente pendentes.
+- E-235: análise funcional e teste correspondente pendentes.
+- E-236: análise funcional e teste correspondente pendentes.
+- E-237: análise funcional e teste correspondente pendentes.
+- E-238: análise funcional e teste correspondente pendentes.
+- E-239: análise funcional e teste correspondente pendentes.
+- E-240: análise funcional e teste correspondente pendentes.
+- E-241: análise funcional e teste correspondente pendentes.
+- E-242: análise funcional e teste correspondente pendentes.
+- E-243: análise funcional e teste correspondente pendentes.
+- E-244: análise funcional e teste correspondente pendentes.
+- E-245: análise funcional e teste correspondente pendentes.
+- E-246: análise funcional e teste correspondente pendentes.
+- E-247: análise funcional e teste correspondente pendentes.
+- E-248: análise funcional e teste correspondente pendentes.
+- E-249: análise funcional e teste correspondente pendentes.
+- E-250: análise funcional e teste correspondente pendentes.
+- E-251: análise funcional e teste correspondente pendentes.
+- E-252: análise funcional e teste correspondente pendentes.
+- E-253: análise funcional e teste correspondente pendentes.
+- E-254: análise funcional e teste correspondente pendentes.
+- E-255: análise funcional e teste correspondente pendentes.
+- E-256: análise funcional e teste correspondente pendentes.
+- E-257: análise funcional e teste correspondente pendentes.
+- E-258: análise funcional e teste correspondente pendentes.
+- E-259: análise funcional e teste correspondente pendentes.
+- E-260: análise funcional e teste correspondente pendentes.
+- E-261: análise funcional e teste correspondente pendentes.
+- E-262: análise funcional e teste correspondente pendentes.
+- E-263: análise funcional e teste correspondente pendentes.
+- E-264: análise funcional e teste correspondente pendentes.
+- E-265: análise funcional e teste correspondente pendentes.
+- E-266: análise funcional e teste correspondente pendentes.
+- E-267: análise funcional e teste correspondente pendentes.
+- E-268: análise funcional e teste correspondente pendentes.
+- E-269: análise funcional e teste correspondente pendentes.
+- E-270: análise funcional e teste correspondente pendentes.
+- E-271: análise funcional e teste correspondente pendentes.
+- E-272: análise funcional e teste correspondente pendentes.
+- E-273: análise funcional e teste correspondente pendentes.
+- E-274: análise funcional e teste correspondente pendentes.
+- E-275: análise funcional e teste correspondente pendentes.
+- E-276: análise funcional e teste correspondente pendentes.
+- E-278: análise funcional e teste correspondente pendentes.
+- E-279: análise funcional e teste correspondente pendentes.
+- E-280: análise funcional e teste correspondente pendentes.
+- E-281: análise funcional e teste correspondente pendentes.
+- E-282: análise funcional e teste correspondente pendentes.
+- E-283: análise funcional e teste correspondente pendentes.
+- E-284: análise funcional e teste correspondente pendentes.
+- E-285: análise funcional e teste correspondente pendentes.
+- E-286: análise funcional e teste correspondente pendentes.
+- E-287: análise funcional e teste correspondente pendentes.
+- E-288: análise funcional e teste correspondente pendentes.
+- E-289: análise funcional e teste correspondente pendentes.
+
+Entradas históricas distintas encontradas: 288. Identificadores ausentes não foram inferidos.

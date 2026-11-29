@@ -1,6 +1,6 @@
 # Inventário do porte do núcleo
 
-Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em `motor-core`. A presença do arquivo não comprova equivalência nem integração. A cópia `nucleo/` não está versionada e contém adaptações e referências que ainda precisam de revisão antes de publicação.
+Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em `motor-core`. A [matriz de artefatos](auditoria-artefatos.md) enumera os arquivos versionados da origem e os identificadores do histórico. A presença do arquivo não comprova equivalência nem integração. A cópia `nucleo/` não está versionada e contém adaptações e referências que ainda precisam de revisão antes de publicação.
 
 | Módulo | Estado |
 | --- | --- |
