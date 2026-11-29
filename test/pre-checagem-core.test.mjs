@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { comandoEscopado, ferramentaDe, arquivosParaAjustar } from '../motor-core/lib/pre-checagem.mjs'
+import { comandoEscopado, ferramentaDe, arquivosParaAjustar, preChecarMicrotask } from '../motor-core/lib/pre-checagem.mjs'
 test('pré-checagem restringe eslint aos arquivos do pacote',()=>{
  const cmd={binario:'eslint',argumentos:['src','--max-warnings','0'],diretorio:'pacote'}
  assert.deepEqual(comandoEscopado(cmd,['pacote/a.js','outro/b.js']).argumentos,['--max-warnings','0','a.js'])
@@ -26,4 +26,12 @@ test('ajuste recusa caminhos externos e symlinks',()=>{
  writeFileSync(join(w,'ok.js'),'ok'); writeFileSync(join(ext,'segredo.js'),'nao alterar'); symlinkSync(ext,join(w,'atalho'))
  assert.deepEqual(arquivosParaAjustar(w,['ok.js','../externo/segredo.js','atalho/segredo.js',join(ext,'segredo.js')],[]),['ok.js'])
  assert.deepEqual(arquivosParaAjustar(w,['atalho'],['atalho/segredo.js']),[])
+})
+
+
+test('pré-checagem não executa comando em diretório symlinkado',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-cwd-')), w=join(d,'w'), ext=join(d,'ext'); mkdirSync(w); mkdirSync(ext); writeFileSync(join(ext,'x.js'),'x'); symlinkSync(ext,join(w,'atalho'))
+ let chamadas=0
+ const r=await preChecarMicrotask({raiz:w,microtask:{escopo:'escreve',arquivos:['atalho/x.js'],criterios:['lint']},criterios:[{id:'lint',comando:{binario:'eslint',argumentos:[],diretorio:'atalho'}}],executar:async()=>{chamadas++;return {}}})
+ assert.equal(chamadas,0); assert.equal(r.rodados.length,0); assert.ok(r.pulados.length)
 })

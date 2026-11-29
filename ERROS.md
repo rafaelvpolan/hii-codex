@@ -138,4 +138,4 @@
 
 ## HC-035 — ajuste automático seguia symlink para fora da árvore
 
-**Parcialmente corrigido.** A seleção de arquivos para ajuste agora rejeita caminhos absolutos, travessia e symlinks em qualquer componente observado; o teste cobre arquivo externo e diretório symlinkado. A validação não elimina troca concorrente após a verificação, e o diretório de execução da ferramenta ainda requer proteção equivalente. A cópia do ciclo segue local e não publicada.
+**Parcialmente corrigido.** A seleção de arquivos para ajuste agora rejeita caminhos absolutos, travessia e symlinks em qualquer componente observado; o teste cobre arquivo externo e diretório symlinkado. A validação não elimina troca concorrente após a verificação, e o diretório de execução da pré-checagem e do ajuste agora também é conferido contra symlinks observados. Outros caminhos do módulo ainda requerem auditoria. A cópia do ciclo segue local e não publicada.

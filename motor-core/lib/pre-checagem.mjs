@@ -149,7 +149,7 @@ export async function ajustarFormatacao(p) {
             continue;
         vistos.add(chave);
         const cwd = resolve(p.raiz, ajuste.diretorio);
-        if (relative(p.raiz, cwd).startsWith('..'))
+        if (!caminhoSemSymlink(p.raiz, ajuste.diretorio))
             continue;
         await executar(ajuste.binario, ajuste.argumentos, { cwd, timeoutMs: ajuste.timeoutMs });
         rodados.push(ocultarSegredos([ajuste.binario, ...ajuste.argumentos].join(' ')));
@@ -166,7 +166,7 @@ export async function preChecarMicrotask(p) {
         return { rodados, pulados: ['microtask read-only'], alheios };
     const arquivos = Array.isArray(p.tocados)
         ? arquivosParaAjustar(p.raiz, p.microtask.arquivos ?? [], p.tocados)
-        : (p.microtask.arquivos ?? []).filter(a => existsSync(resolve(p.raiz, a)));
+        : (p.microtask.arquivos ?? []).filter(a => caminhoSemSymlink(p.raiz, a));
     if (!arquivos.length)
         return { rodados, pulados: ['microtask sem arquivo previsto existente'], alheios };
     const ids = new Set(p.microtask.criterios ?? []);
@@ -197,7 +197,7 @@ export async function preChecarMicrotask(p) {
             continue;
         vistos.add(chave);
         const cwd = resolve(p.raiz, escopado.diretorio);
-        if (relative(p.raiz, cwd).startsWith('..')) {
+        if (!caminhoSemSymlink(p.raiz, escopado.diretorio)) {
             pulados.push(`${c.id} (diretorio fora do worktree)`);
             continue;
         }
@@ -220,7 +220,7 @@ export async function preChecarMicrotask(p) {
 const POR_ARQUIVO = new Set(['eslint', 'prettier']);
 async function rodarEscopado(raiz, escopado, executar) {
     const cwd = resolve(raiz, escopado.diretorio);
-    if (relative(raiz, cwd).startsWith('..'))
+    if (!caminhoSemSymlink(raiz, escopado.diretorio))
         return null;
     const r = await executar(escopado.binario, escopado.argumentos, { cwd, timeoutMs: escopado.timeoutMs });
     return {
