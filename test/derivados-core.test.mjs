@@ -13,3 +13,13 @@ test('detecta ausência ou enfraquecimento de critério obrigatório',()=>{
 test('não aprova quando a referência dos critérios está ausente',()=>{
  const r=conferirDerivados(null,{criterios:[]}); assert.equal(r.faltando[0].id,'referencia-de-criterios-ausente')
 })
+
+
+test('escopo não admite flags extras ou arquivos fora do plano',()=>{
+ const original={id:'lint',obrigatorio:true,comando:{binario:'eslint',argumentos:['src'],diretorio:'.'}}
+ const doc=documentoDeDerivados([original],['src'])
+ const plano=args=>({criterios:[{...original,comando:{...original.comando,argumentos:args}}]})
+ assert.equal(conferirDerivados(doc,plano(['src/a.js']),{previstos:['src/a.js']}).escopados.length,1)
+ assert.equal(conferirDerivados(doc,plano(['--no-ignore','src/a.js']),{previstos:['src/a.js']}).trocados.length,1)
+ assert.equal(conferirDerivados(doc,plano(['src/b.js']),{previstos:['src/a.js']}).trocados.length,1)
+})
