@@ -50,7 +50,7 @@
 
 ## HC-013 — limite monetário não suportado pelo Codex CLI
 
-**Aberto.** O ciclo herdado passa teto em dólares a cada despacho. A CLI disponível não informa custo faturado nem permite impor esse teto; o adaptador recusa esses despachos. Tokens foram observados em chamadas reais e permitem calcular um equivalente pela tabela da API em condições explícitas, mas não comprovam gasto da assinatura nem garantem teto durante a chamada. Foi adicionada uma função separada para avaliar um freio de equivalente entre despachos, com limites decimais explícitos e recusa de dados incompletos. Ela não impõe teto durante a chamada, não mede cobrança e ainda não está ligada ao laço. O ciclo completo não deve contornar a recusa de teto rígido silenciosamente.
+**Aberto.** O ciclo herdado passa teto em dólares a cada despacho. A CLI disponível não informa custo faturado nem permite impor esse teto; o adaptador recusa esses despachos. Tokens foram observados em chamadas reais e permitem calcular um equivalente pela tabela da API em condições explícitas, mas não comprovam gasto da assinatura nem garantem teto durante a chamada. Foi adicionada uma função separada para avaliar um freio de equivalente entre despachos, com limites decimais explícitos e recusa de dados incompletos. Ela não impõe teto durante a chamada, não mede cobrança e ainda não está ligada ao laço. A prévia do laço na cópia local foi corrigida para dizer que o limite faturado não é verificável, em vez de apresentá-lo como freio garantido. O ciclo completo não deve contornar a recusa de teto rígido silenciosamente.
 
 ## HC-014 — documentação ocultava risco explícito
 
@@ -211,3 +211,7 @@
 ## HC-053 — revisão incremental podia pular lente sem histórico completo
 
 **Corrigido no núcleo extraído e na cópia local.** Sem vereditos anteriores identificáveis para todas as lentes, a seleção incremental podia pular verificações. Agora ela reexecuta todas se o histórico estiver ausente, incompleto, duplicado ou inválido. Testes cobrem esses casos e lotes ligados a achados abertos. A integração do ciclo completo continua pendente.
+
+## HC-054 — prévia do laço anunciava limite que a CLI não garante
+
+**Corrigido na cópia local.** A prévia apresentava o valor em dólares como freio de segurança, embora o Codex CLI não ofereça limite rígido de gasto nem cobrança faturada verificável. A mensagem agora declara essa limitação. Um teste offline local abre execução, gera e aprova plano, despacha um binário Codex falso, verifica o uso registrado e confere a prévia; ele não valida o gate, a autorização humana nem a arena. O código e o teste continuam na cópia local não versionada.
