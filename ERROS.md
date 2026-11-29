@@ -247,3 +247,7 @@
 ## HC-062 — custo desconhecido tratado como zero por papel
 
 **Corrigido no núcleo extraído.** O resumo herdado somava apenas custos conhecidos e podia apresentar como total o valor parcial. O resumo agora marca o papel e o total como desconhecidos se algum despacho não tiver custo válido; a sessão condutora desconhecida também impede um total. O equivalente de API permanece separado e a integração ao fecho ainda precisa ser validada.
+
+## HC-063 — teto monetário não numérico podia ser ignorado
+
+**Corrigido no adaptador.** O despacho recusava teto em dólares apenas quando o valor tinha tipo numérico. Agora recusa também strings e outros valores não nulos, em vez de executar sem o limite solicitado. A CLI não fornece garantia de teto faturado; a integração do controle de equivalente entre chamadas continua pendente.

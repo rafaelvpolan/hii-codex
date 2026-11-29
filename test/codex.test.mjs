@@ -9,6 +9,8 @@ const dir = () => mkdtempSync(join(tmpdir(), 'hii-test-'))
 test('recusa escopo e limite que não consegue comprovar', async () => {
   assert.equal((await despacharCodex({spec:{escopo:'desconhecido'}})).ok, false)
   assert.match((await despacharCodex({spec:{escopo:'read-only'}, tetoUsd: 2})).motivo, /limite/)
+  assert.match((await despacharCodex({spec:{escopo:'read-only'}, tetoUsd: '2'})).motivo, /limite/)
+  assert.match((await despacharCodex({spec:{escopo:'read-only'}, tetoUsd: false})).motivo, /limite/)
 })
 test('coleta resposta e uso, sem inventar custo', async () => {
   const d = dir(), bin = join(d, 'fake')
