@@ -57,7 +57,7 @@ Comparação dos módulos versionados na origem `672ac32d95e80ba474f52c12bad2ac5
 | `sabotagem.mjs` | Publicado; validar integração | Nenhum identificado |
 | `saida-curta.mjs` | Publicado; validar integração | Nenhum identificado |
 | `texto.mjs` | Publicado; validar integração | Nenhum identificado |
-| `valvulas.mjs` | Não publicado | Não analisados no destino |
+| `valvulas.mjs` | Publicado; validar integração | Nenhum identificado |
 | `veredito.mjs` | Publicado; validar integração | Nenhum identificado |
 | `vermelho.mjs` | Publicado; validar integração | Nenhum identificado |
 | `vizinhanca.mjs` | Publicado; validar integração | Nenhum identificado |

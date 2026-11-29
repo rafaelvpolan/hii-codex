@@ -15,7 +15,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `arena-sem-commit.test.mjs` | 23 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `arena2-r1.test.mjs` | 30 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills, referência a fixtures | Não executado neste levantamento |
 | `autoaprovacao.test.mjs` | 11 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
-| `banco-e-leitura-fora.test.mjs` | 10 | `comandos-cadeia.mjs`, `comandos.mjs`, `valvulas.mjs`, `workflow-despacho.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
+| `banco-e-leitura-fora.test.mjs` | 10 | `comandos-cadeia.mjs`, `comandos.mjs`, `workflow-despacho.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `base-empilhada.test.mjs` | 4 | — | — | Executado no subconjunto controlado; rever integração |
 | `causas-e216.test.mjs` | 28 | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `construir-sem-saida-e249.test.mjs` | 7 | `comandos-cadeia.mjs`, `comandos.mjs` | — | Não executado neste levantamento |
@@ -28,9 +28,9 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `correcao-20261102-g5.test.mjs` | 23 | `aval-humano.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `correcao2-fechamento.test.mjs` | 6 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `correcao2-fluxo.test.mjs` | 28 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
-| `correcao2-isolamento.test.mjs` | 33 | `comandos.mjs`, `laco.mjs`, `valvulas.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
+| `correcao2-isolamento.test.mjs` | 33 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `correcao3.test.mjs` | 12 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
-| `correcao4.test.mjs` | 17 | `comandos.mjs`, `valvulas.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
+| `correcao4.test.mjs` | 17 | `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `despacho-workflow.test.mjs` | 12 | `workflow-despacho.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `eficiencia-lote5.test.mjs` | 15 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `erros-pendentes.test.mjs` | 28 | `comandos-cadeia.mjs`, `comandos.mjs` | — | Não executado neste levantamento |
@@ -65,7 +65,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `pacote-qi.test.mjs` | 35 | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `propagacao-skills.test.mjs` | 8 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `rechecagem-lote3.test.mjs` | 11 | `aval-humano.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
-| `review-pr-apoio.test.mjs` | 35 | `valvulas.mjs` | referência a skills | Não executado neste levantamento |
+| `review-pr-apoio.test.mjs` | 35 | — | referência a skills | Não executado neste levantamento |
 | `review-pr-rodada.test.mjs` | 79 | — | referência a skills | Não executado neste levantamento |
 | `revisao-20261102.test.mjs` | 24 | `aval-humano.mjs`, `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `revisao-humana.test.mjs` | 5 | — | — | Executado no subconjunto controlado; rever integração |

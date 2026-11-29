@@ -57,7 +57,7 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `sabotagem.mjs` | Igual sem comentários | `desenho-sabotagem.test.mjs` |
 | `saida-curta.mjs` | Igual sem comentários | `review-pr-core.test.mjs` |
 | `texto.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `valvulas.mjs` | Ausente | Nenhum import direto identificado |
+| `valvulas.mjs` | Diferente; revisar | `valvulas-core.test.mjs` |
 | `veredito.mjs` | Diferente; revisar | `veredito-core.test.mjs` |
 | `vermelho.mjs` | Diferente; revisar | `vermelho-core.test.mjs` |
 | `vizinhanca.mjs` | Igual sem comentários | Nenhum import direto identificado |

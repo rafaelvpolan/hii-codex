@@ -9,12 +9,12 @@ Análise textual de imports nomeados literais `./*.mjs` na origem e declaraçõe
 | `achados.mjs` | — | — |
 | `aprendizados.mjs` | — | — |
 | `argv.mjs` | — | — |
-| `aval-humano.mjs` | `valvulas.mjs` | `medicao.mjs: slugDoProjeto` |
+| `aval-humano.mjs` | — | `medicao.mjs: slugDoProjeto` |
 | `base.mjs` | — | — |
 | `cadeia.mjs` | — | — |
 | `chave-humana.mjs` | — | — |
 | `comandos-cadeia.mjs` | `comandos.mjs`, `medicao-total.mjs`, `workflow-despacho.mjs` | — |
-| `comandos.mjs` | `aval-humano.mjs`, `valvulas.mjs`, `workflow-zambot.mjs` | — |
+| `comandos.mjs` | `aval-humano.mjs`, `workflow-zambot.mjs` | — |
 | `conjunto.mjs` | — | — |
 | `contrato-do-repo.mjs` | — | — |
 | `contrato.mjs` | — | — |
@@ -67,7 +67,7 @@ Análise textual de imports nomeados literais `./*.mjs` na origem e declaraçõe
 | `workflow-zambot.mjs` | — | — |
 | `zambot.mjs` | — | — |
 
-Total: 60 módulos; módulos com imports ausentes: 4; módulos com símbolos não encontrados: 3.
+Total: 60 módulos; módulos com imports ausentes: 3; módulos com símbolos não encontrados: 3.
 
 ## Interpretação das principais lacunas
 

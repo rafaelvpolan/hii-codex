@@ -57,7 +57,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `sabotagem.mjs` | extraído; integração por validar |
 | `saida-curta.mjs` | extraído; integração por validar |
 | `texto.mjs` | extraído; integração por validar |
-| `valvulas.mjs` | somente cópia local; não publicado |
+| `valvulas.mjs` | publicado; integração ao ciclo pendente |
 | `veredito.mjs` | extraído; integração por validar |
 | `vermelho.mjs` | extraído; integração por validar |
 | `vizinhanca.mjs` | extraído; integração por validar |

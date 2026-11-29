@@ -81,7 +81,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/lib/sabotagem.mjs` | `motor-core/lib/sabotagem.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
 | `hii/lib/saida-curta.mjs` | `motor-core/lib/saida-curta.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
 | `hii/lib/texto.mjs` | `motor-core/lib/texto.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
-| `hii/lib/valvulas.mjs` | `motor-core/lib/valvulas.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/valvulas.mjs` | `motor-core/lib/valvulas.mjs` | Adaptado e testado isoladamente | Integração ao ciclo e fonte de aval Codex pendentes. |
 | `hii/lib/veredito.mjs` | `motor-core/lib/veredito.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
 | `hii/lib/vermelho.mjs` | `motor-core/lib/vermelho.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
 | `hii/lib/vizinhanca.mjs` | `motor-core/lib/vizinhanca.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
@@ -242,7 +242,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-56: análise funcional e teste correspondente pendentes.
 - E-57: análise funcional e teste correspondente pendentes.
 - E-58: análise funcional e teste correspondente pendentes.
-- E-59: análise funcional e teste correspondente pendentes.
+- E-59: classificação de ambiente e válvulas testada isoladamente; integração do certificado pendente.
 - E-60: análise funcional e teste correspondente pendentes.
 - E-61: análise funcional e teste correspondente pendentes.
 - E-62: análise funcional e teste correspondente pendentes.
@@ -279,7 +279,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-93: análise funcional e teste correspondente pendentes.
 - E-94: análise funcional e teste correspondente pendentes.
 - E-95: análise funcional e teste correspondente pendentes.
-- E-96: análise funcional e teste correspondente pendentes.
+- E-96: retenção de válvulas entre etapas testada isoladamente; integração ao ciclo pendente.
 - E-97: análise funcional e teste correspondente pendentes.
 - E-98: análise funcional e teste correspondente pendentes.
 - E-99: análise funcional e teste correspondente pendentes.

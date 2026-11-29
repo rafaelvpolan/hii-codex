@@ -55,16 +55,16 @@ A associação usa menção textual ao ID em cada arquivo de teste e imports dir
 | E-47 | Import ausente em teste associado | `arena-correcao1.test.mjs`, `correcao2-fluxo.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-48 | Import ausente em teste associado | `arena-correcao1.test.mjs` | `comandos.mjs`, `laco.mjs` |
 | E-49 | Import ausente em teste associado | `arena-correcao1.test.mjs` | `comandos.mjs`, `laco.mjs` |
-| E-50 | Import ausente em teste associado | `correcao2-isolamento.test.mjs`, `lab-1810.test.mjs` | `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
-| E-51 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
-| E-52 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
-| E-53 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
-| E-54 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
-| E-55 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
-| E-56 | Import ausente em teste associado | `correcao2-isolamento.test.mjs`, `filho-e-medicao.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
-| E-57 | Import ausente em teste associado | `correcao2-isolamento.test.mjs`, `filho-e-medicao.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
-| E-58 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
-| E-59 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
+| E-50 | Import ausente em teste associado | `correcao2-isolamento.test.mjs`, `lab-1810.test.mjs` | `comandos.mjs`, `laco.mjs` |
+| E-51 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs` |
+| E-52 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs` |
+| E-53 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs` |
+| E-54 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs` |
+| E-55 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs` |
+| E-56 | Import ausente em teste associado | `correcao2-isolamento.test.mjs`, `filho-e-medicao.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
+| E-57 | Import ausente em teste associado | `correcao2-isolamento.test.mjs`, `filho-e-medicao.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
+| E-58 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs` |
+| E-59 | Import ausente em teste associado | `correcao2-isolamento.test.mjs` | `comandos.mjs`, `laco.mjs` |
 | E-60 | Import ausente em teste associado | `correcao2-fluxo.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs` |
 | E-61 | Sem teste com ID identificado | — | — |
 | E-62 | Sem teste com ID identificado | — | — |
@@ -94,18 +94,18 @@ A associação usa menção textual ao ID em cada arquivo de teste e imports dir
 | E-86 | Import ausente em teste associado | `correcao3.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs` |
 | E-87 | Import ausente em teste associado | `correcao3.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs` |
 | E-88 | Import ausente em teste associado | `correcao3.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs` |
-| E-89 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs`, `valvulas.mjs` |
-| E-90 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs`, `valvulas.mjs` |
-| E-91 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs`, `valvulas.mjs` |
-| E-92 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs`, `valvulas.mjs` |
-| E-93 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs`, `valvulas.mjs` |
+| E-89 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs` |
+| E-90 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs` |
+| E-91 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs` |
+| E-92 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs` |
+| E-93 | Import ausente em teste associado | `correcao4.test.mjs` | `comandos.mjs` |
 | E-94 | Sem teste com ID identificado | — | — |
 | E-95 | Import ausente em teste associado | `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-96 | Import ausente em teste associado | `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-97 | Import ausente em teste associado | `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-98 | Import ausente em teste associado | `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-99 | Import ausente em teste associado | `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` |
-| E-100 | Import ausente em teste associado | `correcao4.test.mjs`, `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs`, `valvulas.mjs` |
+| E-100 | Import ausente em teste associado | `correcao4.test.mjs`, `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-101 | Import ausente em teste associado | `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-102 | Import ausente em teste associado | `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-103 | Import ausente em teste associado | `pacote-qi.test.mjs` | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` |
@@ -169,10 +169,10 @@ A associação usa menção textual ao ID em cada arquivo de teste e imports dir
 | E-161 | Import ausente em teste associado | `lote9.test.mjs` | `comandos.mjs` |
 | E-162 | Import ausente em teste associado | `lab-1810.test.mjs`, `lab-1910.test.mjs` | `comandos.mjs`, `laco.mjs` |
 | E-163 | Import ausente em teste associado | `lab-1810.test.mjs` | `comandos.mjs` |
-| E-164 | Import ausente em teste associado | `banco-e-leitura-fora.test.mjs`, `lab-1810.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `valvulas.mjs`, `workflow-despacho.mjs` |
+| E-164 | Import ausente em teste associado | `banco-e-leitura-fora.test.mjs`, `lab-1810.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `workflow-despacho.mjs` |
 | E-165 | Import ausente em teste associado | `lab-1810.test.mjs` | `comandos.mjs` |
 | E-166 | Import ausente em teste associado | `lab-1810.test.mjs` | `comandos.mjs` |
-| E-167 | Import ausente em teste associado | `banco-e-leitura-fora.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `valvulas.mjs`, `workflow-despacho.mjs` |
+| E-167 | Import ausente em teste associado | `banco-e-leitura-fora.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `workflow-despacho.mjs` |
 | E-168 | Import ausente em teste associado | `correcao-20261102-g1.test.mjs` | `comandos.mjs` |
 | E-169 | Import ausente em teste associado | `correcao-20261102-g4.test.mjs`, `lab-1910.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-170 | Import ausente em teste associado | `lab-1910.test.mjs` | `comandos.mjs`, `laco.mjs` |
@@ -197,44 +197,44 @@ A associação usa menção textual ao ID em cada arquivo de teste e imports dir
 | E-189 | Import ausente em teste associado | `lab-1910.test.mjs`, `lote6.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-190 | Sem teste com ID identificado | — | — |
 | E-191 | Import ausente em teste associado | `lote6.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
-| E-192 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-193 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-194 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-195 | Import ausente em teste associado | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `valvulas.mjs` |
-| E-196 | Import ausente em teste associado | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `valvulas.mjs` |
-| E-197 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-198 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-199 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-200 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-201 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-202 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-203 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
-| E-204 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
+| E-192 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-193 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-194 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-195 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | — |
+| E-196 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | — |
+| E-197 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-198 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-199 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-200 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-201 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-202 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-203 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
+| E-204 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
 | E-205 | Sem teste com ID identificado | — | — |
-| E-206 | Import ausente em teste associado | `causas-e216.test.mjs`, `correcao-20261102-g1.test.mjs`, `correcao-20261102-g3.test.mjs`, `correcao-20261102-g5.test.mjs`, `despacho-workflow.test.mjs`, `erros-pendentes.test.mjs`, `isolamento-da-suite.test.mjs`, `review-pr-apoio.test.mjs`, `revisao-20261102.test.mjs` | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`, `valvulas.mjs`, `workflow-despacho.mjs` |
+| E-206 | Import ausente em teste associado | `causas-e216.test.mjs`, `correcao-20261102-g1.test.mjs`, `correcao-20261102-g3.test.mjs`, `correcao-20261102-g5.test.mjs`, `despacho-workflow.test.mjs`, `erros-pendentes.test.mjs`, `isolamento-da-suite.test.mjs`, `review-pr-apoio.test.mjs`, `revisao-20261102.test.mjs` | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`, `workflow-despacho.mjs` |
 | E-207 | Import ausente em teste associado | `a10-fatiaB.test.mjs` | `aval-humano.mjs`, `comandos.mjs` |
 | E-208 | Import ausente em teste associado | `causas-e216.test.mjs` | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-209 | Import ausente em teste associado | `a10-fatiaB.test.mjs` | `aval-humano.mjs`, `comandos.mjs` |
 | E-210 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs`, `medicao-total.mjs` |
 | E-211 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs`, `medicao-total.mjs` |
 | E-212 | Import ausente em teste associado | `sem-aprovacao-de-valor.test.mjs` | `comandos.mjs`, `laco.mjs` |
-| E-213 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
+| E-213 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
 | E-214 | Import ausente em teste associado | `causas-e216.test.mjs` | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-215 | Import ausente em teste associado | `causas-e216.test.mjs` | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-216 | Import ausente em teste associado | `causas-e216.test.mjs`, `correcao-20261102-g2.test.mjs`, `filho-e-medicao.test.mjs`, `lab-2010.test.mjs` | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`, `workflow-zambot.mjs` |
 | E-217 | Import ausente em teste associado | `causas-e216.test.mjs`, `correcao2-fluxo.test.mjs` | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
-| E-218 | Import ausente em teste associado | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `valvulas.mjs` |
+| E-218 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | — |
 | E-219 | Sem teste com ID identificado | — | — |
 | E-220 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
 | E-221 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
 | E-222 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
 | E-223 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
-| E-224 | Import ausente em teste associado | `review-pr-apoio.test.mjs` | `valvulas.mjs` |
+| E-224 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
 | E-225 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
 | E-226 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
 | E-227 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
-| E-228 | Import ausente em teste associado | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `valvulas.mjs` |
-| E-229 | Import ausente em teste associado | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `valvulas.mjs` |
+| E-228 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | — |
+| E-229 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | — |
 | E-230 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
 | E-231 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
 | E-232 | Imports diretos identificados no destino | `review-pr-rodada.test.mjs` | — |
@@ -295,4 +295,4 @@ A associação usa menção textual ao ID em cada arquivo de teste e imports dir
 | E-288 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs`, `medicao-total.mjs` |
 | E-289 | Sem teste com ID identificado | — | — |
 
-Total: 288 entradas. Import ausente em teste associado: 235; Imports diretos identificados no destino: 17; Sem teste com ID identificado: 36.
+Total: 288 entradas. Import ausente em teste associado: 217; Imports diretos identificados no destino: 35; Sem teste com ID identificado: 36.

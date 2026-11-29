@@ -339,3 +339,7 @@
 ## HC-085 — despacho lia manifesto fora do repositório
 
 **Corrigido para caminhos e links observados.** A detecção de dependências no despacho aceitava diretório vizinho com prefixo igual e seguia links simbólicos externos, permitindo que um manifesto externo influenciasse a seleção de especialistas. A busca agora confere limites lexicais e reais, inclusive o manifesto. `test/despacho-core.test.mjs` cobre travessia, links de diretório e manifesto e o caso interno válido. Trocas concorrentes de links entre a verificação e a leitura e a integração ao ciclo ainda não estão comprovadas.
+
+## HC-086 — válvulas de segurança não estavam disponíveis no núcleo publicado
+
+**Corrigido no módulo isolado.** O porte de `valvulas.mjs` registra mudanças de régua e mantém dispensas usadas nas etapas; variáveis com nomes sensíveis têm seus valores ocultados. A execução paralela de escrita é classificada como válvula, pois pode alterar o isolamento. Os testes cobrem a classificação e a retenção para o certificado. A integração ao ciclo, verificação de aval humano, concorrência e proteção de segredos embutidos em valores não identificáveis continuam pendentes.
