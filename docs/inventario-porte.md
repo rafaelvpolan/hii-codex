@@ -10,7 +10,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `aval-humano.mjs` | somente cópia local; não publicado |
 | `base.mjs` | extraído; integração por validar |
 | `cadeia.mjs` | extraído; integração por validar |
-| `chave-humana.mjs` | somente cópia local; não publicado |
+| `chave-humana.mjs` | extraído; integração e confiança da chave por validar |
 | `comandos-cadeia.mjs` | somente cópia local; não publicado |
 | `comandos.mjs` | somente cópia local; não publicado |
 | `conjunto.mjs` | extraído; integração por validar |

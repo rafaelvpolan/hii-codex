@@ -227,3 +227,7 @@
 ## HC-057 — colisão de registros de progresso
 
 **Corrigido no núcleo extraído.** Dois despachos do mesmo processo com o mesmo rótulo sobrescreviam o mesmo registro. Cada abertura agora usa identificador independente; um teste verifica atualização e fechamento de ambos. A integração ao ciclo permanece pendente.
+
+## HC-058 — ambiguidade na mensagem de assinatura do aval
+
+**Corrigido no núcleo extraído.** A serialização concatenava execução e fingerprint com quebras de linha sem recusá-las nos campos; entradas ambíguas poderiam produzir a mesma mensagem. A função agora rejeita campos vazios ou com quebras de linha e testes verificam que assinatura de outra execução ou árvore não confere. A assinatura depende de chave confiável fixada e de integração do ciclo; não prova automaticamente a autoria de uma mensagem da sessão Codex.
