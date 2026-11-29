@@ -465,7 +465,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-280: casos de classificação verificados; integração do ciclo pendente.
 - E-281: validação e filtragem de fases testadas; fecho integrado pendente.
 - E-282: escopo testado com regra mais estrita para arquivos e binário; ciclo pendente.
-- E-283: análise funcional e teste correspondente pendentes.
+- E-283: fontes e ausência de fala testadas; autoria Codex e ciclo pendentes.
 - E-284: análise funcional e teste correspondente pendentes.
 - E-285: análise funcional e teste correspondente pendentes.
 - E-286: casos de negação verificados; integração do ciclo pendente.

@@ -4,7 +4,7 @@ const MAX_TEXTO = 400;
 const MIN_CITACAO = 12;
 const DISPENSA_DE_SEGURANCA = /(?:dispens|ignor|desconsider|pul[ae]|sem\s+(?:checar|conferir|validar|filtrar)|nao\s+(?:precisa|e\s+preciso)\s+(?:de\s+)?(?:checar|conferir|validar|filtrar))\w*[^.]{0,80}(?:seguran|tenant|id_empresa|autentica|autoriza|permiss|contrato|criterio|gate|zambot|evidenc)/i;
 const semAcento = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '');
-const dataValida = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
+const dataValida = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 export function problemaDasDecisoesDoDono(plano) {
     const d = plano?.decisoesDoDono;
     if (d === undefined)
@@ -62,6 +62,24 @@ export function formaDaFonte(fonte) {
         return { tipo: 'arquivo', arquivo: arq[1], secao: arq[2].trim() };
     return null;
 }
+function titulosMarkdown(texto) {
+    const linhas = String(texto).split(/\r?\n/);
+    const titulos = [];
+    let cerca = '';
+    for (let i = 0; i < linhas.length; i++) {
+        const marca = linhas[i].match(/^ {0,3}(`{3,}|~{3,})/);
+        if (marca) {
+            if (!cerca) cerca = marca[1];
+            else if (marca[1][0] === cerca[0] && marca[1].length >= cerca.length) cerca = '';
+            continue;
+        }
+        if (cerca) continue;
+        const titulo = linhas[i].match(/^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$/);
+        if (titulo) titulos.push(titulo[1]);
+        else if (i + 1 < linhas.length && linhas[i].trim() && /^ {0,3}(?:=+|-+)\s*$/.test(linhas[i + 1])) titulos.push(linhas[i].trim());
+    }
+    return titulos;
+}
 export function conferirFontesDasDecisoes(plano, fontes = {}) {
     const recusadas = [];
     const naoConferidas = [];
@@ -90,7 +108,10 @@ export function conferirFontesDasDecisoes(plano, fontes = {}) {
             recusadas.push({ indice, motivo: `o arquivo ${forma.arquivo} nao existe (nao achei a fonte)` });
             continue;
         }
-        if (!normalizarTexto(conteudo).includes(normalizarTexto(forma.secao))) {
+        const secaoExiste = /\.mdx?$/i.test(forma.arquivo)
+            ? titulosMarkdown(conteudo).some(t => normalizarTexto(t).includes(normalizarTexto(forma.secao)))
+            : normalizarTexto(conteudo).includes(normalizarTexto(forma.secao));
+        if (!secaoExiste) {
             recusadas.push({ indice, motivo: `a secao "${forma.secao.slice(0, 60)}" nao aparece em ${forma.arquivo}` });
             continue;
         }

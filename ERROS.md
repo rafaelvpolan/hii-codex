@@ -319,3 +319,11 @@
 ## HC-080 — consumidor aceitava dispensa de fase inválida
 
 **Corrigido no núcleo extraído.** A validação do plano recusava dispensas inválidas, inclusive da fase de construção, mas os consumidores de `dispensasDoPlano` não revalidavam os dados recebidos. Agora a leitura recusa a estrutura inválida antes de remover fases. Testes cobrem fase proibida, justificativa vazia, duplicidade e formato inválido; a integração com o fecho continua pendente.
+
+## HC-081 — menção no corpo aceitava seção Markdown inexistente
+
+**Parcialmente corrigido no núcleo extraído.** A conferência aceitava qualquer ocorrência textual como seção. Para Markdown, agora exige título de seção fora de bloco de código; testes cobrem título, menção no corpo e bloco cercado. Para outros formatos, a busca continua textual. Isso comprova apenas que a seção existe, não autoria nem aprovação humana; o controle de acesso aos arquivos e o aval Codex ainda dependem de integração.
+
+## HC-082 — data inexistente de decisão era aceita
+
+**Corrigido no núcleo extraído.** A validação aceitava datas normalizadas pelo interpretador, como dia inexistente no mês. Agora exige que a data resultante seja exatamente a informada; testes cobrem ano bissexto e datas inválidas.
