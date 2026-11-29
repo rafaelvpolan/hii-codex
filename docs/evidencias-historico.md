@@ -265,10 +265,10 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-259 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-260 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-261 | `fatia03-e261-e264.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Validação funcional pendente |
-| E-262 | `fatia03-e261-e264.test.mjs`, `fatia04-e265.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Validação funcional pendente |
+| E-262 | `fatia03-e261-e264.test.mjs`, `fatia04-e265.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Cenários sintéticos de achados verificados em `test/historico-desenho.test.mjs`; fixtures de origem e ciclo não reproduzidos |
 | E-263 | `fatia03-e261-e264.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Validação funcional pendente |
 | E-264 | `arena-sem-commit.test.mjs`, `fatia03-e261-e264.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `cadeia-core.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-265 | `fatia04-e265.test.mjs` | `desenho-sabotagem.test.mjs` | Validação funcional pendente |
+| E-265 | `fatia04-e265.test.mjs` | `desenho-sabotagem.test.mjs` | Cenários sintéticos de achados verificados em `test/historico-desenho.test.mjs`; fixtures de origem e ciclo não reproduzidos |
 | E-266 | `fatia05-e266.test.mjs` | `desenho-sabotagem.test.mjs` | Cenários adaptados verificados em `test/historico-desenho.test.mjs`; integração do ciclo pendente |
 | E-267 | `fatia05-e267.test.mjs` | `desenho-sabotagem.test.mjs` | Cenários adaptados verificados em `test/historico-desenho.test.mjs`; integração do ciclo pendente |
 | E-268 | `fatia06-e268.test.mjs` | Nenhum identificado por imports | Cenários adaptados verificados em `test/historico-desenho.test.mjs`; integração do ciclo pendente |

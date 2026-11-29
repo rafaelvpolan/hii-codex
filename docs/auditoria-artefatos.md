@@ -445,10 +445,10 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-259: análise funcional e teste correspondente pendentes.
 - E-260: análise funcional e teste correspondente pendentes.
 - E-261: análise funcional e teste correspondente pendentes.
-- E-262: análise funcional e teste correspondente pendentes.
+- E-262: cenários sintéticos de achados verificados; fixtures de origem e ciclo pendentes.
 - E-263: análise funcional e teste correspondente pendentes.
 - E-264: análise funcional e teste correspondente pendentes.
-- E-265: análise funcional e teste correspondente pendentes.
+- E-265: cenários sintéticos de achados verificados; fixtures de origem e ciclo pendentes.
 - E-266: cenários adaptados verificados; integração do ciclo pendente.
 - E-267: cenários adaptados verificados; integração do ciclo pendente.
 - E-268: cenários adaptados verificados; integração do ciclo pendente.
