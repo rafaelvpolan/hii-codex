@@ -171,3 +171,7 @@
 ## HC-043 — aprendizado promovido com revisão incompleta
 
 **Parcialmente corrigido.** O ciclo podia promover aprendizado dos vereditos recebidos mesmo quando outra lente falhava, não era selecionada ou a cobertura estava incompleta. A função extraída exige registros estruturados completos e ausência de lacunas; a cópia local usa a regra. O teste também confirma que cobertura incompleta para a decisão do gate. A integração do ciclo e do certificado ainda não foi validada de ponta a ponta.
+
+## HC-044 — fase aplicável podia desaparecer por falta de especialista
+
+**Corrigido no núcleo extraído e na cópia local.** Uma fase com especialista inexistente ou sem especialista selecionável podia ser omitida. A cadeia agora recusa essa configuração, com teste para referência inexistente. A validação de todas as expressões de gatilho e a integração com o ciclo completo ainda precisam ser auditadas.

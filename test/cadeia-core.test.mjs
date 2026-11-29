@@ -1,0 +1,14 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fasesAplicaveis, avaliarQuando } from '../motor-core/lib/cadeia.mjs'
+test('fase aplicável não desaparece quando especialista não existe',()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-cadeia-'));mkdirSync(join(d,'.motor'))
+ writeFileSync(join(d,'.motor','cadeia.json'),JSON.stringify({fases:[{id:'verificar',rotulo:'Verificar',quando:'sempre',especialista:'inexistente'}]}))
+ assert.throws(()=>fasesAplicaveis({arquivos:[],titulo:''},d),/especialista inexistente/)
+})
+test('condição sempre permanece aplicável',()=>{
+ assert.equal(avaliarQuando('sempre',{},{}).vale,true)
+})
