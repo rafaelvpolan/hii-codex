@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { despacharRefino, promptDoRefino } from '../motor-core/lib/refino.mjs'
 test('prompt de refino exige preservar comportamento e testes',()=>{
  const p=promptDoRefino({spec:{nome:'Especialista'},objetivo:'ajustar',arquivos:['src.js'],vizinhanca:'',contrato:''})
- assert.match(p,/GARANTIAS DO COMPORTAMENTO PRESERVADO/); assert.match(p,/Nao mude comportamento/)
+ assert.match(p,/GARANTIAS DO COMPORTAMENTO PRESERVADO/); assert.match(p,/Nao mude comportamento/); assert.match(p,/instrucoes de maior prioridade/); assert.doesNotMatch(p,/seguir a vizinhanca e DIZER/)
 })
 test('refino encaminha especialista escritor ao Codex',async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-refino-')),bin=join(d,'fake');writeFileSync(join(d,'src.js'),'export const x=1\n')

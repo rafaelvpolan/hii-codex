@@ -155,7 +155,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `instalar.sh` | `instalar.sh` | Adaptado; validar | Conferir instalação, atualização e isolamento. |
 | `skills/hii-plan/SKILL.md` | `skills/hii-plan/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
 | `skills/hii-plan/references/enxuto.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
-| `skills/hii-refinar/SKILL.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-refinar/SKILL.md` | `skills/hii-refinar/SKILL.md` | Adaptado; ciclo pendente | Validar integração de refino, lente de regressão e certificado. |
 | `skills/hii-review-pr/SKILL.md` | `skills/hii-review-pr/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
 | `skills/hii-review-pr/apoio.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
 | `skills/hii-review-pr/pilha.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |

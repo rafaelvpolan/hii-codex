@@ -34,7 +34,7 @@ export function promptDoRefino(p) {
         '- Mover cada coisa para onde este projeto a guarda: estado, helper, constante, tipo, barrel.',
         '- Usar o nome que este projeto usa, mesmo que voce preferisse outro.',
         '- Reusar o que ja existe ao lado antes de criar arquivo novo.',
-        '- Quando o contrato e a vizinhanca discordarem, seguir a vizinhanca e DIZER isso no resumo.',
+        '- Quando o contrato e a vizinhanca discordarem, siga as instrucoes de maior prioridade e relate a divergencia no resumo.',
         '',
         'O QUE NAO FAZER:',
         '- Nao mude comportamento observavel. Se mudou, virou feature e saiu do escopo.',

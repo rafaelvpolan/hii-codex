@@ -347,3 +347,7 @@
 ## HC-087 — despachos Codex não recebiam política de banco
 
 **Corrigido no harness isolado.** Os despachos de especialistas passam a receber política genérica de acesso a dados, sem copiar conexões particulares da origem. O teste verifica o prompt recebido por um processo simulado. A política é uma instrução, não uma barreira técnica: restrições de ferramentas e de conexões, integração ao ciclo e confirmação do comportamento real do Codex permanecem pendentes.
+
+## HC-088 — refino priorizava vizinhança mesmo em conflito com instruções
+
+**Corrigido no prompt de refino.** Em conflito, o refinador agora recebe instrução para respeitar a ordem de prioridade aplicável e registrar a divergência, em vez de seguir automaticamente a prática local. A skill de refino foi adaptada para execução pelo Codex. O despacho integrado, a lente de regressão e o certificado continuam pendentes.
