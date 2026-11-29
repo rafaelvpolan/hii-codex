@@ -118,4 +118,4 @@
 
 ## HC-030 — identificadores de estado podiam atravessar diretórios
 
-**Corrigido no núcleo extraído.** Identificadores de execução eram concatenados ao diretório sem validação, e a revisão do plano também compunha caminhos. A versão extraída exige identificador simples e revisão inteira positiva. O teste verifica persistência e rejeição de travessia. A integração do ciclo completo e a resistência a trocas concorrentes de diretório ainda precisam ser verificadas.
+**Corrigido no núcleo extraído.** Identificadores de execução eram concatenados ao diretório sem validação, e a revisão do plano também compunha caminhos. A versão extraída e a cópia local do ciclo exigem identificador simples e revisão inteira positiva. O teste público verifica persistência e rejeição de travessia; 130 testes selecionados do núcleo local passaram após a aplicação. A cópia local não está versionada. A integração do ciclo completo e a resistência a trocas concorrentes de diretório ainda precisam ser verificadas.
