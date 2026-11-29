@@ -351,3 +351,7 @@
 ## HC-088 — refino priorizava vizinhança mesmo em conflito com instruções
 
 **Corrigido no prompt de refino.** Em conflito, o refinador agora recebe instrução para respeitar a ordem de prioridade aplicável e registrar a divergência, em vez de seguir automaticamente a prática local. A skill de refino foi adaptada para execução pelo Codex. O despacho integrado, a lente de regressão e o certificado continuam pendentes.
+
+## HC-089 — classificação de revisão de PR ausente no destino
+
+**Corrigido no componente isolado.** A triagem da origem foi adaptada para o modelo padrão configurado no Codex, com tratamento de `AGENTS.md` como contrato e recusa conservadora de contagens negativas ou fracionárias e diff vazio para arquivos de produção. Os testes cobrem casos proporcionais e incompletos. A obtenção do diff, o despacho das lentes, a guarda de head e a publicação permanecem sem integração; classificação isolada não é revisão realizada.

@@ -163,7 +163,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `skills/hii-review-pr/references/criterios-da-arena.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
 | `skills/hii-review-pr/references/verificacao-local.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
 | `skills/hii-review-pr/rodada.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
-| `skills/hii-review-pr/triagem.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/triagem.mjs` | `skills/hii-review-pr/triagem.mjs` | Adaptado; integração pendente | Classificação e perfis Codex testados isoladamente; validar fluxo completo da revisão. |
 | `skills/hii-review/SKILL.md` | `skills/hii-review/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
 | `skills/hii/SKILL.md` | `skills/hii/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
 | `skills/hii/motor.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
@@ -401,7 +401,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-215: análise funcional e teste correspondente pendentes.
 - E-216: análise funcional e teste correspondente pendentes.
 - E-217: análise funcional e teste correspondente pendentes.
-- E-218: análise funcional e teste correspondente pendentes.
+- E-218: parte da triagem e seleção de lentes testada isoladamente; fluxo de revisão e demais casos permanecem pendentes.
 - E-219: análise funcional e teste correspondente pendentes.
 - E-220: análise funcional e teste correspondente pendentes.
 - E-221: análise funcional e teste correspondente pendentes.
