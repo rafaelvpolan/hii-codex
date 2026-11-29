@@ -167,3 +167,7 @@
 ## HC-042 — lentes ausentes podiam manter aprovação
 
 **Parcialmente corrigido.** O fluxo herdado podia consolidar `APPROVED` quando uma lente não respondia em risco não alto ou ficava fora do teto. A função extraída marca a cobertura incompleta, preserva `BLOCKED` e não mantém `APPROVED`; a cópia local a aplica nos fluxos de revisão e PR. O teste cobre a consolidação, mas os fluxos completos e a apresentação no certificado ainda precisam ser validados antes de fechar o achado.
+
+## HC-043 — aprendizado promovido com revisão incompleta
+
+**Parcialmente corrigido.** O ciclo podia promover aprendizado dos vereditos recebidos mesmo quando outra lente falhava, não era selecionada ou a cobertura estava incompleta. A função extraída exige registros estruturados completos e ausência de lacunas; a cópia local usa a regra. O teste também confirma que cobertura incompleta para a decisão do gate. A integração do ciclo e do certificado ainda não foi validada de ponta a ponta.

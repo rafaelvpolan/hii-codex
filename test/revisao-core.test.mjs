@@ -1,3 +1,4 @@
+import { decidirPeloVeredito } from '../motor-core/lib/zambot.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, chmodSync } from 'node:fs'
@@ -5,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { juntarLentes, despacharLentes, TODAS_AS_LENTES, marcarLentesAusentes } from '../motor-core/lib/revisao.mjs'
+import { juntarLentes, despacharLentes, TODAS_AS_LENTES, marcarLentesAusentes, podePromoverAprendizado } from '../motor-core/lib/revisao.mjs'
 test('consolidação não aprova ausência ou veredito inválido',()=>{
  assert.throws(()=>juntarLentes([]),/ausentes/)
  assert.throws(()=>juntarLentes([{lente:{id:'x'},veredito:{verdict:'invalido'}}]),/inválido/)
@@ -37,4 +38,16 @@ test('lente ausente ou cortada impede aprovação completa',()=>{
  assert.equal(marcarLentesAusentes(v,[]),v)
  const r=marcarLentesAusentes(v,['seguranca']);assert.equal(r.verdict,'CONDITIONAL');assert.equal(r.coberturaIncompleta,true)
  assert.equal(marcarLentesAusentes({...v,verdict:'BLOCKED'},['dados']).verdict,'BLOCKED')
+})
+
+
+test('cobertura incompleta para o gate e impede promoção de aprendizado',()=>{
+ const v=marcarLentesAusentes({verdict:'APPROVED',reason:'ok'},['seguranca'])
+ assert.equal(decidirPeloVeredito({},v).acao,'parar')
+ const completos=[{ok:true,fonte:'structured_output'}]
+ assert.equal(podePromoverAprendizado('lentes',completos,[],false),true)
+ assert.equal(podePromoverAprendizado('lentes',completos,['seguranca'],false),false)
+ assert.equal(podePromoverAprendizado('lentes',completos,[],true),false)
+ assert.equal(podePromoverAprendizado('lentes',[...completos,{ok:false}],[],false),false)
+ assert.equal(podePromoverAprendizado('lentes',[],[],false),false)
 })

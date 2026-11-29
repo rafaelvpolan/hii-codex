@@ -142,3 +142,8 @@ export function marcarLentesAusentes(veredito, ausentes) {
   if (!ausentes.length) return veredito
   return { ...veredito, coberturaIncompleta: true, verdict: veredito.verdict === 'APPROVED' ? 'CONDITIONAL' : veredito.verdict, reason: `${veredito.reason} · lentes sem julgamento: ${ausentes.join(', ')}` }
 }
+
+// Aprender exige evidência de todas as lentes esperadas e cobertura completa.
+export function podePromoverAprendizado(via, registros, ausentes, coberturaIncompleta) {
+  return via === 'lentes' && Array.isArray(registros) && registros.length > 0 && Array.isArray(ausentes) && ausentes.length === 0 && coberturaIncompleta !== true && registros.every(r => r?.ok === true && r.fonte === 'structured_output')
+}
