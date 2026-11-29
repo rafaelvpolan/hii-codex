@@ -53,7 +53,7 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `review-pr.mjs` | Diferente; revisar | `review-pr-core.test.mjs` |
 | `revisao-humana.mjs` | Igual sem comentários | `nucleo-contratos.test.mjs` |
 | `revisao.mjs` | Diferente; revisar | `revisao-core.test.mjs` |
-| `risco.mjs` | Igual sem comentários | `modo.test.mjs` |
+| `risco.mjs` | Diferente; revisar | `modo.test.mjs` |
 | `sabotagem.mjs` | Igual sem comentários | `desenho-sabotagem.test.mjs` |
 | `saida-curta.mjs` | Igual sem comentários | `review-pr-core.test.mjs` |
 | `texto.mjs` | Igual sem comentários | Nenhum import direto identificado |
@@ -65,4 +65,4 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `workflow-zambot.mjs` | Ausente | Nenhum import direto identificado |
 | `zambot.mjs` | Diferente; revisar | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Resultado: 20 iguais sem comentários, 32 diferentes e 8 ausentes, após as adaptações de contratos e requisitos. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.
+Resultado: 19 iguais sem comentários, 33 diferentes e 8 ausentes, após as adaptações de contratos, requisitos e detecção de testes. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.

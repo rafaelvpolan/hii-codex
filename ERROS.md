@@ -299,3 +299,7 @@
 ## HC-075 — requisito por critério sem lista de evidências parecia coberto
 
 **Corrigido no núcleo extraído.** Ao conferir requisitos associados a um critério, a ausência da lista de evidências deixava `semProva` vazio. Agora ela é registrada como falta de prova, assim como critério não executado ou reprovado; um critério aprovado continua aceito. Testes cobrem esses cenários. A existência do título de um teste, isoladamente, não comprova sua execução, e a integração ao fecho permanece pendente.
+
+## HC-076 — título de teste pulado ou de grupo aceitava prova
+
+**Parcialmente corrigido no núcleo extraído.** O detector de títulos incluía grupos e chamadas `skip`, `todo`, `only` ou `failing`, permitindo associar um requisito a algo que não prova seu comportamento. O detector agora aceita somente chamadas de teste sem esses modificadores; teste cobre os casos. A análise ainda é textual: opções de skip, marcadores e estruturas de outras linguagens podem não ser detectados, e encontrar um título não demonstra execução. A ligação entre teste executado, resultado e requisito precisa ser comprovada no ciclo.

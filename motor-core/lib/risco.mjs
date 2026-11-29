@@ -224,7 +224,7 @@ export function faltasDasTabelas(plano, opcoes = {}) {
 }
 const COMENTARIO_DE_BLOCO = /\/\*[\s\S]*?\*\//g;
 const COMENTARIO_DE_LINHA = /^\s*(?:\/\/|#).*$/gm;
-const TITULO_DE_CHAMADA = /\b(?:test|it|describe|suite|context|specify|Run)(?:\s*\.\s*(?:only|skip|todo|concurrent|failing|each\s*\([^)]*\)))*\s*\(\s*(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/g;
+const TITULO_DE_CHAMADA = /\b(?:test|it|specify|Run)(?:\s*\.\s*(?:concurrent|each\s*\([^)]*\)))*\s*\(\s*(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/g;
 const TITULO_DO_PYTEST = /^\s*(?:async\s+)?def\s+(test_\w+)/gm;
 export function titulosDeTeste(texto) {
     const limpo = String(texto ?? '').replace(COMENTARIO_DE_BLOCO, ' ').replace(COMENTARIO_DE_LINHA, '');

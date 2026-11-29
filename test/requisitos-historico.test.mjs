@@ -40,3 +40,11 @@ test('E-288: evidência de critério ausente não pode provar requisito',()=>{
  assert.equal(coberturaDosRequisitos(p,{textoDosTestes:'',evidencias:[{criterio:'teste',estado:'reprovado'}]}).semProva.length,1)
  assert.equal(coberturaDosRequisitos(p,{textoDosTestes:'',evidencias:[{criterio:'teste',estado:'aprovado'}]}).semProva.length,0)
 })
+
+test('requisito não é coberto por teste pulado ou título de grupo',()=>{
+ const p=plano({requisitos:[{requisito:'cancelar',teste:'cancelamento seguro'}]})
+ for(const linha of ["test.skip('cancelamento seguro', () => {})", "test.todo('cancelamento seguro')", "test.only('cancelamento seguro', () => {})", "test.failing('cancelamento seguro', () => {})", "describe('cancelamento seguro', () => {})"]) {
+  assert.equal(coberturaDosRequisitos(p,{textoDosTestes:linha}).semProva.length,1,linha)
+ }
+ assert.equal(coberturaDosRequisitos(p,{textoDosTestes:"test('cancelamento seguro', () => {})"}).semProva.length,0)
+})
