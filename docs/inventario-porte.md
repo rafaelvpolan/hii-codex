@@ -5,7 +5,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | Módulo | Estado |
 | --- | --- |
 | `achados.mjs` | extraído; integração por validar |
-| `aprendizados.mjs` | somente cópia local; não publicado |
+| `aprendizados.mjs` | extraído; integração por validar |
 | `argv.mjs` | extraído; integração por validar |
 | `aval-humano.mjs` | somente cópia local; não publicado |
 | `base.mjs` | extraído; integração por validar |
