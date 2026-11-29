@@ -235,3 +235,7 @@
 ## HC-059 — nome previsível da escrita temporária
 
 **Corrigido no núcleo extraído.** A escrita atômica usava o mesmo nome temporário por processo, que podia colidir com outra escrita ou ser um symlink preexistente. Agora cria arquivo exclusivo com identificador aleatório e modo restrito, e limpa o arquivo em caso de falha. Teste cobre symlink no nome anterior e falha de substituição. Isso não torna operações múltiplas transacionais nem resolve HC-026.
+
+## HC-060 — arquivo de teste e documentação contado duas vezes
+
+**Corrigido no núcleo extraído.** Na classificação do escopo da revisão de PR, um arquivo Markdown em pasta de testes era contado nas duas categorias e podia gerar quantidade negativa de arquivos de produção. Agora cada arquivo conta em uma categoria, priorizando teste; testes cobrem a divisão e os portões de PR. A integração ao ciclo permanece pendente.

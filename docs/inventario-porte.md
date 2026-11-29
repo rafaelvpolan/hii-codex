@@ -50,12 +50,12 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `progresso.mjs` | extraído; integração por validar |
 | `refino.mjs` | extraído; integração por validar |
 | `requisitos.mjs` | extraído; integração por validar |
-| `review-pr.mjs` | somente cópia local; não publicado |
+| `review-pr.mjs` | extraído; integração por validar |
 | `revisao-humana.mjs` | extraído; integração por validar |
 | `revisao.mjs` | extraído; integração por validar |
 | `risco.mjs` | extraído; integração por validar |
 | `sabotagem.mjs` | extraído; integração por validar |
-| `saida-curta.mjs` | somente cópia local; não publicado |
+| `saida-curta.mjs` | extraído; integração por validar |
 | `texto.mjs` | extraído; integração por validar |
 | `valvulas.mjs` | somente cópia local; não publicado |
 | `veredito.mjs` | extraído; integração por validar |
