@@ -74,7 +74,7 @@ export function comandoDeInstalacao(raiz, pacote) {
 export function avisoDoNodeModulesFora(n, raiz) {
     const pacote = dirname(n.link);
     const onde = pacote === '.' ? raiz : join(raiz, pacote);
-    return `E-245: ${n.link} e symlink para ${n.alvo}, fora da worktree — o filho que escreve nao le a biblioteca ali (o --restricted nega o alvo; o read-only ganha o alvo so para leitura). Para quem escreve ler: rm ${n.link} && (cd ${onde} && ${comandoDeInstalacao(raiz, pacote === '.' ? '' : pacote)})`;
+    return `E-245: ${n.link} e symlink para ${n.alvo}, fora da worktree — o acesso ao alvo depende da politica de sandbox configurada. Para quem escreve ler: rm ${n.link} && (cd ${onde} && ${comandoDeInstalacao(raiz, pacote === '.' ? '' : pacote)})`;
 }
 export function dirsDoConsumidorFora(origens) {
     const dirs = new Set();
@@ -108,7 +108,7 @@ export function promptDoEspecialista(p) {
         p.aprendizados ? `\n${p.aprendizados}\n` : '',
         p.spec.escopo === 'read-only' ? '' : FONTE_DA_BIBLIOTECA,
         p.spec.escopo === 'read-only' ? '' : INSTRUCAO_DAS_OPERACOES,
-        p.spec.skills?.length ? `\nESTE REPOSITORIO TEM SKILL PROPRIA PARA ISTO: rode ${p.spec.skills.map(s => `/${s}`).join(' e ')} sobre o que voce alterou, e siga o que ela mandar. Se a skill nao existir neste ambiente ("Unknown skill"), siga sem ela e diga isso no resumo. Nao rode verificacao de suite: quem roda comando e o motor.` : '',
+        p.spec.skills?.length ? `\nESTE REPOSITORIO TEM SKILL PROPRIA PARA ISTO: rode ${p.spec.skills.map(s => '$' + s).join(' e ')} sobre o que voce alterou, e siga o que ela mandar. Se a skill nao existir neste ambiente ("Unknown skill"), siga sem ela e diga isso no resumo. Nao rode verificacao de suite: quem roda comando e o motor.` : '',
         p.reparo ? `\nA VOLTA ANTERIOR FOI REPROVADA (${p.reparo.origem}):\n${p.reparo.motivo}\nCorrija exatamente isso, sem quebrar o resto nem desfazer o que ja estava certo.\n` : '',
         p.spec.escopo === 'read-only'
             ? 'Voce NAO edita: devolva o achado/mapa, curto, com arquivo e linha.'

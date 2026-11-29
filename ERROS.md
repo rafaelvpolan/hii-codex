@@ -143,3 +143,7 @@
 ## HC-036 — modo herdado grava APPROVED sem revisão
 
 **Parcialmente corrigido na cópia local.** Novas dispensas registram `DISPENSADO` em vez de `APPROVED`. O laço e o fecho recusam tratar registros de origem `so-execucao` como gate liberado quando o modo não está ativo; isso também cobre registros antigos com `APPROVED` nesses consumidores. A verificação local cobre registro, modo ativo/inativo e árvore divergente, e 130 testes selecionados passaram. O gerador e o classificador de registro estão publicados no núcleo extraído; os consumidores alterados continuam apenas na cópia local. Falta auditar todos os consumidores e integrar a distinção à arena e ao certificado antes de fechar o achado.
+
+## HC-037 — harness mantinha sintaxe e promessa de isolamento anteriores
+
+**Corrigido no núcleo extraído e na cópia local.** O prompt agora invoca skills pela sintaxe `$nome`; o aviso de `node_modules` externo não afirma uma política `--restricted` que o adaptador Codex não implementa. Teste verifica ambos. A cópia local permanece não versionada.

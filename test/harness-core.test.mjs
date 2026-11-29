@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, chmodSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { despacharEspecialista } from '../motor-core/lib/harness.mjs'
+import { despacharEspecialista, promptDoEspecialista, avisoDoNodeModulesFora } from '../motor-core/lib/harness.mjs'
 
 test('harness encaminha especialista ao Codex e registra a resposta', async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-harness-')), bin=join(d,'fake'), args=join(d,'args')
@@ -14,4 +14,11 @@ test('harness encaminha especialista ao Codex e registra a resposta', async()=>{
   assert.equal(r.ok,true); assert.equal(r.texto,'pronto'); assert.equal(r.usage.output_tokens,1)
   assert.match(readFileSync(args,'utf8'),/model_reasoning_effort="low"/)
  } finally { if(anterior===undefined) delete process.env.HII_CODEX_BIN; else process.env.HII_CODEX_BIN=anterior }
+})
+
+
+test('prompt usa sintaxe de skills Codex e não promete isolamento inexistente',()=>{
+ const prompt=promptDoEspecialista({spec:{nome:'A',area:'codigo',instrucao:'implemente',escopo:'escreve',skills:['teste']},objetivo:'corrigir',microtask:{id:'m',titulo:'ajuste',instrucao:'faça',arquivos:['a.js']},criterios:[]})
+ assert.match(prompt,/\$teste/); assert.doesNotMatch(prompt,/rode \/teste/)
+ assert.doesNotMatch(avisoDoNodeModulesFora({link:'node_modules',alvo:'/tmp/alvo'},'/tmp/repo'),/--restricted/)
 })
