@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, realpathSync, renameSync, unlinkSync } from 'node:fs';
+import { existsSync, linkSync, lstatSync, mkdirSync, realpathSync, unlinkSync } from 'node:fs';
 import { dirname, join, posix, sep } from 'node:path';
 export const MARCA_DAS_OPERACOES = 'OPERACOES_DE_ARQUIVO';
 export const MAX_OPERACOES = 50;
@@ -192,6 +192,18 @@ export function conferirOperacoes(raiz, writeSet, operacoes) {
     }
     return { plano, recusas };
 }
+export function moverSemSobrescrever(origem, destino) {
+    linkSync(origem, destino);
+    try {
+        unlinkSync(origem);
+    } catch (e) {
+        try {
+            const a = lstatSync(origem), b = lstatSync(destino);
+            if (a.dev === b.dev && a.ino === b.ino) unlinkSync(destino);
+        } catch { /* preservar evidência se a limpeza não for segura */ }
+        throw e;
+    }
+}
 function existeEntrada(caminho) {
     try { lstatSync(caminho); return true; } catch (e) { if (e?.code === 'ENOENT') return false; throw e; }
 }
@@ -207,11 +219,11 @@ export function aplicarOperacoes(raiz, writeSet, operacoes) {
             if (op.tipo === 'apagar') {
                 const origem = join(raizReal, op.caminho);
                 const reserva = join(dirname(origem), `.hii-removido-${randomUUID()}`);
-                renameSync(origem, reserva);
+                moverSemSobrescrever(origem, reserva);
                 removidas.push({ origem, reserva });
             } else {
                 mkdirSync(dirname(join(raizReal, op.para)), { recursive: true });
-                renameSync(join(raizReal, op.de), join(raizReal, op.para));
+                moverSemSobrescrever(join(raizReal, op.de), join(raizReal, op.para));
             }
             feitas.push(op);
         }
@@ -222,11 +234,11 @@ export function aplicarOperacoes(raiz, writeSet, operacoes) {
                 if (op.tipo === 'apagar') {
                     const entrada = removidas.find(r => r.origem === join(raizReal, op.caminho));
                     if (existeEntrada(entrada.origem)) throw new Error('origem reapareceu');
-                    renameSync(entrada.reserva, entrada.origem);
+                    moverSemSobrescrever(entrada.reserva, entrada.origem);
                 } else {
                     const origem = join(raizReal, op.de);
                     if (existeEntrada(origem)) throw new Error('origem reapareceu');
-                    renameSync(join(raizReal, op.para), origem);
+                    moverSemSobrescrever(join(raizReal, op.para), origem);
                 }
             } catch (erro) { falhas.push(`${descreverOperacao(op)}: ${erro instanceof Error ? erro.message : String(erro)}`); }
         }

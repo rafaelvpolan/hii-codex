@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { rmSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { aplicarOperacoes, lerPedidoDeOperacoes } from '../motor-core/lib/operacoes-de-arquivo.mjs'
+import { aplicarOperacoes, lerPedidoDeOperacoes, moverSemSobrescrever } from '../motor-core/lib/operacoes-de-arquivo.mjs'
 
 test('aplica apenas operações declaradas e não sobrescreve arquivo existente', () => {
  const d=mkdtempSync(join(tmpdir(),'hii-ops-')); writeFileSync(join(d,'a'),'a'); writeFileSync(join(d,'b'),'b')
@@ -27,5 +27,15 @@ test('reverte exclusão anterior se operação seguinte falha', () => {
   const r=aplicarOperacoes(d,['primeiro','segundo','obstaculo'],[{tipo:'apagar',caminho:'primeiro'},{tipo:'mover',de:'segundo',para:'obstaculo/destino'}])
   assert.equal(r.aplicadas.length,0); assert.match(r.recusas[0],/revertidas/)
   assert.equal(readFileSync(join(d,'primeiro'),'utf8'),'conteudo'); assert.equal(readFileSync(join(d,'segundo'),'utf8'),'outro')
+ } finally { rmSync(d,{recursive:true,force:true}) }
+})
+
+test('movimentação recusa destino já criado e preserva ambos os arquivos', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-sem-sobrescrever-'))
+ try {
+  const origem=join(d,'origem'), destino=join(d,'destino')
+  writeFileSync(origem,'original'); writeFileSync(destino,'terceiro')
+  assert.throws(() => moverSemSobrescrever(origem,destino), e => e.code === 'EEXIST')
+  assert.equal(readFileSync(origem,'utf8'),'original'); assert.equal(readFileSync(destino,'utf8'),'terceiro')
  } finally { rmSync(d,{recursive:true,force:true}) }
 })
