@@ -231,3 +231,7 @@
 ## HC-058 — ambiguidade na mensagem de assinatura do aval
 
 **Corrigido no núcleo extraído.** A serialização concatenava execução e fingerprint com quebras de linha sem recusá-las nos campos; entradas ambíguas poderiam produzir a mesma mensagem. A função agora rejeita campos vazios ou com quebras de linha e testes verificam que assinatura de outra execução ou árvore não confere. A assinatura depende de chave confiável fixada e de integração do ciclo; não prova automaticamente a autoria de uma mensagem da sessão Codex.
+
+## HC-059 — nome previsível da escrita temporária
+
+**Corrigido no núcleo extraído.** A escrita atômica usava o mesmo nome temporário por processo, que podia colidir com outra escrita ou ser um symlink preexistente. Agora cria arquivo exclusivo com identificador aleatório e modo restrito, e limpa o arquivo em caso de falha. Teste cobre symlink no nome anterior e falha de substituição. Isso não torna operações múltiplas transacionais nem resolve HC-026.

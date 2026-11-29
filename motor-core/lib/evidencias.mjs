@@ -1,14 +1,19 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { run, runGit } from './git.mjs';
 import { validarPlano } from './contrato.mjs';
 export function escreverAtomico(arquivo, conteudo) {
-    const temporario = `${arquivo}.${process.pid}.tmp`;
-    writeFileSync(temporario, conteudo);
-    renameSync(temporario, arquivo);
+    const temporario = `${arquivo}.${process.pid}.${randomUUID()}.tmp`;
+    const fd = openSync(temporario, 'wx', 0o600);
+    try {
+        try { writeFileSync(fd, conteudo); } finally { closeSync(fd); }
+        renameSync(temporario, arquivo);
+    } finally {
+        rmSync(temporario, { force: true });
+    }
 }
 export function ocultarSegredos(texto) {
     let limpo = String(texto ?? '');
