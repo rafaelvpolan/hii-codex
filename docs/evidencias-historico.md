@@ -210,9 +210,9 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-204 | `review-pr-apoio.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |
 | E-205 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
 | E-206 | `causas-e216.test.mjs`, `correcao-20261102-g1.test.mjs`, `correcao-20261102-g3.test.mjs`, `correcao-20261102-g5.test.mjs`, `despacho-workflow.test.mjs`, `erros-pendentes.test.mjs`, `isolamento-da-suite.test.mjs`, `review-pr-apoio.test.mjs`, `revisao-20261102.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `chave-humana-core.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `harness-core.test.mjs`, `medicao-core.test.mjs`, `operacoes-core.test.mjs`, `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `processo-core.test.mjs`, `progresso-core.test.mjs`, `review-pr-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
-| E-207 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
+| E-207 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Cenários adaptados verificados em `test/seletores-historico.test.mjs`; ciclo e demais casos pendentes |
 | E-208 | `causas-e216.test.mjs` | `ambiente-arena.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `operacoes-core.test.mjs`, `preservacao-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-209 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
+| E-209 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Cenários adaptados verificados em `test/seletores-historico.test.mjs`; ciclo e demais casos pendentes |
 | E-210 | `a10-fatiaC.test.mjs` | `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `revisao-core.test.mjs` | Validação funcional pendente |
 | E-211 | `a10-fatiaC.test.mjs` | `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `revisao-core.test.mjs` | Validação funcional pendente |
 | E-212 | `sem-aprovacao-de-valor.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `modo-core.test.mjs`, `modo.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
@@ -273,7 +273,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-267 | `fatia05-e267.test.mjs` | `desenho-sabotagem.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
 | E-268 | `fatia06-e268.test.mjs` | Nenhum identificado por imports | Teste original associado passou no núcleo público; integração do ciclo pendente |
 | E-269 | `fatia06-e269.test.mjs` | `pre-checagem-core.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
-| E-270 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
+| E-270 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Cenários adaptados verificados em `test/seletores-historico.test.mjs`; ciclo e demais casos pendentes |
 | E-271 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-272 | `fatia06-e269.test.mjs` | `pre-checagem-core.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
 | E-273 | `fatia08-e273.test.mjs` | Nenhum identificado por imports | Depende de `comandos.mjs` não publicado; validação ponta a ponta pendente |

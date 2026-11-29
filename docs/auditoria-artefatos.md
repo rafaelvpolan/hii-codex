@@ -390,9 +390,9 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-204: análise funcional e teste correspondente pendentes.
 - E-205: análise funcional e teste correspondente pendentes.
 - E-206: análise funcional e teste correspondente pendentes.
-- E-207: análise funcional e teste correspondente pendentes.
+- E-207: cenários adaptados de seleção e contrato verificados; ciclo pendente.
 - E-208: análise funcional e teste correspondente pendentes.
-- E-209: análise funcional e teste correspondente pendentes.
+- E-209: cenários adaptados de seleção e contrato verificados; ciclo pendente.
 - E-210: análise funcional e teste correspondente pendentes.
 - E-211: análise funcional e teste correspondente pendentes.
 - E-212: análise funcional e teste correspondente pendentes.
@@ -453,7 +453,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-267: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-268: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-269: teste original associado passou no núcleo público; integração do ciclo pendente.
-- E-270: análise funcional e teste correspondente pendentes.
+- E-270: cenários adaptados de seleção e contrato verificados; ciclo pendente.
 - E-271: análise funcional e teste correspondente pendentes.
 - E-272: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-273: validação depende de comandos do ciclo ainda não publicados.
