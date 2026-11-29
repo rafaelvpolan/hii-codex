@@ -23,7 +23,7 @@ export async function executar({rodada,variante,modelo,repo=raizPadrao,authFile=
   const execucoes=join(dir,'execucoes'); mkdirSync(execucoes,{recursive:true}); const saida=join(execucoes,variante); mkdirSync(saida)
   const rival=variante==='hii-codex' ? 'codex-puro' : 'hii-codex'
   const ocultos=[join(dir,'base'),join(dir,rival),execucoes]
-  const ambiente=criarAmbiente({workspace,variante,repo,authFile,denyPaths:ocultos})
+  const ambiente=criarAmbiente({workspace,variante,repo,authFile,modelo,denyPaths:ocultos})
   try {
     const gate=join(repo,'arena','codex','casos',manifesto.caso,'gate.test.mjs')
     if (!existsSync(gate)) throw new Error('gate ausente')

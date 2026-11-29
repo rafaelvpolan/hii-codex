@@ -123,3 +123,7 @@
 ## HC-031 — comparação aceitava execução não concluída
 
 **Corrigido.** O comparador não verificava `ok` e podia aceitar métricas declaradas para um competidor cuja execução falhou. Agora exige conclusão de ambos e há teste de regressão. Isso não autentica os dados declarados.
+
+## HC-032 — modelo não chegava ao runtime isolado
+
+**Corrigido na preparação da arena.** O modelo selecionado no executor não era passado ao ambiente de ferramentas do HII, o que poderia deixar despachos internos sem modelo identificável para medição. O ambiente e o perfil agora propagam o modelo validado. A execução interna completa ainda não está integrada nem comprovada.

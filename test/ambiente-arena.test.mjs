@@ -37,3 +37,11 @@ test('preflight valida o perfil e não deixa arquivos no workspace', t => {
  const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'codex-puro',denyPaths:[rival]})
  try { const r=verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs'),ocultos:[rival]}); assert.equal(r.ok,true,r.erro); assert.deepEqual(readdirSync(w),[]) } finally { a.limpar() }
 })
+
+
+test('propaga modelo ao runtime HII e rejeita configuração inválida', () => {
+ const d=mkdtempSync(join(tmpdir(),'arena-modelo-')), w=join(d,'w'), auth=join(d,'auth'); mkdirSync(w); writeFileSync(auth,'fake')
+ const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'hii-codex',modelo:'gpt-6.1-sol'})
+ try { assert.equal(a.env.HII_CODEX_MODEL,'gpt-6.1-sol'); assert.ok(perfilArena(a.perfil).some(x=>x.includes('shell_environment_policy.set.HII_CODEX_MODEL'))) } finally { a.limpar() }
+ assert.throws(()=>criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'hii-codex',modelo:'invalido\nconfig'}),/modelo inválido/)
+})
