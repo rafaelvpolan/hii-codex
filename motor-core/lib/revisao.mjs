@@ -3,6 +3,7 @@ import { blocoDoContrato, despacharEspecialista } from './harness.mjs';
 import { lerElenco, perfilDaLente } from './despacho.mjs';
 import { FONTE_DA_BIBLIOTECA, REGRA_DA_CORRECAO, renderizarCriterios, schemaDasLentes } from './zambot.mjs';
 export const MAX_LENTES = Number(process.env.MOTOR_MAX_LENTES ?? 4);
+if (!Number.isSafeInteger(MAX_LENTES) || MAX_LENTES < 1) throw new Error('MOTOR_MAX_LENTES deve ser um inteiro positivo')
 export const TODAS_AS_LENTES = [
     {
         id: 'qualidade',

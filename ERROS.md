@@ -159,3 +159,7 @@
 ## HC-040 — revisão de lentes aprovava ausência e esperava sinal inexistente
 
 **Corrigido no núcleo extraído e na cópia local.** A consolidação retornava `APPROVED` sem lentes ou para veredito desconhecido. Agora recusa ambos. A coordenação aguardava sinal de aquecimento de cache que o adaptador Codex não emite; as lentes são despachadas em paralelo, sem prometer economia de cache. Testes offline cobrem dois despachos read-only e consolidação; a integração ao ciclo completo ainda está pendente.
+
+## HC-041 — limite inválido podia eliminar lentes
+
+**Corrigido no núcleo extraído e na cópia local.** `MOTOR_MAX_LENTES=0`, valores negativos ou não numéricos podiam produzir seleção vazia ou incompleta sem erro claro. Agora o limite deve ser um inteiro positivo; teste executa importações isoladas com valores inválidos. A integração do ciclo completo continua pendente.

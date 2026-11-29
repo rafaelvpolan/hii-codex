@@ -2,7 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, chmodSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
 import { juntarLentes, despacharLentes, TODAS_AS_LENTES } from '../motor-core/lib/revisao.mjs'
 test('consolidação não aprova ausência ou veredito inválido',()=>{
  assert.throws(()=>juntarLentes([]),/ausentes/)
@@ -18,4 +20,13 @@ test('despacha lentes com sandbox somente leitura',async()=>{
  const antes=process.env.HII_CODEX_BIN;process.env.HII_CODEX_BIN=bin
  try {const r=await despacharLentes({raiz:d,dir:d,rotulo:'r',objetivo:'avaliar',diff:'',lentes:TODAS_AS_LENTES.slice(0,2)});assert.equal(r.length,2);assert.ok(r.every(x=>x.r.ok && x.spec.escopo==='read-only'))}
  finally {if(antes===undefined)delete process.env.HII_CODEX_BIN;else process.env.HII_CODEX_BIN=antes}
+})
+
+
+test('limite inválido não elimina a revisão silenciosamente',()=>{
+ const modulo=pathToFileURL(resolve('motor-core/lib/revisao.mjs')).href
+ for(const valor of ['0','-1','abc','1.5']) {
+  const r=spawnSync(process.execPath,['--input-type=module','-e',`await import(${JSON.stringify(modulo)})`],{encoding:'utf8',env:{...process.env,MOTOR_MAX_LENTES:valor}})
+  assert.notEqual(r.status,0); assert.match(r.stderr,/inteiro positivo/)
+ }
 })
