@@ -215,3 +215,7 @@
 ## HC-054 — prévia do laço anunciava limite que a CLI não garante
 
 **Corrigido na cópia local.** A prévia apresentava o valor em dólares como freio de segurança, embora o Codex CLI não ofereça limite rígido de gasto nem cobrança faturada verificável. A mensagem agora declara essa limitação. Um teste offline local abre execução, gera e aprova plano, despacha um binário Codex falso, verifica o uso registrado e confere a prévia; ele não valida o gate, a autorização humana nem a arena. O código e o teste continuam na cópia local não versionada.
+
+## HC-055 — medição local ainda procurava transcripts do provedor anterior
+
+**Parcialmente corrigido na cópia local.** A busca automática de pastas da sessão condutora e de runs do formato anterior foi desativada, com retorno explícito de medição indisponível; não é mais atribuída ao Codex uma medição desse histórico. O caminho declarado para sessões usa `CODEX_HOME/sessions`. Teste local cobre isolamento e custo total desconhecido. Ainda falta associar sessões Codex confiáveis à execução e integrar a medição ao ciclo publicado.
