@@ -155,3 +155,7 @@
 ## HC-039 — refino herdava modelo anterior e escopo não validado
 
 **Corrigido no núcleo extraído e na cópia local.** O fallback do refino indicava modelo de outro provedor, e o especialista escolhido não tinha escopo escritor verificado. A configuração agora identifica o modelo padrão da CLI Codex, e o refino recusa especialista sem escopo de escrita. Teste offline exercita despacho ao adaptador. A integração do ciclo completo ainda depende da cópia local não versionada.
+
+## HC-040 — revisão de lentes aprovava ausência e esperava sinal inexistente
+
+**Corrigido no núcleo extraído e na cópia local.** A consolidação retornava `APPROVED` sem lentes ou para veredito desconhecido. Agora recusa ambos. A coordenação aguardava sinal de aquecimento de cache que o adaptador Codex não emite; as lentes são despachadas em paralelo, sem prometer economia de cache. Testes offline cobrem dois despachos read-only e consolidação; a integração ao ciclo completo ainda está pendente.
