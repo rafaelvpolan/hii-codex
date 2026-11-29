@@ -68,7 +68,7 @@ export function conferirDerivados(derivados, plano, opcoes = {}) {
     const substituidos = [];
     const escopados = [];
     if (!derivados)
-        return { faltando, trocados, substituidos, escopados };
+        return { faltando: [{ id: 'referencia-de-criterios-ausente' }], trocados, substituidos, escopados };
     for (const d of derivados.obrigatorios) {
         const c = plano.criterios.find(x => x.id === d.id);
         const motivo = typeof c?.substituiu === 'string' ? c.substituiu.trim() : '';

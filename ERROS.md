@@ -127,3 +127,7 @@
 ## HC-032 — modelo não chegava ao runtime isolado
 
 **Corrigido na preparação da arena.** O modelo selecionado no executor não era passado ao ambiente de ferramentas do HII, o que poderia deixar despachos internos sem modelo identificável para medição. O ambiente e o perfil agora propagam o modelo validado. A execução interna completa ainda não está integrada nem comprovada.
+
+## HC-033 — ausência da referência dispensava critérios derivados
+
+**Corrigido no núcleo extraído e na cópia local.** Sem documento de critérios derivados, a conferência retornava listas vazias, que o fluxo interpretava como ausência de divergência. Agora registra referência ausente como bloqueio. Teste cobre ausência; a compatibilidade com os fluxos herdados ainda precisa ser validada na integração.
