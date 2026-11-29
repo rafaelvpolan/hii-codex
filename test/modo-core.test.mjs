@@ -20,3 +20,10 @@ test('modo preserva as lentes e os motivos de risco ao negar ciclo automático',
  assert.ok(resultado.porque.some(x => x.includes('package.json')))
  assert.ok(resultado.porque.some(x => x.includes('limite monetario')))
 })
+
+test('estimativa identifica desenho sem inventar quantidade de passadas', () => {
+ const plano={microtasks:[{id:'desenhar-1'},{id:'implementar'},{id:'contrato',agente:'projetista'}]}
+ const r=estimarRodada(plano,{modelosDasLentes:['modelo'],projetistas:new Set(['projetista'])})
+ assert.equal(r.desenhos,2); assert.equal(r.despachos,1); assert.equal(r.passadasDoDesenhar,null); assert.equal(r.agentesEstimados,null)
+ assert.equal(r.rodada.esperado,null)
+})

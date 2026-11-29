@@ -15,3 +15,8 @@ test('custos conhecidos podem ser somados e valores inválidos permanecem descon
  assert.equal(c.total.usd, 3)
  for (const valor of [-1, Infinity, NaN]) assert.equal(custoPorPapel({ agentes: [{ custoUsd: valor }] }).total.agentesUsd, null)
 })
+
+test('soma que excede limite numérico não se apresenta como custo válido', () => {
+ const c=custoPorPapel({agentes:[{microtask:'a',custoUsd:Number.MAX_VALUE},{microtask:'zambot-1',custoUsd:Number.MAX_VALUE}]},{orquestradora:{medido:true,custoUsd:0}})
+ assert.equal(c.total.agentesUsd,null);assert.equal(c.total.usd,null);assert.match(linhaDoCustoPorPapel(c),/total NAO medido/)
+})

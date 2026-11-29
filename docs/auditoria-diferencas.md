@@ -13,6 +13,12 @@ Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Foram comparados os módulos
 | `isolamento.mjs` | Diretório de onda único e limpeza restrita aos worktrees criados pelo processo. | `test/isolamento-core.test.mjs`; HC-017. Recuperação após interrupção e integração pendentes. |
 | `lotes.mjs` | Recusa veredito ausente ou inválido e impede aprovação de cobertura não vista. | `test/lotes-core.test.mjs`; HC-019. Integração das lentes pendente. |
 | `veredito.mjs` | Valida identificadores de lentes e recusa diretório de lentes symlinkado observado. | `test/veredito-core.test.mjs`; HC-018. Corridas concorrentes ainda exigem análise. |
+| `chave-humana.mjs` | Remove instrução do provedor anterior e valida campos antes de construir mensagem assinada. | `test/chave-humana-core.test.mjs`; HC-058. Confiança da chave e integração ao aval pendentes. |
+| `custo-por-papel.mjs` | Propaga custos desconhecidos e recusa totais não finitos. | `test/custo-por-papel.test.mjs`; HC-062 e HC-072. Sessão condutora e ciclo pendentes. |
+| `decisao.mjs` | Usa segunda opinião Codex estruturada em lugar do provedor anterior, com revisão preventiva em falha. | `test/decisao-core.test.mjs`; HC-050. Medição agregada e ciclo pendentes. |
+| `medicao.mjs` | Interface parcial específica do Codex, sem custo faturado presumido; a sessão condutora permanece desconhecida. | `test/medicao-core.test.mjs`; HC-055 e HC-061. Parte das funções históricas não foi portada. |
+| `modo.mjs` | Mantém custo desconhecido e não libera laço com teto não verificável; distingue tarefas de desenho sem estimar passadas. | `test/modo-core.test.mjs`; HC-013 e HC-071. Integração e freio por equivalente pendentes. |
+| `revisao.mjs` | Despacha lentes em paralelo sem sinal de cache anterior; recusa respostas inválidas e sinaliza cobertura incompleta. | `test/revisao-core.test.mjs`; HC-040 a HC-043. Gate e certificado pendentes. |
 | `derivados.mjs` | Critérios derivados ausentes não viram validação vazia. | `test/derivados-core.test.mjs`; HC-033. Validar fluxo de aprovação. |
 | `desenhar.mjs` | Remove estimativa fixa de custo e preserva achados ambíguos como correção. | `test/desenho-sabotagem.test.mjs` e `test/historico-desenho.test.mjs`; HC-056 e HC-068. Gate integrado pendente. |
 | `despacho.mjs` | Perfil sem correspondência usa marcador do modelo padrão do Codex em vez de nome do provedor anterior. | `test/codex.test.mjs` cobre uso do modelo do perfil e marcador; HC-064. Validar passagem pelo ciclo. |

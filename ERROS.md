@@ -279,3 +279,11 @@
 ## HC-070 — exemplo particular em diagnóstico público
 
 **Corrigido no conteúdo atual.** Um diagnóstico de contrato continha nomes de projeto da origem. A mensagem foi generalizada, e a tabela de dependências antiga foi substituída por uma análise dos imports do núcleo público. Isso não reescreve o histórico Git já publicado.
+
+## HC-071 — estimativa ocultava tarefas de desenho
+
+**Corrigido no núcleo extraído.** A adaptação para custo desconhecido apresentava zero tarefas de desenho mesmo quando o plano continha projetistas. Agora distingue essas tarefas e informa quantidade de passadas e de agentes como desconhecida quando depende do número de passadas. Teste cobre desenho por ID e por especialista. A integração ao ciclo permanece pendente.
+
+## HC-072 — soma de custo podia resultar em valor não finito
+
+**Corrigido no núcleo extraído.** Custos individuais finitos muito altos podiam produzir `Infinity` ao arredondar ou somar papéis. A agregação agora retorna total desconhecido quando a soma excede a capacidade numérica; teste cobre o caso. Isso não transforma equivalente de API em cobrança.

@@ -1,5 +1,17 @@
 const MAX_MICROTASKS_NO_LACO = 4;
-export function estimarRodada(plano, p) { return { despachos: plano.microtasks.length, desenhos: 0, passadasDoDesenhar: null, agentesEstimados: plano.microtasks.length + p.modelosDasLentes.length, agentes: { esperado: null, alto: null }, rodada: { esperado: null, alto: null }, motivo: 'custos de Codex nao medidos' }; }
+export function estimarRodada(plano, p) {
+    const projetistas = p.projetistas ?? new Set();
+    const desenhos = plano.microtasks.filter(m => projetistas.has(String(m.agente ?? '').toLowerCase()) || /^desenhar\b/.test(String(m.id ?? ''))).length;
+    return {
+        despachos: plano.microtasks.length - desenhos,
+        desenhos,
+        passadasDoDesenhar: null,
+        agentesEstimados: desenhos ? null : plano.microtasks.length + p.modelosDasLentes.length,
+        agentes: { esperado: null, alto: null },
+        rodada: { esperado: null, alto: null },
+        motivo: 'custos de Codex nao medidos',
+    };
+}
 export function linhaDaEstimativa(e) { return 'custo da rodada desconhecido: CLI Codex nao informa custo faturado nem teto por despacho'; }
 export const FREIO_ABSOLUTO_PADRAO_USD = 50;
 export function tetoDoLaco() {

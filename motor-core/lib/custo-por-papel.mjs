@@ -2,7 +2,7 @@ import { custoDaOrquestradora } from './medicao.mjs'
 
 export const PAPEIS_DO_CUSTO = Object.freeze(['escrever', 'revisar', 'desenhar', 'conduzir'])
 const valido = n => typeof n === 'number' && Number.isFinite(n) && n >= 0
-const arredondar = n => Math.round(n * 10000) / 10000
+const arredondar = n => valido(n) ? Number(n.toFixed(4)) : null
 
 export function papelDoAgente(a, projetistas = new Set(['martins'])) {
   const m = String(a?.microtask ?? '')
