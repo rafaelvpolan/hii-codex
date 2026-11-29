@@ -110,13 +110,15 @@ export function coberturaDosRequisitos(plano, p) {
                 semProva.push(`requisitos[${i}] "${r.requisito}" — teste "${r.teste}" nao aparece em nenhum teste da entrega`);
             continue;
         }
-        if (p.evidencias) {
-            const e = p.evidencias.find(x => x.criterio === r.criterio);
-            if (!e)
-                semProva.push(`requisitos[${i}] "${r.requisito}" — o criterio ${r.criterio} nao rodou`);
-            else if (e.estado !== 'aprovado')
-                semProva.push(`requisitos[${i}] "${r.requisito}" — o criterio ${r.criterio} nao passou (${e.estado})`);
+        if (!Array.isArray(p.evidencias)) {
+            semProva.push(`requisitos[${i}] "${r.requisito}" — evidencias do criterio ${r.criterio} nao informadas`);
+            continue;
         }
+        const e = p.evidencias.find(x => x.criterio === r.criterio);
+        if (!e)
+            semProva.push(`requisitos[${i}] "${r.requisito}" — o criterio ${r.criterio} nao rodou`);
+        else if (e.estado !== 'aprovado')
+            semProva.push(`requisitos[${i}] "${r.requisito}" — o criterio ${r.criterio} nao passou (${e.estado})`);
     }
     return { conferido: true, semProva, dispensados };
 }

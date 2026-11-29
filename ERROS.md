@@ -295,3 +295,7 @@
 ## HC-074 — veredito desconhecido podia seguir como condicional
 
 **Corrigido no núcleo extraído.** O validador normalizava veredito ausente ou inválido para `CONDITIONAL`, e a decisão podia prosseguir sem achado de correção. O validador agora recusa o valor; a decisão também para quando recebe dado inválido diretamente, inclusive com opção de bloqueio assumido. Testes cobrem ausência, texto desconhecido e tipo inválido. A integração ao ciclo continua pendente.
+
+## HC-075 — requisito por critério sem lista de evidências parecia coberto
+
+**Corrigido no núcleo extraído.** Ao conferir requisitos associados a um critério, a ausência da lista de evidências deixava `semProva` vazio. Agora ela é registrada como falta de prova, assim como critério não executado ou reprovado; um critério aprovado continua aceito. Testes cobrem esses cenários. A existência do título de um teste, isoladamente, não comprova sua execução, e a integração ao fecho permanece pendente.

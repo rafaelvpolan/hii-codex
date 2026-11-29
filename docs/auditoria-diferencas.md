@@ -30,6 +30,7 @@ Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Foram comparados os módulos
 | `zambot.mjs` | Adapta schema ao Codex e valida regras localmente; cobertura incompleta ou veredito inválido não prossegue. | `test/lotes-core.test.mjs`; HC-020 e HC-074. Validar fluxo completo do gate. |
 | `vermelho.mjs` | Valida caminhos e evita usar diretório symlinkado observado na árvore descartável. | `test/vermelho-core.test.mjs`; HC-052. Troca concorrente e prova integrada pendentes. |
 | `operacoes-de-arquivo.mjs` | Move sem sobrescrever destino e tenta reverter lote após falha. | `test/operacoes-core.test.mjs`; HC-026. Recuperação após interrupção e concorrência pendentes. |
+| `requisitos.mjs` | Evidência ausente de um critério é registrada como falta de prova. | `test/requisitos-historico.test.mjs`; HC-075. A execução dos testes e o fecho precisam ser validados no ciclo. |
 | `derivados.mjs` | Critérios derivados ausentes não viram validação vazia. | `test/derivados-core.test.mjs`; HC-033. Validar fluxo de aprovação. |
 | `desenhar.mjs` | Remove estimativa fixa de custo e preserva achados ambíguos como correção. | `test/desenho-sabotagem.test.mjs` e `test/historico-desenho.test.mjs`; HC-056 e HC-068. Gate integrado pendente. |
 | `despacho.mjs` | Perfil sem correspondência usa marcador do modelo padrão do Codex em vez de nome do provedor anterior. | `test/codex.test.mjs` cobre uso do modelo do perfil e marcador; HC-064. Validar passagem pelo ciclo. |

@@ -290,7 +290,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-285 | `a10-fatiaC.test.mjs` | `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `revisao-core.test.mjs` | Validação funcional pendente |
 | E-286 | `a10-fatiaA.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | Casos de classificação verificados em `test/modo.test.mjs`; integração do ciclo pendente |
 | E-287 | `a10-fatiaC.test.mjs`, `arena-sem-commit.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `processo-core.test.mjs`, `revisao-core.test.mjs` | Validação funcional pendente |
-| E-288 | `a10-fatiaC.test.mjs` | `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `revisao-core.test.mjs` | Validação funcional pendente |
+| E-288 | `a10-fatiaC.test.mjs` | `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `revisao-core.test.mjs` | Identificação e validação de requisitos e evidência ausente testadas em `test/requisitos-historico.test.mjs`; demais cenários e ciclo pendentes |
 | E-289 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
 
 Total: 288 melhorias. Referências explícitas de origem encontradas: 252; a ausência de referência textual não prova ausência de teste.
