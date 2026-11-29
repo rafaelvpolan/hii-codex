@@ -146,8 +146,8 @@ export function classificarLinhaDoDesenho(linha) {
         return { classe: 'correcao', porque: '(iii) criterio que nao executa ou nao prova' };
     if (classesDaLinha(bruta).some(c => CLASSES_DE_COMPORTAMENTO.includes(c)))
         return { classe: 'correcao', porque: 'defeito de comportamento (concorrencia, regressao da base): nao vira nota por texto' };
-    if (ACRESCENTA_EXIGENCIA.test(baixa))
-        return { classe: 'nota', porque: 'sugestao: acrescenta requisito, campo, limite ou validacao que o pedido nao pede, sem contradizer nada que existe' };
+    if (ACRESCENTA_EXIGENCIA.test(baixa) && /\b(?:nao (?:foi )?(?:pedido|solicitado|exigido)|fora do pedido|sugestao opcional)\b/.test(baixa))
+        return { classe: 'nota', porque: 'o proprio achado identifica exigencia nao solicitada' };
     return { classe: 'correcao', porque: 'sem sinal de exigencia nova: fica como correcao (fail-closed)' };
 }
 const semAcento = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

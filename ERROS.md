@@ -267,3 +267,7 @@
 ## HC-067 — instrução detectada podia ser ignorada silenciosamente
 
 **Corrigido no fallback extraído.** Uma instrução Codex encontrada, mas quebrada ou externa, podia desaparecer do contrato sem aviso, inclusive quando um override existia. O seletor agora recusa essas situações e sinaliza ausência de seções ou truncamento; o refino apresenta os avisos. Ainda é necessário validar todos os consumidores e o ciclo completo.
+
+## HC-068 — achado de desenho rebaixado por palavra ambígua
+
+**Corrigido no núcleo extraído.** O classificador tratava uma linha como sugestão ao detectar palavras como “validar”, mesmo sem prova de que o requisito estava fora do pedido. Isso podia converter em nota uma correção de contrato. Agora esse rebaixamento exige indicação textual explícita de que a exigência não foi solicitada; achados ambíguos permanecem como correção. Teste cobre o caso. A integração ao gate completo permanece pendente.

@@ -449,9 +449,9 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-263: análise funcional e teste correspondente pendentes.
 - E-264: análise funcional e teste correspondente pendentes.
 - E-265: análise funcional e teste correspondente pendentes.
-- E-266: análise funcional e teste correspondente pendentes.
-- E-267: análise funcional e teste correspondente pendentes.
-- E-268: análise funcional e teste correspondente pendentes.
+- E-266: cenários adaptados verificados; integração do ciclo pendente.
+- E-267: cenários adaptados verificados; integração do ciclo pendente.
+- E-268: cenários adaptados verificados; integração do ciclo pendente.
 - E-269: análise funcional e teste correspondente pendentes.
 - E-270: análise funcional e teste correspondente pendentes.
 - E-271: análise funcional e teste correspondente pendentes.
