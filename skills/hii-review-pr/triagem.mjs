@@ -281,6 +281,8 @@ export function classificar(e, o = {}) {
   const producaoArquivos = arquivos.filter(a => DE_PRODUCAO.has(a.categoria))
   if (producaoArquivos.some(a => a.semContagem)) duvidas.push('contagem de linhas ausente em arquivo de producao')
   if (producaoArquivos.length && (typeof e.diff !== 'string' || !e.diff.trim())) duvidas.push(`diff indisponivel${e.motivoDoDiff ? ` (${e.motivoDoDiff})` : ''}`)
+  const semDiffNoArquivo = producaoArquivos.filter(a => !adicionadas.has(a.path))
+  if (semDiffNoArquivo.length && typeof e.diff === 'string' && e.diff.trim()) duvidas.push(`arquivos de producao ausentes do diff: ${semDiffNoArquivo.map(a => a.path).join(', ')}`)
   const linhasProducao = producaoArquivos.reduce((n, a) => n + a.linhas, 0)
   const ctx = { titulo: e.titulo, corpo: e.corpo, arquivos, adicionadas }
   const gatilho = gatilhoDeRisco(ctx)

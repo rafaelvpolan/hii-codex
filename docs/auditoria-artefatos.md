@@ -403,10 +403,10 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-217: análise funcional e teste correspondente pendentes.
 - E-218: parte da triagem e seleção de lentes testada isoladamente; fluxo de revisão e demais casos permanecem pendentes.
 - E-219: análise funcional e teste correspondente pendentes.
-- E-220: análise funcional e teste correspondente pendentes.
+- E-220: casos de negação, ícones e opções de retry testados isoladamente; demais casos e fluxo real pendentes.
 - E-221: análise funcional e teste correspondente pendentes.
 - E-222: análise funcional e teste correspondente pendentes.
-- E-223: análise funcional e teste correspondente pendentes.
+- E-223: tratamento de cabeçalhos e comentários testado isoladamente; fluxo real pendente.
 - E-224: análise funcional e teste correspondente pendentes.
 - E-225: análise funcional e teste correspondente pendentes.
 - E-226: análise funcional e teste correspondente pendentes.

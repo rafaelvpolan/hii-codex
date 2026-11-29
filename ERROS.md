@@ -355,3 +355,7 @@
 ## HC-089 — classificação de revisão de PR ausente no destino
 
 **Corrigido no componente isolado.** A triagem da origem foi adaptada para o modelo padrão configurado no Codex, com tratamento de `AGENTS.md` como contrato e recusa conservadora de contagens negativas ou fracionárias e diff vazio para arquivos de produção. Os testes cobrem casos proporcionais e incompletos. A obtenção do diff, o despacho das lentes, a guarda de head e a publicação permanecem sem integração; classificação isolada não é revisão realizada.
+
+## HC-090 — triagem podia aceitar diff sem todos os arquivos de produção
+
+**Corrigido para ausência de cabeçalhos identificáveis.** Um diff não vazio de outro arquivo podia ser tratado como prova suficiente para classificar um PR como leve. Agora arquivos de produção ausentes do diff reconhecido forçam faixa pesada. `test/triagem-review-pr.test.mjs` cobre o caso. Ainda é necessário validar integridade de hunks e obtenção do diff no fluxo real; a presença de um cabeçalho não prova conteúdo completo.

@@ -223,10 +223,10 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-217 | `causas-e216.test.mjs`, `correcao2-fluxo.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `medicao-core.test.mjs`, `operacoes-core.test.mjs`, `preservacao-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
 | E-218 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | `triagem-review-pr.test.mjs`: seleção proporcional, incerteza e perfis Codex testados; rodada integrada pendente |
 | E-219 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-220 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
+| E-220 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | `triagem-review-pr.test.mjs`: casos selecionados de negação, ícones e retry; cobertura histórica completa pendente |
 | E-221 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
 | E-222 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
-| E-223 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
+| E-223 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | `triagem-review-pr.test.mjs`: cabeçalhos e comentários testados isoladamente; fluxo de revisão pendente |
 | E-224 | `review-pr-apoio.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |
 | E-225 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
 | E-226 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
