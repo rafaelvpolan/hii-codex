@@ -456,10 +456,10 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-270: análise funcional e teste correspondente pendentes.
 - E-271: análise funcional e teste correspondente pendentes.
 - E-272: análise funcional e teste correspondente pendentes.
-- E-273: análise funcional e teste correspondente pendentes.
+- E-273: validação depende de comandos do ciclo ainda não publicados.
 - E-274: análise funcional e teste correspondente pendentes.
-- E-275: análise funcional e teste correspondente pendentes.
-- E-276: análise funcional e teste correspondente pendentes.
+- E-275: dois cenários da pré-checagem verificados; integração do ciclo pendente.
+- E-276: validação depende de comandos do ciclo ainda não publicados.
 - E-278: análise funcional e teste correspondente pendentes.
 - E-279: análise funcional e teste correspondente pendentes.
 - E-280: casos de classificação verificados; integração do ciclo pendente.

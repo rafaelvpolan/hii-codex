@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { comandoEscopado, ferramentaDe, arquivosParaAjustar, preChecarMicrotask, lintDosTestesDoProvar, modulosAusentes } from '../motor-core/lib/pre-checagem.mjs'
+import { comandoEscopado, comandoDeAjuste, ferramentaDe, arquivosParaAjustar, preChecarMicrotask, lintDosTestesDoProvar, modulosAusentes } from '../motor-core/lib/pre-checagem.mjs'
 test('pré-checagem restringe eslint aos arquivos do pacote',()=>{
  const cmd={binario:'eslint',argumentos:['src','--max-warnings','0'],diretorio:'pacote'}
  assert.deepEqual(comandoEscopado(cmd,['pacote/a.js','outro/b.js']).argumentos,['--max-warnings','0','a.js'])
@@ -51,4 +51,25 @@ test('não recorre ao comando inteiro quando arquivo é opção ambígua',async(
  let chamadas=0
  const r=await preChecarMicrotask({raiz:d,microtask:{escopo:'escreve',arquivos:['--arquivo.js'],criterios:['teste']},criterios:[{id:'teste',comando:{binario:'jest',argumentos:[],diretorio:'.'}}],executar:async()=>{chamadas++;return {}}})
  assert.equal(chamadas,0); assert.equal(r.rodados.length,0); assert.match(r.pulados[0],/ambiguo/)
+})
+
+test('E-275: ferramentas após env mantêm atribuições e escopo', () => {
+ const jest={binario:'/usr/bin/env',argumentos:['BABEL_ENV=test','NODE_ENV=test','./node_modules/.bin/jest','src/area'],diretorio:'pacote',timeoutMs:1000}
+ const eslint={binario:'/usr/bin/env',argumentos:['./node_modules/.bin/eslint','src','--ext','.ts'],diretorio:'pacote',timeoutMs:1000}
+ assert.deepEqual(comandoEscopado(jest,['pacote/src/a.ts']).argumentos,['BABEL_ENV=test','NODE_ENV=test','./node_modules/.bin/jest','--passWithNoTests','--findRelatedTests','src/a.ts'])
+ assert.equal(ferramentaDe(jest),'jest'); assert.equal(ferramentaDe(eslint),'eslint')
+ assert.deepEqual(comandoDeAjuste(eslint,['pacote/src/a.ts']).argumentos,['./node_modules/.bin/eslint','--fix','--ext','.ts','src/a.ts'])
+})
+
+test('E-275: executa critério não escopável quando há arquivo no diretório', async () => {
+ const raiz=mkdtempSync(join(tmpdir(),'hii-e275-')); mkdirSync(join(raiz,'pacote','src'),{recursive:true}); writeFileSync(join(raiz,'pacote/src/a.ts'),'export const a = 1\n')
+ const shell={binario:'bash',argumentos:['-lc','echo checagem'],diretorio:'pacote',timeoutMs:1000}
+ const jest={binario:'/usr/bin/env',argumentos:['BABEL_ENV=test','NODE_ENV=test','./node_modules/.bin/jest','src/area'],diretorio:'pacote',timeoutMs:1000}
+ const chamadas=[]; const executar=async (bin,args)=>{chamadas.push([bin,...args].join(' ')); return {stdout:'',stderr:'falha de teste',err:new Error('falha')}}
+ const microtask={id:'construir',criterios:['tipos','testes'],arquivos:['pacote/src/a.ts']}
+ const r=await preChecarMicrotask({raiz,criterios:[{id:'tipos',comando:shell},{id:'testes',comando:jest}],microtask,tocados:['pacote/src/a.ts'],executar})
+ assert.equal(chamadas.length,2); assert.match(chamadas[0],/^bash -lc/); assert.match(chamadas[1],/BABEL_ENV=test NODE_ENV=test/)
+ assert.deepEqual(r.rodados.map(x=>[x.criterio,x.ok]),[['tipos',false],['testes',false]])
+ const fora=await preChecarMicrotask({raiz,criterios:[{id:'tipos',comando:{...shell,diretorio:'outro'}}],microtask,tocados:['pacote/src/a.ts'],executar})
+ assert.deepEqual(fora.rodados,[])
 })
