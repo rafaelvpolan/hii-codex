@@ -1,10 +1,12 @@
 import { despacharCodex } from '../../lib/codex.mjs';
-import { existsSync, lstatSync, realpathSync, readdirSync } from 'node:fs';
+import { existsSync, lstatSync, realpathSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { pacoteDe } from './vizinhanca.mjs';
 import { FONTE_DA_BIBLIOTECA } from './zambot.mjs';
 import { INSTRUCAO_DAS_OPERACOES } from './operacoes-de-arquivo.mjs';
+const POLITICA_DE_BANCO = readFileSync(new URL('../config/politica-de-banco.md', import.meta.url), 'utf8').trim();
+if (!POLITICA_DE_BANCO) throw new Error('politica de banco vazia');
 const NIVEIS_DO_NODE_MODULES = 2;
 const MARCA = randomBytes(4).toString('hex');
 const INICIO_DO_CONTRATO = `=== CONTRATO DO REPOSITORIO [m:${MARCA}] ===`;
@@ -117,4 +119,7 @@ export function promptDoEspecialista(p) {
         'Termine com um resumo de 1 a 3 linhas do que mudou.',
     ].join('\n');
 }
-export function despacharEspecialista(req) { return despacharCodex(req); }
+export function despacharEspecialista(req) {
+    const prompt = `${req.prompt ?? ''}\n\n<politica-de-banco>\n${POLITICA_DE_BANCO}\n</politica-de-banco>`;
+    return despacharCodex({ ...req, prompt });
+}

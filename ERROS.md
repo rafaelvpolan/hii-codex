@@ -343,3 +343,7 @@
 ## HC-086 — válvulas de segurança não estavam disponíveis no núcleo publicado
 
 **Corrigido no módulo isolado.** O porte de `valvulas.mjs` registra mudanças de régua e mantém dispensas usadas nas etapas; variáveis com nomes sensíveis têm seus valores ocultados. A execução paralela de escrita é classificada como válvula, pois pode alterar o isolamento. Os testes cobrem a classificação e a retenção para o certificado. A integração ao ciclo, verificação de aval humano, concorrência e proteção de segredos embutidos em valores não identificáveis continuam pendentes.
+
+## HC-087 — despachos Codex não recebiam política de banco
+
+**Corrigido no harness isolado.** Os despachos de especialistas passam a receber política genérica de acesso a dados, sem copiar conexões particulares da origem. O teste verifica o prompt recebido por um processo simulado. A política é uma instrução, não uma barreira técnica: restrições de ferramentas e de conexões, integração ao ciclo e confirmação do comportamento real do Codex permanecem pendentes.

@@ -1,6 +1,6 @@
 # Referências explícitas das entradas históricas
 
-Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos módulos públicos: `34ac9e85192952fb097a9121f0dc3c778aaa9b6f62ba9920339780040dfd5b55`. Geração: `python3 tools/auditar-entradas.py --origem <checkout> --saida docs/referencias-historico.md`.
+Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos módulos públicos: `2719e46971a034e98fcfd9172fea166c86165ed874f3931ce1f33c715dc494d0`. Geração: `python3 tools/auditar-entradas.py --origem <checkout> --saida docs/referencias-historico.md`.
 
 Cada linha aponta ao registro original sem copiar seu conteúdo. Módulos são nomes literais mencionados na própria seção; testes são arquivos que mencionam o ID em qualquer lugar. Essas associações podem omitir dependências e conter referências indiretas ou históricas. Arquivo presente não comprova equivalência funcional. Consulte a origem e os testes antes de classificar uma melhoria como portada.
 
@@ -54,7 +54,7 @@ Cada linha aponta ao registro original sem copiar seu conteúdo. Módulos são n
 | [E-243](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L285) | — | — | `construir-sem-saida-e249.test.mjs` |
 | [E-242](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L292) | `operacoes-de-arquivo.mjs` | — | `construir-sem-saida-e249.test.mjs` |
 | [E-241](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L299) | `contratos.mjs` | — | `contornados-e241-e248.test.mjs` |
-| [E-211](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L306) | `medicao.mjs`, `valvulas.mjs` | `valvulas.mjs` | `a10-fatiaC.test.mjs` |
+| [E-211](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L306) | `medicao.mjs`, `valvulas.mjs` | — | `a10-fatiaC.test.mjs` |
 | [E-210](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L313) | `comandos-cadeia.mjs`, `pre-checagem.mjs` | `comandos-cadeia.mjs` | `a10-fatiaC.test.mjs` |
 | [E-209](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L321) | `contratos.mjs` | — | `a10-fatiaB.test.mjs` |
 | [E-207](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L329) | `comandos.mjs`, `despacho.mjs` | `comandos.mjs` | `a10-fatiaB.test.mjs` |
@@ -95,7 +95,7 @@ Cada linha aponta ao registro original sem copiar seu conteúdo. Módulos são n
 | [E-194](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L650) | — | — | `review-pr-apoio.test.mjs` |
 | [E-195](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L662) | — | — | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` |
 | [E-196](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L669) | — | — | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` |
-| [E-197](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L676) | `argv.mjs`, `comandos.mjs`, `review-pr.mjs`, `valvulas.mjs` | `comandos.mjs`, `valvulas.mjs` | `review-pr-apoio.test.mjs` |
+| [E-197](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L676) | `argv.mjs`, `comandos.mjs`, `review-pr.mjs`, `valvulas.mjs` | `comandos.mjs` | `review-pr-apoio.test.mjs` |
 | [E-198](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L683) | — | — | `review-pr-apoio.test.mjs` |
 | [E-199](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L690) | — | — | `review-pr-apoio.test.mjs` |
 | [E-200](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L701) | — | — | `review-pr-apoio.test.mjs` |
@@ -124,7 +124,7 @@ Cada linha aponta ao registro original sem copiar seu conteúdo. Módulos são n
 | [E-174](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L981) | `contratos.mjs` | — | `lab-2010.test.mjs` |
 | [E-172](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1000) | `achados.mjs`, `comandos.mjs`, `zambot.mjs` | `comandos.mjs` | `correcao-20261102-g4.test.mjs`, `lab-1910.test.mjs` |
 | [E-170](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1024) | `comandos-cadeia.mjs`, `comandos.mjs`, `escopo-da-entrega.mjs` | `comandos-cadeia.mjs`, `comandos.mjs` | `lab-1910.test.mjs` |
-| [E-169](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1045) | `comandos-cadeia.mjs`, `desenhar.mjs`, `valvulas.mjs` | `comandos-cadeia.mjs`, `valvulas.mjs` | `correcao-20261102-g4.test.mjs`, `lab-1910.test.mjs` |
+| [E-169](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1045) | `comandos-cadeia.mjs`, `desenhar.mjs`, `valvulas.mjs` | `comandos-cadeia.mjs` | `correcao-20261102-g4.test.mjs`, `lab-1910.test.mjs` |
 | [E-168](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1066) | — | — | `correcao-20261102-g1.test.mjs` |
 | [E-159](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1082) | — | — | `correcao-20261102-g3.test.mjs` |
 | [E-158](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1095) | — | — | `arena-correcao1.test.mjs`, `correcao-20261102-g4.test.mjs`, `revisao-20261102.test.mjs` |
@@ -144,7 +144,7 @@ Cada linha aponta ao registro original sem copiar seu conteúdo. Módulos são n
 | [E-167](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1263) | `comandos-cadeia.mjs`, `comandos.mjs`, `harness.mjs`, `lente-microtask.mjs`, `revisao.mjs` | `comandos-cadeia.mjs`, `comandos.mjs` | `banco-e-leitura-fora.test.mjs` |
 | [E-166](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1288) | `comandos-cadeia.mjs`, `comandos.mjs`, `pre-checagem.mjs` | `comandos-cadeia.mjs`, `comandos.mjs` | `lab-1810.test.mjs` |
 | [E-165](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1305) | `comandos.mjs`, `contrato.mjs` | `comandos.mjs` | `lab-1810.test.mjs` |
-| [E-164](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1321) | `cadeia.mjs`, `comandos-cadeia.mjs`, `contrato.mjs`, `valvulas.mjs`, `workflow-despacho.mjs` | `comandos-cadeia.mjs`, `valvulas.mjs`, `workflow-despacho.mjs` | `banco-e-leitura-fora.test.mjs`, `lab-1810.test.mjs` |
+| [E-164](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1321) | `cadeia.mjs`, `comandos-cadeia.mjs`, `contrato.mjs`, `valvulas.mjs`, `workflow-despacho.mjs` | `comandos-cadeia.mjs`, `workflow-despacho.mjs` | `banco-e-leitura-fora.test.mjs`, `lab-1810.test.mjs` |
 | [E-163](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1358) | `comandos.mjs` | `comandos.mjs` | `lab-1810.test.mjs` |
 | [E-162](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1373) | `contratos.mjs` | — | `lab-1810.test.mjs`, `lab-1910.test.mjs` |
 | [E-161](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L1397) | `contratos.mjs` | — | `lote9.test.mjs` |
@@ -195,7 +195,7 @@ Cada linha aponta ao registro original sem copiar seu conteúdo. Módulos são n
 | [E-116](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L2309) | `comandos.mjs` | `comandos.mjs` | `correcao-20261102-g3.test.mjs`, `pacote-qi-revisao.test.mjs` |
 | [E-117](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L2324) | — | — | `pacote-qi-revisao.test.mjs` |
 | [E-95](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L2351) | `comandos.mjs`, `vermelho.mjs` | `comandos.mjs` | `pacote-qi.test.mjs` |
-| [E-96](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L2385) | `comandos.mjs`, `valvulas.mjs` | `comandos.mjs`, `valvulas.mjs` | `pacote-qi.test.mjs` |
+| [E-96](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L2385) | `comandos.mjs`, `valvulas.mjs` | `comandos.mjs` | `pacote-qi.test.mjs` |
 | [E-97](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L2410) | `aval-humano.mjs`, `comandos.mjs` | `aval-humano.mjs`, `comandos.mjs` | `pacote-qi.test.mjs` |
 | [E-98](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L2451) | `zambot.mjs` | — | `pacote-qi.test.mjs` |
 | [E-99](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L2479) | `comandos.mjs`, `lente-microtask.mjs` | `comandos.mjs` | `pacote-qi.test.mjs` |
@@ -245,7 +245,7 @@ Cada linha aponta ao registro original sem copiar seu conteúdo. Módulos são n
 | [E-56](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3114) | `zambot.mjs` | — | `correcao2-isolamento.test.mjs`, `filho-e-medicao.test.mjs` |
 | [E-57](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3130) | `laco.mjs`, `modo.mjs` | `laco.mjs` | `correcao2-isolamento.test.mjs`, `filho-e-medicao.test.mjs` |
 | [E-58](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3146) | — | — | `correcao2-isolamento.test.mjs` |
-| [E-59](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3160) | `valvulas.mjs` | `valvulas.mjs` | `correcao2-isolamento.test.mjs` |
+| [E-59](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3160) | `valvulas.mjs` | — | `correcao2-isolamento.test.mjs` |
 | [E-49](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3180) | `comandos.mjs`, `derivados.mjs` | `comandos.mjs` | `arena-correcao1.test.mjs` |
 | [E-48](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3205) | `sabotagem.mjs` | — | `arena-correcao1.test.mjs` |
 | [E-47](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3215) | `evidencias.mjs` | — | `arena-correcao1.test.mjs`, `correcao2-fluxo.test.mjs` |
@@ -295,4 +295,4 @@ Cada linha aponta ao registro original sem copiar seu conteúdo. Módulos são n
 | [E-2](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3860) | `harness.mjs` | — | — |
 | [E-1](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L3867) | `argv.mjs` | — | `correcao-20261102-g2.test.mjs` |
 
-Total: 288 entradas; com módulo citado: 196; com módulo citado ausente: 101; com teste que menciona ID: 252.
+Total: 288 entradas; com módulo citado: 196; com módulo citado ausente: 99; com teste que menciona ID: 252.

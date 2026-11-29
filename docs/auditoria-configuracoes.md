@@ -12,7 +12,7 @@ Comparação estrutural JSON com a origem `672ac32d95e80ba474f52c12bad2ac536bf07
 | `precos.json` | Substituição parcial por `lib/custos.mjs` | O formato de cobrança anterior não se aplica; equivalentes da API Codex não são cobrança da assinatura, e faltam sessão condutora e integração. |
 | `mcp.json` | Não portado | Configuração específica do provedor anterior; não introduzir Nexus. A política de ferramentas do Codex ainda deve ser validada no ciclo. |
 | `especialistas.json.antes`, `perfis.json.antes` | Não usados como configuração ativa | São snapshots históricos; diferenças devem ser consideradas na análise de histórico, sem aplicar arquivos antigos em produção. |
-| `politica-de-banco.md` | Não publicado | A origem distingue bancos de teste, tabelas criadas pela própria tarefa e dados compartilhados preexistentes, e limita consultas em ambiente compartilhado. Os nomes e conexões são particulares; avaliar uma política genérica equivalente vinculada ao ambiente e validar sua aplicação aos despachos. |
+| `politica-de-banco.md` | Adaptado em `motor-core/config/politica-de-banco.md` | Política genérica incluída no prompt de todos os despachos pelo harness, testada com processo Codex simulado. Instruções não são controle técnico de acesso; autorização de ferramentas e integração ao ciclo permanecem pendentes (HC-087). |
 
 A comparação cobre os arquivos de configuração versionados; comportamento de instalação e uso no ciclo permanece pendente.
 

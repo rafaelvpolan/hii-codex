@@ -21,7 +21,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/config/mcp.json` | — | Não aplicável ao runtime Codex | Configuração MCP do provedor anterior; Codex usa perfil próprio e Nexus não é utilizado. |
 | `hii/config/perfis.json` | `motor-core/config/perfis.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
 | `hii/config/perfis.json.antes` | — | Histórico | Snapshot anterior; comparar quando necessário, sem carregar como configuração ativa. |
-| `hii/config/politica-de-banco.md` | — | Não publicado | Classificar regras e portar as aplicáveis. |
+| `hii/config/politica-de-banco.md` | `motor-core/config/politica-de-banco.md` | Adaptado; validar integração | Política genérica enviada no prompt; controle técnico de acesso ao banco permanece pendente (HC-087). |
 | `hii/config/precos.json` | `lib/custos.mjs` | Adaptado; validar | Tabela de equivalente da API em código, distinta de faturamento. |
 | `hii/config/review-criteria.json` | `motor-core/config/review-criteria.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
 | `hii/docs/base-do-repositorio.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
