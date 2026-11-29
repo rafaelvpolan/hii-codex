@@ -41,7 +41,7 @@ Inventário nominal da cópia local de `hii-claude` e dos módulos publicados em
 | `medicao-total.mjs` | somente cópia local; não publicado |
 | `medicao.mjs` | somente cópia local; não publicado |
 | `modo-de-trabalho.mjs` | extraído; integração por validar |
-| `modo-execucao.mjs` | somente cópia local; não publicado |
+| `modo-execucao.mjs` | extraído; integração por validar |
 | `modo.mjs` | somente cópia local; não publicado |
 | `operacoes-de-arquivo.mjs` | extraído; integração por validar |
 | `perfil.mjs` | extraído; integração por validar |
