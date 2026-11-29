@@ -139,3 +139,7 @@
 ## HC-035 — ajuste automático seguia symlink para fora da árvore
 
 **Parcialmente corrigido.** A seleção de arquivos para ajuste agora rejeita caminhos absolutos, travessia e symlinks em qualquer componente observado; o teste cobre arquivo externo e diretório symlinkado. A validação não elimina troca concorrente após a verificação, e o diretório de execução da pré-checagem e do ajuste agora também é conferido contra symlinks observados. O lint dos testes e a leitura de configuração para diagnóstico também rejeitam symlinks observados. A cópia do ciclo segue local e não publicada.
+
+## HC-036 — modo herdado grava APPROVED sem revisão
+
+**Aberto.** A cópia local `nucleo/lib/modo-execucao.mjs` permite que `MOTOR_SO_EXECUCAO=1` dispense o gate e grave `APPROVED` com origem `so-execucao`. O registro declara a dispensa, mas um consumidor que leia apenas o veredito pode tratá-lo como revisão efetiva. O comparador da arena não deve aceitar esse registro como prova de execução do ciclo completo. É necessário adaptar o estado e seus consumidores para representar dispensa separadamente de aprovação auditada, e testar a integração antes de habilitar a capacidade.
