@@ -183,3 +183,7 @@
 ## HC-046 — fases com identificador duplicado
 
 **Corrigido no núcleo extraído e na cópia local.** A configuração aceitava fases ativas com o mesmo identificador, o que poderia confundir o acompanhamento por fase. Agora a cadeia recusa identificadores vazios, não textuais ou duplicados. Teste cobre duplicidade; a integração completa permanece pendente.
+
+## HC-047 — timeout de verificação deixava subprocessos ativos
+
+**Parcialmente corrigido.** O executor de comandos encerrava somente o processo principal. Em sistemas POSIX agora cria grupo próprio e sinaliza o grupo ao atingir o tempo limite e ao fechar; teste cobre subprocesso que tentaria escrever depois do timeout. Um descendente que crie outra sessão ou grupo pode escapar, e a contenção equivalente no Windows não está demonstrada. A cópia local do ciclo não está versionada.

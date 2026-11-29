@@ -14,26 +14,29 @@ export function run(binario, argumentos, opcoes = {}) {
         let estourou = false;
         let filho;
         try {
-            filho = spawn(binario, [...argumentos], { cwd, env: ambienteDoFilho(opcoes.env) });
+            filho = spawn(binario, [...argumentos], { cwd, env: ambienteDoFilho(opcoes.env), detached: process.platform !== 'win32' });
         }
         catch (e) {
             resolve({ stdout: '', stderr: '', bruto: Buffer.alloc(0), timeout: false, err: { code: null, signal: '', message: String(e && e.message) } });
             return;
         }
+        const sinalizar = sinal => { try { if (process.platform !== 'win32' && filho.pid) process.kill(-filho.pid, sinal); else filho.kill(sinal); } catch (e) { if (e.code !== 'ESRCH') throw e; } };
+        let forcado;
         const relogio = setTimeout(() => {
             estourou = true;
-            opcoes.aoEstourarTempo?.();
-            filho.kill('SIGTERM');
-            setTimeout(() => filho.kill('SIGKILL'), 5000).unref?.();
+            try { opcoes.aoEstourarTempo?.(); } finally { sinalizar('SIGTERM'); forcado = setTimeout(() => sinalizar('SIGKILL'), 1000); forcado.unref?.(); }
         }, timeoutMs);
         filho.stdout?.on('data', c => saida.push(Buffer.from(c)));
         filho.stderr?.on('data', c => erro.push(Buffer.from(c)));
         filho.on('error', e => {
             clearTimeout(relogio);
+            clearTimeout(forcado);
             resolve({ stdout: '', stderr: '', bruto: Buffer.alloc(0), timeout: estourou, err: { code: null, signal: '', message: String(e && e.message) } });
         });
         filho.on('close', (code, signal) => {
             clearTimeout(relogio);
+            clearTimeout(forcado);
+            sinalizar('SIGKILL');
             const bruto = Buffer.concat(saida);
             const ok = code === 0 && !signal && !estourou;
             resolve({
