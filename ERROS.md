@@ -886,3 +886,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-218 — instalador aceitava skills com referências ausentes
 
 **Corrigido na instalação.** A pré-verificação examinava apenas os cinco arquivos `SKILL.md`; uma referência ou auxiliar importado ausente podia resultar em instalação aparentemente concluída e falha posterior. O instalador verifica os recursos atualmente citados e as dependências locais dos auxiliares antes de criar o destino. `test/instalacao-core.test.mjs` remove cada um dos 11 arquivos em cópia temporária e confirma recusa sem publicação. A lista precisa acompanhar novas referências adicionadas às skills.
+
+## HC-219 — Referências históricas sem validação automática
+
+A tabela de evidências indicava associações por texto, mas o verificador só exigia campos preenchidos. Uma referência removida ou incorreta poderia permanecer sem aviso. O verificador agora compara as menções literais dos testes de origem, normalizando zeros à esquerda, e exige a existência dos testes do destino citados. A verificação não demonstra execução, cobertura ou equivalência funcional.

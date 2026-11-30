@@ -58,12 +58,30 @@ def verificar_melhorias(historico: str, evidencias: str) -> int:
     return len(ids_origem)
 
 
+def verificar_referencias_melhorias(origem_testes: Path, destino_testes: Path, evidencias: str) -> int:
+    """Confere associações literais; não atesta execução ou cobertura dos testes."""
+    mencoes = {}
+    for arquivo in origem_testes.glob('*.mjs'):
+        for numero in set(re.findall(r'\bE-(\d+)\b', arquivo.read_text(encoding='utf8'))):
+            mencoes.setdefault(int(numero), set()).add(arquivo.name)
+    linhas = re.findall(r'^\| E-(\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$', evidencias, re.M)
+    for numero, origem, destino, _ in linhas:
+        citados = re.findall(r'`([^`]+\.mjs)`', origem)
+        if len(citados) != len(set(citados)) or set(citados) != mencoes.get(int(numero), set()):
+            raise ValueError(f'referências de origem divergentes para E-{numero}')
+        for nome in re.findall(r'`([^`]+\.mjs)`', destino):
+            if Path(nome).name != nome or not (destino_testes / nome).is_file():
+                raise ValueError(f'teste de destino ausente para E-{numero}: {nome}')
+    return len(linhas)
+
+
 def verificar(origem: Path) -> bool:
     total = verificar_inventario(origem, (ROOT / 'docs/auditoria-artefatos.md').read_text(encoding='utf8'))
     print(f'Inventário conferido contra o commit fixado: {total} artefatos.')
     historico = (origem / 'hii/ERROS.md').read_text(encoding='utf8')
     evidencias = (ROOT / 'docs/evidencias-historico.md').read_text(encoding='utf8')
     print(f'Classificações históricas verificadas: {verificar_melhorias(historico, evidencias)} melhorias.')
+    print(f'Referências históricas conferidas: {verificar_referencias_melhorias(origem / "hii/test", ROOT / "test", evidencias)} melhorias.')
     diferentes = []
     with tempfile.TemporaryDirectory(prefix='hii-auditoria-') as tmp:
         subprocess.run(['node', str(ROOT / 'tools/verificar-mapeamento-medicao.mjs'), '--origem', str(origem.resolve()), '--saida', str(Path(tmp) / 'medicao.txt')], cwd=ROOT, check=True)
