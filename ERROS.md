@@ -1006,3 +1006,7 @@ A avaliação do rascunho considera o diff atual, arquivos previstos para escrit
 ## HC-244 — Dispensa de fase era ignorada na reauditoria
 
 Uma fase dispensada no plano assinado continuava sendo cobrada quando sua candidata estava desatualizada. O diagnóstico preserva a dispensa e a vigência, mas a seleção de reauditoria e a coleta preliminar deixam de cobrar essa fase. Um teste integrado compara a mesma sequência com e sem dispensa; a dispensa não aprova evidências por outros critérios nem comprova a conclusão do ciclo. A origem consultada filtra dispensas no fecho, enquanto sua reabertura antecipada não as filtra; este comportamento Codex corrige essa inconsistência.
+
+## HC-245 — Vigência de reauditoria não conferia parecer nem plano
+
+O diagnóstico usava apenas o fingerprint do registro concluído. Ele agora exige o plano vigente e, para reauditorias de leitura ou sem patch, confere o texto, seu hash e o parecer estruturado aprovado. O teste altera texto, parecer e vínculo ao plano e verifica a recusa da coleta. Registros antigos sem texto verificável ficam indeterminados e exigem nova reauditoria. Isso detecta divergências internas, mas não autentica o armazenamento contra alguém capaz de reescrever todos os campos.

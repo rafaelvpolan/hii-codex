@@ -198,6 +198,13 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
   writeFileSync(parecerArquivo,JSON.stringify({verdict:'APPROVED',reason:'Árvore examinada sem achados pendentes',criterio:'',questions:[]}));
   const semPatch=await despacharMicrotaskIsolada(req); assert.equal(semPatch.tipo,'reauditoria-sem-patch'); assert.equal(semPatch.parecer.verdict,'APPROVED');
   assert.equal((await prepararProximaMicrotask(req)).concluido,true);
+  const registroSemPatch=lerExecucao(repo,aberta.id), salvoSemPatch=registroSemPatch.estado.checkpoint.tentativas.find(t=>t.id===semPatch.id);
+  const textoOriginal=salvoSemPatch.texto, hashPlanoOriginal=salvoSemPatch.planoHash;
+  salvoSemPatch.texto='adulterado';salvarExecucao(registroSemPatch.dir,registroSemPatch.estado);
+  await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
+  salvoSemPatch.texto=textoOriginal;salvoSemPatch.planoHash='plano-antigo';salvarExecucao(registroSemPatch.dir,registroSemPatch.estado);
+  await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
+  salvoSemPatch.planoHash=hashPlanoOriginal;salvarExecucao(registroSemPatch.dir,registroSemPatch.estado);
   assert.deepEqual(lerExecucao(repo,aberta.id).estado.checkpoint.feitas,['m1']);
   assert.equal(await evidenciaCodexVigente(req),false); assert.equal(await gateDaExecucaoVigente(reqGate),false); assert.equal(await avalDaExecucaoVigente(req),false);
   assert.equal((await coletarEvidenciaCodex(req)).aprovado,true);
@@ -245,8 +252,12 @@ for (const dispensada of [false,true]) test(`leitura após alteração real: fas
   await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
   const proxima=await prepararProximaMicrotask(req);assert.equal(proxima.reauditoria,true);assert.equal(proxima.microtask.id,'ler');
   const reauditoria=await despacharMicrotaskIsolada(req);assert.equal(reauditoria.tipo,'leitura');assert.equal(reauditoria.parecer.verdict,'APPROVED');assert.equal(reauditoria.fingerprint,anterior.checkpoint.fingerprint);
-  const depois=lerExecucao(repo,aberta.id).estado;assert.deepEqual(depois.checkpoint.feitas,['ler','editar']);assert.equal(depois.checkpoint.tentativas.filter(t=>t.microtask==='ler' && t.estado==='concluida').length,2);
+  const consulta=lerExecucao(repo,aberta.id), depois=consulta.estado;assert.deepEqual(depois.checkpoint.feitas,['ler','editar']);assert.equal(depois.checkpoint.tentativas.filter(t=>t.microtask==='ler' && t.estado==='concluida').length,2);
   assert.equal((await prepararProximaMicrotask(req)).concluido,true);
+  const registro=depois.checkpoint.tentativas.find(t=>t.id===reauditoria.id), parecer=registro.parecer;
+  registro.parecer={...parecer,reason:'alterado'};salvarExecucao(consulta.dir,depois);
+  await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
+  registro.parecer=parecer;salvarExecucao(consulta.dir,depois);
   const evidencias=await coletarEvidenciaCodex(req);assert.equal(evidencias.aprovado,true);assert.equal(await evidenciaCodexVigente(req),true);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });

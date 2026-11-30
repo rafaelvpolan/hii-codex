@@ -216,7 +216,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
             if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
                 throw new Error('estado, árvore, ramo ou plano mudou durante a reauditoria');
             const tentativa = { ...intencao, tipo:'reauditoria-sem-patch', estado:'concluida', fingerprintDoFecho:preparado.fingerprint,
-                parecer, textoHash:createHash('sha256').update(texto).digest('hex'), log:r.log, usage:r.usage, sessionId:r.sessionId,
+                parecer, texto, textoHash:createHash('sha256').update(texto).digest('hex'), log:r.log, usage:r.usage, sessionId:r.sessionId,
                 modeloSolicitado:r.modeloSolicitado, ms:r.ms, custoEquivalenteApi:r.custoEquivalenteApi, fim:new Date().toISOString() };
             estado.checkpoint.tentativas[estado.checkpoint.tentativas.findIndex(t => t.id === intencao.id)] = tentativa;
             salvarExecucao(dir, estado);

@@ -1,5 +1,8 @@
 // Diagnóstico de fases; candidatos não comprovam execução da fase.
+import { createHash } from 'node:crypto';
 import { lerExecucao, lerPlano } from './estado.mjs';
+import { validarVereditoDoGate } from './gate-codex.mjs';
+import { idsDeCriterio, lerCriterios } from './zambot.mjs';
 import { assinaturaDoPlanoVigente } from './plano-codex.mjs';
 import { contextoDaCadeia, fasesAplicaveis, candidatasDaFase } from './cadeia.mjs';
 export { candidatasDaFase } from './cadeia.mjs';
@@ -9,14 +12,24 @@ import { lerElenco } from './despacho.mjs';
 import { runGit } from './git.mjs';
 
 // Apenas indica a vigência do registro de microtask; não certifica a fase.
-export function vigenciaDasCandidatas(aplicavel, candidatas, checkpoint, fingerprint) {
+export function vigenciaDasCandidatas(aplicavel, candidatas, checkpoint, fingerprint, planoHash = null) {
     if (aplicavel.fase.revalidarSe !== 'fingerprint-mudou') return null;
     const feitas = new Set(checkpoint?.feitas ?? []);
     const concluidas = candidatas.filter(m => feitas.has(m.id));
     if (!concluidas.length) return { estado: 'sem-candidata-concluida' };
     const tentativas = checkpoint?.tentativas ?? [];
     const registros = concluidas.map(m => [...tentativas].reverse().find(t => t.microtask === m.id && t.estado === 'concluida'));
-    const fingerprints = registros.map(t => t?.tipo === 'leitura' ? t.fingerprint : t?.fingerprintDoFecho);
+    const fingerprints = registros.map(t => {
+        if (!t || planoHash && t.planoHash !== planoHash) return null;
+        if (t.reauditoria === true && ['leitura', 'reauditoria-sem-patch'].includes(t.tipo)) {
+            try {
+                if (typeof t.texto !== 'string' || !t.texto.trim() || t.texto.length > 32000 || createHash('sha256').update(t.texto).digest('hex') !== t.textoHash) return null;
+                const parecer = validarVereditoDoGate(JSON.parse(t.texto), idsDeCriterio(lerCriterios()));
+                if (parecer.verdict !== 'APPROVED' || parecer.questions.length || parecer.criterio || JSON.stringify(parecer) !== JSON.stringify(t.parecer)) return null;
+            } catch { return null; }
+        }
+        return t.tipo === 'leitura' ? t.fingerprint : t.fingerprintDoFecho;
+    });
     if (fingerprints.some(f => typeof f === 'string' && f === fingerprint)) return { estado: 'registro-na-arvore-atual' };
     if (fingerprints.some(f => typeof f !== 'string' || !f)) return { estado: 'indeterminada' };
     return { estado: 'reauditoria-necessaria' };
@@ -51,7 +64,7 @@ export async function diagnosticarFasesCodex({ raiz, id }) {
         const dispensa = dispensas.find(d => d.fase === fase.id.trim().toLowerCase()) ?? null;
         const selecionadas = candidatasDaFase(aplicavel, plano.microtasks, elenco);
         const candidatas = selecionadas.map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true }));
-        const vigencia = vigenciaDasCandidatas(aplicavel, selecionadas, estado.checkpoint, fingerprint);
+        const vigencia = vigenciaDasCandidatas(aplicavel, selecionadas, estado.checkpoint, fingerprint, estado.planoHash);
         return { id: fase.id, rotulo: fase.rotulo, motivo, dispensa, candidatas, vigencia, conclusaoDaFaseVerificada: false };
     });
     const snapshot = await fingerprintDoTrabalho(raiz);
