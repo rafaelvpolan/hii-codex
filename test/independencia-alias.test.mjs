@@ -60,3 +60,10 @@ test('grafo registra destinos alternativos e avisa quando há configuração inv
  writeFileSync(join(p.raiz,'tsconfig.json'),'{ inválido')
  assert.match(grafoDoDiff(p.raiz,arquivos).avisos.join(' '),/interpretado/)
 })
+
+test('arquivo previsto ainda ausente não prova independência de outra microtask', t=>{
+ const p=projeto(t)
+ const nova={id:'nova',arquivos:['src/nova.ts']}
+ const r=independentes(nova,p.b,contextoDeIndependencia(p.raiz,[nova,p.b]))
+ assert.equal(r.independente,false); assert.match(r.motivo,/nao consegui ler os imports/)
+})

@@ -8,7 +8,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | --- | --- | --- | --- |
 | `.gitignore` | `.gitignore` | Adaptado; validar | Conferir exclusões e dados não publicáveis. |
 | `README.md` | `README.md` | Adaptado; validar | Conferir instruções e compatibilidade com o estado real. |
-| `hii/DESENVOLVIMENTO.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
+| `hii/DESENVOLVIMENTO.md` | `docs/evidencias-historico.md` | Histórico parcialmente examinado | Decisões e resultados de arenas devem ser reconciliados com código e testes; resultados da origem não demonstram desempenho do Codex. |
 | `hii/ERROS.md` | `ERROS.md` | Histórico classificado parcialmente | Consultar [evidências por entrada](evidencias-historico.md); associações textuais não comprovam cobertura e a validação funcional continua pendente. |
 | `hii/README.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
 | `hii/VERSAO` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
@@ -24,10 +24,10 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/config/politica-de-banco.md` | `motor-core/config/politica-de-banco.md` | Adaptado; validar integração | Política genérica enviada no prompt; controle técnico de acesso ao banco permanece pendente (HC-087). |
 | `hii/config/precos.json` | `lib/custos.mjs` | Adaptado; validar | Tabela de equivalente da API em código, distinta de faturamento. |
 | `hii/config/review-criteria.json` | `motor-core/config/review-criteria.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
-| `hii/docs/base-do-repositorio.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
-| `hii/docs/cobertura-poliglota.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
-| `hii/docs/plano-juizo.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
-| `hii/docs/plano-paralelo.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
+| `hii/docs/base-do-repositorio.md` | `motor-core/lib/base.mjs` | Requisito parcialmente portado | Separação entre regras declaradas e aprendidas existe no núcleo; comando `hii base`, alimentação pelo gate e injeção nos despachos não estão integrados. |
+| `hii/docs/cobertura-poliglota.md` | `motor-core/config/perfis.json` | Requisito parcialmente portado | Perfis, despacho e proteção de régua existem; leitura de imports é limitada e linguagens sem leitor devem ficar em série. Validar uso dos perfis e critérios no ciclo. |
+| `hii/docs/plano-juizo.md` | — | Proposta não implementada na origem | A própria origem a descreve como proposta futura; não é evidência de funcionalidade existente nem requisito para paridade corrente. |
+| `hii/docs/plano-paralelo.md` | `motor-core/lib/isolamento.mjs` | Requisito parcialmente portado | Independência, isolamento e guardas existem isoladamente; confirmação, despacho por onda, integração de conflitos e evidência consolidada ainda não estão ligados à CLI. |
 | `hii/lib/achados.mjs` | `motor-core/lib/achados.mjs` | Presente; integração pendente | Diferente; analisar comportamento; referências textuais: `revisao-core.test.mjs`. Ver [comparação](auditoria-modulos.md) e [diferenças analisadas](auditoria-diferencas.md). |
 | `hii/lib/aprendizados.mjs` | `motor-core/lib/aprendizados.mjs` | Presente; integração pendente | Diferente; analisar comportamento; referências textuais: `aprendizados-core.test.mjs`. Ver [comparação](auditoria-modulos.md) e [diferenças analisadas](auditoria-diferencas.md). |
 | `hii/lib/argv.mjs` | `motor-core/lib/argv.mjs` | Presente; integração pendente | Igual na sintaxe; referências textuais: `argv-core.test.mjs`. Ver [comparação](auditoria-modulos.md) e [diferenças analisadas](auditoria-diferencas.md). |

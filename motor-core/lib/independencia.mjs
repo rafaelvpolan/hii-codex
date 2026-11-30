@@ -28,8 +28,9 @@ function posixar(caminho) {
 }
 export function especificadoresDe(raiz, arquivo) {
     const absoluto = join(raiz, arquivo);
+    // Um arquivo ainda não criado não tem imports verificáveis.
     if (!existsSync(absoluto))
-        return [];
+        return null;
     let texto;
     try {
         texto = readFileSync(absoluto, 'utf8');

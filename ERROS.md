@@ -501,3 +501,8 @@
 ## HC-125 — aliases de subprojetos e destinos alternativos ausentes no grafo
 
 **Corrigido nas análises isoladas.** A prova de independência examinava somente configurações na raiz e podia ignorar aliases em pastas ancestrais dos arquivos. O grafo da revisão registrava apenas o primeiro destino possível e ignorava erros de leitura de configuração. A análise agora reúne aliases das pastas ancestrais e recusa prova diante de configurações inconclusivas; o grafo inclui destinos possíveis e devolve avisos para configuração ou arquivo ilegível. `test/independencia-alias.test.mjs` cobre ambos. Herança e ferramentas de configuração alternativas ainda não são resolvidas, e o ciclo integrado precisa consumir os avisos do grafo antes de atribuir cobertura.
+
+
+## HC-126 — arquivo previsto ausente era tratado como sem imports
+
+**Corrigido na prova isolada.** Um arquivo ainda não criado retornava lista vazia de imports e podia levar a declarar independência sem conhecer seu conteúdo. Agora a leitura retorna estado desconhecido e a decisão mantém as microtasks em série. `test/independencia-alias.test.mjs` cobre arquivo previsto ausente. A análise é estática, não prova imports que serão introduzidos depois da leitura, e o ciclo integrado precisa revalidar as condições antes de despachar.
