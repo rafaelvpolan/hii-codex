@@ -762,3 +762,7 @@ O relatório podia ficar vigente mesmo com uma linha da tabela de requisitos sem
 ## HC-187 — coleta não conferia testes das tabelas de corridas, garantias e contratos
 
 A evidência do checkpoint poderia ficar aprovada sem os testes indicados nas tabelas históricas. A coleta agora exige os títulos em arquivos alcançados por critério de teste aprovado e, para garantia vinculada a arquivo, naquele arquivo específico. O teste cobre título ausente, fora do alcance e garantia apontada a outro arquivo. Relatórios anteriores não têm a nova conferência e precisam ser coletados novamente; a presença do título não demonstra a qualidade da asserção nem encerra fases.
+
+## HC-188 — índice alterado podia forjar título conferido na evidência
+
+A conferência usava o índice do worktree temporário após executar critérios, embora esses comandos pudessem alterar o índice sem mudar os arquivos. Agora lê apenas blobs da árvore imutável capturada no checkpoint e exige seu hash explícito; o teste confirma que um título inserido apenas no índice não prova requisito. Relatórios anteriores à correção não são considerados vigentes e devem ser coletados novamente.

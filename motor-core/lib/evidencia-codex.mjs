@@ -35,19 +35,20 @@ async function contexto(raiz, id) {
 
 // Vínculo conservador: um título só conta se um critério aprovado reconhecido
 // alcança o arquivo sem filtro de nome; não prova a qualidade da asserção.
-export async function conferirRequisitosETabelasCodex(raiz, plano, evidencias) {
+export async function conferirRequisitosETabelasCodex(raiz, plano, evidencias, arvore) {
+    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(String(arvore ?? ''))) throw new Error('árvore imutável obrigatória para conferência');
     const precisaTitulos = (Array.isArray(plano.requisitos) && plano.requisitos.some(r => typeof r.teste === 'string')) || temTabelas(plano);
     let textoDosTestes = '', arquivos = [], avisos = [];
     const textosPorArquivo = new Map();
     if (precisaTitulos) {
         const elenco = lerElenco(raiz), rx = regexDeTeste(elenco, provadorDaCadeia(raiz));
-        const lista = await runGit(raiz, ['ls-files', '--stage', '-z']);
+        const lista = await runGit(raiz, ['ls-tree', '-r', '-z', '--full-tree', arvore]);
         if (lista.err) throw new Error('não foi possível enumerar testes da árvore');
         const criterios = plano.criterios.filter(c => ehCriterioDeTeste(c) && evidencias.some(e => e.criterio === c.id && e.estado === 'aprovado') &&
             !c.comando.argumentos.some(a => /^(?:--(?:test-name-pattern|test-skip-pattern|test-only|test-shard|testNamePattern|testPathPattern|grep|match|filter|project|projects|shard|exclude|ignore)(?:=|$)|-[kmtg](?:=|$))/.test(a)));
         const entradas = lista.stdout.split('\0').filter(Boolean);
         for (const entrada of entradas) {
-            const m = entrada.match(/^(100644|100755) ([a-f0-9]{40}(?:[a-f0-9]{24})?) 0\t([\s\S]+)$/);
+            const m = entrada.match(/^(100644|100755) blob ([a-f0-9]{40}(?:[a-f0-9]{24})?)\t([\s\S]+)$/);
             if (!m) continue;
             const caminho = m[3]; rx.lastIndex = 0;
             if (!rx.test(caminho) || ehAuxiliarDeTeste(caminho)) continue;
@@ -72,8 +73,8 @@ export async function conferirRequisitosETabelasCodex(raiz, plano, evidencias) {
     const tabelas = { conferido: temTabelas(plano), faltando: linhasSemTeste(plano, textoDosTestes, caminho => textosPorArquivo.get(caminho) ?? ''), arquivos, avisos };
     return { requisitos, tabelas };
 }
-export async function conferirRequisitosCodex(raiz, plano, evidencias) {
-    return (await conferirRequisitosETabelasCodex(raiz, plano, evidencias)).requisitos;
+export async function conferirRequisitosCodex(raiz, plano, evidencias, arvore) {
+    return (await conferirRequisitosETabelasCodex(raiz, plano, evidencias, arvore)).requisitos;
 }
 
 export async function coletarEvidenciaCodex({ raiz, id }) {
@@ -91,7 +92,7 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         if (await fingerprintDoTrabalho(posto) !== ctx.fingerprint) throw new Error('worktree de evidência difere do checkpoint');
         const pasta = join(dir, 'evidencias-codex');
         const relatorio = await coletarEvidencias(ctx.plano, ctx.estado.planoRevisao, posto, pasta);
-        const conferencia = await conferirRequisitosETabelasCodex(posto, ctx.plano, relatorio.evidencias);
+        const conferencia = await conferirRequisitosETabelasCodex(posto, ctx.plano, relatorio.evidencias, arvore.stdout.trim());
         relatorio.requisitos = conferencia.requisitos; relatorio.tabelas = conferencia.tabelas;
         const depois = await contexto(raiz, id);
         if (await fingerprintDoTrabalho(posto) !== ctx.fingerprint && relatorio.aprovado) throw new Error('árvore isolada mudou após execução dos critérios');
@@ -101,7 +102,7 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         escreverAtomico(arquivo, `${JSON.stringify(relatorio, null, 2)}\n`);
         const requisitosAptos = !relatorio.requisitos.conferido || (!relatorio.requisitos.semProva.length && !relatorio.requisitos.avisos.length);
         const tabelasAptas = !relatorio.tabelas.conferido || (!relatorio.tabelas.faltando.length && !relatorio.tabelas.avisos.length);
-        const registro = { versao: 1, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
+        const registro = { versao: 2, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
             fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && requisitosAptos && tabelasAptas };
         ctx.estado.evidenciasCodex = registro; salvarExecucao(dir, ctx.estado);
         if (JSON.stringify(lerExecucao(raiz, id).estado.evidenciasCodex) !== JSON.stringify(registro)) throw new Error('evidência não foi persistida');
@@ -116,7 +117,7 @@ export async function evidenciaCodexVigente({ raiz, id }) {
     try {
         const ctx = await contexto(raiz, id), r = ctx.estado.evidenciasCodex;
         const arquivo = arquivoDeEvidencias(join(ctx.dir, 'evidencias-codex'), id, ctx.estado.planoRevisao);
-        if (!r || r.versao !== 1 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
+        if (!r || r.versao !== 2 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
             r.planoRevisao !== ctx.estado.planoRevisao || r.fingerprint !== ctx.fingerprint) return false;
         const documento = readFileSync(arquivo);
         if (createHash('sha256').update(documento).digest('hex') !== r.hash) return false;
