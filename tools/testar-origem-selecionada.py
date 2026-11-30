@@ -11,7 +11,7 @@ from pathlib import Path
 PIN = '672ac32d95e80ba474f52c12bad2ac536bf07c02'
 ROOT = Path(__file__).resolve().parent.parent
 TESTES = {
-    'review-pr-argv-selecionado.test.mjs': 1, 'review-pr-risco-selecionado.test.mjs': 4,
+    'review-pr-argv-selecionado.test.mjs': 1, 'review-pr-risco-selecionado.test.mjs': 4, 'review-pr-ancora-divergencia.test.mjs': 1,
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
@@ -65,7 +65,7 @@ def executar(origem: Path) -> bool:
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         (tmp / 'skills').symlink_to(ROOT / 'skills', target_is_directory=True)
         for nome in TESTES:
-            if nome not in ('review-pr-risco-selecionado.test.mjs', 'review-pr-argv-selecionado.test.mjs', 'erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs', 'requisitos-selecionados.test.mjs', 'lentes-selecionadas.test.mjs', 'cadeia-selecionada.test.mjs'):
+            if nome not in ('review-pr-ancora-divergencia.test.mjs', 'review-pr-risco-selecionado.test.mjs', 'review-pr-argv-selecionado.test.mjs', 'erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs', 'requisitos-selecionados.test.mjs', 'lentes-selecionadas.test.mjs', 'cadeia-selecionada.test.mjs'):
                 shutil.copyfile(src / nome, tmp / 'test' / nome)
         apoio = (src / 'review-pr-apoio.test.mjs').read_text(encoding='utf8')
         inicio_argv = "test('portao: --min-aprovacoes e MOTOR_MIN_APROVACOES sairam do motor'"
@@ -78,6 +78,23 @@ import { FLAGS_COM_VALOR, validarArgumentos } from '../lib/argv.mjs'
 import { VALVULAS } from '../lib/valvulas.mjs'
 """
         (tmp / 'test' / 'review-pr-argv-selecionado.test.mjs').write_text(imports_argv + apoio[apoio.index(inicio_argv):apoio.index(fim_argv)], encoding='utf8')
+        fixture_patch = re.findall(r'^const PATCH = .+$', apoio, re.M)
+        if len(fixture_patch) != 1:
+            raise ValueError('fixture de patch da origem não identificada unicamente')
+        teste_ancora = """import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { linhasDoDiff } from '../skills/hii-review-pr/ancoras.mjs'
+""" + fixture_patch[0] + """
+test('E-198: trecho histórico incompleto não é prova de âncora', () => {
+  const patch = 'diff --git a/src/x.ts b/src/x.ts\\n--- a/src/x.ts\\n+++ b/src/x.ts\\n' + PATCH + '\\n'
+  const resultado = linhasDoDiff(patch)
+  assert.equal(resultado.completo, false)
+  assert.match(resultado.erros.join(' '), /linha inválida dentro do hunk/)
+  const corrigido = patch.replace('@@ -10,4 +10,6 @@', '@@ -10,3 +10,5 @@')
+  assert.equal(linhasDoDiff(corrigido).completo, true)
+})
+"""
+        (tmp / 'test' / 'review-pr-ancora-divergencia.test.mjs').write_text(teste_ancora, encoding='utf8')
         rodada = (src / 'review-pr-rodada.test.mjs').read_text(encoding='utf8')
         ini_aux, fim_aux = '/** O gatilho de risco isolado:', "test('E-220 a: negador na mesma"
         ini_risco, fim_risco = "test('E-220 a: o que nao e negacao", "test('E-220: a faixa dos PRs reais"

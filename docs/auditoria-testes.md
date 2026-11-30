@@ -65,7 +65,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `pacote-qi.test.mjs` | 35 | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | 2 casos E-100 executados por extração literal controlada; demais casos pendentes |
 | `propagacao-skills.test.mjs` | 8 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `rechecagem-lote3.test.mjs` | 11 | `aval-humano.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | 1 caso executado por extração literal controlada; demais casos pendentes |
-| `review-pr-apoio.test.mjs` | 35 | — | referência a skills | 1 caso de argumentos e válvulas executado por extração literal; CLI integrada e demais casos pendentes |
+| `review-pr-apoio.test.mjs` | 35 | — | referência a skills | 1 caso de argumentos e válvulas executado por extração literal; fixture E-198 confrontada em teste adaptado; CLI integrada e demais casos pendentes |
 | `review-pr-rodada.test.mjs` | 79 | — | referência a skills | 4 casos E-220 executados por extração literal controlada contra a triagem Codex; rodada e demais casos pendentes |
 | `revisao-20261102.test.mjs` | 24 | `aval-humano.mjs`, `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `revisao-humana.test.mjs` | 5 | — | — | Executado no subconjunto controlado; rever integração |
