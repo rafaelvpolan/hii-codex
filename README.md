@@ -44,6 +44,9 @@ node bin/hii.mjs gate --base '<sha-completo-da-base>' --objetivo 'descrever a mu
 # Para uma execução com plano assinado e evidência aprovada e vigente:
 node bin/hii.mjs gate --execucao '<id>'
 node bin/hii.mjs gate --verificar '<id>'
+# Após gate final aprovado, assine o aval em terminal interativo:
+node bin/hii.mjs aval --assinar '<id>'
+node bin/hii.mjs aval --verificar '<id>'
 npm test
 ```
 
@@ -55,7 +58,7 @@ A base é mantida fora do repositório em `MOTOR_HOME` ou no diretório de estad
 
 O comando `gate` revisa a árvore atual contra a base imutável informada, incluindo arquivos novos não ignorados, e executa o Codex em modo de leitura. Ele consome uso do Codex e grava logs e `resultado.json` em um diretório temporário indicado na saída; esses logs podem conter conteúdo da revisão. O relatório inclui tempo, sessão, modelo solicitado e equivalente de API dos despachos quando há tarifa e dados suficientes; esse equivalente não é cobrança e exclui a sessão condutora. O veredito é uma revisão isolada, não aval humano nem certificado; cobertura incompleta impede aprovação.
 
-A modalidade `gate --execucao` registra a revisão em uma execução existente; `--verificar` recusa vigência quando plano, objetivo, base ou árvore mudam. A abertura fixa commit ancestral, índice ou merge-base e grava estado fora do checkout; planejamento e execução completos ainda não estão disponíveis, e essa verificação não substitui aval, evidência nem certificado.
+A modalidade `gate --execucao` registra a revisão em uma execução existente; após o fecho, uma revisão final aprovada promove a execução a `REVIEWED`. `--verificar` recusa vigência quando plano, objetivo, base ou árvore mudam. A abertura fixa commit ancestral, índice ou merge-base e grava estado fora do checkout; planejamento e execução completos ainda não estão disponíveis, e essa verificação não substitui aval, evidência nem certificado.
 
 `rascunho` valida o contrato e registra pendências de tabelas e garantias para uma execução aberta. `--mostrar` apresenta o plano integral e reavalia as pendências antes de uma eventual assinatura. É somente um rascunho: não aprova o plano nem autoriza despacho; a existência das fontes de arquivo é conferida dentro do checkout, mas sua autoria e a integração do planejamento completo ainda faltam.
 

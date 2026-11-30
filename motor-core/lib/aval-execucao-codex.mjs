@@ -10,7 +10,7 @@ import { gateDaExecucaoVigente } from './gate-execucao.mjs';
 const hash = valor => createHash('sha256').update(JSON.stringify(valor)).digest('hex');
 function dadosDoAval(raiz, id, estado) {
     const gate = estado.revisoesCodex?.at(-1), evidencia = estado.evidenciasCodex;
-    if (!gate || !evidencia || gate.preliminar !== true || gate.evidenciaHash !== evidencia.hash ||
+    if (!gate || !evidencia || !['EXECUTING','REVIEWED'].includes(estado.status) || gate.preliminar !== (estado.status === 'EXECUTING') || gate.evidenciaHash !== evidencia.hash ||
         gate.fingerprint !== evidencia.fingerprint || !estado.chaveDoAval?.id || !estado.chaveDoAval?.publica)
         throw new Error('gate, evidência ou chave não vinculados');
     const gateHash = hash(gate);
@@ -26,7 +26,7 @@ export async function assinarAvalDaExecucao({ raiz, id }, opcoes = {}) {
     try {
         const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
         if (!await evidenciaCodexVigente({raiz,id}) || !await gateDaExecucaoVigente({raiz,id}))
-            throw new Error('aval exige evidência e gate preliminar aprovados e vigentes');
+            throw new Error('aval exige evidência e gate preliminar ou final aprovados e vigentes');
         const dados = dadosDoAval(raiz,id,estado), chave = lerChave(opcoes.env ?? process.env);
         if (!chave || chave.id !== estado.chaveDoAval.id || chave.publica !== estado.chaveDoAval.publica)
             throw new Error('chave não corresponde à fixada na abertura');

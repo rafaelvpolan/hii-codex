@@ -41,7 +41,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         const { estado } = lerExecucao(raiz, id);
         if (estado.gateTentativaAtual?.estado === 'executando') throw new Error('gate interrompido exige recuperação');
         const preliminar = estado.status === 'EXECUTING';
-        if (estado.status !== 'EXECUTED' && !preliminar) throw new Error('gate exige execução concluída ou evidência preliminar vigente');
+        if (!['EXECUTED','REVIEWED'].includes(estado.status) && !preliminar) throw new Error('gate exige execução concluída ou evidência preliminar vigente');
         const planoDaExecucao = conferirPlano(dir, estado).plano;
         if (!await headDaAberturaVigente(raiz, estado)) throw new Error('HEAD mudou desde a abertura sobre o índice');
         if (!assinaturaDoPlanoVigente({ raiz, id }) || !await evidenciaCodexVigente({ raiz, id })) throw new Error('gate exige evidência aprovada e vigente e plano assinado');
@@ -52,6 +52,8 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         const antesDaCaptura = JSON.stringify(estado);
         const arvoreInicial = await capturarDiffGate(raiz, base);
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antesDaCaptura) throw new Error('estado mudou antes da intenção do gate');
+        if (!preliminar) estado.status='EXECUTED';
+        delete estado.avalCodex;
         estado.gateTentativaAtual = { diario, estado: 'executando', instante: new Date().toISOString(), processoMotor:process.pid, planoHash:estado.planoHash, base, arvore:arvoreInicial.arvore };
         salvarExecucao(dir, estado);
         const antes = JSON.stringify(estado);
@@ -73,8 +75,16 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
             diario, rotulo, limite, maxLotes, cobertura: r.cobertura, lentes: r.lentes, politicaLentesHash: r.politicaLentesHash, lotes: r.lotes, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
         atualizado.revisoesCodex = [...(atualizado.revisoesCodex ?? []), registro];
         atualizado.gateTentativaAtual.estado = 'concluida';
+        const revisaoAprovada = r.veredito?.verdict === 'APPROVED' && decisao.acao === 'seguir' && !r.veredito.coberturaIncompleta &&
+            Array.isArray(decisao.correcao) && !decisao.correcao.length && !r.cobertura.naoVistos.length && !r.cobertura.parciais.length;
+        if (!preliminar && revisaoAprovada) atualizado.status='REVIEWED';
         salvarExecucao(dir, atualizado);
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== JSON.stringify(atualizado)) throw new Error('gate não foi persistido');
+        if (!preliminar && revisaoAprovada && !await gateDaExecucaoVigente({raiz,id})) {
+            const atual=lerExecucao(raiz,id).estado;
+            if(JSON.stringify(atual)===JSON.stringify(atualizado)){atual.status='EXECUTED';salvarExecucao(dir,atual);}
+            throw new Error('revisão final não permaneceu vigente');
+        }
         return registro;
     } catch (erro) {
         if (inicioPersistido !== null) {

@@ -1062,3 +1062,7 @@ O gate vinculado a execução agora exige plano assinado e evidência aprovada e
 ## HC-258 — Não havia transição verificável para EXECUTED
 
 `concluir-execucao` verifica o plano assinado, evidência vigente, checkpoint completo, registros das microtasks, correspondência das fases aplicáveis e revalidação exigida. A fase Provar exige prova vermelha registrada; dispensas do plano são preservadas. O gate final revalida o fecho e seu vínculo à evidência. Testes cobrem fase ausente, registro adulterado, prova vermelha ausente, estado fabricado e execução com Codex simulado. A correspondência segue a cobertura por microtasks da origem e não comprova qualidade semântica, autoria ou certificação; estado ainda não é autenticado contra reescrita integral.
+
+## HC-259 — Gate final não promovia revisão nem aceitava aval final
+
+O gate final aprovado e vigente promove a execução de `EXECUTED` para `REVIEWED`; resultado reprovado ou tentativa posterior interrompida mantém ou retorna a `EXECUTED` e invalida o aval anterior. A assinatura por chave agora aceita o gate final em `REVIEWED`, mantendo suporte ao aval preliminar. Teste integrado cobre reprovação, promoção, assinatura e falha em nova revisão com Codex simulado. Posse da chave não comprova autoria humana e ainda não há certificado.

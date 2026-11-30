@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { dirDaExecucao, novaExecucao, salvarExecucao, salvarPlano, lerExecucao } from '../motor-core/lib/estado.mjs';
+import { assinarAvalDaExecucao, avalDaExecucaoVigente } from '../motor-core/lib/aval-execucao-codex.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado } from '../motor-core/lib/plano-codex.mjs';
@@ -17,7 +18,7 @@ import { executarGateDaExecucao, gateDaExecucaoVigente, recuperarGateInterrompid
 test('gate persiste na execução e deixa de valer após mudança de árvore ou plano', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-exec-gate-')), repo=join(d,'repo'), logs=join(d,'logs'), motor=join(d,'motor'), bin=join(d,'codex-falso');
  mkdirSync(repo); mkdirSync(logs); const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
- const anterior=process.env.MOTOR_HOME, codex=process.env.HII_CODEX_BIN, mutar=process.env.HII_TEST_MUTAR_ESTADO, criteriosAntes=process.env.MOTOR_CRITERIOS_FILE, elencoAntes=process.env.MOTOR_ELENCO_FILE, xdgAntes=process.env.XDG_CONFIG_HOME;
+ const anterior=process.env.MOTOR_HOME, codex=process.env.HII_CODEX_BIN, mutar=process.env.HII_TEST_MUTAR_ESTADO, criteriosAntes=process.env.MOTOR_CRITERIOS_FILE, elencoAntes=process.env.MOTOR_ELENCO_FILE, xdgAntes=process.env.XDG_CONFIG_HOME, bloqueadoAntes=process.env.HII_TEST_BLOQUEADO;
  try {
   process.env.MOTOR_HOME=motor; process.env.HII_CODEX_BIN=bin;process.env.XDG_CONFIG_HOME=join(d,'config');
   const frase='frase longa apenas para teste', frases=[frase,frase];await definirChave({tty:true,lerFrase:async()=>frases.shift(),escrever:()=>{}});
@@ -26,7 +27,7 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   git('init','-q'); writeFileSync(join(repo,'a.txt'),'antes\n'); git('add','a.txt');
   git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); const base=git('rev-parse','HEAD');
   git('checkout','-qb','trabalho');
-  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.env.HII_TEST_MUTAR_ESTADO){const p=process.env.HII_TEST_MUTAR_ESTADO,e=JSON.parse(fs.readFileSync(p,'utf8'));e.objetivo='alterado';fs.writeFileSync(p,JSON.stringify(e))}if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}));else{fs.writeFileSync('a.txt','depois\\n');fs.writeFileSync('b.txt','novo conteúdo\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);
+  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.env.HII_TEST_MUTAR_ESTADO){const p=process.env.HII_TEST_MUTAR_ESTADO,e=JSON.parse(fs.readFileSync(p,'utf8'));e.objetivo='alterado';fs.writeFileSync(p,JSON.stringify(e))}if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:process.env.HII_TEST_BLOQUEADO?'BLOCKED':'APPROVED',reason:'revisado',criterio:process.env.HII_TEST_BLOQUEADO?'c-erro':'',questions:[]})}}));else{fs.writeFileSync('a.txt','depois\\n');fs.writeFileSync('b.txt','novo conteúdo\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);
   const dirFalso=dirDaExecucao(repo,'exec-falsa'), falsa=novaExecucao({id:'exec-falsa',repoRaiz:repo,repo:'teste/repo',base,objetivo:'revisar alteração'});
   falsa.status='EXECUTED';const planoFalso=salvarPlano(dirFalso,{objetivo:falsa.objetivo},1);falsa.planoRevisao=1;falsa.planoHash=planoFalso.hash;salvarExecucao(dirFalso,falsa);
   await assert.rejects(()=>executarGateDaExecucao({raiz:repo,id:'exec-falsa',dirLog:logs,spec:{id:'lattes'}}),/evidência aprovada e vigente/);
@@ -41,12 +42,15 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   executado.status='EXECUTING';salvarExecucao(dir,executado);
   const fecho=await concluirExecucaoCodex(req);assert.equal(fecho.status,'EXECUTED');assert.equal(fecho.certificada,false);assert.equal(await fechoExecucaoVigente(req),true);
   const verificarFecho=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'concluir-execucao','--verificar',id],{cwd:repo,encoding:'utf8'});assert.equal(verificarFecho.status,0,verificarFecho.stderr);assert.equal(JSON.parse(verificarFecho.stdout).vigente,true);
-  const r=await executarGateDaExecucao(req); assert.equal(r.veredito.verdict,'APPROVED');
+  process.env.HII_TEST_BLOQUEADO='1';const bloqueado=await executarGateDaExecucao(req);delete process.env.HII_TEST_BLOQUEADO;
+  assert.equal(bloqueado.veredito.verdict,'BLOCKED');assert.equal(lerExecucao(repo,id).estado.status,'EXECUTED');assert.equal(await gateDaExecucaoVigente(req),false);
+  const r=await executarGateDaExecucao(req); assert.equal(r.veredito.verdict,'APPROVED');assert.equal(lerExecucao(repo,id).estado.status,'REVIEWED');
+  const aval=await assinarAvalDaExecucao(req,{tty:true,lerFrase:async()=>frase});assert.equal(aval.certificada,false);assert.equal(await avalDaExecucaoVigente(req),true);
   assert.deepEqual(r.lentes,['qualidade','arquitetura']); assert.ok(r.lotes.length > 1); assert.equal(r.despachos.length,r.lotes.length*2);
   const adulterado=lerExecucao(repo,id).estado; const despacho=adulterado.revisoesCodex.at(-1).despachos.pop(); salvarExecucao(dir,adulterado);
   assert.equal(await gateDaExecucaoVigente(req),false);
   adulterado.revisoesCodex.at(-1).despachos.push(despacho); salvarExecucao(dir,adulterado);
-  assert.equal(lerExecucao(repo,id).estado.status,'EXECUTED');
+  assert.equal(lerExecucao(repo,id).estado.status,'REVIEWED');
   assert.equal(await gateDaExecucaoVigente(req),true);
   const faseAlterada=lerExecucao(repo,id).estado;faseAlterada.fechoExecucao.fases[0].tentativa='adulterada';salvarExecucao(dir,faseAlterada);
   assert.equal(await fechoExecucaoVigente(req),false);assert.equal(await gateDaExecucaoVigente(req),false);
@@ -87,8 +91,8 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   const falha=readFileSync(join(dir,diarioFalho),'utf8').trim().split('\n').map(JSON.parse);
   assert.deepEqual(falha.map(e=>e.evento),['inicio','processo','fim','inicio','processo','fim']);
   assert.equal(falha[2].uso.input_tokens,7); assert.equal(falha[5].okDespacho,false);
-  assert.equal(lerExecucao(repo,id).estado.revisoesCodex.length,1);
-  assert.equal(await gateDaExecucaoVigente(req),false);
+  assert.equal(lerExecucao(repo,id).estado.revisoesCodex.length,2);
+  assert.equal(await gateDaExecucaoVigente(req),false);assert.equal(lerExecucao(repo,id).estado.status,'EXECUTED');assert.equal(await avalDaExecucaoVigente(req),false);
   writeFileSync(bin,binOriginal);
   await executarGateDaExecucao(req); assert.equal(await gateDaExecucaoVigente(req),true);
   const elencoAlterado=JSON.parse(elencoOriginal); elencoAlterado.especialistas.find(e=>e.id==='lattes').instrucao += ' alterada'; writeFileSync(elenco,JSON.stringify(elencoAlterado));
@@ -113,6 +117,7 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   if(elencoAntes===undefined) delete process.env.MOTOR_ELENCO_FILE; else process.env.MOTOR_ELENCO_FILE=elencoAntes;
   if(mutar===undefined) delete process.env.HII_TEST_MUTAR_ESTADO; else process.env.HII_TEST_MUTAR_ESTADO=mutar;
   if(xdgAntes===undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME=xdgAntes;
+  if(bloqueadoAntes===undefined) delete process.env.HII_TEST_BLOQUEADO; else process.env.HII_TEST_BLOQUEADO=bloqueadoAntes;
   rmSync(d,{recursive:true,force:true});
  }
 });
