@@ -447,3 +447,11 @@
 ## HC-112 — fallback de diff da revisão de PR ausente
 
 **Corrigido parcialmente.** Quando o serviço de PR não fornece diff ou arquivos, o port não tinha alternativa para produzir a triagem. `diff-git.mjs` calcula merge-base e diff com detecção de renomeação a partir de commits identificados, rejeita numstat truncado e fornece triagem pesada em falha. `test/review-diff-git.test.mjs` cobre renomeações e alterações em repositório Git real, head divergente e limite excedido. O chamador ainda precisa buscar objetos e validar o head remoto; a API e a rodada de PR não estão integradas ao auxiliar.
+
+## HC-113 — análise de testes em pilhas ausente e evidência de CI insuficiente
+
+**Corrigido parcialmente.** A análise histórica de import e cobertura foi portada. A leitura fica presa ao commit confirmado, a ordem da pilha não depende da ordem numérica dos PRs e CI verde só conta como abrangência da suíte com evidência explícita para o mesmo head. `test/review-pilha.test.mjs` exercita Git real, alteração de ref, import entre PRs e CI. O analisador de imports é heurístico, não um parser completo; ainda faltam validação extensiva, integração da rodada e prova independente da abrangência de CI. Não utilizar a análise isolada para dispensar revisão de testes automaticamente.
+
+## HC-114 — import em texto literal pode simular cobertura
+
+**Contido; parser definitivo pendente.** A análise herdada identifica como import a sequência textual dentro de uma string, por exemplo `const x = "import './a'"`. Isso poderia dispensar indevidamente uma lente de testes. A cobertura por import heurístico foi impedida de dispensar lentes; a evidência continua aparecendo como indício e exige revisão. `test/review-pilha.test.mjs` reproduz o falso positivo e prova a contenção. Para recuperar a dispensa por import, é necessário um parser confiável e testes de sintaxe real.

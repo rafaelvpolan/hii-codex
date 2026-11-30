@@ -158,7 +158,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `skills/hii-refinar/SKILL.md` | `skills/hii-refinar/SKILL.md` | Adaptado; ciclo pendente | Validar integração de refino, lente de regressão e certificado. |
 | `skills/hii-review-pr/SKILL.md` | `skills/hii-review-pr/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
 | `skills/hii-review-pr/apoio.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
-| `skills/hii-review-pr/pilha.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/pilha.mjs` | `skills/hii-review-pr/pilha.mjs` | Adaptado; equivalência pendente | Leitura em head fixado, análise de imports e CI conservador testados; regras e integração da rodada pendentes (HC-113). |
 | `skills/hii-review-pr/references/arquitetura-de-dados.md` | `skills/hii-review-pr/references/arquitetura-de-dados.md` | Adaptado; integração pendente | Referência disponível à skill; ligação à rodada de PR e execução integrada pendentes. |
 | `skills/hii-review-pr/references/criterios-da-arena.md` | `skills/hii-review-pr/references/criterios-da-arena.md` | Adaptado; integração pendente | Referência disponível à skill; ligação à rodada de PR e execução integrada pendentes. |
 | `skills/hii-review-pr/references/verificacao-local.md` | `skills/hii-review-pr/references/verificacao-local.md` | Adaptado; integração pendente | Referência disponível à skill; ligação à rodada de PR e execução integrada pendentes. |
@@ -410,7 +410,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-224: análise funcional e teste correspondente pendentes.
 - E-225: fallback com detecção de renomeação e numstat estrito testado em Git real; integração à API e rodada de PR pendentes (HC-112).
 - E-226: análise funcional e teste correspondente pendentes.
-- E-227: análise funcional e teste correspondente pendentes.
+- E-227: análise de imports, head fixo, ordem da pilha e CI conservador testados parcialmente; falso positivo de import contido e parser definitivo e rodada integrada pendentes (HC-113, HC-114).
 - E-228: análise funcional e teste correspondente pendentes.
 - E-229: adaptador Codex envia pedido completo via stdin, sem limite de argumentos; teste grande e interrupção cobertos (`test/codex.test.mjs`, HC-111). Montagem da rodada de PR ainda pendente.
 - E-230: análise funcional e teste correspondente pendentes.

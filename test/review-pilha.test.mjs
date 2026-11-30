@@ -1,0 +1,59 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
+import { analisarTestesDaPilha, coberturaEmConjunto, execucaoDaPilha, leitorDeGit, especificadoresDe } from '../skills/hii-review-pr/pilha.mjs'
+import { classificar } from '../skills/hii-review-pr/triagem.mjs'
+
+function repo(t) {
+ const d=mkdtempSync(join(tmpdir(),'hii-pilha-'));t.after(()=>rmSync(d,{recursive:true,force:true}))
+ const git=args=>{const r=spawnSync('git',['-c','user.name=Teste','-c','user.email=t@example.invalid',...args],{cwd:d,encoding:'utf8'});return {ok:r.status===0,codigo:r.status,stdout:r.stdout ?? '',stderr:r.stderr ?? ''}}
+ git(['init','-q']);mkdirSync(join(d,'pkg','src'),{recursive:true});writeFileSync(join(d,'pkg','src','a.ts'),'export const a = 1\n');git(['add','.']);git(['commit','-qm','a']);git(['update-ref','refs/review/1','HEAD']);const h1=git(['rev-parse','HEAD']).stdout.trim()
+ writeFileSync(join(d,'pkg','src','outro.test.ts'),"import { a } from './a'\ntest('a', () => a)\n");git(['add','.']);git(['commit','-qm','b']);git(['update-ref','refs/review/2','HEAD']);const h2=git(['rev-parse','HEAD']).stdout.trim()
+ return {git,heads:{1:h1,2:h2}}
+}
+
+test('E-227: import entre PRs é evidência e leitor permanece preso ao head confirmado',t=>{
+ const r=repo(t), ref=n=>`refs/review/${n}`, leitor=leitorDeGit({git:r.git,ref,head:n=>r.heads[n]})
+ const arquivos1=[{path:'pkg/src/a.ts',additions:90,deletions:0}], arquivos2=[{path:'pkg/src/outro.test.ts',additions:10,deletions:0}]
+ const tri=(arquivos,diff)=>classificar({titulo:'feature',corpo:'',arquivos,diff})
+ const p=[{pr:1,arquivos:arquivos1,triagem:tri(arquivos1,'diff --git a/pkg/src/a.ts b/pkg/src/a.ts\n+++ b/pkg/src/a.ts\n+x')},{pr:2,arquivos:arquivos2,triagem:tri(arquivos2,'diff --git a/pkg/src/outro.test.ts b/pkg/src/outro.test.ts\n+++ b/pkg/src/outro.test.ts\n+x')}]
+ const a=analisarTestesDaPilha(p,{leitor});assert.equal(a.arquivos[0].evidencia,'import');assert.equal(a.precisaEmConjunto,true)
+ assert.equal(coberturaEmConjunto(p,a).size,0) // import heurístico não dispensa a lente
+ r.git(['update-ref','refs/review/2',r.heads[1]])
+ assert.match(leitor.ler(2,'pkg/src/outro.test.ts'),/import/)
+ const novo=leitorDeGit({git:r.git,ref,head:n=>r.heads[n]});assert.equal(novo.ler(2,'pkg/src/outro.test.ts'),null)
+ const semHead=leitorDeGit({git:r.git,ref});assert.equal(semHead.arvore(1),null)
+})
+
+test('E-227: CI e ancestralidade exigem head conferido e evidência da abrangência',t=>{
+ const r=repo(t), p=[{pr:1},{pr:2}], ref=n=>`refs/review/${n}`, head=n=>r.heads[n]
+ const gh=()=>({ok:true,stdout:JSON.stringify([{name:'test',bucket:'pass'}])})
+ const o={git:r.git,ref,head,gh,ciHead:r.heads[2]}
+ assert.equal(execucaoDaPilha(p,o).suiteCobreAPilha,false)
+ assert.equal(execucaoDaPilha(p,{...o,coberturaDaSuite:{verificada:true,head:r.heads[2]}}).suiteCobreAPilha,true)
+ assert.equal(execucaoDaPilha(p,{...o,ciHead:r.heads[1]}).ciDoTopo.verde,null)
+ assert.equal(execucaoDaPilha(p,{...o,gh:()=>({ok:false,stdout:'[{"name":"test","bucket":"pass"}]'})}).ciDoTopo.verde,null)
+ assert.equal(execucaoDaPilha(p,{...o,gh:()=>({ok:true,stdout:'[{"name":"skip","bucket":"skipping"}]'})}).ciDoTopo.verde,false)
+ r.git(['update-ref',ref(1),r.heads[2]])
+ assert.equal(execucaoDaPilha(p,o).todosAncestrais,false)
+})
+
+
+test('E-227: ordem da pilha prevalece sobre número do PR',()=>{
+ const triagem={faixa:'media',lentes:[{id:'testes'}],sinais:{teste:false,desconhecido:false}}
+ const pilha=[{pr:20,triagem},{pr:10,triagem}], analise={arquivos:[{pr:20,arquivo:'a.ts',teste:'a.test.ts',prDoTeste:10,evidencia:'nome'}]}
+ assert.equal(coberturaEmConjunto(pilha,analise).get(20)[0].pr,10)
+ assert.equal(coberturaEmConjunto(pilha,{arquivos:[{...analise.arquivos[0],prDoTeste:20}]}).size,0)
+})
+
+
+test('E-227: texto literal com import não pode dispensar revisão',()=>{
+ const falso=especificadoresDe(`const exemplo = "import './a'"`)
+ assert.equal(falso.importa.length,1) // limitação conhecida do leitor heurístico
+ const triagem={faixa:'media',lentes:[{id:'testes'}],sinais:{teste:false,desconhecido:false}}
+ const a={arquivos:[{pr:1,arquivo:'a.ts',teste:'b.test.ts',prDoTeste:2,evidencia:'import'}]}
+ assert.equal(coberturaEmConjunto([{pr:1,triagem},{pr:2,triagem}],a).size,0)
+})
