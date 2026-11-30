@@ -287,6 +287,15 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
    microtasks:[{id:'editar',titulo:'editar',instrucao:'ajustar saída',agente:'dumont',dependeDe:[],arquivos:['saida.js'],criterios:['teste']}],
    contratos:[{consumidor:'tela',arquivos:[usaRef==='checkout' ? '../externo/consumidor.js' : usaRef ? `ref:${usaRef==='branch' ? 'contrato' : baseDoConsumidor}:consumidor.js` : 'consumidor.js'],campos:[{nome:'codigo',unidade:'nenhuma',formato:'string',significado:'idioma',valores:['pt','en']}],teste:'mantem contrato'}],
    rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  if (!usaRef && !completo) {
+   const inexistente={...plano,contratos:[{...plano.contratos[0],arquivos:['nao-existe.js']}]};
+   const semConsumidor=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:inexistente});assert.match(semConsumidor.pendencias.join(' '),/consumidor.*árvore/);
+   const semTabela={...plano,contratos:undefined,microtasks:[{...plano.microtasks[0],instrucao:'Ajustar o contrato do consumidor'}]};
+   const incompleto=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:semTabela});assert.match(incompleto.pendencias.join(' '),/contratos do consumidor/);
+   await assert.rejects(()=>aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:incompleto.hash},{tty:true,lerFrase:async()=>frase}),/contratos do consumidor/);
+   const justificado=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...semTabela,semContratos:'nenhum outro pacote usa esta saída'}});
+   assert.doesNotMatch(justificado.pendencias.join(' '),/contratos do consumidor/);
+  }
   if (usaRef==='checkout') {
    execFileSync('git',['-C',checkoutExterno,'remote','set-url','origin','https://example.invalid/outro.git']);
    const outro=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.match(outro.pendencias.join(' '),/outro repositorio/);

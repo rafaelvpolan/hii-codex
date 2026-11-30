@@ -1030,3 +1030,7 @@ O rascunho resolve referências `ref:<nome>:<caminho>` para commits completos e 
 ## HC-250 — Gate recusava consumidor de checkout externo
 
 O rascunho agora captura a fotografia limitada de um consumidor em outro checkout cujo `origin` coincide, verifica arquivo regular dentro desse checkout e inclui o texto e seu hash na assinatura do plano. O gate usa a fotografia assinada mesmo se o arquivo mudar; uma mudança antes da aprovação exige novo rascunho. O teste recusa outro `origin`, detecta adulteração e confere o texto recebido pelas lentes com Codex simulado. A comparação de `origin` não autentica a identidade do servidor nem protege contra mudanças adversariais durante a leitura; conteúdo externo é tratado como dado não confiável.
+
+## HC-251 — Planejamento não cobrava contratos acionados
+
+A avaliação agora alimenta `faltasDasTabelas` com o gatilho calculado a partir do objetivo, texto do planejador e arquivos previstos para escrita. Ela também verifica que consumidores declarados estão acessíveis ao gate, incluindo as referências fixadas. O teste recusa tabela ausente e consumidor inexistente e aceita justificativa textual quando o gatilho não identifica consumidor por busca. Diferentemente da origem, o Codex ainda exige a tabela antes da aprovação mesmo quando há projetista no plano, pois ainda não integra a produção e revisão posterior da tabela; o ciclo completo permanece pendente.

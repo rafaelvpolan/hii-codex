@@ -3,10 +3,10 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { validarPlano } from './contrato.mjs';
-import { faltasDasTabelas, garantiasDaBase, temTesteChamado } from './risco.mjs';
+import { faltasDasTabelas, garantiasDaBase, temTesteChamado, textosDoPlanejador } from './risco.mjs';
 import { lerCadeia, contextoDaCadeia, fasesAplicaveis, candidatasDaFase } from './cadeia.mjs';
 import { semFasesDispensadas } from './dispensa-de-fase.mjs';
-import { lerConsumidor, origemComparavel } from './contratos.mjs';
+import { lerConsumidor, origemComparavel, gatilhoDeContrato, faltasDosContratos } from './contratos.mjs';
 import { avisosDosRequisitos } from './requisitos.mjs';
 import { toolsParaArquivos } from './tools-obrigatorias-codex.mjs';
 import { provadorDaCadeia, provadoresAncestrais, ehCriterioDeTeste } from './vermelho.mjs';
@@ -14,7 +14,8 @@ import { lerElenco } from './despacho.mjs';
 import { conferirFontesDasDecisoes } from './decisoes-do-dono.mjs';
 import { runGit } from './git.mjs';
 import { assinarAval, assinaturaConfere, lerChave } from './chave-humana.mjs';
-import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
+import { escreverAtomico, fingerprintDoTrabalho, arvoreDoTrabalho } from './evidencias.mjs';
+import { contextoDosContratosGate } from './gate-codex.mjs';
 import { ARQUIVO_DA_TRAVA, lerExecucao, lerPlano, proximaRevisao, salvarExecucao, salvarPlano, soltarTravaDoLaco, tomarTravaDoLaco } from './estado.mjs';
 
 function lerFonteSegura(raiz, caminho) {
@@ -89,7 +90,11 @@ export async function avaliarRascunho(estado, plano, raiz) {
     validarPlano(plano);
     if (plano.id !== estado.id || plano.sessaoId !== estado.id || plano.repo !== estado.repo || plano.objetivo.trim() !== estado.objetivo.trim())
         throw new Error('rascunho pertence a outra execução, repositório ou objetivo');
-    const tabelas = faltasDasTabelas(plano, { raiz, fasesAnteriores: !!estado.fasesAnteriores?.tem, garantiasObrigatorias: true });
+    const elenco = lerElenco(raiz);
+    const previstos = [...new Set(plano.microtasks.filter(m => m.escopo !== 'read-only' && elenco.especialistas.find(e => e.id === m.agente)?.escopo === 'escreve').flatMap(m => m.arquivos))];
+    const contrato = gatilhoDeContrato({ raiz, textos:[estado.objetivo, ...textosDoPlanejador(plano, raiz)], previstos });
+    const tabelas = faltasDasTabelas(plano, { raiz, fasesAnteriores: !!estado.fasesAnteriores?.tem, garantiasObrigatorias: true, contrato });
+    const avisosContratos = faltasDosContratos(plano, contrato).avisos;
     // Todo rascunho aqui é novo; a tolerância histórica para planos antigos não se aplica.
     const pendencias = [...tabelas.faltas, ...await conferirGarantiasNaBase(raiz, estado, plano), ...avisosDosRequisitos(plano)];
     const fontes = conferirFontesDasDecisoes(plano, { falas: null, lerArquivo: caminho => lerFonteSegura(raiz, caminho) });
@@ -101,7 +106,10 @@ export async function avaliarRascunho(estado, plano, raiz) {
             ? estado.aprovacaoDoPlano.referenciasFixadas : await fixarReferencias(raiz, plano);
         if (!referenciasFixadasValidas(plano, referenciasFixadas)) throw new Error('referências fixadas não correspondem ao plano');
     } catch (e) { pendencias.push(e.message); }
-    const elenco = lerElenco(raiz);
+    if (estado.status === 'READY' && Array.isArray(plano.contratos) && plano.contratos.length) {
+        try { await contextoDosContratosGate(raiz, plano, (await arvoreDoTrabalho(raiz)).arvore, referenciasFixadas); }
+        catch (e) { pendencias.push(`consumidor do contrato: ${e.message}`); }
+    }
     const nomes = elenco.especialistas.map(e => e.id);
     if (new Set(nomes).size !== nomes.length) pendencias.push('elenco contém IDs de especialistas duplicados');
     const provador = provadorDaCadeia(raiz);
@@ -118,7 +126,6 @@ export async function avaliarRascunho(estado, plano, raiz) {
         const somenteLeitura = m.escopo === 'read-only' || especialista.escopo === 'read-only';
         if (!somenteLeitura && !m.arquivos.length) pendencias.push(`microtask ${m.id}: escritora sem arquivos previstos`);
     }
-    const previstos = [...new Set(plano.microtasks.filter(m => m.escopo !== 'read-only' && elenco.especialistas.find(e => e.id === m.agente)?.escopo === 'escreve').flatMap(m => m.arquivos))];
     let toolsPrevistas;
     try { toolsPrevistas = toolsParaArquivos(raiz, previstos, plano.criterios); }
     catch (e) { pendencias.push(`não foi possível derivar verificadores previstos: ${e.message}`); }
@@ -137,7 +144,7 @@ export async function avaliarRascunho(estado, plano, raiz) {
     } catch (e) { avisosFases = [`não foi possível avaliar fases previstas: ${e.message}`]; }
     const elencoHash = createHash('sha256').update(JSON.stringify(elenco.especialistas)).digest('hex');
     const cadeiaHash = createHash('sha256').update(JSON.stringify(lerCadeia(raiz).fases)).digest('hex');
-    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools, ...avisosFases], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash, referenciasFixadas };
+    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools, ...avisosFases, ...avisosContratos], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash, referenciasFixadas };
 }
 
 export async function registrarRascunhoCodex({ raiz, id, plano }) {
