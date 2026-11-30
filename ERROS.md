@@ -838,3 +838,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-206 — seleção de sessão dependia de caminho conhecido
 
 **Mitigado para uma raiz informada.** `medirSessaoDescoberta` procura UUID exato nos nomes de arquivos `rollout-*.jsonl`, inclui o formato com dois identificadores observado nesta instalação e exige um único candidato, antes de conferir metadados e checkout pelo leitor HC-205. Busca com links, limite excedido ou candidatos duplicados falha sem escolher pelo arquivo mais recente. O teste usa árvores temporárias e não comprova integração com o ciclo. Uma tentativa de validação em 30 sessões locais antigas não encontrou checkout resolvível no ambiente atual; isso não prova compatibilidade Windows/WSL, que segue pendente. A busca é limitada à raiz fornecida, não autentica autoria nem associa sessões de filhos.
+
+## HC-207 — comparação de perfil rejeitava base aberta a partir do índice
+
+**Corrigido no diagnóstico.** Uma execução aberta com `:indice` guarda uma árvore Git, mas a leitura de perfil anterior exigia commit quando havia configuração alterada. Agora o motor cria um commit temporário sem referência para ancorar a árvore exata no worktree, sem alterar HEAD ou índice. `test/tools-obrigatorias-codex.test.mjs` compara o resultado com o de uma base commit e verifica limpeza inclusive em erro. A comparação continua diagnóstica; mudanças de configuração reconhecidas ainda bloqueiam aprovação (HC-201).

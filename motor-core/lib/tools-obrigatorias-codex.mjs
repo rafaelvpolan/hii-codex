@@ -79,14 +79,21 @@ export async function toolsDoDiff(raiz, base, arvore, criterios) {
     const arquivos = diff.stdout.split('\0').filter(Boolean);
     const configuracoesAlteradas = arquivos.filter(a => /(?:^|\/)(?:deno\.jsonc?|global\.json|[^/]+\.(?:sln|csproj|fsproj)|settings\.gradle(?:\.kts)?|build\.zig|gleam\.toml|Makefile|\.ruby-version|artisan|package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|composer\.(?:json|lock)|pyproject\.toml|requirements(?:-[^/]*)?\.txt|go\.(?:mod|sum)|Cargo\.(?:toml|lock)|Gemfile(?:\.lock)?|pom\.xml|build\.gradle(?:\.kts)?|mix\.(?:exs|lock)|pubspec\.(?:yaml|lock)|Package\.swift|\.codefox\.ya?ml|\.motor\/perfil\.json)$/i.test(a));
     const atual = toolsParaArquivos(raiz, arquivos, criterios);
-    // O diagnóstico da base é isolado em worktree do commit imutável. Mesmo
+    // O diagnóstico da base é isolado em worktree de commit ou árvore imutável. Mesmo
     // comandos iguais podem ter semântica diferente após alterar scripts ou
     // dependências; portanto, isso ainda não libera configurações alteradas.
     let perfilBase = null;
     if (configuracoesAlteradas.length) {
         const tipo = await runGit(raiz, ['cat-file', '-t', base]);
-        if (tipo.err || tipo.stdout.trim() !== 'commit') throw new Error('base para comparação de perfis precisa ser commit');
-        const isolamento = await abrirIsolamento(raiz, `perfil-${randomUUID()}`, ['base'], base);
+        if (tipo.err || !['commit', 'tree'].includes(tipo.stdout.trim())) throw new Error('base para comparação de perfis precisa ser commit ou árvore');
+        let ancora = base;
+        if (tipo.stdout.trim() === 'tree') {
+            const identidade = { GIT_AUTHOR_NAME:'motor', GIT_AUTHOR_EMAIL:'motor@local', GIT_COMMITTER_NAME:'motor', GIT_COMMITTER_EMAIL:'motor@local' };
+            const criado = await runGit(raiz, ['-c', 'commit.gpgsign=false', 'commit-tree', base, '-m', 'âncora temporária para perfil da base'], identidade);
+            if (criado.err || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(criado.stdout.trim())) throw new Error('não foi possível ancorar árvore da base');
+            ancora = criado.stdout.trim();
+        }
+        const isolamento = await abrirIsolamento(raiz, `perfil-${randomUUID()}`, ['base'], ancora);
         try { perfilBase = toolsParaArquivos(isolamento.postos[0].dir, arquivos, criterios); }
         finally { await limparIsolamento(raiz, [...isolamento.postos, isolamento.consolidacao]); }
     }

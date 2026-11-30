@@ -29,6 +29,9 @@ test('deriva verificadores obrigatórios do diff real e não aceita comando dife
   assert.equal(comConfig.perfilBase.perfil,'local');assert.deepEqual(comConfig.perfilBase.faltando,[]);
   writeFileSync(join(d,'.motor','perfil.json'),JSON.stringify({id:'novo',criterios:{fonte:'comandos',comandos:[{id:'outro',binario:'node',argumentos:['--test','outro.test.cjs'],diretorio:'.'}]}}));git('add','.motor/perfil.json');
   const alterado=await toolsDoDiff(d,base,git('write-tree'),completo);assert.equal(alterado.perfil,'novo');assert.equal(alterado.perfilBase.perfil,'local');assert.deepEqual(alterado.faltando.map(x=>x.id),['outro']);assert.deepEqual(alterado.perfilBase.faltando,[]);
+  const antesIndice=git('write-tree'), antesHead=git('rev-parse','HEAD');
+  const baseArvore=git('rev-parse',`${base}^{tree}`), porIndice=await toolsDoDiff(d,baseArvore,antesIndice,completo);
+  assert.deepEqual(porIndice,alterado);assert.equal(git('write-tree'),antesIndice);assert.equal(git('rev-parse','HEAD'),antesHead);
   assert.deepEqual(git('worktree','list','--porcelain').split('\n').filter(x=>x.startsWith('worktree ')).length,1);
   writeFileSync(join(d,'.motor','perfil.json'),'{');assert.throws(()=>toolsParaArquivos(d,['a.js'],completo));
   await assert.rejects(()=>toolsDoDiff(d,'main',arvore,completo),/base ou árvore inválida/);
@@ -60,6 +63,8 @@ test('limpa worktrees quando o perfil da base é inválido', async () => {
   git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');const base=git('rev-parse','HEAD');
   writeFileSync(join(d,'.motor','perfil.json'),JSON.stringify({id:'ok',criterios:{fonte:'manual'}}));git('add','.');const arvore=git('write-tree');
   await assert.rejects(()=>toolsDoDiff(d,base,arvore,[]));
+  await assert.rejects(()=>toolsDoDiff(d,git('rev-parse',`${base}^{tree}`),arvore,[]));
+  assert.equal(git('write-tree'),arvore);
   assert.equal(git('worktree','list','--porcelain').split('\n').filter(x=>x.startsWith('worktree ')).length,1);
  } finally {rmSync(d,{recursive:true,force:true})}
 });
