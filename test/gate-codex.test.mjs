@@ -174,10 +174,14 @@ test('gate despacha Codex read-only e recusa mudança do checkout durante a revi
 test('contexto do consumidor usa somente blobs regulares da árvore e recusa caminhos externos',async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-contrato-gate-')),git=(...a)=>execFileSync('git',['-C',d,...a],{encoding:'utf8'}).trim();
  try {
-  git('init','-q');writeFileSync(join(d,'consumer.js'),"const idioma='pt';\n");git('add','.');
-  const arvore=git('write-tree'), plano={contratos:[{consumidor:'tela',arquivos:['consumer.js'],campos:[{nome:'idioma'}],teste:'t'}]};
+  git('init','-q');writeFileSync(join(d,'consumer.js'),"const idioma='pt';\n");git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');
+  const commit=git('rev-parse','HEAD'), arvore=git('write-tree'), plano={contratos:[{consumidor:'tela',arquivos:['consumer.js'],campos:[{nome:'idioma'}],teste:'t'}]};
   const inicial=await contextoDosContratosGate(d,plano,arvore);assert.match(inicial.texto,/idioma/);assert.match(inicial.texto,/não confiáveis/);
   writeFileSync(join(d,'consumer.js'),"const idioma='en';\n");assert.equal((await contextoDosContratosGate(d,plano,arvore)).hash,inicial.hash);
+  const referenciado={contratos:[{...plano.contratos[0],arquivos:[`ref:${commit}:consumer.js`]}]};
+  const fixo=await contextoDosContratosGate(d,referenciado,arvore);assert.match(fixo.texto,/idioma/);assert.match(fixo.texto,new RegExp(commit));
+  git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','nova versão');
+  assert.equal((await contextoDosContratosGate(d,referenciado,git('write-tree'))).hash,fixo.hash);
   for(const caminho of ['../fora.js','ref:main:consumer.js','ausente.js']) {
    await assert.rejects(()=>contextoDosContratosGate(d,{contratos:[{...plano.contratos[0],arquivos:[caminho]}]},arvore));
   }

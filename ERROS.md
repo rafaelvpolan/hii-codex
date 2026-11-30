@@ -1018,3 +1018,7 @@ A coleta preliminar agora executa a conferência literal de valores sobre o diff
 ## HC-247 — Lentes não recebiam contrato e consumidor da árvore revisada
 
 O gate vinculado a execução agora envia a cada lente e à revisão de conjunto a tabela do plano e os blobs regulares dos consumidores na árvore examinada. O hash desse contexto é persistido e recalculado ao verificar o gate; o formato passou à versão 3. Os testes capturam os prompts do Codex simulado, verificam todas as lentes e invalidam o hash adulterado. Arquivos fora da árvore, referências externas, arquivos especiais e conteúdo acima dos limites são recusados; suporte seguro a consumidores externos continua pendente. O texto é dado não confiável e sua presença não comprova compreensão do modelo.
+
+## HC-248 — Gate recusava consumidor em commit imutável
+
+Além dos consumidores da árvore revisada, o gate aceita `ref:<sha-completo>:<caminho>` quando o commit e o blob regular existem no mesmo repositório. O contexto registra commit e blob, mantém os limites de tamanho e não acompanha o movimento do branch. Testes cobrem a referência fixa e o fluxo de evidência e gate com Codex simulado. Referências por nome de branch e checkouts externos continuam recusados; falta fixá-los com segurança na aprovação do plano.

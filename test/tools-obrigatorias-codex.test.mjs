@@ -263,7 +263,7 @@ for (const dispensada of [false,true]) test(`leitura após alteração real: fas
 });
 
 
-for (const completo of [false,true]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}`,async()=>{
+for (const [completo, usaRef] of [[false,false],[true,false],[true,true]]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}${usaRef?' em commit fixo':''}`,async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-contrato-fluxo-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
  const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim(),frase='frase longa apenas para teste';
  try {
@@ -277,7 +277,7 @@ for (const completo of [false,true]) test(`E-160: valores do consumidor ${comple
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',
    criterios:[{id:'teste',descricao:'testa arquivo',obrigatorio:true,comando:{binario:'node',argumentos:['--test','contrato.test.cjs'],diretorio:'.',timeoutMs:10000}}],
    microtasks:[{id:'editar',titulo:'editar',instrucao:'ajustar saída',agente:'dumont',dependeDe:[],arquivos:['saida.js'],criterios:['teste']}],
-   contratos:[{consumidor:'tela',arquivos:['consumidor.js'],campos:[{nome:'codigo',unidade:'nenhuma',formato:'string',significado:'idioma',valores:['pt','en']}],teste:'mantem contrato'}],
+   contratos:[{consumidor:'tela',arquivos:[usaRef ? `ref:${git('rev-parse','HEAD')}:consumidor.js` : 'consumidor.js'],campos:[{nome:'codigo',unidade:'nenhuma',formato:'string',significado:'idioma',valores:['pt','en']}],teste:'mantem contrato'}],
    rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);
   await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
