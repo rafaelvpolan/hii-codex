@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { portoesDoPr, escopoDoPr } from '../motor-core/lib/review-pr.mjs'
+import { portoesDoPr, escopoDoPr, aprovacoesDoPr, linhaDasAprovacoes } from '../motor-core/lib/review-pr.mjs'
 import { resumirSaida, querResumo } from '../motor-core/lib/saida-curta.mjs'
 
 test('portões recusam PR fechado, rascunho e mergeado', () => {
@@ -24,4 +24,20 @@ test('resumo preserva saída estruturada quando solicitado', () => {
  assert.equal(querResumo('revisar', ['--plano-json']), false)
  assert.equal(querResumo('revisar', ['--detalhe']), false)
  assert.equal(resumirSaida('revisar', 'resultado curto'), 'resultado curto')
+})
+
+
+test('E-197: aprovação antiga é informativa e não encerra revisão do head',()=>{
+ const head='a'.repeat(40),antigo='b'.repeat(40)
+ const pr={state:'OPEN',isDraft:false,headRefOid:head,reviews:[
+  {author:{login:'ana'},state:'APPROVED',submittedAt:'2026-01-01T00:00:00Z',commit:{oid:antigo}},
+  {author:{login:'bia'},state:'APPROVED',submittedAt:'2026-01-02T00:00:00Z',commit:{oid:head}},
+  {author:{login:'ana'},state:'COMMENTED',submittedAt:'2026-01-03T00:00:00Z'},
+ ]}
+ const aprov=aprovacoesDoPr(pr);assert.deepEqual(aprov.map(a=>[a.login,a.noHead]),[['ana',false],['bia',true]])
+ assert.match(linhaDasAprovacoes(aprov,head),/ana @bbbbbbb \(anterior ao head aaaaaaa\)/)
+ assert.equal(portoesDoPr(pr).revisar,true)
+ const desfeita={...pr,reviews:[...pr.reviews,{author:{login:'ana'},state:'CHANGES_REQUESTED',submittedAt:'2026-01-04T00:00:00Z'}]}
+ assert.deepEqual(aprovacoesDoPr(desfeita).map(a=>a.login),['bia'])
+ assert.match(linhaDasAprovacoes(aprovacoesDoPr({latestReviews:[{author:{login:'ana'},state:'APPROVED'}]}),head),/commit nao informado/)
 })

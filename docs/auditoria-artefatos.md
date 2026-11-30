@@ -376,22 +376,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-190: mensagem de passadas do Desenhar depende de `comandos-cadeia.mjs`, ainda ausente.
 - E-191: estimativa histórica de despachos tem testes parciais; condução, passadas e gasto total integrados pendentes.
 - E-192: interpretação de permalink e escolha de PR em mensagem não foi portada; rodada de revisão de PR pendente.
-- E-193: análise funcional e teste correspondente pendentes.
-- E-194: análise funcional e teste correspondente pendentes.
-- E-195: análise funcional e teste correspondente pendentes.
-- E-196: análise funcional e teste correspondente pendentes.
-- E-197: análise funcional e teste correspondente pendentes.
-- E-198: análise funcional e teste correspondente pendentes.
-- E-199: análise funcional e teste correspondente pendentes.
-- E-200: análise funcional e teste correspondente pendentes.
-- E-201: análise funcional e teste correspondente pendentes.
-- E-202: análise funcional e teste correspondente pendentes.
-- E-203: análise funcional e teste correspondente pendentes.
-- E-204: análise funcional e teste correspondente pendentes.
-- E-205: análise funcional e teste correspondente pendentes.
-- E-206: `npm test` isola estado, configurações e credenciais nomeadas; execução direta e contenção de rede/arquivos não cobertas.
-- E-207: cenários adaptados de seleção e contrato verificados; ciclo pendente.
-- E-208: análise funcional e teste correspondente pendentes.
+- E-193: referência recomenda dependências do head e CI correspondente; comparação automática das dependências e rodada de PR pendentes.
+- E-194: referência orienta seguir gerenciador e lockfile do repositório; validação automatizada do ambiente pendente.
+- E-195: pedido grande via stdin testado no adaptador; preparação integrada de lentes do PR pendente (HC-111).
+- E-196: triagem tem testes isolados de texto e front; classificação completa no fluxo de PR pendente.
+- E-197: aprovações antigas e no head são informativas e testadas; consulta remota e portão integrado pendentes.
+- E-198: verificação local de âncora existe; plano e publicação de uma única review não foram integrados.
+- E-199: conferência de correção em outro PR e dependência de merge não foi portada ao fluxo.
+- E-200: análise de pilhas paralelas e merge semântico não foi portada ao fluxo.
+- E-201: lentes ausentes impedem aprovação em teste isolado; retry e relatório de PR integrados pendentes.
+- E-202: extração de resultados e tentativas da rodada de PR não foi portada; Codex usa seu próprio formato de eventos.
+- E-203: referência de verificação local descreve prova por mutação em árvore descartável; execução integrada pendente.
+- E-204: separação entre plano e publicação e rechecagem remota antes do POST não foi portada.
+- E-205: histórico da origem permanece referenciado e não é sobrescrito; reconciliação completa de entradas locais pendente.
+- E-206: suíte isola diretórios e variáveis em execução controlada; contenção de rede e execução direta exigem verificações próprias.
+- E-207: seleção de fase e risco têm testes parciais; cobertura de Blindar e plano integrados pendentes.
+- E-208: cobertura de fase por microtask e comportamento do comando passo dependem de comandos ausentes.
 - E-209: cenários adaptados de seleção e contrato verificados; ciclo pendente.
 - E-210: extração e histórico testados; persistência no ciclo pendente.
 - E-211: análise funcional e teste correspondente pendentes.
