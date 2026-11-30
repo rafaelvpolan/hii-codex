@@ -1,9 +1,9 @@
 // Proposta de tabela antes da assinatura; o resultado continua sendo rascunho.
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, realpathSync, lstatSync, readFileSync, renameSync, linkSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { lerExecucao, salvarExecucao, tomarTravaDoLaco, soltarTravaDoLaco, ARQUIVO_DA_TRAVA } from './estado.mjs';
+import { lerExecucao, salvarExecucao, tomarTravaDoLaco, soltarTravaDoLaco, ARQUIVO_DA_TRAVA, pidVivo } from './estado.mjs';
 import { mostrarRascunhoCodex, registrarRascunhoCodex } from './plano-codex.mjs';
 import { lerElenco, perfilDePapel } from './despacho.mjs';
 import { despacharEspecialista } from './harness.mjs';
@@ -61,6 +61,7 @@ export async function proporContratosDoRascunho({ raiz, id, dirLog }) {
         if (!tarefa) throw new Error('rascunho exige microtask de projetista de leitura');
         const especialista=elenco.especialistas.find(e=>e.id===tarefa.agente);
         const fingerprint=await fingerprintDoTrabalho(raiz), {estado}=lerExecucao(raiz,id);
+        if ((estado.desenhosContratos ?? []).some(t=>t.estado==='executando')) throw new Error('desenho anterior interrompido exige recuperação');
         if (estado.status !== 'READY' || estado.rascunho?.hash !== hash || !await ramoDaAberturaVigente(raiz,estado)) throw new Error('rascunho ou ramo mudou antes do desenho');
         registro={id:randomUUID(),tipo:'proposta-contratos',rascunhoHash:hash,fingerprint,estado:'executando',processoMotor:process.pid,processoCodex:null,iniciadaEm:new Date().toISOString()};
         estado.desenhosContratos=[...(estado.desenhosContratos??[]),registro];salvarExecucao(dir,estado);
@@ -77,9 +78,44 @@ export async function proporContratosDoRascunho({ raiz, id, dirLog }) {
         Object.assign(registro,{estado:'concluida',fim:new Date().toISOString(),log:resultado.log,usage:resultado.usage,sessionId:resultado.sessionId,modeloSolicitado:resultado.modeloSolicitado,custoEquivalenteApi:resultado.custoEquivalenteApi});salvarExecucao(dir,estado);
         plano={...plano,contratos};delete plano.semContratos;
     } catch (e) {
-        if (registro) { try {const atual=lerExecucao(raiz,id).estado, t=atual.desenhosContratos?.find(x=>x.id===registro.id);if(t?.estado==='executando'){Object.assign(t,{estado:'falhou',fim:new Date().toISOString(),motivo:String(e.message).slice(0,500),log:resultado?.log??null,usage:resultado?.usage??null});salvarExecucao(dir,atual)}} catch { /* Não substitui estado ilegível. */ } }
+        if (registro) { try {const atual=lerExecucao(raiz,id).estado, t=atual.desenhosContratos?.find(x=>x.id===registro.id);if(t?.estado==='executando'){Object.assign(t,{estado:'falhou',fim:new Date().toISOString(),motivo:String(e.message).slice(0,500),log:resultado?.log??null,usage:resultado?.usage??null,sessionId:resultado?.sessionId??null,modeloSolicitado:resultado?.modeloSolicitado??null,custoEquivalenteApi:resultado?.custoEquivalenteApi??null,ms:resultado?.ms??null});salvarExecucao(dir,atual)}} catch { /* Não substitui estado ilegível. */ } }
         throw e;
     } finally { try {if(isolamento)await limparIsolamento(raiz,[...isolamento.postos,isolamento.consolidacao]);} finally {soltarTravaDoLaco(dir);} }
     const rascunho=await registrarRascunhoCodex({raiz,id,plano,rascunhoAnterior:hash});
     return {rascunho, tentativa:registro.id, propostaRequerAprovacao:true};
+}
+
+// Recuperação não remove worktrees nem tenta encerrar processos; exige que o
+// motor, o filho e seu grupo já tenham terminado e que o contexto não mudou.
+export async function recuperarDesenhoContratos({raiz,id}) {
+    const {dir,estado}=lerExecucao(raiz,id), antes=JSON.stringify(estado);
+    const ativos=(estado.desenhosContratos??[]).filter(t=>t.estado==='executando');
+    if (estado.status!=='READY' || ativos.length!==1) throw new Error('não há uma única intenção de desenho recuperável');
+    const t=ativos[0];
+    if (t.rascunhoHash!==estado.rascunho?.hash || !Number.isSafeInteger(t.processoMotor) || t.processoMotor<=0 || !Number.isSafeInteger(t.processoCodex) || t.processoCodex<=0)
+        throw new Error('processos ou rascunho não identificáveis; inspeção necessária');
+    const mortos=()=>{
+        if(pidVivo(t.processoMotor)||pidVivo(t.processoCodex)) throw new Error('processo de desenho ainda está ativo');
+        try {process.kill(-t.processoCodex,0);throw new Error('grupo de desenho ainda está ativo');} catch(e) {if(e.code!=='ESRCH')throw e;}
+    };
+    mortos();
+    if (!await ramoDaAberturaVigente(raiz,estado) || await fingerprintDoTrabalho(raiz)!==t.fingerprint) throw new Error('árvore ou ramo mudou; inspeção necessária');
+    const arquivo=join(dir,ARQUIVO_DA_TRAVA), info=lstatSync(arquivo,{throwIfNoEntry:false});
+    if(info) {
+        if(!info.isFile() || info.isSymbolicLink() || info.size>4096) throw new Error('trava de desenho inválida');
+        const bruto=readFileSync(arquivo,'utf8');let trava;try {trava=JSON.parse(bruto)} catch {throw new Error('trava de desenho inválida')}
+        if(trava.comando!=='desenhar-contratos' || trava.pid!==t.processoMotor || !/^[a-f0-9-]{36}$/.test(trava.identidade??'')) throw new Error('trava não corresponde ao desenho');
+        const atual=lstatSync(arquivo);
+        if(atual.dev!==info.dev || atual.ino!==info.ino || atual.size!==info.size || atual.mtimeMs!==info.mtimeMs || readFileSync(arquivo,'utf8')!==bruto || JSON.stringify(lerExecucao(raiz,id).estado)!==antes) throw new Error('trava ou estado mudou durante recuperação');
+        const antigo=join(dir,`laco.trava.abandonada-${randomUUID()}`);renameSync(arquivo,antigo);
+        const movida=lstatSync(antigo);
+        if(movida.dev!==info.dev || movida.ino!==info.ino || readFileSync(antigo,'utf8')!==bruto){try {linkSync(antigo,arquivo)} catch {} throw new Error('trava mudou ao ser arquivada; inspeção necessária');}
+    }
+    tomarTravaDoLaco(dir,'recuperar-desenho');
+    try {
+        if(JSON.stringify(lerExecucao(raiz,id).estado)!==antes || !await ramoDaAberturaVigente(raiz,estado) || await fingerprintDoTrabalho(raiz)!==t.fingerprint) throw new Error('estado ou árvore mudou durante recuperação');
+        mortos();t.estado='interrompida';t.fim=new Date().toISOString();t.usage=null;salvarExecucao(dir,estado);
+        if(lerExecucao(raiz,id).estado.desenhosContratos.find(x=>x.id===t.id)?.estado!=='interrompida') throw new Error('recuperação não persistida');
+        return {tentativa:t.id,estado:'interrompida',aviso:'Uso desconhecido; worktrees e processos que abandonaram o grupo exigem inspeção.'};
+    } finally {soltarTravaDoLaco(dir);}
 }

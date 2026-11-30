@@ -5,9 +5,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
-import { lerExecucao } from '../motor-core/lib/estado.mjs';
+import { lerExecucao, salvarExecucao } from '../motor-core/lib/estado.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado, mostrarRascunhoCodex } from '../motor-core/lib/plano-codex.mjs';
+import { medirTentativasRegistradas } from '../motor-core/lib/medicao-sessao-codex.mjs';
 import { proporContratosDoRascunho } from '../motor-core/lib/desenho-contratos-codex.mjs';
 
 test('E-160: projetista propõe tabela em isolamento e plano revisado ainda exige assinatura',async()=>{
@@ -36,6 +37,16 @@ test('E-160: projetista propõe tabela em isolamento e plano revisado ainda exig
   const proposta=JSON.parse(cli.stdout);assert.equal(proposta.propostaRequerAprovacao,true);assert.notEqual(proposta.rascunho.hash,draft.hash);assert.equal(proposta.rascunho.status,'READY');assert.deepEqual(proposta.rascunho.pendencias,[]);
   const agora=lerExecucao(repo,aberta.id).estado;assert.equal(agora.desenhosContratos.length,3);assert.equal(agora.desenhosContratos[0].estado,'falhou');assert.equal(agora.desenhosContratos[1].estado,'falhou');assert.equal(agora.desenhosContratos[2].estado,'concluida');
   assert.equal((await mostrarRascunhoCodex({raiz:repo,id:aberta.id})).plano.contratos[0].campos[0].nome,'idioma');
+  const pendente=lerExecucao(repo,aberta.id), morto=2147483647;
+  pendente.estado.desenhosContratos.push({id:'00000000-0000-4000-8000-000000000099',estado:'executando',rascunhoHash:proposta.rascunho.hash,fingerprint:agora.desenhosContratos[2].fingerprint,processoMotor:morto,processoCodex:process.pid});
+  salvarExecucao(pendente.dir,pendente.estado);writeFileSync(join(pendente.dir,'laco.trava'),JSON.stringify({comando:'desenhar-contratos',pid:morto,identidade:'00000000-0000-4000-8000-000000000098'}));
+  const recuperar=()=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'recuperar','--desenho',aberta.id],{cwd:repo,encoding:'utf8'});
+  const vivo=recuperar();assert.equal(vivo.status,2);assert.match(vivo.stderr,/ainda está ativo/);
+  pendente.estado.desenhosContratos.at(-1).processoCodex=morto;salvarExecucao(pendente.dir,pendente.estado);
+  const recuperado=recuperar();assert.equal(recuperado.status,0,recuperado.stderr);assert.equal(JSON.parse(recuperado.stdout).estado,'interrompida');
+  assert.equal(lerExecucao(repo,aberta.id).estado.desenhosContratos.at(-1).usage,null);
   await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:proposta.rascunho.hash},{tty:true,lerFrase:async()=>frase});assert.equal(lerExecucao(repo,aberta.id).estado.status,'PLAN_APPROVED');
+  const medicao=medirTentativasRegistradas({raiz:repo,id:aberta.id});assert.equal(medicao.desenhosContratos.tentativas,4);assert.equal(medicao.desenhosContratos.comUso,3);
+  assert.equal(medicao.desenhosContratos.tokensConhecidos.input_tokens,'6');assert.equal(medicao.desenhosContratos.completo,false);assert.equal(medicao.desenhosContratos.equivalenteApi,null);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });

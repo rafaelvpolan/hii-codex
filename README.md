@@ -43,7 +43,7 @@ node bin/hii.mjs gate --verificar '<id>'
 npm test
 ```
 
-O desenho de contratos despacha o Codex em leitura e consome uso. Ele produz um novo rascunho para revisão e assinatura; não aprova a proposta. Interrupções abruptas desse comando ainda exigem inspeção manual da trava e dos processos.
+O desenho de contratos despacha o Codex em leitura e consome uso. Ele produz um novo rascunho para revisão e assinatura; não aprova a proposta. Para uma interrupção, `recuperar --desenho <id>` exige que os processos tenham terminado e pode deixar worktrees órfãos para inspeção. A medição apresenta o uso de desenho separadamente e sinaliza parcelas desconhecidas.
 
 O modo é uma sugestão conservadora, não um gate de segurança. A autorização para subagentes depende do ambiente e das instruções da sessão. Não executa publicação nem envia mensagens por conta própria.
 

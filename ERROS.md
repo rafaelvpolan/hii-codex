@@ -1038,3 +1038,7 @@ A avaliação agora alimenta `faltasDasTabelas` com o gatilho calculado a partir
 ## HC-252 — Projetista não podia propor tabela antes da aprovação
 
 O comando `desenhar-contratos` permite a um projetista de leitura produzir uma tabela para o rascunho que a exige. O despacho roda em worktree temporário, valida a estrutura e confere árvore, ramo e estado; o resultado gera novo rascunho e ainda requer assinatura. O teste usa Codex simulado, recusa resposta vazia e alteração indevida e exercita a CLI. A proposta não comprova correção semântica, não completa a fase Desenhar nem porta o laço original; interrupção abrupta ainda exige recuperação manual e a medição agregada do comando não está integrada.
+
+## HC-253 — Desenho interrompido e uso não tinham caminho operacional
+
+`recuperar --desenho` recupera uma intenção identificável quando motor, filho e grupo terminaram e o rascunho, ramo e árvore continuam iguais. Arquiva a trava e marca uso desconhecido; não remove worktrees nem detecta descendentes fora do grupo. A medição apresenta tentativas de desenho separadamente, soma tokens conhecidos sem deduplicação e conserva total ou custo desconhecidos quando há sessões ou uso incompletos. O teste simula processo ativo e processo encerrado e verifica a medição; recuperação de processos não identificáveis continua exigindo inspeção.

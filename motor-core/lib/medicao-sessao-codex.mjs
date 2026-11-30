@@ -113,6 +113,25 @@ function lerDiariosDoGate(dir) {
     return resumirDiariosDoGate(diarios);
 }
 
+// O desenho antecede a assinatura e é informado separadamente das microtasks e do gate.
+export function resumirDesenhosDeContratos(tentativas = []) {
+    if (!Array.isArray(tentativas)) throw new Error('tentativas de desenho inválidas');
+    const medicoes=[], problemas=[], conhecidos=[];
+    for (const t of tentativas) {
+        if (!t || typeof t.id !== 'string' || !t.id) { problemas.push('desenho sem identificador'); continue; }
+        const m=medirUsoDoCheckpoint(t);medicoes.push(m);
+        if (m.usoPorModelo) conhecidos.push(m.usoPorModelo[0]);
+        else problemas.push(`desenho ${t.id}: uso ausente ou inválido`);
+        if (['executando','interrompida'].includes(t.estado)) problemas.push(`desenho ${t.id}: execução incompleta`);
+    }
+    const campos=['input_tokens','cached_input_tokens','cache_write_input_tokens','output_tokens'];
+    const tokensConhecidos=conhecidos.length ? Object.fromEntries(campos.map(k=>[k,conhecidos.some(u=>u[k]===null)?null:conhecidos.reduce((n,u)=>n+BigInt(u[k]),0n).toString()])) : null;
+    const resumo=tentativas.length ? resumirMedicoesDeTentativas(medicoes,problemas) : null;
+    return {tentativas:tentativas.length,comUso:conhecidos.length,tokensConhecidos,somaEventosNaoDeduplicada:true,
+        completo:!!resumo?.completoTentativasRegistradas,usoPorModelo:resumo?.usoPorModelo??null,equivalenteApi:resumo?.equivalenteApi??null,
+        problemas:resumo?.problemas??[],fonte:'checkpoint-desenho',incluiSessoesFilhas:false};
+}
+
 export function medirTentativasRegistradas({ raiz, id, diretorio }) {
     const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
     if (!assinaturaDoPlanoVigente({ raiz, id })) throw new Error('medição exige plano assinado vigente');
@@ -125,6 +144,7 @@ export function medirTentativasRegistradas({ raiz, id, diretorio }) {
         catch (e) { problemas.push(`tentativa ${t.id}: ${e.message}`); }
     }
     const gate = lerDiariosDoGate(dir);
+    const desenhosContratos = resumirDesenhosDeContratos(estado.desenhosContratos ?? []);
     if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({raiz,id})) throw new Error('estado ou plano mudou durante a medição');
-    return {gate, execucao:id, tentativasRegistradas:tentativas.length, tentativasMedidas:medicoes.length, fonteUso:diretorio ? 'transcript' : 'checkpoint-adaptador', modelosVerificados:false, ...resumirMedicoesDeTentativas(medicoes,problemas), incluiCondutora:false, incluiSessoesFilhas:false, incluiFalhasNaoRegistradas:false};
+    return {gate, desenhosContratos, execucao:id, tentativasRegistradas:tentativas.length, tentativasMedidas:medicoes.length, fonteUso:diretorio ? 'transcript' : 'checkpoint-adaptador', modelosVerificados:false, ...resumirMedicoesDeTentativas(medicoes,problemas), incluiCondutora:false, incluiSessoesFilhas:false, incluiFalhasNaoRegistradas:false};
 }
