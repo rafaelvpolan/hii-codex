@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { registrarRascunhoCodex, mostrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs'
-import { prepararProximaMicrotask } from '../motor-core/lib/despacho-codex.mjs'
+import { despacharMicrotaskIsolada, prepararProximaMicrotask } from '../motor-core/lib/despacho-codex.mjs'
 import { definirChave } from '../motor-core/lib/chave-humana.mjs'
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs'
 import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
@@ -16,10 +16,15 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id>'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id>'
 try {
-  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima'].includes(comando)) throw new Error(uso)
-  if (comando === 'proxima') {
+  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima', 'despachar'].includes(comando)) throw new Error(uso)
+  if (comando === 'despachar') {
+    if (args.length !== 2 || args[0] !== '--execucao' || !args[1]) throw new Error('uso: despachar --execucao <id>')
+    const raiz = await raizDoRepo(process.cwd()), dirLog = mkdtempSync(join(tmpdir(), 'hii-despacho-'))
+    const proposta = await despacharMicrotaskIsolada({ raiz, id: args[1], dirLog })
+    console.log(JSON.stringify({ ...proposta, aviso: 'Proposta isolada; não foi aplicada, verificada nem concluída.' }, null, 2))
+  } else if (comando === 'proxima') {
     if (args.length !== 2 || args[0] !== '--execucao' || !args[1]) throw new Error('uso: proxima --execucao <id>')
     const raiz = await raizDoRepo(process.cwd())
     const preparada = await prepararProximaMicrotask({ raiz, id: args[1] })

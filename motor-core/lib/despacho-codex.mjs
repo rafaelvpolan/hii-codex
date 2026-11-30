@@ -1,16 +1,19 @@
 // Preparação verificável: ainda não executa nem altera o checkout.
-import { lstatSync } from 'node:fs';
-import { join } from 'node:path';
-import { normalizarCaminho } from './operacoes-de-arquivo.mjs';
-import { lerExecucao, lerPlano } from './estado.mjs';
+import { existsSync, lstatSync, realpathSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { isAbsolute, join, relative } from 'node:path';
+import { dentroDoWriteSet, normalizarCaminho } from './operacoes-de-arquivo.mjs';
+import { ARQUIVO_DA_TRAVA, lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco } from './estado.mjs';
 import { assinaturaDoPlanoVigente, avaliarRascunho } from './plano-codex.mjs';
 import { lerElenco, perfilDePapel } from './despacho.mjs';
 import { contratoParaOsArquivos } from './contrato-do-repo.mjs';
 import { baseParaOPayload } from './base.mjs';
 import { blocoDasTabelas } from './risco.mjs';
-import { promptDoEspecialista } from './harness.mjs';
-import { fingerprintDoTrabalho } from './evidencias.mjs';
+import { despacharEspecialista, promptDoEspecialista } from './harness.mjs';
+import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
 import { runGit } from './git.mjs';
+import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
 
 export async function prepararProximaMicrotask({ raiz, id }) {
     const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
@@ -22,7 +25,7 @@ export async function prepararProximaMicrotask({ raiz, id }) {
     const feitas = estado.checkpoint?.feitas, tentativas = estado.checkpoint?.tentativas;
     if (!Array.isArray(feitas) || !Array.isArray(tentativas) || new Set(feitas).size !== feitas.length ||
         feitas.some(f => !plano.microtasks.some(m => m.id === f))) throw new Error('checkpoint inválido');
-    if (tentativas.some(t => t?.estado === 'executando')) throw new Error('já há microtask em execução');
+    if (tentativas.some(t => ['executando', 'proposta'].includes(t?.estado))) throw new Error('já há microtask em execução ou proposta pendente');
     for (const m of plano.microtasks.filter(m => feitas.includes(m.id)))
         if (m.dependeDe.some(d => !feitas.includes(d))) throw new Error('checkpoint viola dependências');
     const m = plano.microtasks.find(m => !feitas.includes(m.id) && m.dependeDe.every(d => feitas.includes(d)));
@@ -60,4 +63,62 @@ export async function prepararProximaMicrotask({ raiz, id }) {
         throw new Error('estado, árvore ou plano mudou durante preparação');
     return { concluido: false, microtask: m, spec, prompt, planoHash: estado.planoHash, fingerprint,
         contrato: { citadas: contrato.citadas, avisos: contrato.avisos }, avisos: [...avaliacao.avisos, ...base.avisos] };
+}
+
+function exigirForaDoCheckout(raiz, diretorio) {
+    const rel = relative(realpathSync(raiz), realpathSync(diretorio));
+    if (!rel || (!isAbsolute(rel) && rel !== '..' && !rel.startsWith('../') && !rel.startsWith('..\\')))
+        throw new Error('logs e worktrees temporários devem ficar fora do checkout');
+}
+
+// Produz uma proposta isolada, sem aplicar patch ou fechar a microtask.
+export async function despacharMicrotaskIsolada({ raiz, id, dirLog }) {
+    exigirForaDoCheckout(raiz, dirLog); exigirForaDoCheckout(raiz, tmpdir());
+    const { dir } = lerExecucao(raiz, id);
+    if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
+    tomarTravaDoLaco(dir, 'despachar');
+    let isolamento, log;
+    try {
+        const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
+        const preparado = await prepararProximaMicrotask({ raiz, id });
+        if (preparado.concluido) throw new Error('nenhuma microtask pendente');
+        if (preparado.spec.escopo !== 'escreve') throw new Error('despacho isolado de leitura ainda não está integrado');
+        const ancora = await ancorarOnda(raiz);
+        const arvore = await runGit(raiz, ['rev-parse', '--verify', `${ancora}^{tree}`]);
+        if (arvore.err || createHash('sha256').update(arvore.stdout.trim()).digest('hex') !== preparado.fingerprint)
+            throw new Error('árvore mudou antes do isolamento');
+        isolamento = await abrirIsolamento(raiz, id, [preparado.microtask.id], ancora);
+        const posto = isolamento.postos[0];
+        const r = await despacharEspecialista({ raiz: posto.dir, cwd: posto.dir, dirLog, spec: preparado.spec, prompt: preparado.prompt,
+            rotulo: `microtask-${preparado.microtask.id}` });
+        log = r.log;
+        if (!r.ok) throw new Error(`despacho falhou: ${r.motivo || 'sem resultado'}`);
+        const pedaco = await pedacoDaMicrotask(posto, ancora);
+        if (pedaco.vazio) throw new Error('especialista não produziu alteração rastreável');
+        const nomes = await runGit(posto.dir, ['diff', '--cached', '--name-only', '-z', '--no-renames', ancora]);
+        if (nomes.err) throw new Error('não foi possível verificar arquivos alterados');
+        const tocados = nomes.stdout.split('\0').filter(Boolean);
+        if (!tocados.length || tocados.some(c => !dentroDoWriteSet(c, preparado.microtask.arquivos))) throw new Error('despacho alterou arquivo fora do conjunto previsto');
+        for (const caminho of tocados) {
+            const itens = await runGit(posto.dir, ['ls-files', '-s', '-z', '--', `:(literal)${caminho}`]);
+            if (itens.err || itens.stdout.split('\0').filter(Boolean).some(l => !/^100(?:644|755) [a-f0-9]+ 0\t/.test(l)))
+                throw new Error('despacho produziu arquivo especial ou índice inválido');
+        }
+        if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }))
+            throw new Error('estado, árvore ou plano mudou durante o despacho');
+        const patchHash = createHash('sha256').update(pedaco.patch).digest('hex');
+        const patchArquivo = join(dirLog, `proposta-${randomUUID()}.patch`);
+        escreverAtomico(patchArquivo, pedaco.patch);
+        const tentativa = { id: randomUUID(), microtask: preparado.microtask.id, estado: 'proposta', planoHash: preparado.planoHash,
+            fingerprint: preparado.fingerprint, ancora, arquivos: tocados, patchArquivo, patchHash, log: r.log,
+            usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
+        estado.checkpoint.tentativas.push(tentativa);
+        salvarExecucao(dir, estado);
+        if (!lerExecucao(raiz, id).estado.checkpoint.tentativas.some(t => t.id === tentativa.id)) throw new Error('proposta não foi persistida');
+        return tentativa;
+    } catch (e) { if (log && !e.log) e.log = log; throw e; }
+    finally {
+        try { if (isolamento) await limparIsolamento(raiz, [...isolamento.postos, isolamento.consolidacao]); }
+        finally { soltarTravaDoLaco(dir); }
+    }
 }

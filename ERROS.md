@@ -674,3 +674,7 @@ O rascunho podia ser assinado pelo hash, mas a CLI não apresentava seu conteúd
 ## HC-165 — despacho não preparava microtask a partir do plano vinculado
 
 A execução assinada não tinha seleção verificável da próxima microtask. `prepararProximaMicrotask` verifica assinatura e elenco, pendências, dependências, checkpoint, ramo, árvore inicial e caminhos, e monta o pedido com contrato e base. `test/plano-codex.test.mjs` cobre seleção, troca de ramo e alteração da árvore. Ainda não executa, isola ou integra alterações; a seleção não comprova contenção técnica de ferramentas.
+
+## HC-166 — microtask preparada não tinha despacho isolado
+
+O motor só preparava o pedido. `despachar --execucao` agora executa especialista escritor em worktree temporário ancorado, confere arquivos alterados e salva patch como proposta sem aplicá-lo no checkout principal. O teste usa processo Codex simulado e recusa arquivo fora do conjunto. Integração, pré-checagens, microtasks read-only e recuperação de proposta ainda faltam; o worktree não comprova contenção completa de ferramentas ou rede.

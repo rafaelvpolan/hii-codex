@@ -21,6 +21,7 @@ node bin/hii.mjs rascunho --mostrar '<id>'
 node bin/hii.mjs plano --assinar '<id>' --hash '<sha256-do-rascunho>'
 node bin/hii.mjs plano --verificar '<id>'
 node bin/hii.mjs proxima --execucao '<id>'
+node bin/hii.mjs despachar --execucao '<id>'
 node bin/hii.mjs base
 node bin/hii.mjs base nota 'chave' 'aprendizado'
 node bin/hii.mjs gate --base '<sha-completo-da-base>' --objetivo 'descrever a mudança'
@@ -43,3 +44,5 @@ A modalidade `gate --execucao` registra a revisão em uma execução existente; 
 A assinatura opcional exige chave fixada na abertura, rascunho sem pendências e terminal interativo; comprova posse da chave, não identidade humana. Não autoriza o despacho automático nem substitui aval da árvore. Execuções abertas antes da definição da chave não a recebem retroativamente.
 
 `proxima` prepara e mostra o pedido da próxima microtask, com contrato e base, mas ainda não despacha o especialista nem altera o checkout.
+
+`despachar` executa uma microtask escritora em worktree temporário e salva uma proposta de patch fora do checkout. Ele rejeita alterações fora dos arquivos previstos, mas ainda não aplica a proposta, executa as verificações ou conclui a microtask. O worktree é isolamento de arquivos, não prova de contenção completa das ferramentas ou da rede.
