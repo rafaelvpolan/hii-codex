@@ -12,6 +12,7 @@ import { registrarRascunhoCodex, aprovarRascunhoAssinado } from '../motor-core/l
 import { despacharMicrotaskIsolada, integrarPropostaCodex, revisarMicrotaskAplicada, concluirMicrotaskCodex } from '../motor-core/lib/despacho-codex.mjs';
 import { medirSessaoDaTentativa } from '../motor-core/lib/medicao-sessao-codex.mjs';
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs';
+import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib/gate-execucao.mjs';
 import { toolsDoDiff, toolsParaArquivos, avaliarMudancasConfiguracao } from '../motor-core/lib/tools-obrigatorias-codex.mjs';
 
 test('deriva verificadores obrigatórios do diff real e não aceita comando diferente pelo mesmo ID', async () => {
@@ -146,6 +147,14 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
   writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('package.json',JSON.stringify({name:'novo'}));console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
   const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
+  await assert.rejects(()=>executarGateDaExecucao({...req,spec:{id:'lattes'}}),/evidência aprovada e vigente/);
   const evid=await coletarEvidenciaCodex(req);assert.equal(evid.aprovado,true);assert.equal(evid.configuracao.ok,true);assert.equal(evid.certificada,false);assert.equal(await evidenciaCodexVigente(req),true);
+  const reqGate={...req,spec:{id:'lattes'}};
+  const gate=await executarGateDaExecucao(reqGate);
+  assert.equal(gate.preliminar,true); assert.equal(gate.veredito.verdict,'APPROVED');
+  assert.deepEqual(gate.lentes,['qualidade','arquitetura']); assert.equal(await gateDaExecucaoVigente(reqGate),true);
+  writeFileSync(join(repo,'package.json'),JSON.stringify({name:'modificado'}));
+  assert.equal(await evidenciaCodexVigente(req),false); assert.equal(await gateDaExecucaoVigente(reqGate),false);
+  await assert.rejects(()=>executarGateDaExecucao(reqGate),/evidência aprovada e vigente/);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });

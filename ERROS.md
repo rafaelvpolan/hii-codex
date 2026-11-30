@@ -920,3 +920,7 @@ Uma interrupção abrupta deixava a trava do gate sem recuperação automática.
 ## HC-225 — Garantias do checklist condensadas em excesso
 
 A comparação com `skills/hii/references/direto.md` da origem mostrou que o resumo Codex não explicitava a preservação de limites fixados pelo pedido, a fonte de configuração e a ausência de alteração em operação negada. O checklist e o planejamento enxuto agora expressam essas garantias e preservação do contrato de erro. São instruções para a sessão, não prova de execução ou de revisão independente; as demais diferenças de fluxo da auditoria permanecem abertas.
+
+## HC-226 — Falta de prova integrada entre microtask, evidência e gate
+
+Os componentes tinham testes separados, sem uma verificação do encadeamento completo até o gate preliminar após a integração de múltiplas lentes. O teste em `test/tools-obrigatorias-codex.test.mjs` agora percorre abertura, plano assinado, despacho Codex simulado, integração, revisão da microtask, conclusão, coleta de evidência e gate preliminar. Ele recusa o gate antes da evidência e após uma alteração da árvore; também verifica a invalidação do gate e da evidência. Isso não implementa o fechamento das fases, aval ou certificado, nem prova qualidade ou isolamento em arena.
