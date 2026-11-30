@@ -8,7 +8,7 @@ A [comparação sintática](auditoria-exports.md) identifica 239 nomes exportado
 | `laco.mjs` | 12 | Executor ausente; `politica-laco.mjs` oferece quatro políticas isoladas, com diferenças de validação. Foto de progresso, persistência, orçamento e execução ainda não foram integrados. |
 | `aval-humano.mjs` | 21 | Leitor e comprovação da origem dependem do transcript anterior. Autoria, vínculo e frescor de autorização Codex precisam de implementação e prova própria. |
 | `workflow-despacho.mjs` e `workflow-zambot.mjs` | 15 | Transporte da origem não está presente. As garantias de vínculo entre pedido, resultado, arquivos e fingerprint devem ser preservadas no adaptador Codex, sem Nexus. |
-| `decisao.mjs` | 3 | Interfaces específicas do serviço JEV não foram portadas; o destino usa segunda opinião estruturada Codex. Validar comportamento e tratamento de falhas no ciclo. |
+| `decisao.mjs` | 3 | As três interfaces específicas e sua substituição parcial estão detalhadas em [auditoria de decisão](auditoria-decisao.md); validar falhas e integração. |
 | `harness.mjs` | 23 | Classificação dos 23 nomes em [auditoria do harness](auditoria-harness.md); autorização, progresso e isolamento ainda exigem prova integrada. |
 | `medicao-total.mjs` e `medicao.mjs` | 28 | Interfaces antigas de descoberta, agregação e apresentação não estão presentes com esses nomes. O equivalente de API e a estimativa são parciais; ver [auditoria da medição](auditoria-medicao.md). |
 
