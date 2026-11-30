@@ -1118,3 +1118,7 @@ Quando uma fase tinha várias candidatas e apenas uma estava vigente na árvore 
 ## HC-272 — Reauditoria de Provar podia escolher candidata sem prova
 
 Em fase Provar configurada para revalidação por mudança de árvore, a vigência agregada podia se apoiar em candidata atual sem prova vermelha e impedir a reauditoria da candidata que tinha a prova. O diagnóstico agora considera somente candidatas com prova registrada para essa fase, e a preparação escolhe uma delas para reauditar; o fecho aplica o mesmo predicado. Testes cobrem candidata atual sem prova, candidata com prova desatualizada e vínculo ao plano; um teste da preparação usa Git real e plano assinado com checkpoint sintético. Isso não comprova uma prova vermelha real nem o ciclo automático completo.
+
+## HC-273 — Cálculo de custo podia produzir infinito
+
+Os auxiliares de cálculo e soma numérica agora retornam custo desconhecido quando a operação excede a faixa finita, mesmo que todas as entradas sejam individualmente finitas. Teste cobre estouro no cálculo e na soma. O equivalente decimal de API continua separado e não representa cobrança da assinatura.

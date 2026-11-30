@@ -59,3 +59,10 @@ test('freio de equivalente só compara despachos conhecidos e explicita que não
  assert.equal(avaliarLimiteEquivalente([{...a,usage:null}],'1').permitir,false)
  assert.throws(()=>avaliarLimiteEquivalente([],0.1),/inválido/);assert.throws(()=>avaliarLimiteEquivalente([],'0'),/positivo/)
 })
+
+
+test('estouro numérico não é apresentado como custo válido',()=>{
+ const usage={input_tokens:Number.MAX_SAFE_INTEGER,cached_input_tokens:0,cache_write_input_tokens:0,output_tokens:0};
+ assert.equal(calcularCusto(usage,{entrada:Number.MAX_VALUE,cache:0,saida:0}),null);
+ assert.equal(somarCustos([Number.MAX_VALUE,Number.MAX_VALUE]),null);
+});
