@@ -3,10 +3,30 @@
 import { createHash } from 'node:crypto';
 import { validarVeredito } from './zambot.mjs';
 import { blocosDoPatch, consolidarLotes, lotesDoDiff } from './lotes.mjs';
+import { arvoreDoTrabalho, diffContraArvore } from './evidencias.mjs';
+import { runGit } from './git.mjs';
 
 export function impressaoDoDiff(diff) {
     if (typeof diff?.nomes !== 'string' || typeof diff?.patch !== 'string') throw new Error('diff completo inválido');
     return createHash('sha256').update(JSON.stringify([diff.nomes, diff.patch])).digest('hex');
+}
+
+// Captura nomes e patch da mesma árvore Git temporária, incluindo arquivos novos.
+// A base deve ser um objeto imutável; o índice real não é alterado.
+export async function capturarDiffGate(raiz, base) {
+    if (typeof base !== 'string' || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(base)) throw new Error('base do gate deve ser um objeto Git completo');
+    const resolvida = await runGit(raiz, ['rev-parse', '--verify', `${base}^{tree}`]);
+    if (resolvida.err || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(resolvida.stdout.trim())) throw new Error('base do gate indisponível');
+    const baseArvore = resolvida.stdout.trim();
+    const atual = await arvoreDoTrabalho(raiz);
+    const opcoes = { arvore: atual.arvore, pathspec: ['.'] };
+    const [nomes, patch] = await Promise.all([
+        diffContraArvore(raiz, baseArvore, { ...opcoes, extra: ['--name-status'] }),
+        diffContraArvore(raiz, baseArvore, opcoes),
+    ]);
+    if (nomes.err || patch.err) throw new Error('não foi possível ler o diff completo do gate');
+    if ((await arvoreDoTrabalho(raiz)).arvore !== atual.arvore) throw new Error('árvore mudou durante a captura do gate');
+    return { nomes: nomes.stdout, patch: patch.stdout, arvore: atual.arvore, baseArvore, fingerprint: atual.fingerprint };
 }
 
 // Um plano confiável é criado a partir do patch completo; qualquer bloco que o

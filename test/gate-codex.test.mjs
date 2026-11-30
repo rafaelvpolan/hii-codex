@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { impressaoDoDiff, prepararGateCodex, conferirGateCodex } from '../motor-core/lib/gate-codex.mjs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { capturarDiffGate, impressaoDoDiff, prepararGateCodex, conferirGateCodex } from '../motor-core/lib/gate-codex.mjs';
 
 const diff = { nomes: 'M a.js', patch: '+um' };
 const ids = ['c-erro'];
@@ -47,4 +51,30 @@ test('preparo gera lotes e cobertura a partir do patch inteiro e recusa conteúd
  assert.equal(conferirGateCodex(plano, resultado, d, ids, coberturaGerada).veredito.coberturaIncompleta, true);
  assert.throws(() => prepararGateCodex({ ...d, patch: 'prefixo\n' + patch }, { rotulo: 'r', limite: 75, maxLotes: 1 }), /não reconhecido/);
  assert.throws(() => prepararGateCodex(d, { rotulo: 'r', limite: 0, maxLotes: 1 }), /parâmetros/);
+});
+
+
+test('captura Git inclui arquivos novos e preserva o índice, e uma edição invalida o pedido', async () => {
+ const d = mkdtempSync(join(tmpdir(), 'hii-gate-git-'));
+ const git = (...args) => execFileSync('git', args, { cwd: d, encoding: 'utf8' }).trim();
+ try {
+  git('init', '-q');
+  writeFileSync(join(d, 'base.txt'), 'antes\n');
+  git('add', 'base.txt'); git('-c', 'user.name=Teste', '-c', 'user.email=teste@example.invalid', 'commit', '-qm', 'base');
+  const base = git('rev-parse', 'HEAD');
+  writeFileSync(join(d, 'base.txt'), 'depois\n'); git('add', 'base.txt');
+  writeFileSync(join(d, 'novo.txt'), 'novo\n');
+  const indice = git('diff', '--cached', '--name-only');
+  const diff = await capturarDiffGate(d, base);
+  assert.match(diff.patch, /diff --git a\/novo\.txt b\/novo\.txt/);
+  assert.match(diff.nomes, /novo\.txt/);
+  assert.equal(git('diff', '--cached', '--name-only'), indice);
+  const { plano, cobertura: cob } = prepararGateCodex(diff, { rotulo: 'r', limite: 10000, maxLotes: 4 });
+  const resultado = { rotulo: 'r', impressao: plano.impressao, lotes: [{ indice: 1, ok: true, veredito: aprovado }] };
+  assert.equal(conferirGateCodex(plano, resultado, diff, ids, cob).veredito.verdict, 'APPROVED');
+  writeFileSync(join(d, 'novo.txt'), 'alterado\n');
+  await assert.rejects(() => capturarDiffGate(d, 'main'), /objeto Git completo/);
+  const outro = await capturarDiffGate(d, base);
+  assert.throws(() => conferirGateCodex(plano, resultado, outro, ids, cob), /diff atual/);
+ } finally { rmSync(d, { recursive: true, force: true }); }
 });

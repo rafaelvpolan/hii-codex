@@ -578,3 +578,7 @@ Não havia componente Codex que vinculasse respostas de lotes ao pedido e ao dif
 ## HC-141 — classificação externa podia ocultar cobertura incompleta
 
 O componente do gate aceitava uma lista vazia de produção não vista mesmo quando havia arquivo omitido, permitindo aprovação. O preparo de lotes deriva cobertura do patch reconhecido; qualquer arquivo não visto ou parcial impede aprovação, independentemente da classificação enviada. `test/gate-codex.test.mjs` reproduz a omissão; a coleta e a integração ao ciclo continuam pendentes.
+
+## HC-142 — gate ainda não capturava uma árvore Git verificável
+
+O preparo de lotes dependia de diff fornecido pelo chamador, sem método próprio para obter nomes e patch da mesma árvore. `capturarDiffGate` exige base por objeto imutável, inclui arquivos novos em árvore temporária, lê os dois diffs da mesma árvore e recusa mudança durante a captura. Teste usa Git real, preserva o índice e verifica invalidação após edição. Despacho, recaptura obrigatória no fecho e persistência seguem pendentes.
