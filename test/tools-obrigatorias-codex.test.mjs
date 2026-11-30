@@ -152,6 +152,7 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
   const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
   await assert.rejects(()=>executarGateDaExecucao({...req,spec:{id:'lattes'}}),/evidência aprovada e vigente/);
   const evid=await coletarEvidenciaCodex(req);assert.equal(evid.aprovado,true);assert.equal(evid.configuracao.ok,true);assert.equal(evid.certificada,false);assert.equal(await evidenciaCodexVigente(req),true);
+  await assert.rejects(()=>concluirExecucaoCodex(req),/anti-sabotagem/);assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING');
   const reqGate={...req,spec:{id:'lattes'}};
   await assert.rejects(()=>assinarAvalDaExecucao(req,{tty:true,lerFrase:async()=>frase}),/gate preliminar/);
   const gate=await executarGateDaExecucao(reqGate);
@@ -266,7 +267,7 @@ for (const dispensada of [false,true]) test(`leitura após alteração real: fas
 });
 
 
-for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,'branch'],[true,'checkout'],[true,'provador']]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}${usaRef?' em referência '+usaRef:''}`,async()=>{
+for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,'branch'],[true,'checkout'],[true,'provador'],[true,'sabotagem']]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}${usaRef?' em referência '+usaRef:''}`,async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-contrato-fluxo-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
  const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim(),frase='frase longa apenas para teste';
  try {
@@ -337,7 +338,7 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
    fixada.commit=baseDoConsumidor;salvarExecucao(salvo.dir,salvo.estado);assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
   }
   const prompts=join(d,'prompts.jsonl');
-  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');let input='';process.stdin.on('data',x=>input+=x);process.stdin.on('end',()=>{fs.appendFileSync(${JSON.stringify(prompts)},JSON.stringify(input)+'\\n');if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('saida.js',${JSON.stringify(completo ? "module.exports = ['pt','en'];\n" : "module.exports = 'en';\n")});console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
+  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');let input='';process.stdin.on('data',x=>input+=x);process.stdin.on('end',()=>{fs.appendFileSync(${JSON.stringify(prompts)},JSON.stringify(input)+'\\n');if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('saida.js',${JSON.stringify(completo ? (usaRef==='sabotagem' ? "// eslint-disable\nmodule.exports = ['pt','en'];\n" : "module.exports = ['pt','en'];\n") : "module.exports = 'en';\n")});console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
   const req={raiz:repo,id:aberta.id,dirLog:logs};
   const preparada=await prepararProximaMicrotask(req);assert.match(preparada.prompt,/CONTRATOS DO CONSUMIDOR E FONTES DA ÁRVORE/);assert.match(preparada.prompt,/codigos/);
   assert.match(preparada.prompt,usaRef==='provador'?/Escreva testes que fixem/:/Implemente a saída de acordo/);
@@ -346,6 +347,7 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
   const evidencias=await coletarEvidenciaCodex(req);assert.equal(evidencias.criteriosAprovados,true);assert.equal(evidencias.valoresDosContratos.conferido,true);
   if (completo) {
    assert.deepEqual(evidencias.valoresDosContratos.divergencias,[]);assert.equal(evidencias.aprovado,true);assert.equal(await evidenciaCodexVigente(req),true);
+   if(usaRef==='sabotagem') {await assert.rejects(()=>concluirExecucaoCodex(req),/anti-sabotagem/);assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING');return;}
    const anteriores=readFileSync(prompts,'utf8').trim().split('\n').length;
    const gate=await executarGateDaExecucao({...req,spec:{id:'lattes'}});assert.equal(gate.veredito.verdict,'APPROVED');assert.equal(await gateDaExecucaoVigente(req),true);
    const entradas=readFileSync(prompts,'utf8').trim().split('\n').slice(anteriores).map(JSON.parse);

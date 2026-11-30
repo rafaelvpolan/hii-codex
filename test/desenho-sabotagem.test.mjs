@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -27,3 +27,14 @@ test('instrução de revisão não inventa custo ou duração por chamada', () =
  assert.match(bloco, /VARREDURA COMPLETA/)
  assert.doesNotMatch(bloco, /US\$\s*4-5|~10 minutos/)
 })
+
+
+test('guarda identifica régua em caminho com quebra de linha',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-regua-nome-')),git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'});
+ try {
+  git('init','-q');mkdirSync(join(d,'pasta\ncom nome'));const arquivo='pasta\ncom nome/package.json';
+  writeFileSync(join(d,arquivo),'{}\n');git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');
+  writeFileSync(join(d,arquivo),'{"scripts":{}}\n');
+  const r=await conferirSabotagem(d,'HEAD');assert.equal(r.lido,true);assert.deepEqual(r.regua,[arquivo]);
+ } finally {rmSync(d,{recursive:true,force:true});}
+});

@@ -34,6 +34,7 @@ node bin/hii.mjs revisar-microtask --execucao '<id>'
 node bin/hii.mjs feito --execucao '<id>'
 # Após todas as microtasks e a reauditoria necessária:
 node bin/hii.mjs evidencias --execucao '<id>'
+# O fecho recusa supressões de verificações e alterações da régua detectadas.
 node bin/hii.mjs concluir-execucao --execucao '<id>'
 node bin/hii.mjs concluir-execucao --verificar '<id>'
 # Após interrupção durante o despacho ou a aplicação:

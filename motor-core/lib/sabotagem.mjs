@@ -31,19 +31,17 @@ export async function conferirSabotagem(raiz, ref, opcoes = {}) {
     let nomes;
     try {
         r = await diffContraArvore(raiz, ref, { extra: ['-U0'], escopo: opcoes.escopo ?? null, arvore: opcoes.arvore });
-        nomes = await diffContraArvore(raiz, ref, { extra: ['--name-status', '-M'], arvore: r.arvore });
+        nomes = await diffContraArvore(raiz, ref, { extra: ['--name-only', '-z', '--no-renames'], arvore: r.arvore });
     }
     catch {
         return { achados: [], regua: [], lido: false };
     }
-    if (r.err || nomes.err)
+    if (r.err || nomes.err || nomes.stdout.includes('\ufffd') || (nomes.stdout && !nomes.stdout.endsWith('\0')))
         return { achados: [], regua: [], lido: false };
     const achados = [];
     const regua = new Set();
-    for (const linha of nomes.stdout.split('\n')) {
-        for (const caminho of linha.split('\t').slice(1))
-            if (caminho && REGUA.test(caminho))
-                regua.add(caminho);
+    for (const caminho of nomes.stdout.split('\0').filter(Boolean)) {
+        if (REGUA.test(caminho)) regua.add(caminho);
     }
     let arquivo = '';
     for (const linha of r.stdout.split('\n')) {
@@ -51,7 +49,7 @@ export async function conferirSabotagem(raiz, ref, opcoes = {}) {
             arquivo = linha.startsWith('+++ b/') ? linha.slice(6) : '';
             continue;
         }
-        if (!linha.startsWith('+'))
+        if (!linha.startsWith('+') || linha.startsWith('+++ '))
             continue;
         const conteudo = linha.slice(1);
         for (const p of PADROES) {

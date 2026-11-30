@@ -9,6 +9,7 @@ import { evidenciaCodexVigente } from './evidencia-codex.mjs';
 import { prechecagemApta } from './despacho-codex.mjs';
 import { impressaoDosCriterios } from './gate-codex.mjs';
 import { lerCriterios } from './zambot.mjs';
+import { conferirSabotagem } from './sabotagem.mjs';
 
 const hash = texto => createHash('sha256').update(texto).digest('hex');
 function tentativaValida(t, estado) {
@@ -50,8 +51,16 @@ async function avaliar({raiz,id}) {
     if(!['EXECUTING','EXECUTED','REVIEWED'].includes(estado.status) || !assinaturaDoPlanoVigente({raiz,id}) || !await evidenciaCodexVigente({raiz,id})) throw new Error('fecho exige plano e evidência vigentes');
     const plano=lerPlano(dir,estado.planoRevisao).plano, diagnostico=await diagnosticarFasesCodex({raiz,id});
     const fases=avaliarCoberturaDasFases({estado,plano,diagnostico});
+    if (!/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(String(estado.checkpoint.arvore??'')) || hash(estado.checkpoint.arvore)!==diagnostico.fingerprint) throw new Error('árvore do checkpoint inválida');
+    const sabotagem=await conferirSabotagem(raiz,estado.baseRef,{arvore:estado.checkpoint.arvore});
+    if(!sabotagem.lido) throw new Error('guarda anti-sabotagem não conseguiu ler o diff');
+    if(sabotagem.achados.length || sabotagem.regua.length) {
+        const seguro=x=>String(x??'').replace(/[\r\n\t]/g,' ').slice(0,200);
+        const detalhes=[...sabotagem.achados.map(a=>`${seguro(a.padrao)} em ${seguro(a.arquivo)}`),...sabotagem.regua.map(a=>`verificador alterado: ${seguro(a)}`)];
+        throw new Error(`guarda anti-sabotagem: ${detalhes.slice(0,10).join('; ')}`);
+    }
     if(JSON.stringify(lerExecucao(raiz,id).estado)!==antes || !assinaturaDoPlanoVigente({raiz,id})) throw new Error('estado ou plano mudou durante o fecho');
-    return {estado,fases,fingerprint:diagnostico.fingerprint,evidenciaHash:estado.evidenciasCodex.hash};
+    return {estado,fases,sabotagemHash:hash(JSON.stringify(sabotagem)),fingerprint:diagnostico.fingerprint,evidenciaHash:estado.evidenciasCodex.hash};
 }
 export async function concluirExecucaoCodex({raiz,id}) {
     const {dir}=lerExecucao(raiz,id);if(existsSync(join(dir,ARQUIVO_DA_TRAVA)))throw new Error('execução já possui trava');
@@ -59,8 +68,8 @@ export async function concluirExecucaoCodex({raiz,id}) {
     try {
         const a=await avaliar({raiz,id});if(a.estado.status!=='EXECUTING')throw new Error('fecho exige execução em andamento');
         const antes=JSON.stringify(a.estado), b=await avaliar({raiz,id});
-        if(JSON.stringify(b.estado)!==antes || JSON.stringify(a.fases)!==JSON.stringify(b.fases) || a.fingerprint!==b.fingerprint || a.evidenciaHash!==b.evidenciaHash) throw new Error('evidência ou fases mudaram durante o fecho');
-        const registro={versao:1,planoHash:a.estado.planoHash,fingerprint:a.fingerprint,evidenciaHash:a.evidenciaHash,fases:a.fases};
+        if(JSON.stringify(b.estado)!==antes || JSON.stringify(a.fases)!==JSON.stringify(b.fases) || a.fingerprint!==b.fingerprint || a.evidenciaHash!==b.evidenciaHash || a.sabotagemHash!==b.sabotagemHash) throw new Error('evidência ou fases mudaram durante o fecho');
+        const registro={versao:1,planoHash:a.estado.planoHash,fingerprint:a.fingerprint,evidenciaHash:a.evidenciaHash,sabotagemHash:a.sabotagemHash,fases:a.fases};
         a.estado.fechoExecucao=registro;a.estado.status='EXECUTED';salvarExecucao(dir,a.estado);
         if(JSON.stringify(lerExecucao(raiz,id).estado)!==JSON.stringify(a.estado) || !await fechoExecucaoVigente({raiz,id})) {
             const atual=lerExecucao(raiz,id).estado;
@@ -74,6 +83,6 @@ export async function fechoExecucaoVigente({raiz,id}) {
     try {
         const a=await avaliar({raiz,id}), r=a.estado.fechoExecucao;
         return ['EXECUTED','REVIEWED'].includes(a.estado.status) && r?.versao===1 && r.planoHash===a.estado.planoHash && r.fingerprint===a.fingerprint &&
-            r.evidenciaHash===a.evidenciaHash && JSON.stringify(r.fases)===JSON.stringify(a.fases);
+            r.evidenciaHash===a.evidenciaHash && r.sabotagemHash===a.sabotagemHash && JSON.stringify(r.fases)===JSON.stringify(a.fases);
     } catch {return false;}
 }
