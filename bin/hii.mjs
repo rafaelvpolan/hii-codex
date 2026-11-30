@@ -12,7 +12,7 @@ import { refazerVermelhoCodex } from '../motor-core/lib/refazer-vermelho-codex.m
 import { definirChave } from '../motor-core/lib/chave-humana.mjs'
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs'
 import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
-import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib/gate-execucao.mjs'
+import { executarGateDaExecucao, gateDaExecucaoVigente, recuperarGateInterrompido } from '../motor-core/lib/gate-execucao.mjs'
 import { decidirPeloVeredito, idsDeCorrecao } from '../motor-core/lib/zambot.mjs'
 import { escreverAtomico } from '../motor-core/lib/evidencias.mjs'
 import { recomendar } from '../lib/modo.mjs'
@@ -20,7 +20,7 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> [--tentativa <id>] [--sessoes <diretorio>]'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | recuperar --gate <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> [--tentativa <id>] [--sessoes <diretorio>]'
 try {
   if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito', 'evidencias', 'fases', 'vermelho', 'medicao'].includes(comando)) throw new Error(uso)
   if (comando === 'medicao') {
@@ -62,10 +62,10 @@ try {
     console.log(JSON.stringify(resultado, null, 2))
     if (comando === 'revisar-microtask' && (resultado.revisao.veredito.verdict !== 'APPROVED' || resultado.revisao.decisao.acao !== 'seguir')) process.exitCode = 1
   } else if (comando === 'integrar' || comando === 'recuperar') {
-    if (args.length !== 2 || args[0] !== '--execucao' || !args[1]) throw new Error(`uso: ${comando} --execucao <id>`)
+    if (args.length !== 2 || !args[1] || (args[0] !== '--execucao' && !(comando === 'recuperar' && args[0] === '--gate'))) throw new Error(`uso: ${comando} --execucao <id>${comando === 'recuperar' ? ' | recuperar --gate <id>' : ''}`)
     const raiz = await raizDoRepo(process.cwd())
-    const resultado = comando === 'integrar' ? await integrarPropostaCodex({ raiz, id: args[1] }) : await recuperarIntegracaoCodex({ raiz, id: args[1] })
-    console.log(JSON.stringify({ ...resultado, aviso: 'A microtask ainda não está concluída; evidência e revisão permanecem pendentes.' }, null, 2))
+    const resultado = args[0] === '--gate' ? await recuperarGateInterrompido({ raiz, id: args[1] }) : comando === 'integrar' ? await integrarPropostaCodex({ raiz, id: args[1] }) : await recuperarIntegracaoCodex({ raiz, id: args[1] })
+    console.log(JSON.stringify(args[0] === '--gate' ? resultado : { ...resultado, aviso: 'A microtask ainda não está concluída; evidência e revisão permanecem pendentes.' }, null, 2))
   } else if (comando === 'despachar') {
     if (!(args.length === 2 || args.length === 3 && args[2] === '--reparo') || args[0] !== '--execucao' || !args[1]) throw new Error('uso: despachar --execucao <id> [--reparo]')
     const raiz = await raizDoRepo(process.cwd()), dirLog = mkdtempSync(join(tmpdir(), 'hii-despacho-'))

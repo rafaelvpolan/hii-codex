@@ -157,7 +157,12 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
         if (aoDespacho) await aoDespacho({ evento: 'inicio', unidade: sufixo, instante: new Date().toISOString() });
         let r;
         try {
-            r = await despacharEspecialista({ raiz, dirLog, spec: { ...specEscolhido, escopo: 'read-only' }, rotulo: `${rotulo}-${sufixo}`, prompt, schema });
+            r = await despacharEspecialista({ raiz, dirLog, spec: { ...specEscolhido, escopo: 'read-only' }, rotulo: `${rotulo}-${sufixo}`, prompt, schema,
+                aoIniciar: pid => {
+                    if (!aoDespacho) return;
+                    const resultado = aoDespacho({ evento: 'processo', unidade: sufixo, instante: new Date().toISOString(), pid });
+                    if (resultado && typeof resultado.then === 'function') throw new Error('registro do processo deve ser síncrono');
+                } });
         } catch (erro) {
             if (aoDespacho) await aoDespacho({ evento: 'fim', unidade: sufixo, instante: new Date().toISOString(), okDespacho: false, uso: null, motivo: 'despacho interrompido ou indisponível' });
             throw erro;

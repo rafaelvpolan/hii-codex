@@ -1,9 +1,9 @@
 // Integração do gate com estado existente. Ainda não realiza transição de fase,
 // aval humano ou certificação; todos os consumidores devem revalidar a árvore.
-import { closeSync, existsSync, fsyncSync, openSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, linkSync, lstatSync, openSync, readFileSync, renameSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco, ARQUIVO_DA_TRAVA } from './estado.mjs';
+import { lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco, ARQUIVO_DA_TRAVA, pidVivo } from './estado.mjs';
 import { capturarDiffGate, executarGateCodex, impressaoDosCriterios, planoDeLentesCodex, prepararGateCodex, conferirGateCodex, validarVereditoDoGate } from './gate-codex.mjs';
 import { decidirPeloVeredito, idsDeCorrecao, idsDeCriterio, lerCriterios } from './zambot.mjs';
 import { runGit } from './git.mjs';
@@ -37,6 +37,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
     let diarioFd = null, inicioPersistido = null;
     try {
         const { estado } = lerExecucao(raiz, id);
+        if (estado.gateTentativaAtual?.estado === 'executando') throw new Error('gate interrompido exige recuperação');
         const preliminar = estado.status === 'EXECUTING';
         if (estado.status !== 'EXECUTED' && !preliminar) throw new Error('gate exige execução concluída ou evidência preliminar vigente');
         if (preliminar && !await evidenciaCodexVigente({ raiz, id })) throw new Error('gate preliminar exige evidência aprovada e vigente');
@@ -45,7 +46,10 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         const base = baseDaExecucao(estado), alertas = alertasDoVermelho(estado.vermelho);
         const rotulo = `gate-${randomUUID()}`, diario = `${rotulo}.jsonl`;
         diarioFd = openSync(join(dir, diario), 'wx', 0o600);
-        estado.gateTentativaAtual = { diario, estado: 'executando', instante: new Date().toISOString() };
+        const antesDaCaptura = JSON.stringify(estado);
+        const arvoreInicial = await capturarDiffGate(raiz, base);
+        if (JSON.stringify(lerExecucao(raiz, id).estado) !== antesDaCaptura) throw new Error('estado mudou antes da intenção do gate');
+        estado.gateTentativaAtual = { diario, estado: 'executando', instante: new Date().toISOString(), processoMotor:process.pid, planoHash:estado.planoHash, base, arvore:arvoreInicial.arvore };
         salvarExecucao(dir, estado);
         const antes = JSON.stringify(estado);
         inicioPersistido = antes;
@@ -81,6 +85,64 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         }
         throw erro;
     } finally { try { if (diarioFd !== null) closeSync(diarioFd); } finally { soltarTravaDoLaco(dir); } }
+}
+
+// Recupera somente revisões com processos identificáveis e já encerrados.
+// Um filho que abandonou o grupo não pode ser detectado por esta verificação.
+export async function recuperarGateInterrompido({ raiz, id }) {
+    const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado), t = estado.gateTentativaAtual;
+    if (t?.estado !== 'executando' || !Number.isSafeInteger(t.processoMotor) || t.processoMotor <= 0 ||
+        !/^gate-[a-f0-9-]{36}\.jsonl$/.test(t.diario ?? '') || t.planoHash !== estado.planoHash || t.base !== baseDaExecucao(estado))
+        throw new Error('intenção do gate não é recuperável automaticamente');
+    conferirPlano(dir, estado);
+    const atual = await capturarDiffGate(raiz, t.base);
+    if (atual.arvore !== t.arvore || pidVivo(t.processoMotor)) throw new Error('árvore mudou ou processo do gate ainda está ativo');
+    const arquivoDiario = join(dir, t.diario), infoDiario = lstatSync(arquivoDiario);
+    if (!infoDiario.isFile() || infoDiario.isSymbolicLink() || infoDiario.size > 10_000_000) throw new Error('diário do gate inválido');
+    const diario = readFileSync(arquivoDiario, 'utf8');
+    if (!diario || !diario.endsWith('\n')) throw new Error('diário do gate incompleto; inspeção necessária');
+    let aberto = null, processo = null; const processos = [];
+    for (const linha of diario.trimEnd().split('\n')) {
+        let e; try { e = JSON.parse(linha); } catch { throw new Error('diário do gate inválido'); }
+        if (e.evento === 'inicio' && !aberto && typeof e.unidade === 'string' && e.unidade) { aberto=e.unidade; processo=null; continue; }
+        if (e.evento === 'processo' && aberto && e.unidade === aberto && processo === null && Number.isSafeInteger(e.pid) && e.pid > 0) { processo=e.pid; processos.push(e.pid); continue; }
+        if (e.evento === 'fim' && aberto && e.unidade === aberto && processo !== null) { aberto=null; processo=null; continue; }
+        throw new Error('diário do gate sem sequência de processos verificável');
+    }
+    if (!processos.length || aberto && processo === null) throw new Error('processo do gate não identificável; inspeção necessária');
+    for (const pid of processos) {
+        if (pidVivo(pid)) throw new Error('processo do gate ainda está ativo');
+        try { process.kill(-pid, 0); throw new Error('grupo do gate ainda está ativo'); } catch (e) { if (e.code !== 'ESRCH') throw e; }
+    }
+    const arquivo = join(dir, ARQUIVO_DA_TRAVA), info = lstatSync(arquivo, { throwIfNoEntry:false });
+    if (info) {
+        if (!info.isFile() || info.isSymbolicLink() || info.size > 4096) throw new Error('trava do gate inválida');
+        const bruto = readFileSync(arquivo, 'utf8'); let trava;
+        try { trava=JSON.parse(bruto); } catch { throw new Error('trava do gate inválida'); }
+        if (trava.comando !== 'gate' || trava.pid !== t.processoMotor || !/^[a-f0-9-]{36}$/.test(trava.identidade ?? '')) throw new Error('trava não corresponde à intenção do gate');
+        const agora = lstatSync(arquivo);
+        if (agora.dev !== info.dev || agora.ino !== info.ino || agora.size !== info.size || agora.mtimeMs !== info.mtimeMs || readFileSync(arquivo,'utf8') !== bruto || JSON.stringify(lerExecucao(raiz,id).estado) !== antes || readFileSync(arquivoDiario,'utf8') !== diario) throw new Error('trava, diário ou estado mudou durante recuperação');
+        const antigo = join(dir, `laco.trava.abandonada-${randomUUID()}`);
+        renameSync(arquivo, antigo);
+        const movida = lstatSync(antigo);
+        if (movida.dev !== info.dev || movida.ino !== info.ino || readFileSync(antigo,'utf8') !== bruto) {
+            try { linkSync(antigo, arquivo); } catch {}
+            throw new Error('trava mudou ao ser arquivada; inspeção necessária');
+        }
+    }
+    tomarTravaDoLaco(dir, 'recuperar-gate');
+    try {
+        if (JSON.stringify(lerExecucao(raiz,id).estado) !== antes || readFileSync(arquivoDiario,'utf8') !== diario || (await capturarDiffGate(raiz,t.base)).arvore !== t.arvore) throw new Error('estado, diário ou árvore mudou durante recuperação');
+        if (pidVivo(t.processoMotor)) throw new Error('processo do gate ficou ativo durante recuperação');
+        for (const pid of processos) {
+            if (pidVivo(pid)) throw new Error('processo do gate ficou ativo durante recuperação');
+            try { process.kill(-pid, 0); throw new Error('grupo do gate ficou ativo durante recuperação'); } catch (e) { if (e.code !== 'ESRCH') throw e; }
+        }
+        t.estado='interrompida'; t.encerradaEm=new Date().toISOString();
+        salvarExecucao(dir, estado);
+        if (lerExecucao(raiz,id).estado.gateTentativaAtual?.estado !== 'interrompida') throw new Error('interrupção não foi persistida');
+        return { estado:'interrompida', diario:t.diario, aviso:'Uso pode ser desconhecido; processos que abandonaram o grupo não são detectáveis.' };
+    } finally { soltarTravaDoLaco(dir); }
 }
 
 export async function gateDaExecucaoVigente({ raiz, id }) {

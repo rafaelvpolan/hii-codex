@@ -912,3 +912,7 @@ HC-222 — avanço: `medicao --execucao` agora lê os diários de gate em campo 
 ## HC-223 — Gate vigente não reconstruía os lotes nem o veredito das lentes
 
 A verificação checava a matriz registrada, mas não reconstituía os lotes previstos no diff nem a consolidação das respostas. Uma matriz com um lote e suas lentes removidos podia parecer completa. A verificação agora reconstrói o plano com os parâmetros registrados, compara a cobertura, valida cada resposta, reconsolida o resultado e recusa divergências. Testes com Git e Codex simulado removem um lote inteiro e alteram um veredito individual. Isso detecta inconsistências, mas não autentica o arquivo de estado contra alteração deliberada.
+
+## HC-224 — Recuperação de gate interrompido
+
+Uma interrupção abrupta deixava a trava do gate sem recuperação automática. O gate registra o PID de cada processo antes de enviar o prompt; `recuperar --gate` confere intenção, plano, árvore, diário, trava e ausência dos PIDs e grupos registrados antes de arquivar a trava e marcar a tentativa interrompida. Testes com processos e diário simulados verificam a recusa com PID ativo e o comando de recuperação. Uma interrupção antes da gravação do PID continua exigindo inspeção manual; processos que abandonam seu grupo não são detectados e o uso pode ser desconhecido.

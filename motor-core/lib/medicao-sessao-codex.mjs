@@ -66,7 +66,7 @@ export function resumirDiariosDoGate(diarios) {
     const problemas = [], medicoes = [], conhecidos = [];
     let iniciados = 0;
     for (const diario of diarios) {
-        let pendente = null;
+        let pendente = null, processoRegistrado = false;
         if (typeof diario?.nome !== 'string' || typeof diario?.conteudo !== 'string' || !diario.conteudo) {
             problemas.push(`${diario?.nome ?? 'diário'}: vazio ou inválido`); continue;
         }
@@ -77,8 +77,9 @@ export function resumirDiariosDoGate(diarios) {
             let e;
             try { e = JSON.parse(linha); } catch { problemas.push(`${diario.nome}: linha inválida`); pendente = null; continue; }
             if (e?.evento === 'inicio' && typeof e.unidade === 'string' && e.unidade && !pendente) {
-                pendente = e.unidade; iniciados++; continue;
+                pendente = e.unidade; processoRegistrado = false; iniciados++; continue;
             }
+            if (e?.evento === 'processo' && pendente && e.unidade === pendente && !processoRegistrado && Number.isSafeInteger(e.pid) && e.pid > 0) { processoRegistrado = true; continue; }
             if (e?.evento !== 'fim' || !pendente || e.unidade !== pendente || typeof e.okDespacho !== 'boolean') {
                 problemas.push(`${diario.nome}: sequência inválida`); pendente = null; continue;
             }
