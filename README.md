@@ -31,4 +31,4 @@ O comando `gate` revisa a árvore atual contra a base imutável informada, inclu
 
 A modalidade `gate --execucao` registra a revisão em uma execução existente; `--verificar` recusa vigência quando plano, objetivo, base ou árvore mudam. A abertura fixa commit ancestral, índice ou merge-base e grava estado fora do checkout; planejamento e execução completos ainda não estão disponíveis, e essa verificação não substitui aval, evidência nem certificado.
 
-`rascunho` valida o contrato e registra pendências de tabelas e garantias para uma execução aberta. É somente um rascunho: não aprova o plano nem autoriza despacho; a conferência das fontes e a integração do planejamento completo ainda faltam.
+`rascunho` valida o contrato e registra pendências de tabelas e garantias para uma execução aberta. É somente um rascunho: não aprova o plano nem autoriza despacho; a existência das fontes de arquivo é conferida dentro do checkout, mas sua autoria e a integração do planejamento completo ainda faltam.

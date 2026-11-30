@@ -650,3 +650,7 @@ A abertura não informava quando o índice já continha alterações ou quando u
 ## HC-159 — execução aberta não registrava rascunho com garantias da base
 
 A execução aberta não tinha caminho para validar ou registrar plano. `rascunho` valida identidade, contrato e tabelas, registra hash sob trava e apresenta pendências, incluindo garantias de fases anteriores. `test/plano-codex.test.mjs` verifica CLI, identidade e estado `READY`. É rascunho: aprovação, conferência de fontes, ligação ao despacho e revisão do plano continuam pendentes.
+
+## HC-160 — rascunho não verificava garantias na árvore-base
+
+O rascunho aceitava como preenchida uma garantia com arquivo de teste sem verificar sua presença na base. A análise agora lê blobs regulares da árvore Git fixada e confirma o título do teste; alterações apenas no trabalho não servem como prova da base. Fontes de arquivo das decisões são examinadas apenas dentro do checkout, e autoria não comprovada permanece pendente. `test/plano-codex.test.mjs` cobre teste apenas no trabalho e symlink externo. A aprovação e o fluxo de execução ainda faltam.

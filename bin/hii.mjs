@@ -22,7 +22,7 @@ try {
     if (statSync(args[3]).size > 2 * 1024 * 1024) throw new Error('arquivo de rascunho excede 2 MiB')
     const plano = JSON.parse(readFileSync(args[3], 'utf8'))
     const raiz = await raizDoRepo(process.cwd())
-    console.log(JSON.stringify(registrarRascunhoCodex({ raiz, id: args[1], plano }), null, 2))
+    console.log(JSON.stringify(await registrarRascunhoCodex({ raiz, id: args[1], plano }), null, 2))
   } else if (comando === 'abrir') {
     if (!(args.length === 1 || args.length === 3 && args[1] === '--sobre' && args[2])) throw new Error('uso: abrir "objetivo" [--sobre <base|:indice>]')
     console.log(JSON.stringify(await abrirExecucaoCodex(process.cwd(), args[0], args[2] ?? ''), null, 2))
