@@ -7,7 +7,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | Origem | Destino identificado | Classificação | Ação |
 | --- | --- | --- | --- |
 | `.gitignore` | `.gitignore` | Adaptado; validar | Conferir exclusões e dados não publicáveis. |
-| `README.md` | `README.md` | Adaptado; validar | Conferir instruções e compatibilidade com o estado real. |
+| `README.md` | `README.md` | Adaptado; parcial | Documenta apenas CLI de modo e limites atuais; teste indicado usa isolamento da suíte (HC-128). Atualizar quando o ciclo for integrado. |
 | `hii/DESENVOLVIMENTO.md` | `docs/evidencias-historico.md` | Histórico parcialmente examinado | DEC-50 a DEC-63 foram relacionadas ao porte em [decisões das arenas](decisoes-arenas-origem.md); decisões anteriores e validação funcional continuam pendentes. |
 | `hii/ERROS.md` | `ERROS.md` | Histórico classificado parcialmente | Consultar [evidências por entrada](evidencias-historico.md); associações textuais não comprovam cobertura e a validação funcional continua pendente. |
 | `hii/README.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
@@ -152,7 +152,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/test/revisao-20261102.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `aval-humano.mjs`, `comandos.mjs`; indicadores: mock do provedor anterior. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/revisao-humana.test.mjs` | — | Inventariado; cobertura pendente | Executado no subconjunto controlado; rever integração. Imports locais ausentes: —; indicadores: —. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/sem-aprovacao-de-valor.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
-| `instalar.sh` | `instalar.sh` | Adaptado; validar | Conferir instalação, atualização e isolamento. |
+| `instalar.sh` | `instalar.sh` | Adaptado; parcial | Testados caminho com espaços, colisão e origem incompleta (HC-128); falha de cópia e instalação concorrente não são transacionais. |
 | `skills/hii-plan/SKILL.md` | `skills/hii-plan/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
 | `skills/hii-plan/references/enxuto.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
 | `skills/hii-refinar/SKILL.md` | `skills/hii-refinar/SKILL.md` | Adaptado; ciclo pendente | Validar integração de refino, lente de regressão e certificado. |

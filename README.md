@@ -12,7 +12,7 @@ Requer Node.js 20+ e Codex. Clone o repositório e execute `npm ci --ignore-scri
 
 ```sh
 node bin/hii.mjs modo 'criar job com concorrência'
-node --test test/*.test.mjs
+npm test
 ```
 
 O modo é uma sugestão conservadora, não um gate de segurança. A autorização para subagentes depende do ambiente e das instruções da sessão. Não executa publicação nem envia mensagens por conta própria.

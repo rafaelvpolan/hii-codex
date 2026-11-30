@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -27,4 +27,19 @@ test('E-287: instalação e comando da skill funcionam em caminho com espaços',
   const repetido = spawnSync('bash', [join(clone, 'instalar.sh')], { env, encoding: 'utf8' })
   assert.notEqual(repetido.status, 0)
   assert.equal(readFileSync(skill, 'utf8'), 'conteúdo próprio')
+})
+
+
+test('instalação recusa origem incompleta antes de criar skills no destino', t => {
+  const temp = mkdtempSync(join(tmpdir(), 'hii-instalacao-incompleta-'))
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  const clone = join(temp, 'clone'), home = join(temp, 'codex')
+  cpSync(join(repo, 'instalar.sh'), join(temp, 'instalar.sh'))
+  cpSync(join(repo, 'skills'), join(clone, 'skills'), { recursive: true })
+  cpSync(join(temp, 'instalar.sh'), join(clone, 'instalar.sh'))
+  rmSync(join(clone, 'skills', 'hii-refinar', 'SKILL.md'))
+  const resultado = spawnSync('bash', [join(clone, 'instalar.sh')], { env: { ...process.env, CODEX_HOME: home }, encoding: 'utf8' })
+  assert.notEqual(resultado.status, 0)
+  assert.match(resultado.stderr, /origem ausente ou ilegível/)
+  assert.equal(existsSync(join(home, 'skills')), false)
 })

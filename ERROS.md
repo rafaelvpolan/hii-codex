@@ -511,3 +511,8 @@
 ## HC-127 — leitor de imports podia ignorar dependência sintaticamente válida
 
 **Corrigido para JS/TS na análise isolada.** O leitor por expressão regular não reconhecia certas declarações válidas sem espaços, reexportações e imports dinâmicos não literais. A leitura de arquivos JS/TS agora usa árvore sintática, inclui importações de tipo e reexportações e considera inconclusivos sintaxe inválida e alvos dinâmicos não literais. `test/independencia-alias.test.mjs` cobre essas formas e falsos imports em comentários. Arquivos Vue, Svelte e Astro ainda usam o leitor textual anterior; aliases externos, dependências indiretas e alterações posteriores à leitura continuam exigindo análise e integração ao ciclo.
+
+
+## HC-128 — instalação com origem incompleta podia copiar só parte das skills
+
+**Corrigido para arquivos de entrada ausentes.** O instalador verificava colisões no destino, mas não verificava se todas as skills de origem estavam disponíveis antes de começar a copiar. Agora recusa uma `SKILL.md` ausente ou ilegível antes de alterar o destino. `test/instalacao-core.test.mjs` cobre essa situação e o caminho com espaços. Falhas de cópia durante a instalação e concorrência entre instaladores ainda não são transacionais e precisam de tratamento adicional. O README agora indica `npm test`, que usa o isolamento da suíte, em vez de executar os arquivos diretamente.
