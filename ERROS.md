@@ -870,3 +870,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-214 — falhas do despacho podiam desaparecer da medição
 
 **Mitigado para falhas capturadas.** Após iniciar o adaptador, erros retornados pelo Codex e falhas de validação posteriores passam a gerar tentativa `falhou` no checkpoint, com sessão e uso quando disponíveis. A gravação é recusada se estado, árvore ou plano mudarem; uma sessão ausente mantém o resumo de tentativas inconclusivo. `test/plano-codex.test.mjs` cobre erro do Codex, alteração fora do conjunto e pré-checagem que modifica a proposta. Uma interrupção abrupta antes da gravação ainda pode perder a tentativa; recuperação durável de intenção e custo faturado permanecem pendentes.
+
+## HC-215 — medição exigia transcript que o despacho efêmero não grava
+
+**Corrigido para uso registrado.** O adaptador chama `codex exec --ephemeral`; a ajuda da CLI instalada informa que esse modo não persiste arquivos de sessão. A medição agora usa por padrão os eventos de uso já guardados no checkpoint e aceita `--sessoes` para consultar explicitamente transcripts disponíveis. Valores ausentes, inclusive modelo padrão e gravação de cache, permanecem nulos; modelo solicitado não comprova o modelo efetivo, e custo sem dados é desconhecido. Testes cobrem resposta típica efêmera e CLI com processo simulado. A condutora, filhos, gate e interrupções antes do registro continuam fora do agregado.

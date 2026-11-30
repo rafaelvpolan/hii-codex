@@ -20,15 +20,18 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> [--tentativa <id>] --sessoes <diretorio>'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> [--tentativa <id>] [--sessoes <diretorio>]'
 try {
   if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito', 'evidencias', 'fases', 'vermelho', 'medicao'].includes(comando)) throw new Error(uso)
   if (comando === 'medicao') {
-    const individual = args.length === 6 && args[0] === '--execucao' && args[1] && args[2] === '--tentativa' && args[3] && args[4] === '--sessoes' && args[5]
-    const agregado = args.length === 4 && args[0] === '--execucao' && args[1] && args[2] === '--sessoes' && args[3]
-    if (!individual && !agregado) throw new Error('uso: medicao --execucao <id> [--tentativa <id>] --sessoes <diretorio>')
-    const raiz = await raizDoRepo(process.cwd())
-    const resultado = individual ? medirSessaoDaTentativa({ raiz, id:args[1], tentativaId:args[3], diretorio:args[5] }) : medirTentativasRegistradas({raiz,id:args[1],diretorio:args[3]})
+    if (args[0] !== '--execucao' || !args[1]) throw new Error('uso: medicao --execucao <id> [--tentativa <id>] [--sessoes <diretorio>]')
+    const opcoes = new Map()
+    for (let i=2;i<args.length;i+=2) {
+      if (!['--tentativa','--sessoes'].includes(args[i]) || !args[i+1] || args[i+1].startsWith('--') || opcoes.has(args[i])) throw new Error('opções de medição inválidas')
+      opcoes.set(args[i],args[i+1])
+    }
+    const raiz = await raizDoRepo(process.cwd()), diretorio = opcoes.get('--sessoes')
+    const resultado = opcoes.has('--tentativa') ? medirSessaoDaTentativa({raiz,id:args[1],tentativaId:opcoes.get('--tentativa'),diretorio}) : medirTentativasRegistradas({raiz,id:args[1],diretorio})
     console.log(JSON.stringify({ ...resultado, aviso:'Medição restrita às tentativas registradas; não inclui condutora, gate, filhos ou falhas não registradas e não representa cobrança da assinatura.' }, null, 2))
     if (!resultado.usoPorModelo) process.exitCode = 1
   } else if (comando === 'vermelho') {
