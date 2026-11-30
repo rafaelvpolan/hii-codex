@@ -73,6 +73,7 @@ export function contratoParaOsArquivos(raiz, arquivos) {
     const { tetoDeCaracteres, regras } = lerRegras(raiz);
     const escolhidas = [];
     const citadas = [];
+    const obrigatorias = [];
     const jaVistas = new Set();
     // Instruções Codex são independentes da herança de regras configuráveis.
     const regrasAtivas = [ ...instrucoesDosArquivos(raiz, arquivos), ...regras.filter(r => !r.instrucoesCodex) ];
@@ -109,6 +110,7 @@ export function contratoParaOsArquivos(raiz, arquivos) {
                     continue;
                 jaVistas.add(chave);
                 escolhidas.push(s.texto);
+                obrigatorias.push(Boolean(regra.obrigatoria));
                 citadas.push(`${regra.arquivo} § ${s.titulo}`);
             }
         }
@@ -118,16 +120,20 @@ export function contratoParaOsArquivos(raiz, arquivos) {
     const dentro = [];
     const fora = [];
     let orcamento = tetoDeCaracteres;
+    let truncado = false;
     for (const [i, bloco] of escolhidas.entries()) {
-        if (bloco.length <= orcamento) {
+        const separador = dentro.length ? 2 : 0;
+        if (bloco.length + separador <= orcamento) {
             dentro.push(bloco);
-            orcamento -= bloco.length + 2;
+            orcamento -= bloco.length + separador;
             continue;
         }
-        if (orcamento > 600) {
-            dentro.push(`${bloco.slice(0, orcamento)}\n[...secao cortada no teto do payload]`);
+        if (obrigatorias[i]) throw new Error(`instruções obrigatórias excedem o limite do payload: ${citadas[i]}`);
+        truncado = true;
+        const disponivel = Math.max(0, orcamento - separador);
+        if (disponivel > 600) {
+            dentro.push(`${bloco.slice(0, disponivel)}\n[...secao cortada no teto do payload]`);
             orcamento = 0;
-            continue;
         }
         fora.push(citadas[i]);
     }
@@ -135,8 +141,8 @@ export function contratoParaOsArquivos(raiz, arquivos) {
     return {
         texto: `CONTRATO VINCULANTE DESTE REPOSITORIO (so as secoes que esta mudanca toca):\n\n${dentro.join('\n\n')}${rodape}`,
         citadas,
-        truncado: fora.length > 0 || orcamento === 0,
-        avisos: fora.length > 0 || orcamento === 0 ? ['instruções de contrato truncadas pelo limite do payload'] : [],
+        truncado,
+        avisos: truncado ? ['instruções de contrato truncadas pelo limite do payload'] : [],
     };
 }
 export function associarContrato(raiz, caminhos, opcoes = {}) {

@@ -87,3 +87,24 @@ test('contrato local sem herança não remove instruções AGENTS do Codex',()=>
   assert.ok(r.texto.indexOf('INSTRUÇÃO OBRIGATÓRIA') < r.texto.indexOf('CONTRATO LOCAL'))
  } finally {rmSync(d,{recursive:true,force:true})}
 })
+
+
+test('instruções AGENTS que excedem o teto recusam payload incompleto',()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-agents-teto-'))
+ try {
+  mkdirSync(join(d,'.motor'));mkdirSync(join(d,'src'));writeFileSync(join(d,'AGENTS.md'),'a'.repeat(700))
+  writeFileSync(join(d,'src','AGENTS.md'),'regra do diretório')
+  writeFileSync(join(d,'.motor','contrato.json'),JSON.stringify({herdar:false,tetoDeCaracteres:710,regras:[]}))
+  assert.throws(()=>contratoParaOsArquivos(d,['src/a.js']),/instruções obrigatórias excedem.*AGENTS/)
+ } finally {rmSync(d,{recursive:true,force:true})}
+})
+
+test('bloco que cabe exatamente no teto não é marcado como truncado',()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-agents-exato-'))
+ try {
+  mkdirSync(join(d,'.motor'));writeFileSync(join(d,'AGENTS.md'),'1234567890')
+  const tamanho='## AGENTS.md\n1234567890'.length
+  writeFileSync(join(d,'.motor','contrato.json'),JSON.stringify({herdar:false,tetoDeCaracteres:tamanho,regras:[]}))
+  const r=contratoParaOsArquivos(d,['a.js']);assert.equal(r.truncado,false);assert.match(r.texto,/1234567890/)
+ } finally {rmSync(d,{recursive:true,force:true})}
+})

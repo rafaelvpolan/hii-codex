@@ -463,3 +463,7 @@
 ## HC-116 — configuração local removia instruções AGENTS do payload
 
 **Corrigido no seletor isolado.** Um contrato local com `herdar: false`, ou uma configuração instalada sem a regra genérica, podia omitir `AGENTS.md` do pedido ao especialista. O seletor inclui as instruções Codex aplicáveis antes das regras configuráveis, independentemente da herança. `test/perfil-core.test.mjs` cobre a configuração local e as regras em diretórios. Limite de payload e integração com o ciclo completo ainda exigem verificação.
+
+## HC-117 — teto podia cortar instruções obrigatórias do Codex
+
+**Corrigido no seletor isolado.** Mesmo priorizadas, instruções `AGENTS.md` podiam ser cortadas ou omitidas ao atingir o limite de caracteres. Agora o seletor recusa a montagem quando uma instrução obrigatória não cabe, e um bloco que cabe exatamente não é marcado como truncado. `test/perfil-core.test.mjs` cobre a recusa e o limite exato. O ciclo completo ainda precisa propagar essa recusa e a carga de instruções precisa ser verificada na integração.
