@@ -233,12 +233,12 @@ export function paradaDoDesenhar(estado, projetistas, env = process.env) {
 }
 export const FORMATO_DE_ASSUMIR = 'ASSUMO o contrato do Desenhar como esta';
 export const FORMATO_DA_APROVACAO_DA_REVISAO = 'APROVO o plano revisao <n> (hash <h>)';
-const DUAS_FALAS_NO_TETO = `No teto, a revisao do plano reabre um Desenhar que NAO roda mais: quem revisa o plano pede ao humano as DUAS falas de uma vez, na mesma mensagem — "${FORMATO_DA_APROVACAO_DA_REVISAO}" e "${FORMATO_DE_ASSUMIR}" (entao "hii assumir --confirmo" e "hii rodar --confirmo": o despacho fecha o Desenhar com a passada assumida, sem passada nova); sem o ASSUMO, so o humano subindo MOTOR_DESENHAR_MAX tira o Desenhar do teto.`;
-const COMO_DECIDIR = `mostre ao humano o que o Desenhar ainda aponta e peca a decisao dele — assumir o contrato como esta ("${FORMATO_DE_ASSUMIR}", e entao "hii assumir --confirmo \"<a fala dele>\"") ou rever o plano ("hii plano <arquivo>", aprovado por ele: a revisao com o Desenhar reabre a passada, salvo no teto absoluto, que so o humano sobe com MOTOR_DESENHAR_MAX; a revisao sem o Desenhar vale se a autorizacao dela vier da fala dele). MOTOR_DESENHAR_SEGUE=1 sem a fala dele nao vale.`;
+const DUAS_FALAS_NO_TETO = `No teto, a revisao do plano reabre um Desenhar que nao pode rodar novamente. Apresente ao humano a revisao e os achados; a aprovacao da revisao e a decisao de assumir o contrato sao decisoes distintas. A CLI publica ainda nao integra o registro verificavel dessas decisoes; mantenha o fluxo interrompido.`;
+const COMO_DECIDIR = 'mostre ao humano os achados pendentes e solicite a decisao sobre o contrato ou a revisao do plano. O registro verificavel dessa decisao ainda nao esta integrado a CLI publica; nao avance apenas por relato ou variavel de ambiente.';
 export function contratoAssumido(estado, projetistas) {
     const a = estado?.contratoAssumido;
     const feitas = passadasDoDesenhar(estado, projetistas);
-    return a && a.passada === feitas.length && feitas.length > 0 ? a : null;
+    return a && a.prova?.verificada === true && a.passada === feitas.length && feitas.length > 0 ? a : null;
 }
 function aprovadaPeloHumano(estado) {
     const a = estado?.autorizacaoDoLaco;
@@ -258,7 +258,7 @@ export function paradaPorContratoReprovado(estado, projetistas, env = process.en
         return null;
     if (contratoAssumido(estado, projetistas))
         return null;
-    return `o Desenhar apontou achado de correcao no contrato (${ultima.achadosDeCorrecao.join(', ')}) — o laco para ANTES do Provar e do Construir: reveja o plano com o corte que ele pediu ("hii plano <arquivo>", que reabre o Desenhar) ou, se o contrato fica como esta por decisao do humano, a fala dele ("${FORMATO_DE_ASSUMIR}") e "hii assumir --confirmo \"<a fala dele>\"" (fica no certificado). MOTOR_DESENHAR_SEGUE=1 sem essa fala nao vale.`;
+    return `o Desenhar apontou achado de correcao no contrato (${ultima.achadosDeCorrecao.join(', ')}) — o laco para ANTES do Provar e do Construir: ${COMO_DECIDIR}`;
 }
 export function achadosDoDesenho(texto) {
     return idsDeCorrecao({ verdict: 'CONDITIONAL', reason: String(texto ?? ''), criterio: '' });
@@ -275,13 +275,13 @@ export function recusaDoTetoDoDesenhar(estado, spec, microtask, p) {
         return null;
     const absoluto = maxAbsolutoDoDesenhar(p.env, estado);
     if (feitas.length >= absoluto)
-        return `teto ABSOLUTO do Desenhar: ${feitas.length} passada(s) do ${spec.nome ?? spec.id} nesta execucao (maximo ${absoluto}, mesmo apontando correcao) — a passada seguinte nao sai. Decisao humana: assumir o contrato da ultima passada (a fala dele, "hii assumir --confirmo", e "hii feito ${microtask}") ou rever o plano (hii plano <arquivo>, aprovado por ele). ${DUAS_FALAS_NO_TETO}`;
+        return `teto ABSOLUTO do Desenhar: ${feitas.length} passada(s) do ${spec.nome ?? spec.id} nesta execucao (maximo ${absoluto}); outra passada nao sera iniciada. ${DUAS_FALAS_NO_TETO}`;
     const ultima = feitas.at(-1);
     if (ultima?.achadosDeCorrecao?.length && passadaSemProgresso(feitas))
-        return `sem progresso no Desenhar: a passada ${feitas.length} do ${spec.nome ?? spec.id} repetiu os achados da ${feitas.length - 1} (${ultima.achadosDeCorrecao.join(', ')}), sem nenhum novo nem resolvido — outra passada pagaria o mesmo veredito. Decisao humana: reveja o plano para resolver o que ele aponta (hii plano <arquivo>, aprovado por ele) ou assuma o contrato como esta ("hii assumir --confirmo", a fala dele e "hii feito ${microtask}").`;
+        return `sem progresso no Desenhar: a passada ${feitas.length} repetiu os achados anteriores (${ultima.achadosDeCorrecao.join(', ')}). ${COMO_DECIDIR}`;
     if (ultima?.achadosDeCorrecao?.length)
         return null;
-    return `teto do Desenhar: ${feitas.length} passada(s) do ${spec.nome ?? spec.id} nesta execucao (MOTOR_DESENHAR_MAX=${max}), e a ultima NAO apontou achado de correcao no contrato — a passada seguinte nao sai. O contrato da ultima passada vale: feche a microtask com ele ("hii feito ${microtask}", dizendo qual passada vale), ou, se o plano mudou o bastante para pedir outro corte, suba MOTOR_DESENHAR_MAX e despache de novo.`;
+    return `teto do Desenhar: ${feitas.length} passada(s) do ${spec.nome ?? spec.id} nesta execucao (maximo ${max}); a ultima nao apontou achado de correcao. A conclusao integrada desta etapa ainda nao esta disponivel na CLI publica.`;
 }
 export function avisoDoDesenharNoTeto(estado, projetistas, p) {
     if (!p.reabertos.length)
@@ -294,13 +294,13 @@ export function avisoDoDesenharNoTeto(estado, projetistas, p) {
     const ids = p.reabertos.join(', ');
     const assumido = contratoAssumido(estado, projetistas);
     if (assumido)
-        return [`Desenhar no teto absoluto (${feitas.length} passada(s), maximo ${absoluto}): esta revisao reabre ${ids}, e o humano ja assumiu o contrato da passada ${assumido.passada} — o despacho o fecha com ela, sem passada nova (E-259).`];
+        return [`Desenhar no teto absoluto (${feitas.length} passada(s), maximo ${absoluto}): esta revisao reabre ${ids}, e ha registro de prova verificada para a passada ${assumido.passada}; integracao da conclusao ainda pendente (E-259).`];
     return [
         `ATENCAO (E-259): o Desenhar ja esta no teto ABSOLUTO (${feitas.length} passada(s), maximo ${absoluto}) e esta revisao reabre ${ids} — a passada seguinte NAO sai, e a ultima ainda aponta ${ultima.achadosDeCorrecao.join(', ')}.`,
         '  aprovar a revisao nao basta. Peca ao humano as DUAS falas de uma vez, na mesma mensagem:',
         `    "${FORMATO_DA_APROVACAO_DA_REVISAO.replace('<n>', String(p.revisao)).replace('<h>', String(p.hash).slice(0, 12))}"`,
         `    "${FORMATO_DE_ASSUMIR}"`,
-        `  e rode, com a fala dele: hii assumir --confirmo "${FORMATO_DE_ASSUMIR}" e hii rodar --confirmo "<a aprovacao>" — o despacho fecha o Desenhar com a passada assumida, sem passada nova.`,
+        '  A CLI publica ainda nao integra o registro verificavel dessas decisoes; mantenha o fluxo interrompido.',
         '  o motor nao assume por ele: sem o ASSUMO, o Desenhar fica aberto, e so o humano subindo MOTOR_DESENHAR_MAX o tira do teto.',
     ];
 }

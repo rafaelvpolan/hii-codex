@@ -379,3 +379,7 @@
 ## HC-095 — preservação ignorava tentativa posterior não concluída
 
 **Corrigido no componente isolado.** A preservação procurava a última tentativa concluída, mesmo quando outra tentativa mais recente estava interrompida, em execução ou havia falhado. Agora a tentativa mais recente precisa estar concluída antes de se considerar o fechamento. `test/preservacao-historico.test.mjs` cobre os estados e a mudança de escopo E-258. A sincronização e a reconciliação no ciclo ainda estão pendentes.
+
+## HC-096 — contrato assumido sem marcador de prova e comandos indisponíveis
+
+**Corrigido parcialmente no componente isolado.** Um registro que apenas dizia o número da passada era aceito como contrato assumido. Agora a passada precisa corresponder e conter `prova.verificada === true`; as mensagens não orientam executar comandos ausentes da CLI pública. O marcador sozinho não comprova autoria nem integridade do estado: a verificação de fala Codex, persistência confiável e o fluxo de decisão continuam pendentes (HC-002).

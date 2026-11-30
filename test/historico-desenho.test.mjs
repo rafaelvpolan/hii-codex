@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { recomendarModo } from '../motor-core/lib/modo-de-trabalho.mjs'
-import { linhasDeAchadoDoDesenho, separarAchadosDoDesenho, linhaDeResolvido, blocoDaVarreduraDoDesenhar } from '../motor-core/lib/desenhar.mjs'
+import { linhasDeAchadoDoDesenho, separarAchadosDoDesenho, linhaDeResolvido, blocoDaVarreduraDoDesenhar, contratoAssumido, recusaPorContratoAberto, avisoDoDesenharNoTeto } from '../motor-core/lib/desenhar.mjs'
 
 test('E-268: risco alto declarado força gate e desenho completo', () => {
  const pedido={objetivo:'ajustar texto da tela atual',arquivos:['src/tela.js']}
@@ -47,4 +47,17 @@ test('E-265: reapontados continuam achados e conferências não viram correçõe
  assert.equal(separarAchadosDoDesenho('**Veredito:** reprovado, [c-costura] o plano contradiz o consumidor.').correcoes.length,1)
  assert.match(blocoDaVarreduraDoDesenhar([{achadosLinhas:['[c-erro] defeito']}]),/FORMATO DA CONFERENCIA/)
  assert.doesNotMatch(blocoDaVarreduraDoDesenhar([]),/FORMATO DA CONFERENCIA/)
+})
+
+test('E-259: contrato assumido exige prova verificada e passada vigente',()=>{
+ const projetistas=new Set(['arquiteto'])
+ const agentes=Array.from({length:4},()=>({ok:true,projetista:true,especialista:'arquiteto',achadosDeCorrecao:['c-erro']}))
+ const estado={agentes,contratoAssumido:{passada:4}}
+ assert.equal(contratoAssumido(estado,projetistas),null)
+ assert.match(recusaPorContratoAberto(estado,projetistas,'executor'),/ainda aponta achado/i)
+ assert.match(avisoDoDesenharNoTeto(estado,projetistas,{reabertos:['desenhar'],revisao:2,hash:'abc',env:{}}).join(' '),/nao integra o registro verificavel/)
+ estado.contratoAssumido.prova={verificada:true}
+ assert.equal(contratoAssumido(estado,projetistas),estado.contratoAssumido)
+ estado.contratoAssumido.passada=3
+ assert.equal(contratoAssumido(estado,projetistas),null)
 })
