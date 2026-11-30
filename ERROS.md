@@ -630,3 +630,7 @@ A integração com o estado só era acessível por função. A CLI aceita `gate 
 ## HC-154 — revisão persistida sobrevivia a mudança de critérios
 
 O registro conferia plano e árvore, mas não a versão efetiva das regras do gate. Agora a revisão guarda uma impressão dos critérios usados e perde vigência se eles mudarem. `test/gate-execucao.test.mjs` altera o conteúdo de um critério e verifica invalidação. Essa impressão não autentica arquivos ou estado sob controle do mesmo usuário.
+
+## HC-155 — CLI não abria execução com base fixa
+
+Não havia abertura pública de execução. `abrir-codex.mjs` cria estado externo e aceita commit ancestral, árvore do índice ou merge-base fixado; recusa base não resolvida e detecta mudança de HEAD ou índice durante a abertura. `test/abrir-codex.test.mjs` cobre preservação do índice, armazenamento fora do checkout e CLI. Avisos, detecção de fases anteriores, planejamento e execução da origem ainda não estão integrados.

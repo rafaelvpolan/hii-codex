@@ -12,6 +12,7 @@ Requer Node.js 20+, Codex e utilitários GNU (`mv -T`) para o instalador. Clone 
 
 ```sh
 node bin/hii.mjs modo 'criar job com concorrência'
+node bin/hii.mjs abrir 'objetivo' --sobre HEAD
 node bin/hii.mjs base
 node bin/hii.mjs base nota 'chave' 'aprendizado'
 node bin/hii.mjs gate --base '<sha-completo-da-base>' --objetivo 'descrever a mudança'
@@ -27,4 +28,4 @@ A base é mantida fora do repositório em `MOTOR_HOME` ou no diretório de estad
 
 O comando `gate` revisa a árvore atual contra a base imutável informada, incluindo arquivos novos não ignorados, e executa o Codex em modo de leitura. Ele consome uso do Codex e grava logs e `resultado.json` em um diretório temporário indicado na saída; esses logs podem conter conteúdo da revisão. O relatório inclui tempo, sessão, modelo solicitado e equivalente de API dos despachos quando há tarifa e dados suficientes; esse equivalente não é cobrança e exclui a sessão condutora. O veredito é uma revisão isolada, não aval humano nem certificado; cobertura incompleta impede aprovação.
 
-A modalidade `gate --execucao` registra a revisão em uma execução existente; `--verificar` recusa vigência quando plano, objetivo, base ou árvore mudam. A CLI ainda não oferece abertura e execução completas do ciclo, e essa verificação não substitui aval, evidência nem certificado.
+A modalidade `gate --execucao` registra a revisão em uma execução existente; `--verificar` recusa vigência quando plano, objetivo, base ou árvore mudam. A abertura fixa commit ancestral, índice ou merge-base e grava estado fora do checkout; planejamento e execução completos ainda não estão disponíveis, e essa verificação não substitui aval, evidência nem certificado.
