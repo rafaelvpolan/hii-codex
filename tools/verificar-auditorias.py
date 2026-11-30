@@ -66,6 +66,7 @@ def verificar(origem: Path) -> bool:
     diferentes = []
     with tempfile.TemporaryDirectory(prefix='hii-auditoria-') as tmp:
         subprocess.run(['node', str(ROOT / 'tools/verificar-mapeamento-medicao.mjs'), '--origem', str(origem.resolve()), '--saida', str(Path(tmp) / 'medicao.txt')], cwd=ROOT, check=True)
+        subprocess.run(['node', str(ROOT / 'tools/verificar-mapeamento-workflows.mjs'), '--origem', str(origem.resolve()), '--saida', str(Path(tmp) / 'workflows.txt')], cwd=ROOT, check=True)
         for executavel, script, destino in GERADORES:
             saida = Path(tmp) / Path(destino).name
             subprocess.run([executavel, str(ROOT / script), '--origem', str(origem.resolve()), '--saida', str(saida)], cwd=ROOT, check=True)

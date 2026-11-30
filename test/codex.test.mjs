@@ -156,3 +156,13 @@ test('E-132: timeout acompanha esforço e recusa valores inválidos',async()=>{
  const d=dir();const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},prompt:'teste',timeoutMs:0},{bin:'/usr/bin/false'})
  assert.equal(r.ok,false);assert.match(r.motivo,/tempo limite/)
 })
+
+
+test('despacho não aceita resposta vazia ou que não seja texto', async () => {
+ const d=dir(),bin=join(d,'fake');
+ for (const texto of ['', '  \n ', {}, 123]) {
+  const evento=JSON.stringify({type:'item.completed',item:{type:'agent_message',text:texto}});
+  writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\nprintf '%s\n' '${evento}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`);chmodSync(bin,0o755);
+  const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'escreve'},prompt:'oi'},{bin});assert.equal(r.ok,false);
+ }
+});

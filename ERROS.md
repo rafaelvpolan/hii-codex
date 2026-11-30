@@ -850,3 +850,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-209 — skill principal não orientava o fluxo do motor disponível
 
 **Corrigido na documentação da skill.** A skill principal encaminhava apenas para classificação e checklist, sem instruções para usar os comandos existentes de abertura, planejamento assinado, despacho, integração, revisão, evidências e gate preliminar. A referência `skills/hii/references/execucao-codex.md` descreve a ordem, tratamento de falhas e limites sem alegar fecho ou certificação. O instalador copia recursivamente a referência; isso não implementa os comandos ainda ausentes nem prova execução automática da skill.
+
+## HC-210 — resposta do especialista contendo apenas espaços era aceita
+
+**Corrigido no adaptador Codex.** O resultado de processo concluído era aceito quando o texto era apenas espaços ou um valor JSON não textual. Agora sucesso exige mensagem textual não vazia após remoção de espaços. `test/codex.test.mjs` cobre resposta vazia, espaços, objeto e número; isso não comprova que o resumo corresponda ao diff, que continua sujeito às demais verificações do despacho.
