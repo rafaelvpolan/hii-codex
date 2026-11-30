@@ -92,6 +92,10 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   assert.equal(resultado.status,'PLAN_APPROVED'); assert.equal(resultado.autoriaHumanaVerificada,false);
   const salvo=lerExecucao(repo,aberta.id).estado; assert.equal(salvo.planoHash,draft.hash); assert.equal(salvo.planoRevisao,1);
   assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
+  const fasesCli=()=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'fases','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
+  const diagnostico=fasesCli();assert.equal(diagnostico.status,0,diagnostico.stderr);const fases=JSON.parse(diagnostico.stdout);
+  assert.ok(fases.fases.some(f=>f.id==='construir' && f.candidatas.some(m=>m.id==='m1')));
+  assert.ok(fases.fases.every(f=>f.conclusaoDaFaseVerificada===false));
   const cadeiaAlterada=JSON.parse(cadeiaOriginal); cadeiaAlterada.fases[0].instrucao+=' alterada'; writeFileSync(cadeiaArquivo,JSON.stringify(cadeiaAlterada));
   assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),false); writeFileSync(cadeiaArquivo,cadeiaOriginal);
   const preparado=await prepararProximaMicrotask({raiz:repo,id:aberta.id});
@@ -101,6 +105,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   assert.equal(lerExecucao(repo,aberta.id).estado.status,'PLAN_APPROVED');
   writeFileSync(join(repo,'outra.txt'),'alteração depois da assinatura\n');
   await assert.rejects(()=>prepararProximaMicrotask({raiz:repo,id:aberta.id}),/árvore mudou/);
+  const diagnosticoObsoleto=fasesCli();assert.equal(diagnosticoObsoleto.status,2);assert.match(diagnosticoObsoleto.stderr,/checkpoint/);
   rmSync(join(repo,'outra.txt'));
   git('checkout','-q',estado.base); await assert.rejects(()=>prepararProximaMicrotask({raiz:repo,id:aberta.id}),/ramo mudou/); git('checkout','-q','trabalho');
   const bin=join(d,'codex-falso'), logs=join(d,'logs'); mkdirSync(logs);
@@ -208,6 +213,10 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   assert.match(draftSemComando.pendencias.join(' '),/critério de teste compartilhado/);
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
   await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  const diag=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'fases','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
+  assert.equal(diag.status,0,diag.stderr);const fases=JSON.parse(diag.stdout).fases;
+  assert.ok(fases.some(f=>f.id==='provar' && f.candidatas.some(t=>t.id==='testar')));
+  assert.ok(fases.some(f=>f.id==='construir' && f.candidatas.some(t=>t.id==='implementar')));
   writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only')){console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}))}else if(process.env.HII_TEST_IMPLEMENTAR){fs.writeFileSync('a.js','module.exports = n => n * 2;\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'código escrito'}}))}else{fs.writeFileSync('a.test.cjs',"const {test}=require('node:test');const assert=require('node:assert/strict');test('novo comportamento',()=>{if(process.env.HII_TEST_VERDE_FALHAR)assert.fail('falha forçada');assert.equal(require('./a.js')(2),"+(process.env.HII_TEST_VERDE?'2':'4')+")});\\n");console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'teste escrito'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);
   const req={raiz:repo,id:aberta.id,dirLog:logs};
   process.env.HII_TEST_VERDE='1'; const verdeNaoProva=await despacharMicrotaskIsolada(req); delete process.env.HII_TEST_VERDE;

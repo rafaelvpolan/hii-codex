@@ -766,3 +766,7 @@ A evidência do checkpoint poderia ficar aprovada sem os testes indicados nas ta
 ## HC-188 — índice alterado podia forjar título conferido na evidência
 
 A conferência usava o índice do worktree temporário após executar critérios, embora esses comandos pudessem alterar o índice sem mudar os arquivos. Agora lê apenas blobs da árvore imutável capturada no checkpoint e exige seu hash explícito; o teste confirma que um título inserido apenas no índice não prova requisito. Relatórios anteriores à correção não são considerados vigentes e devem ser coletados novamente.
+
+## HC-189 — ciclo não mostrava fases e correspondências com microtasks
+
+A conclusão das microtasks não demonstrava quais fases da cadeia eram aplicáveis ou se havia candidatas no plano. A CLI oferece diagnóstico calculado com base imutável, plano assinado, checkout e árvore vigentes; mostra correspondências por especialista ou papel e dispensas. O diagnóstico é informativo, respeita o modo de execução do ambiente e não afirma conclusão das fases, que ainda exige implementação e evidência própria. Testes cobrem fases Provar e Construir e rejeitam árvore alterada.

@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { registrarRascunhoCodex, mostrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs'
 import { concluirMicrotaskCodex, despacharMicrotaskIsolada, integrarPropostaCodex, prepararProximaMicrotask, recuperarIntegracaoCodex, revisarMicrotaskAplicada } from '../motor-core/lib/despacho-codex.mjs'
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs'
+import { diagnosticarFasesCodex } from '../motor-core/lib/fases-codex.mjs'
 import { definirChave } from '../motor-core/lib/chave-humana.mjs'
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs'
 import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
@@ -17,11 +18,15 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id>'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id>'
 try {
-  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito', 'evidencias'].includes(comando)) throw new Error(uso)
-  if (comando === 'evidencias') {
-    if (args.length !== 2 || !['--execucao', '--verificar'].includes(args[0]) || !args[1]) throw new Error('uso: evidencias --execucao <id> | evidencias --verificar <id>')
+  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito', 'evidencias', 'fases'].includes(comando)) throw new Error(uso)
+  if (comando === 'fases') {
+    if (args.length !== 2 || args[0] !== '--execucao' || !args[1]) throw new Error('uso: fases --execucao <id>')
+    const raiz = await raizDoRepo(process.cwd())
+    console.log(JSON.stringify(await diagnosticarFasesCodex({ raiz, id: args[1] }), null, 2))
+  } else if (comando === 'evidencias') {
+    if (args.length !== 2 || !['--execucao', '--verificar'].includes(args[0]) || !args[1]) throw new Error('uso: evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id>')
     const raiz = await raizDoRepo(process.cwd())
     if (args[0] === '--verificar') {
       const vigente = await evidenciaCodexVigente({ raiz, id: args[1] })
