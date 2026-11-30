@@ -63,7 +63,7 @@ export async function diagnosticarFasesCodex({ raiz, id }) {
         const { fase, motivo } = aplicavel;
         const dispensa = dispensas.find(d => d.fase === fase.id.trim().toLowerCase()) ?? null;
         const selecionadas = candidatasDaFase(aplicavel, plano.microtasks, elenco);
-        const candidatas = selecionadas.map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true }));
+        const candidatas = selecionadas.map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true, vigencia: vigenciaDasCandidatas(aplicavel, [m], estado.checkpoint, fingerprint, estado.planoHash) }));
         const vigencia = vigenciaDasCandidatas(aplicavel, selecionadas, estado.checkpoint, fingerprint, estado.planoHash);
         return { id: fase.id, rotulo: fase.rotulo, motivo, dispensa, candidatas, vigencia, conclusaoDaFaseVerificada: false };
     });

@@ -1110,3 +1110,7 @@ A triagem classifica como pesada e indica incerteza quando a entrada, a lista, u
 ## HC-270 — Fecho de Provar examinava apenas a primeira candidata
 
 Quando havia várias microtasks candidatas concluídas, o fecho podia recusar Provar por escolher a primeira mesmo se outra possuísse prova vermelha registrada. Agora seleciona uma candidata com a prova exigida e continua recusando quando nenhuma a possui. Teste unitário cobre as duas situações; a cobertura por microtasks não comprova qualidade semântica nem certifica o ciclo.
+
+## HC-271 — Fecho podia registrar candidata diferente da revalidada
+
+Quando uma fase tinha várias candidatas e apenas uma estava vigente na árvore atual, o diagnóstico considerava a fase vigente, mas o fecho registrava a primeira candidata concluída, mesmo desatualizada. O diagnóstico agora informa a vigência por candidata e o fecho escolhe somente entre as vigentes nas fases que exigem revalidação. Teste cobre seleção e ausência de candidata vigente; não comprova qualidade semântica.
