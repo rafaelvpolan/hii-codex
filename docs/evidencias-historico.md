@@ -232,7 +232,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-226 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
 | E-227 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
 | E-228 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |
-| E-229 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |
+| E-229 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `codex.test.mjs` | Pedido grande via stdin e interrupção testados; rodada de PR pendente (HC-111) |
 | E-230 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
 | E-231 | `review-pr-rodada.test.mjs` | `ancoras-pr.test.mjs` | Verificação local de âncora e head recebido; integração e confirmação remota pendentes (HC-109) |
 | E-232 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | `revisao-core.test.mjs`: regra nos prompts, extração e normalização de entradas antigas; revisão integrada pendente (HC-108) |

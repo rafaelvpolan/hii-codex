@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, chmodSync, readFileSync, existsSync, statSync } from 'node:fs'
@@ -125,4 +126,23 @@ test('respeita modelo do perfil e não passa marcador interno como modelo', asyn
  assert.equal(padrao.modeloSolicitado,null); assert.doesNotMatch(readFileSync(args,'utf8'),/--model/)
  const escolhido=await despacharCodex({...req,modelo:'gpt-6.2-sol'},{bin,env:ambiente})
  assert.equal(escolhido.modeloSolicitado,'gpt-6.2-sol')
+})
+
+
+test('E-229: pedido grande chega inteiro por stdin, sem entrar nos argumentos', async () => {
+ const d=dir(), bin=join(d,'fake'), arquivo=join(d,'captura.json')
+ writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs'),crypto=require('node:crypto');let b=[];process.stdin.on('data',x=>b.push(x));process.stdin.on('end',()=>{const v=Buffer.concat(b);fs.writeFileSync(process.env.HII_CAPTURE,JSON.stringify({args:process.argv.slice(2),size:v.length,hash:crypto.createHash('sha256').update(v).digest('hex')}));console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'ok'}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:1,output_tokens:1}}));});\n`);chmodSync(bin,0o755)
+ const prompt='pedido-á-'.repeat(100000)
+ const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'grande',escopo:'read-only'},prompt},{bin,env:{...process.env,HII_CAPTURE:arquivo}})
+ assert.equal(r.ok,true,r.motivo)
+ const captura=JSON.parse(readFileSync(arquivo,'utf8'))
+ assert.equal(captura.size,Buffer.byteLength(prompt));assert.equal(captura.hash,createHash('sha256').update(prompt).digest('hex'))
+ assert.equal(captura.args.at(-1),'-');assert.ok(captura.args.every(x=>!x.includes('pedido-á-')))
+})
+
+test('E-229: processo que encerra a entrada não aprova pedido incompleto', async () => {
+ const d=dir(),bin=join(d,'fake')
+ writeFileSync(bin,`#!/bin/sh\nprintf '%s\\n' '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`);chmodSync(bin,0o755)
+ const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'interrompido',escopo:'read-only'},prompt:'x'.repeat(4000000)},{bin})
+ assert.equal(r.ok,false);assert.match(r.motivo,/prompt|entrada/)
 })

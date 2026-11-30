@@ -412,7 +412,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-226: análise funcional e teste correspondente pendentes.
 - E-227: análise funcional e teste correspondente pendentes.
 - E-228: análise funcional e teste correspondente pendentes.
-- E-229: análise funcional e teste correspondente pendentes.
+- E-229: adaptador Codex envia pedido completo via stdin, sem limite de argumentos; teste grande e interrupção cobertos (`test/codex.test.mjs`, HC-111). Montagem da rodada de PR ainda pendente.
 - E-230: análise funcional e teste correspondente pendentes.
 - E-231: validação local de âncora no lado novo do diff, conteúdo e head recebido testada em `test/ancoras-pr.test.mjs`; obtenção autenticada, rechecagem remota e integração à rodada pendentes (HC-109).
 - E-232: regra adicionada aos prompts e à skill; extração de classe e gravidade testada, integração pendente (HC-108).
