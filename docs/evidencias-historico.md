@@ -235,7 +235,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-229 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |
 | E-230 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
 | E-231 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
-| E-232 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | `revisao-core.test.mjs`: regra nos prompts e extração; revisão integrada e entradas antigas pendentes (HC-108) |
+| E-232 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | `revisao-core.test.mjs`: regra nos prompts, extração e normalização de entradas antigas; revisão integrada pendente (HC-108) |
 | E-233 | `arena2-r1.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | Depende de comandos e laço ausentes; não comprovada |
 | E-234 | Nenhum identificado por ID | Nenhum identificado por imports | Desenho e classificação têm testes isolados; fluxo integrado pendente |
 | E-235 | Nenhum identificado por ID | Nenhum identificado por imports | `modo.test.mjs`: recomendação determinística parcial; ciclo pendente |

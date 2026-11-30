@@ -37,7 +37,7 @@ export function linhasDosAchados(achados) {
     return (achados ?? []).slice(0, 8).map(a => {
         const onde = ondeNoTrecho(a.trecho);
         const lugar = onde.length ? onde.join(', ') : (a.arquivos ?? []).slice(0, 2).join(', ');
-        const marca = a.decidido ? ' (decidido)' : a.observacao ? ' (observacao)' : '';
+        const marca = a.decidido ? ' (decidido)' : a.inconsistenciaClasse ? ' (classe e classificacao inconsistentes)' : a.observacao ? ' (observacao)' : '';
         return cortar(`  - [${a.classe}]${marca}${lugar ? ` ${lugar}` : ''} — ${String(a.trecho ?? '').replace(/\s+/g, ' ').slice(0, 110)}`);
     });
 }

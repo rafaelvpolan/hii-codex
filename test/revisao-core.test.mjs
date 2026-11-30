@@ -1,4 +1,4 @@
-import { achadosDoVeredito, achadosDaRodada } from '../motor-core/lib/achados.mjs'
+import { achadosDoVeredito, achadosDaRodada, achadoEfetivo } from '../motor-core/lib/achados.mjs'
 import { decidirPeloVeredito, promptDoZambot } from '../motor-core/lib/zambot.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -68,4 +68,13 @@ test('E-232: classe de correção conserva severidade alta e veredito original',
  assert.equal(itens.length,1);assert.equal(itens[0].severidade,'alta');assert.equal(itens[0].vereditoOriginal,'CONDITIONAL')
  const legado=achadosDaRodada({verdict:'CONDITIONAL',correcao:['c-erro'],reason:'erro'})
  assert.equal(legado[0].severidade,'alta');assert.equal(legado[0].vereditoOriginal,'CONDITIONAL')
+})
+
+test('E-232: achado legado contraditório não desaparece como observação',()=>{
+ const legado={classe:'c-erro',severidade:'media',observacao:true,trecho:'falha de dados'}
+ const [normalizado]=achadosDaRodada({achados:[legado]})
+ assert.equal(normalizado.severidade,'alta');assert.equal(normalizado.severidadeOriginal,'media')
+ assert.equal(normalizado.inconsistenciaClasse,true);assert.equal(achadoEfetivo(normalizado),true)
+ assert.equal(legado.severidade,'media');assert.equal(legado.observacao,true);assert.equal(achadoEfetivo(legado),true)
+ assert.equal(achadoEfetivo({...normalizado,decidido:true}),false)
 })

@@ -1,6 +1,6 @@
 # Casos de teste históricos por título literal
 
-Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `564f16c1e5e5e8898ef0d9f557129a3b9cda594cd6cae5471d63b43cdd55e535`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
+Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `7fc4513cc1d07adaa55d77a303b9cd5fd01e97c3e7f563c37354e66e08db8f0f`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
 
 Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no início da linha; ignora nomes dinâmicos, chamadas em outras posições e métodos como `test.skip`. É uma busca textual que pode reconhecer exemplos em comentários de bloco; não inspeciona o corpo nem detecta opções de skip, cobertura, execução ou equivalência. IDs ausentes no título não provam falta de teste. Consulte os arquivos e a matriz funcional antes de qualquer conclusão.
 
@@ -237,7 +237,7 @@ Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no iníc
 | E-229 | [review-pr-rodada.test.mjs:2088](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/review-pr-rodada.test.mjs#L2088) | — | Só caso de origem com ID |
 | E-230 | — | — | Sem caso com ID literal |
 | E-231 | [review-pr-rodada.test.mjs:2138](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/review-pr-rodada.test.mjs#L2138) | — | Só caso de origem com ID |
-| E-232 | [review-pr-rodada.test.mjs:2117](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/review-pr-rodada.test.mjs#L2117) | [revisao-core.test.mjs:55](../test/revisao-core.test.mjs#L55), [revisao-core.test.mjs:64](../test/revisao-core.test.mjs#L64) | Casos com ID nos dois lados |
+| E-232 | [review-pr-rodada.test.mjs:2117](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/review-pr-rodada.test.mjs#L2117) | [revisao-core.test.mjs:55](../test/revisao-core.test.mjs#L55), [revisao-core.test.mjs:64](../test/revisao-core.test.mjs#L64), [revisao-core.test.mjs:72](../test/revisao-core.test.mjs#L72) | Casos com ID nos dois lados |
 | E-233 | — | — | Sem caso com ID literal |
 | E-234 | — | — | Sem caso com ID literal |
 | E-235 | — | — | Sem caso com ID literal |

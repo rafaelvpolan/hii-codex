@@ -109,11 +109,17 @@ export function achadosDoVeredito(veredito, classes = classesDeCorrecao()) {
     return achados;
 }
 export function achadosDaRodada(rodada) {
-    if (Array.isArray(rodada?.achados))
-        return rodada.achados;
+    if (Array.isArray(rodada?.achados)) {
+        const correcoes = classesDeCorrecaoNormalizadas();
+        return rodada.achados.map(a => {
+            if (!a || !correcoes.includes(normalizarId(a.classe))) return a;
+            const inconsistenciaClasse = a.severidade !== 'alta' || !!a.observacao;
+            return { ...a, severidade: 'alta', ...(a.severidade !== 'alta' ? { severidadeOriginal: a.severidade ?? null } : {}), ...(inconsistenciaClasse ? { inconsistenciaClasse: true } : {}) };
+        });
+    }
     return (rodada?.correcao ?? []).map(c => ({ classe: c, lente: 'gate', severidade: 'alta', vereditoOriginal: veredictoDe(rodada.verdict), trecho: String(rodada.reason ?? '').slice(0, 300), arquivos: [], termos: [] }));
 }
-export const achadoEfetivo = a => !a.decidido && !a.observacao;
+export const achadoEfetivo = a => !a.decidido && (!a.observacao || a.inconsistenciaClasse === true || classesDeCorrecaoNormalizadas().includes(normalizarId(a.classe)));
 export function valvulaDoAchadoAberto(env = process.env) {
     const valor = String(env.MOTOR_ACHADO_ABERTO_OK ?? '').trim();
     if (!valor || valor === '0')
