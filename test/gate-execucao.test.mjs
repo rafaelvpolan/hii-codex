@@ -11,9 +11,10 @@ import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib
 test('gate persiste na execução e deixa de valer após mudança de árvore ou plano', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-exec-gate-')), repo=join(d,'repo'), logs=join(d,'logs'), motor=join(d,'motor'), bin=join(d,'codex-falso');
  mkdirSync(repo); mkdirSync(logs); const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
- const anterior=process.env.MOTOR_HOME, codex=process.env.HII_CODEX_BIN, mutar=process.env.HII_TEST_MUTAR_ESTADO, criteriosAntes=process.env.MOTOR_CRITERIOS_FILE;
+ const anterior=process.env.MOTOR_HOME, codex=process.env.HII_CODEX_BIN, mutar=process.env.HII_TEST_MUTAR_ESTADO, criteriosAntes=process.env.MOTOR_CRITERIOS_FILE, elencoAntes=process.env.MOTOR_ELENCO_FILE;
  try {
   process.env.MOTOR_HOME=motor; process.env.HII_CODEX_BIN=bin;
+  const elenco=join(d,'elenco.json'), elencoOriginal=readFileSync(new URL('../motor-core/config/especialistas.json',import.meta.url),'utf8'); writeFileSync(elenco,elencoOriginal); process.env.MOTOR_ELENCO_FILE=elenco;
   const criterios=join(d,'criterios.json'); const fonte=readFileSync(new URL('../motor-core/config/review-criteria.json',import.meta.url),'utf8'); writeFileSync(criterios,fonte); process.env.MOTOR_CRITERIOS_FILE=criterios;
   git('init','-q'); writeFileSync(join(repo,'a.txt'),'antes\n'); git('add','a.txt');
   git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); const base=git('rev-parse','HEAD');
@@ -23,8 +24,14 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   estado.status='EXECUTED'; estado.vermelho=[{microtask:'m1',comandos:[{vermelhoDeImport:true}]}]; estado.baseOrigem='indice'; estado.headNaAbertura=base; const plano=salvarPlano(dir,{objetivo:estado.objetivo},1); estado.planoRevisao=1; estado.planoHash=plano.hash; salvarExecucao(dir,estado);
   const req={raiz:repo,id:'exec1',dirLog:logs,spec:{id:'lattes'}};
   const r=await executarGateDaExecucao(req); assert.equal(r.veredito.verdict,'APPROVED');
+  assert.deepEqual(r.lentes,['qualidade','arquitetura']); assert.equal(r.despachos.length,2);
+  const adulterado=lerExecucao(repo,'exec1').estado; const despacho=adulterado.revisoesCodex.at(-1).despachos.pop(); salvarExecucao(dir,adulterado);
+  assert.equal(await gateDaExecucaoVigente(req),false);
+  adulterado.revisoesCodex.at(-1).despachos.push(despacho); salvarExecucao(dir,adulterado);
   assert.equal(lerExecucao(repo,'exec1').estado.status,'EXECUTED');
   assert.equal(await gateDaExecucaoVigente(req),true);assert.match(r.alertas[0],/VERMELHO DE IMPORT/);
+  const elencoAlterado=JSON.parse(elencoOriginal); elencoAlterado.especialistas.find(e=>e.id==='lattes').instrucao += ' alterada'; writeFileSync(elenco,JSON.stringify(elencoAlterado));
+  assert.equal(await gateDaExecucaoVigente(req),false); writeFileSync(elenco,elencoOriginal);
   const avisoAlterado=lerExecucao(repo,'exec1').estado;avisoAlterado.vermelho[0].comandos[0].vermelhoDeImport=false;salvarExecucao(dir,avisoAlterado);
   assert.equal(await gateDaExecucaoVigente(req),false);avisoAlterado.vermelho[0].comandos[0].vermelhoDeImport=true;salvarExecucao(dir,avisoAlterado);
   git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','--allow-empty','-qm','commit durante arena');
@@ -44,6 +51,7 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
   if(codex===undefined) delete process.env.HII_CODEX_BIN; else process.env.HII_CODEX_BIN=codex;
   if(criteriosAntes===undefined) delete process.env.MOTOR_CRITERIOS_FILE; else process.env.MOTOR_CRITERIOS_FILE=criteriosAntes;
+  if(elencoAntes===undefined) delete process.env.MOTOR_ELENCO_FILE; else process.env.MOTOR_ELENCO_FILE=elencoAntes;
   if(mutar===undefined) delete process.env.HII_TEST_MUTAR_ESTADO; else process.env.HII_TEST_MUTAR_ESTADO=mutar;
   rmSync(d,{recursive:true,force:true});
  }

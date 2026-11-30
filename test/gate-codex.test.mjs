@@ -119,10 +119,17 @@ test('gate despacha Codex read-only e recusa mudança do checkout durante a revi
   const pedidos=readFileSync(captura,'utf8').split('--PEDIDO--').filter(x=>x.trim());assert.equal(pedidos.length,3);assert.ok(pedidos.every(p=>p.includes('ALERTA TESTE DE IMPORT')));delete process.env.HII_TEST_GATE_CAPTURA;
   assert.equal(dois.despachos.length, 2); assert.equal(dois.despachoConjunto.veredito.verdict, 'APPROVED');
   assert.equal(dois.conjunto.verdict, 'APPROVED');
+  writeFileSync(join(repo, 'auth.js'), 'export const auth = true\n');
+  const comLentes = await executarGateCodex({ ...req, limite: 200, maxLotes: 4, multiplasLentes: true });
+  assert.deepEqual(comLentes.lentes, ['qualidade', 'seguranca', 'arquitetura']);
+  assert.equal(comLentes.despachos.length, comLentes.lotes.length * 3);
+  assert.ok(comLentes.lotes.every(l => comLentes.lentes.every(id => comLentes.despachos.some(d => d.indice === l.indice && d.lente === id))));
+  assert.equal(comLentes.veredito.verdict, 'APPROVED');
+  rmSync(join(repo, 'auth.js'));
   // E-010: um lote mudo após outro válido nunca produz consolidação aprovada.
   const codigoOriginal = readFileSync(bin, 'utf8'), contador = join(d, 'chamadas');
   writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs'), p=${JSON.stringify(contador)};let n=fs.existsSync(p)?Number(fs.readFileSync(p,'utf8')):0;fs.writeFileSync(p,String(++n));process.stdin.resume();process.stdin.on('end',()=>{if(n===1){console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))}else process.exitCode=1})\n`);
-  await assert.rejects(() => executarGateCodex({ ...req, limite: 100, maxLotes: 4 }), /despacho lote-2 falhou/);
+  await assert.rejects(() => executarGateCodex({ ...req, limite: 100, maxLotes: 4, multiplasLentes: true }), /despacho lote-1-arquitetura falhou/);
   assert.equal(readFileSync(contador, 'utf8'), '2');
   writeFileSync(bin, codigoOriginal);
   process.env.HII_TEST_GATE_MUTAR = join(repo, 'a.txt');

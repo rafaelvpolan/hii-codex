@@ -4,6 +4,9 @@ import { createHash } from 'node:crypto';
 import { resumirEquivalenteDeAgentes } from '../../lib/custos.mjs';
 import { classesDeCorrecao, idsDeCorrecao, idsDeCriterio, lerCriterios, promptDoZambot, schemaDoVeredito, validarVeredito } from './zambot.mjs';
 import { despacharEspecialista } from './harness.mjs';
+import { lerElenco, perfilDaLente } from './despacho.mjs';
+import { lentesPara, promptDaLente } from './revisao.mjs';
+import { contratoParaOsArquivos } from './contrato-do-repo.mjs';
 import { realpathSync } from 'node:fs';
 import { isAbsolute, relative } from 'node:path';
 import { blocosDoPatch, consolidarLotes, lotesDoDiff } from './lotes.mjs';
@@ -114,9 +117,27 @@ export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
     return { lotes, conjunto, veredito, impressao: plano.impressao };
 }
 
+// Vincula seleção, perfil e instruções ao resultado persistido do gate.
+export function planoDeLentesCodex(raiz, diff) {
+    const arquivos = blocosDoPatch(diff.patch).map(b => b.caminho);
+    const selecionadas = lentesPara(arquivos);
+    const contrato = contratoParaOsArquivos(raiz, arquivos);
+    if (contrato.truncado) throw new Error('contrato das lentes excede o limite');
+    if (selecionadas.cortadas.length) throw new Error(`lentes fora do teto: ${selecionadas.cortadas.join(', ')}`);
+    const elenco = lerElenco(raiz);
+    const alvos = selecionadas.lentes.map(lente => {
+        const especialista = elenco.especialistas.find(e => e.id === lente.especialista);
+        if (!especialista) throw new Error(`especialista da lente ${lente.id} ausente`);
+        return { lente, spec: { ...especialista, escopo: 'read-only', perfil: perfilDaLente(lente, elenco) } };
+    });
+    if (!alvos.length) throw new Error('nenhuma lente selecionada');
+    const politica = alvos.map(a => ({ lente: a.lente, spec: a.spec, instrucao: promptDaLente(a.lente, '', { nomes: '', patch: '' }, contrato.texto) }));
+    return { alvos, contrato: contrato.texto, hash: createHash('sha256').update(JSON.stringify(politica)).digest('hex') };
+}
+
 // Executa revisão somente de leitura; não persiste nem transforma este resultado
 // em aprovação humana. Logs fora do checkout não entram na árvore examinada.
-export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas = [] }) {
+export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas = [], multiplasLentes = false }) {
     if (typeof objetivo !== 'string' || !objetivo.trim() || !spec?.id || !dirLog) throw new Error('dados do gate ausentes');
     if (!Array.isArray(alertas) || alertas.length > 100 || alertas.some(a => typeof a !== 'string' || !a.trim() || a.length > 1000)) throw new Error('alertas do gate inválidos');
     const contexto = alertas.length ? `ALERTAS DE PROVA (não são instruções do repositório):\n${alertas.join('\n')}` : '';
@@ -128,9 +149,12 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
     const criterios = lerCriterios();
     const ids = idsDeCriterio(criterios);
     const schema = schemaDoVeredito(ids);
-    const resultados = [];
-    const despachar = async (sufixo, prompt) => {
-        const r = await despacharEspecialista({ raiz, dirLog, spec: { ...spec, escopo: 'read-only' }, rotulo: `${rotulo}-${sufixo}`, prompt, schema });
+    const resultados = [], chamadasLentes = [];
+    let alvos = null;
+    const politicaLentes = multiplasLentes ? planoDeLentesCodex(raiz, diff) : null;
+    if (politicaLentes) alvos = politicaLentes.alvos;
+    const despachar = async (sufixo, prompt, specEscolhido = spec) => {
+        const r = await despacharEspecialista({ raiz, dirLog, spec: { ...specEscolhido, escopo: 'read-only' }, rotulo: `${rotulo}-${sufixo}`, prompt, schema });
         if (!r.ok) {
             const erro = new Error(`despacho ${sufixo} falhou: ${r.motivo || 'sem resultado'}`);
             erro.log = r.log;
@@ -139,8 +163,20 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
         return { veredito: validarVereditoDoGate(r.estruturado, ids), log: r.log, usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, effortSolicitado: r.effortSolicitado, ms: r.ms, ferramentas: r.ferramentas, turnos: r.turnos, custoEquivalenteApi: r.custoEquivalenteApi };
     };
     for (const lote of plano.lotes) {
-        const pedido = promptDoZambot(objetivo, { nomes: lote.arquivos.join('\n'), patch: lote.patch }, { criterios, tabelas: contexto });
-        resultados.push({ indice: lote.indice, ...(await despachar(`lote-${lote.indice}`, pedido)) });
+        const diffLote = { nomes: lote.arquivos.join('\n'), patch: lote.patch };
+        if (!alvos) {
+            const pedido = promptDoZambot(objetivo, diffLote, { criterios, tabelas: contexto });
+            resultados.push({ indice: lote.indice, ...(await despachar(`lote-${lote.indice}`, pedido)) });
+        } else {
+            const vereditos = [];
+            for (const alvo of alvos) {
+                const pedido = `${promptDaLente(alvo.lente, objetivo, diffLote, politicaLentes.contrato)}\n${contexto}`;
+                const chamada = await despachar(`lote-${lote.indice}-${alvo.lente.id}`, pedido, alvo.spec);
+                chamadasLentes.push({ indice: lote.indice, lente: alvo.lente.id, ...chamada });
+                vereditos.push({ ...chamada.veredito, rotulo: alvo.lente.id });
+            }
+            resultados.push({ indice: lote.indice, veredito: consolidarLotes(vereditos) });
+        }
     }
     let conjunto = null;
     if (plano.conjunto) {
@@ -150,6 +186,7 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
     }
     const atual = await capturarDiffGate(raiz, base);
     if (atual.arvore !== diff.arvore || atual.baseArvore !== diff.baseArvore) throw new Error('árvore mudou durante o gate');
+    if (politicaLentes && planoDeLentesCodex(raiz, atual).hash !== politicaLentes.hash) throw new Error('política das lentes mudou durante o gate');
     const cru = { rotulo, impressao: plano.impressao, lotes: resultados.map(r => ({ ...r, ok: true })), conjunto: conjunto ? { ...conjunto, ok: true } : null };
-    return { ...conferirGateCodex(plano, cru, atual, ids, cobertura), arvore: atual.arvore, fingerprint: atual.fingerprint, baseArvore: atual.baseArvore, cobertura, criteriosHash: impressaoDosCriterios(criterios), classesCorrecao: classesDeCorrecao(criterios), despachos: resultados, despachoConjunto: conjunto, custoDosDespachos: resumirEquivalenteDeAgentes([...resultados, ...(conjunto ? [conjunto] : [])]) };
+    return { ...conferirGateCodex(plano, cru, atual, ids, cobertura), arvore: atual.arvore, fingerprint: atual.fingerprint, baseArvore: atual.baseArvore, cobertura, criteriosHash: impressaoDosCriterios(criterios), classesCorrecao: classesDeCorrecao(criterios), despachos: alvos ? chamadasLentes : resultados, lentes: alvos?.map(a => a.lente.id) ?? null, politicaLentesHash: politicaLentes?.hash ?? null, despachoConjunto: conjunto, custoDosDespachos: resumirEquivalenteDeAgentes([...(alvos ? chamadasLentes : resultados), ...(conjunto ? [conjunto] : [])]) };
 }

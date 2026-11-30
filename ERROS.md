@@ -897,6 +897,8 @@ A validação das referências consultava todos os arquivos `.mjs` da pasta loca
 
 ## HC-221 — Diferença de cobertura de lentes no gate
 
-A origem exige respostas das lentes configuradas no risco alto, com exceção explícita; o gate Codex atual exige cada lote e a passada de conjunto, mas despacha somente um revisor por lote e não implementa a mesma multiplicidade de lentes. Teste integrado com processo Codex simulado confirmou que a falha do segundo lote interrompe a execução após o primeiro responder. A cobertura de múltiplas lentes e o fecho integrado continuam pendentes.
+No momento do achado, a origem exigia respostas das lentes configuradas no risco alto, com exceção explícita; o gate Codex exigia cada lote e a passada de conjunto, mas despacha somente um revisor por lote e não implementa a mesma multiplicidade de lentes. Teste integrado com processo Codex simulado confirmou que a falha do segundo lote interrompe a execução após o primeiro responder. A cobertura de múltiplas lentes e o fecho integrado estavam pendentes.
 
 A [auditoria das lentes](docs/auditoria-lentes.md) distingue seleção, despacho, consolidação, convergência e medição; dois testes originais de seleção e elenco passaram, sem provar integração ao gate.
+
+HC-221 — avanço: o gate da execução seleciona lentes pelo diff, despacha cada uma em cada lote com seu especialista, perfil e contrato, consolida os vereditos e registra as chamadas. Lente cortada, contrato truncado ou despacho sem resultado interrompem a rodada. O estado vincula a política e invalida registros anteriores ou com matriz incompleta; testes usam um Codex simulado. A revisão de microtask, convergência, exceção histórica por risco e painel ainda não são equivalentes; não há medição real de qualidade ou cobrança.
