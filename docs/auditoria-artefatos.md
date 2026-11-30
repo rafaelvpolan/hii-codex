@@ -295,23 +295,23 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-109: identificação e tratamento de sessão Codex têm testes parciais; equivalência de comandos enfileirados e Windows/WSL não comprovada.
 - E-110: registro de válvulas entre etapas testado; todos os pontos de comando e certificado integrados pendentes.
 - E-111: revisão repetida de lente e autorização humana dependem dos comandos e ciclo ausentes.
-- E-112: normalização de IDs existe; testes específicos e integração de ingestão pendentes.
-- E-113: análise funcional e teste correspondente pendentes.
-- E-114: análise funcional e teste correspondente pendentes.
-- E-115: análise funcional e teste correspondente pendentes.
-- E-116: análise funcional e teste correspondente pendentes.
-- E-117: análise funcional e teste correspondente pendentes.
-- E-118: análise funcional e teste correspondente pendentes.
-- E-119: análise funcional e teste correspondente pendentes.
-- E-120: análise funcional e teste correspondente pendentes.
-- E-121: análise funcional e teste correspondente pendentes.
-- E-122: análise funcional e teste correspondente pendentes.
-- E-123: análise funcional e teste correspondente pendentes.
-- E-124: análise funcional e teste correspondente pendentes.
-- E-125: análise funcional e teste correspondente pendentes.
-- E-126: análise funcional e teste correspondente pendentes.
-- E-127: análise funcional e teste correspondente pendentes.
-- E-128: análise funcional e teste correspondente pendentes.
+- E-112: teste original de normalização e identificação de classes passou; ingestão e reparo integrados pendentes.
+- E-113: determinação de leitura pelo elenco no plano incompleto depende de `comandos.mjs`, ainda ausente.
+- E-114: promoção exige evidência estruturada em componentes testados; veredito manual e ciclo integrados pendentes.
+- E-115: isolamento de aprendizados tem testes parciais; namespace real da arena e integração pendentes.
+- E-116: montagem de árvore descartável existe; inclusão de helper na prova integrada pendente.
+- E-117: adaptador recusa teto em dólares não imponível; teto da lente e laço integrados pendentes.
+- E-118: gatilhos de risco têm testes parciais de ambiguidade; plano e lente por microtask integrados pendentes.
+- E-119: identificação de requisitos e ausência de evidência têm testes; verificação completa de títulos e execução pendentes.
+- E-120: árvore isolada tem controles de caminho; exclusão do código de produção na reabertura integrada pendente.
+- E-121: assinatura Ed25519 vinculada à execução e árvore tem teste; chave na abertura, autoria e certificado integrados pendentes.
+- E-122: skills e referências foram parcialmente adaptadas; comparação completa de regras e propagação automática pendentes.
+- E-123: prompt de refino tem garantias testadas; aprendizados e lente posterior no fluxo integrado pendentes.
+- E-124: componentes de lotes e conjunto existem; revisão de PR integrada pendente.
+- E-125: interpretação de autorização humana citada ou negada não foi portada; aval Codex integrado pendente.
+- E-126: cadeia de transcript e identificação de fala humana da origem não foram portadas; aval Codex integrado pendente.
+- E-127: teste original de referências benignas e achado real passou; fecho integrado pendente.
+- E-128: interpretação de negação e autorização humana da origem não foi portada; aval Codex integrado pendente.
 - E-129: análise funcional e teste correspondente pendentes.
 - E-130: análise funcional e teste correspondente pendentes.
 - E-131: análise funcional e teste correspondente pendentes.

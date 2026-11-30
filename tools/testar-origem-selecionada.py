@@ -14,7 +14,7 @@ TESTES = {
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
-    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 11,
+    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 13,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -94,6 +94,7 @@ import * as ev from '../lib/evidencias.mjs'
 import * as cadeia from '../lib/cadeia.mjs'
 import * as esqueleto from '../lib/esqueleto.mjs'
 import * as vermelho from '../lib/vermelho.mjs'
+import * as zambot from '../lib/zambot.mjs'
 import { run } from '../lib/git.mjs'
 import { conferirSabotagem } from '../lib/sabotagem.mjs'
 import * as sabotagem from '../lib/sabotagem.mjs'
@@ -130,6 +131,14 @@ import { lerElenco } from '../lib/despacho.mjs'
         if correcao4.count(inicio_1a) != 1 or correcao4.count(fim_1a) != 1:
             raise ValueError('marcadores da formatação de origem mudaram')
         secoes_arena.append(correcao4[correcao4.index(inicio_1a):correcao4.index(fim_1a)])
+        for nome, inicio_teste, fim_teste in [
+            ('rechecagem-lote3.test.mjs', "test('(b)/E-127: colchete em APPROVED", "test('(b)/E-127: APPROVED que lista"),
+            ('pacote-qi-revisao.test.mjs', "test('M3/E-112:", '// ============================================================================\n// M4 · E-113'),
+        ]:
+            fonte = (src / nome).read_text(encoding='utf8')
+            if fonte.count(inicio_teste) != 1 or fonte.count(fim_teste) != 1:
+                raise ValueError(f'marcadores de {nome} mudaram')
+            secoes_arena.append(fonte[fonte.index(inicio_teste):fonte.index(fim_teste)])
         (tmp / 'test' / 'arena-selecionada.test.mjs').write_text(imports_arena + '\n'.join(secoes_arena), encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
