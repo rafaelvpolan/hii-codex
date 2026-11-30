@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -23,3 +23,13 @@ test('evidência exige sucesso do comando e fica inconclusiva se a árvore muda'
  const mudar=async()=>{writeFileSync(join(d,'novo.txt'),'mudança');return ok()}
  const b=await coletarEvidencias(p,2,d,saida,mudar); assert.equal(b.aprovado,false); assert.equal(b.evidencias[0].estado,'inconclusivo')
 })
+
+
+test('critério de testes com zero casos não aprova evidência', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-ev-zero-')),saida=mkdtempSync(join(tmpdir(),'hii-rel-zero-'));
+ execFileSync('git',['init','-q',d]);const p=plano();
+ const runner=join(saida,'vitest');writeFileSync(runner,"#!/bin/sh\nprintf 'No tests found, exiting with code 0\\n'\n");chmodSync(runner,0o755);
+ p.criterios[0].comando={binario:runner,argumentos:['run'],diretorio:'.',timeoutMs:10000};
+ const r=await coletarEvidencias(p,1,d,saida);
+ assert.equal(r.aprovado,false);assert.equal(r.evidencias[0].estado,'inconclusivo');assert.match(r.evidencias[0].saida,/nenhum teste rodou/);
+});

@@ -49,21 +49,8 @@ export function provaAntesDoCodigo(m, todas, feitas, elenco, provador = 'chagas'
         String(x.agente ?? '').toLowerCase() !== provador &&
         (!papelDe.has(x.agente) || papelDe.get(x.agente) === 'implementador'));
 }
-const NAO_E_TESTE = /^(?:eslint|prettier|tsc|vue-tsc|biome|stylelint|ruff|black|flake8|mypy|phpstan|pint|knip|depcheck|golangci-lint)$/;
-const PARECE_TESTE = /(?:^|[^a-z])(?:tests?|testes?|specs?|jest|vitest|mocha|ava|pytest|phpunit|pest|rspec|minitest)(?:[^a-z]|$)/i;
-export function ehCriterioDeTeste(c) {
-    if (!c?.comando?.binario)
-        return false;
-    const bin = basename(c.comando.binario);
-    if (NAO_E_TESTE.test(bin))
-        return false;
-    if (/(?:^|[^a-z])(?:lint|typecheck|type-check|format|audit|build)(?:[^a-z]|$)/i.test(c.id) && !/test|spec/i.test(c.id))
-        return false;
-    const args = c.comando.argumentos ?? [];
-    if (bin === 'node')
-        return args.includes('--test');
-    return PARECE_TESTE.test(`${c.id} ${bin} ${args.join(' ')}`);
-}
+import { ehCriterioDeTeste, nenhumTesteRodou } from './resultado-de-teste.mjs';
+export { ehCriterioDeTeste } from './resultado-de-teste.mjs';
 const FLAGS_COM_VALOR = {
     jest: ['--config', '-c', '--rootDir', '--selectProjects', '--testNamePattern', '-t', '--reporters', '--testTimeout', '--maxWorkers', '-w', '--coverageDirectory', '--outputFile'],
     vitest: ['--config', '-c', '--root', '-r', '--dir', '--project', '--reporter', '--environment', '--pool', '--testNamePattern', '-t', '--outputFile'],
@@ -286,7 +273,6 @@ export function comandoDosTestes(comando, arquivos, raiz = '') {
         motivo: '',
     };
 }
-const NENHUM_TESTE = /No tests found|No test files found|no tests ran|collected 0 items|must contain at least one test|ℹ tests 0\b|# tests 0\b/i;
 export function classificar(r) {
     if (r.ausente)
         return { estado: 'inconclusivo', motivo: r.ausente };
@@ -296,7 +282,7 @@ export function classificar(r) {
         return { estado: 'inconclusivo', motivo: 'o comando nao executou (binario ausente ou morto por sinal)' };
     if (r.exitCode === 126 || r.exitCode === 127)
         return { estado: 'inconclusivo', motivo: `exit=${r.exitCode}: comando nao encontrado` };
-    if (NENHUM_TESTE.test(r.saida))
+    if (nenhumTesteRodou(r.saida))
         return { estado: 'inconclusivo', motivo: 'nenhum teste rodou' };
     return r.exitCode === 0 ? { estado: 'verde', motivo: '' } : { estado: 'vermelho', motivo: '' };
 }
