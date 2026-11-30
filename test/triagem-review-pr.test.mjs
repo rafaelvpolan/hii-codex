@@ -56,3 +56,13 @@ test('E-223: cabeçalhos e comentários do template não escondem o texto do aut
   assert.equal(sinal('#jobs sem espaço'), true)
   assert.equal(textoDoAutor('a\n<!-- x\ny -->\n## T\nb'), 'a\n\nb')
 })
+
+
+test('E-218: lista e quantidade esperada inválidas não reduzem a faixa',()=>{
+ const doc=arquivo('README.md',1);
+ for(const entrada of [null,{}, {arquivos:'README.md'}, {arquivos:[null]}, {arquivos:[{path:42}]},
+  {arquivos:[doc],esperados:null}, {arquivos:[doc],esperados:'desconhecido'}, {arquivos:[doc],esperados:-1}, {arquivos:[doc],esperados:0},
+  {arquivos:[doc,doc],esperados:2}]) {
+  const r=classificar(entrada);assert.equal(r.faixa,'pesada',JSON.stringify(entrada));assert.equal(r.sinais.desconhecido,true);
+ }
+});

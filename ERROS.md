@@ -1102,3 +1102,7 @@ A recomendação isolada de modo agora aponta os comandos Codex de preparação,
 ## HC-268 — Evento JSON sem objeto podia interromper o adaptador
 
 O leitor de eventos do Codex rejeita valores JSON que não sejam objetos com tipo textual, incluindo `null`, antes de acessar seus campos. Um binário simulado envia esses eventos junto de uma resposta aparentemente válida; o despacho deve retornar falha controlada. O teste não substitui a validação de todo o protocolo ou uma execução real.
+
+## HC-269 — Triagem aceitava contagem inválida ou falhava com lista malformada
+
+A triagem classifica como pesada e indica incerteza quando a entrada, a lista, um caminho ou a quantidade esperada são inválidos, quando há duplicatas ou quando a lista excede a quantidade esperada. Antes uma contagem textual inválida podia resultar em faixa leve e entradas malformadas podiam lançar exceção. Testes cobrem os casos; a rodada integrada de PR continua pendente.

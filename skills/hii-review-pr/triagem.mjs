@@ -273,11 +273,21 @@ function resultadoDaFaixa(faixa, motivos, sinais, extra = {}) {
 }
 
 export function classificar(e, o = {}) {
-  const arquivos = (e.arquivos ?? []).map(a => ({ ...a, categoria: categoriaDoArquivo(a.path), linhas: (Number(a.additions) || 0) + (Number(a.deletions) || 0), semContagem: !Number.isSafeInteger(a.additions) || a.additions < 0 || !Number.isSafeInteger(a.deletions) || a.deletions < 0 }))
-  const adicionadas = linhasAdicionadas(e.diff)
   const duvidas = []
+  if (!e || typeof e !== 'object' || Array.isArray(e)) { duvidas.push('entrada do PR invalida'); e = {} }
+  if (!Array.isArray(e.arquivos)) duvidas.push('lista de arquivos invalida')
+  const recebidos = Array.isArray(e.arquivos) ? e.arquivos : []
+  const validos = recebidos.filter(a => a && typeof a === 'object' && !Array.isArray(a) && typeof a.path === 'string' && a.path.trim() && !a.path.includes('\0'))
+  if (validos.length !== recebidos.length) duvidas.push('arquivo com caminho invalido')
+  if (new Set(validos.map(a => a.path)).size !== validos.length) duvidas.push('lista de arquivos duplicados')
+  const arquivos = validos.map(a => ({ ...a, categoria: categoriaDoArquivo(a.path), linhas: (Number(a.additions) || 0) + (Number(a.deletions) || 0), semContagem: !Number.isSafeInteger(a.additions) || a.additions < 0 || !Number.isSafeInteger(a.deletions) || a.deletions < 0 }))
+  const adicionadas = linhasAdicionadas(e.diff)
   if (!arquivos.length) duvidas.push('o PR nao trouxe lista de arquivos')
-  if (e.esperados && arquivos.length < e.esperados) duvidas.push(`lista de arquivos incompleta (${arquivos.length} de ${e.esperados})`)
+  if (e.esperados !== undefined) {
+    if (!Number.isSafeInteger(e.esperados) || e.esperados < 0) duvidas.push('quantidade esperada de arquivos invalida')
+    else if (arquivos.length < e.esperados) duvidas.push(`lista de arquivos incompleta (${arquivos.length} de ${e.esperados})`)
+    else if (arquivos.length > e.esperados) duvidas.push(`lista de arquivos excede quantidade esperada (${arquivos.length} de ${e.esperados})`)
+  }
   const producaoArquivos = arquivos.filter(a => DE_PRODUCAO.has(a.categoria))
   if (producaoArquivos.some(a => a.semContagem)) duvidas.push('contagem de linhas ausente em arquivo de producao')
   if (producaoArquivos.length && (typeof e.diff !== 'string' || !e.diff.trim())) duvidas.push(`diff indisponivel${e.motivoDoDiff ? ` (${e.motivoDoDiff})` : ''}`)
