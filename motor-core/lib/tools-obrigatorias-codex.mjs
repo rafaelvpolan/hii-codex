@@ -99,3 +99,22 @@ export async function toolsDoDiff(raiz, base, arvore, criterios) {
     }
     return { ...atual, arquivos, configuracoesAlteradas, perfilBase };
 }
+
+// Uma mudança declarada no plano assinado não prova equivalência semântica.
+// A evidência preliminar só admite a mudança com justificativa e comandos
+// obrigatórios identificados e planejados nas duas árvores, sem dispensas.
+export function avaliarMudancasConfiguracao(tools, plano) {
+    if (!tools || !Array.isArray(tools.configuracoesAlteradas) || !Array.isArray(tools.faltando) || !Array.isArray(tools.substituidas)) return { ok:false, motivos:['diagnóstico de ferramentas inválido'] };
+    const arquivos = tools.configuracoesAlteradas;
+    if (!arquivos.length) return { ok:true, motivos:[] };
+    const declaradas = Array.isArray(plano?.alteracoesConfiguracao) ? plano.alteracoesConfiguracao : [];
+    const motivos = [];
+    for (const arquivo of arquivos) {
+        const itens = declaradas.filter(x => x?.arquivo === arquivo && typeof x.motivo === 'string' && x.motivo.trim().length >= 12);
+        if (itens.length !== 1 || !plano.microtasks?.some(m => m.escopo !== 'read-only' && m.arquivos?.includes(arquivo))) motivos.push(`configuração não prevista e justificada: ${arquivo}`);
+    }
+    for (const [nome, p] of [['base', tools.perfilBase], ['atual', tools]]) {
+        if (!p || p.fontePerfil === 'manual' || !Array.isArray(p.derivadas) || !p.derivadas.length || !Array.isArray(p.faltando) || p.faltando.length || !Array.isArray(p.substituidas) || p.substituidas.length) motivos.push(`verificadores da ${nome} ausentes, não planejados ou dispensados`);
+    }
+    return { ok: motivos.length === 0, motivos };
+}

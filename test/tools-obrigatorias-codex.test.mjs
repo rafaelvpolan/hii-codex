@@ -11,7 +11,7 @@ import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado } from '../motor-core/lib/plano-codex.mjs';
 import { despacharMicrotaskIsolada, integrarPropostaCodex, revisarMicrotaskAplicada, concluirMicrotaskCodex } from '../motor-core/lib/despacho-codex.mjs';
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs';
-import { toolsDoDiff, toolsParaArquivos } from '../motor-core/lib/tools-obrigatorias-codex.mjs';
+import { toolsDoDiff, toolsParaArquivos, avaliarMudancasConfiguracao } from '../motor-core/lib/tools-obrigatorias-codex.mjs';
 
 test('deriva verificadores obrigatórios do diff real e não aceita comando diferente pelo mesmo ID', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-tools-diff-'));const git=(...a)=>execFileSync('git',['-C',d,...a],{encoding:'utf8'}).trim();
@@ -104,4 +104,33 @@ test('substituição por ID repetido não dispensa validadores de dois projetos'
   const r=toolsParaArquivos(d,['a/a.go','b/b.go'],[{id:'test',substituiu:'teste substituído por revisão',obrigatorio:false}]);
   assert.equal(r.faltando.filter(x=>x.id==='test').length,2);assert.equal(r.substituidas.length,0);
  } finally {rmSync(d,{recursive:true,force:true})}
+});
+
+
+test('mudança de configuração exige declaração assinável e cobertura das duas árvores',()=>{
+ const base={fontePerfil:'comandos',derivadas:[{id:'teste'}],faltando:[],substituidas:[]};
+ const tools={...base,configuracoesAlteradas:['package.json'],perfilBase:base};
+ const plano={microtasks:[{arquivos:['package.json']}],alteracoesConfiguracao:[{arquivo:'package.json',motivo:'atualizar configuração de teste'}]};
+ assert.equal(avaliarMudancasConfiguracao(tools,plano).ok,true);
+ assert.equal(avaliarMudancasConfiguracao(tools,{...plano,alteracoesConfiguracao:[]}).ok,false);
+ assert.equal(avaliarMudancasConfiguracao({...tools,perfilBase:{...base,faltando:[{id:'teste'}]}},plano).ok,false);
+ assert.equal(avaliarMudancasConfiguracao({...tools,perfilBase:{...base,substituidas:[{id:'teste'}]}},plano).ok,false);
+ assert.equal(avaliarMudancasConfiguracao({...tools,perfilBase:{...base,fontePerfil:'manual'}},plano).ok,false);
+ assert.equal(avaliarMudancasConfiguracao(tools,{...plano,microtasks:[{escopo:'read-only',arquivos:['package.json']}]}).ok,false);
+});
+
+test('coleta aprova preliminarmente configuração declarada com comandos preservados',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-config-fluxo-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
+ const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim();const frase='frase longa apenas para teste';
+ try {
+  process.env.MOTOR_HOME=join(d,'estado');process.env.XDG_CONFIG_HOME=join(d,'config');process.env.HII_CODEX_BIN=bin;const respostas=[frase,frase];await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
+  git('init','-q');mkdirSync(join(repo,'.motor'));writeFileSync(join(repo,'.motor','perfil.json'),JSON.stringify({id:'local',criterios:{fonte:'comandos',comandos:[{id:'verifica',binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.'}]}}));
+  writeFileSync(join(repo,'package.json'),JSON.stringify({name:'anterior'}));git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
+  const aberta=await abrirExecucaoCodex(repo,'Atualizar configuração',git('rev-parse','HEAD')),estado=lerExecucao(repo,aberta.id).estado;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'verifica',descricao:'verifica',obrigatorio:true,comando:{binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'m1',titulo:'ajustar',instrucao:'editar',agente:'dumont',dependeDe:[],arquivos:['package.json'],criterios:['verifica']}],alteracoesConfiguracao:[{arquivo:'package.json',motivo:'atualizar nome do pacote'}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('package.json',JSON.stringify({name:'novo'}));console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
+  const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
+  const evid=await coletarEvidenciaCodex(req);assert.equal(evid.aprovado,true);assert.equal(evid.configuracao.ok,true);assert.equal(evid.certificada,false);assert.equal(await evidenciaCodexVigente(req),true);
+ } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });

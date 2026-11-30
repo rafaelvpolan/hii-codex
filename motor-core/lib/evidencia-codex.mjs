@@ -9,7 +9,7 @@ import { ancorarOnda, abrirIsolamento, limparIsolamento } from './isolamento.mjs
 import { runGit } from './git.mjs';
 import { coberturaDosRequisitos } from './requisitos.mjs';
 import { conferirGarantiasPreservadas } from './garantias-codex.mjs';
-import { toolsDoDiff } from './tools-obrigatorias-codex.mjs';
+import { avaliarMudancasConfiguracao, toolsDoDiff } from './tools-obrigatorias-codex.mjs';
 import { temTestesIgnorados } from './resultado-de-teste.mjs';
 import { garantiasDaBase, linhasSemTeste, temTabelas } from './risco.mjs';
 import { lerElenco } from './despacho.mjs';
@@ -135,6 +135,7 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         const pasta = join(dir, 'evidencias-codex');
         const relatorio = await coletarEvidencias(ctx.plano, ctx.estado.planoRevisao, posto, pasta);
         relatorio.tools = await toolsDoDiff(posto, ctx.estado.baseRef, arvore.stdout.trim(), ctx.plano.criterios);
+        relatorio.configuracao = avaliarMudancasConfiguracao(relatorio.tools, ctx.plano);
         relatorio.garantias = await conferirGarantiasPreservadas(posto, ctx.plano, ctx.estado.baseRef, arvore.stdout.trim());
         relatorio.verde = await verificarVerdeFinal(posto, ctx.plano, ctx.estado, arvore.stdout.trim());
         const conferencia = await conferirRequisitosETabelasCodex(posto, ctx.plano, relatorio.evidencias, arvore.stdout.trim());
@@ -147,11 +148,11 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         escreverAtomico(arquivo, `${JSON.stringify(relatorio, null, 2)}\n`);
         const requisitosAptos = !relatorio.requisitos.conferido || (!relatorio.requisitos.semProva.length && !relatorio.requisitos.avisos.length);
         const tabelasAptas = !relatorio.tabelas.conferido || (!relatorio.tabelas.faltando.length && !relatorio.tabelas.avisos.length);
-        const registro = { versao: 10, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
-            fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && !relatorio.tools.faltando.length && !relatorio.tools.configuracoesAlteradas.length && relatorio.garantias.ok && requisitosAptos && tabelasAptas && (!relatorio.verde.conferido || relatorio.verde.aprovado) };
+        const registro = { versao: 11, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
+            fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && !relatorio.tools.faltando.length && relatorio.configuracao.ok && relatorio.garantias.ok && requisitosAptos && tabelasAptas && (!relatorio.verde.conferido || relatorio.verde.aprovado) };
         ctx.estado.evidenciasCodex = registro; salvarExecucao(dir, ctx.estado);
         if (JSON.stringify(lerExecucao(raiz, id).estado.evidenciasCodex) !== JSON.stringify(registro)) throw new Error('evidência não foi persistida');
-        return { ...registro, criteriosAprovados: relatorio.aprovado, evidencias: relatorio.evidencias, tools: relatorio.tools, garantias: relatorio.garantias, verde: relatorio.verde, requisitos: relatorio.requisitos, tabelas: relatorio.tabelas, requisitosVerificados: relatorio.requisitos.conferido, certificada: false };
+        return { ...registro, criteriosAprovados: relatorio.aprovado, evidencias: relatorio.evidencias, tools: relatorio.tools, configuracao: relatorio.configuracao, garantias: relatorio.garantias, verde: relatorio.verde, requisitos: relatorio.requisitos, tabelas: relatorio.tabelas, requisitosVerificados: relatorio.requisitos.conferido, certificada: false };
     } finally {
         try { if (isolamento) await limparIsolamento(raiz, [...isolamento.postos, isolamento.consolidacao]); }
         finally { soltarTravaDoLaco(dir); }
@@ -162,12 +163,14 @@ export async function evidenciaCodexVigente({ raiz, id }) {
     try {
         const ctx = await contexto(raiz, id), r = ctx.estado.evidenciasCodex;
         const arquivo = arquivoDeEvidencias(join(ctx.dir, 'evidencias-codex'), id, ctx.estado.planoRevisao);
-        if (!r || r.versao !== 10 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
+        if (!r || r.versao !== 11 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
             r.planoRevisao !== ctx.estado.planoRevisao || r.fingerprint !== ctx.fingerprint) return false;
         const documento = readFileSync(arquivo);
         if (createHash('sha256').update(documento).digest('hex') !== r.hash) return false;
         const relatorio = JSON.parse(documento);
-        if (!relatorio.tools || !Array.isArray(relatorio.tools.faltando) || relatorio.tools.faltando.length || !Array.isArray(relatorio.tools.configuracoesAlteradas) || relatorio.tools.configuracoesAlteradas.length) return false;
+        if (!relatorio.tools || !Array.isArray(relatorio.tools.faltando) || relatorio.tools.faltando.length || !Array.isArray(relatorio.tools.configuracoesAlteradas)) return false;
+        const configuracao = avaliarMudancasConfiguracao(relatorio.tools, ctx.plano);
+        if (!configuracao.ok || JSON.stringify(configuracao) !== JSON.stringify(relatorio.configuracao)) return false;
         const toolsAtuais = await toolsDoDiff(raiz, ctx.estado.baseRef, ctx.estado.checkpoint.arvore, ctx.plano.criterios);
         if (JSON.stringify(toolsAtuais) !== JSON.stringify(relatorio.tools)) return false;
         if (!relatorio.garantias || relatorio.garantias.conferido !== (garantiasDaBase(ctx.plano).length > 0) || relatorio.garantias.ok !== true || !Array.isArray(relatorio.garantias.alterados) || relatorio.garantias.alterados.length) return false;

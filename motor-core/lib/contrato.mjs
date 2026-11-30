@@ -110,6 +110,15 @@ export function validarPlano(plano) {
         const podeSemCriterio = m.escopo === 'read-only';
         exigir(lista(m.criterios) && (m.criterios.length > 0 || podeSemCriterio) && m.criterios.every(c => criterios.has(c)), `microtasks.${m.id}.criterios`, podeSemCriterio ? 'referencia a criterio ausente' : 'referencia a criterio ausente ou lista vazia');
     }
+    if (plano.alteracoesConfiguracao !== undefined) {
+        exigir(Array.isArray(plano.alteracoesConfiguracao), 'alteracoesConfiguracao', 'use lista de arquivos e justificativas');
+        const arquivos = new Set();
+        for (const item of plano.alteracoesConfiguracao) {
+            exigir(!!item && relativo(item.arquivo) && !arquivos.has(item.arquivo) && texto(item.motivo) && item.motivo.trim().length >= 12, 'alteracoesConfiguracao', 'arquivo relativo único e motivo com ao menos 12 caracteres');
+            exigir(plano.microtasks.some(m => m.escopo !== 'read-only' && m.arquivos.includes(item.arquivo)), 'alteracoesConfiguracao', 'arquivo deve constar em microtask escritora');
+            arquivos.add(item.arquivo);
+        }
+    }
     ondasEstritas(plano.microtasks);
     const tabela = problemaDasTabelas(plano);
     exigir(!tabela, tabela?.campo ?? 'corridas', tabela?.mensagem ?? '');

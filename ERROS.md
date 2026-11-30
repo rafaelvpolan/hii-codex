@@ -809,7 +809,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 
 ## HC-199 — plano podia omitir validadores obrigatórios do perfil
 
-**Mitigado na coleta Codex.** O rascunho alerta sobre verificadores obrigatórios derivados dos arquivos previstos; a assinatura exige que a derivação permaneça igual durante a confirmação. A coleta usa o diff real e bloqueia aprovação se faltar comando obrigatório ou se mudar manifesto/configuração reconhecido. Testes usam Git real e execução Codex simulada. A comparação de perfis entre base e árvore final ainda falta: alterações nesses arquivos ficam bloqueadas provisoriamente. A lista de configurações não é exaustiva; perfil manual não prova que não existam outros validadores. Dependências ausentes no worktree podem impedir a detecção ou execução. Os alertas derivados não integram a assinatura criptográfica do plano; sua estabilidade é conferida durante a confirmação. Relatórios anteriores à versão 7 exigem nova coleta.
+**Mitigado na coleta Codex.** O rascunho alerta sobre verificadores obrigatórios derivados dos arquivos previstos; a assinatura exige que a derivação permaneça igual durante a confirmação. A coleta usa o diff real e bloqueia aprovação se faltar comando obrigatório. Alterações de configuração eram bloqueadas nessa versão; veja a política posterior em HC-208. Testes usam Git real e execução Codex simulada. A comparação posterior dos perfis e o tratamento de alterações declaradas constam em HC-201 e HC-208. A lista de configurações não é exaustiva; perfil manual não prova que não existam outros validadores. Dependências ausentes no worktree podem impedir a detecção ou execução. Os alertas derivados não integram a assinatura criptográfica do plano; sua estabilidade é conferida durante a confirmação. Relatórios anteriores à versão 7 exigem nova coleta.
 
 ## HC-200 — descoberta de validadores podia ler configurações externas
 
@@ -817,7 +817,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 
 ## HC-201 — mudanças de configuração não mostravam validadores da base
 
-**Mitigado para diagnóstico.** Quando o diff altera configuração reconhecida, a derivação consulta também a base imutável em worktree temporário, registra o perfil e as ferramentas obrigatórias anteriores e remove o worktree mesmo em caso de erro. `test/tools-obrigatorias-codex.test.mjs` cobre mudança de perfil, falta de ferramenta e limpeza. A aprovação continua bloqueada para essas alterações: comandos iguais não provam que scripts ou dependências tenham a mesma semântica. Perfis com wrappers ou dependências não versionadas podem ser inconclusivos no worktree. Relatórios anteriores à versão 8 precisam ser coletados novamente.
+**Mitigado para diagnóstico.** Quando o diff altera configuração reconhecida, a derivação consulta também a base imutável em worktree temporário, registra o perfil e as ferramentas obrigatórias anteriores e remove o worktree mesmo em caso de erro. `test/tools-obrigatorias-codex.test.mjs` cobre mudança de perfil, falta de ferramenta e limpeza. A política posterior permite alterações declaradas sob condições estritas (HC-208); comandos iguais não provam que scripts ou dependências tenham a mesma semântica. Perfis com wrappers ou dependências não versionadas podem ser inconclusivos no worktree. Relatórios anteriores à versão 8 precisam ser coletados novamente.
 
 ## HC-202 — manifesto aninhado não entrava na derivação do diff
 
@@ -825,7 +825,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 
 ## HC-203 — seleção única podia omitir validadores em monorepositório poliglota
 
-**Corrigido para projetos reconhecidos do diff.** A derivação automática examina os diretórios ancestrais e agrega os critérios dos perfis reconhecidos em cada projeto; scripts Node continuam agrupados por pacote. Substituição por ID repetido não dispensa múltiplos validadores. Testes cobrem Node e Go e dois projetos com IDs iguais; não provam cobertura de linguagens ou convenções ausentes do catálogo. `.motor/perfil.json` explícito e Codefox continuam tratados como perfil global. Alterações em configurações reconhecidas seguem bloqueadas na coleta (HC-201). Relatórios anteriores à versão 10 exigem nova coleta.
+**Corrigido para projetos reconhecidos do diff.** A derivação automática examina os diretórios ancestrais e agrega os critérios dos perfis reconhecidos em cada projeto; scripts Node continuam agrupados por pacote. Substituição por ID repetido não dispensa múltiplos validadores. Testes cobrem Node e Go e dois projetos com IDs iguais; não provam cobertura de linguagens ou convenções ausentes do catálogo. `.motor/perfil.json` explícito e Codefox continuam tratados como perfil global. Alterações em configurações reconhecidas eram bloqueadas nessa versão; veja a política posterior em HC-208. Relatórios anteriores à versão 10 exigem nova coleta.
 
 ## HC-204 — tokens válidos desapareciam quando a tarifa era desconhecida
 
@@ -841,4 +841,8 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 
 ## HC-207 — comparação de perfil rejeitava base aberta a partir do índice
 
-**Corrigido no diagnóstico.** Uma execução aberta com `:indice` guarda uma árvore Git, mas a leitura de perfil anterior exigia commit quando havia configuração alterada. Agora o motor cria um commit temporário sem referência para ancorar a árvore exata no worktree, sem alterar HEAD ou índice. `test/tools-obrigatorias-codex.test.mjs` compara o resultado com o de uma base commit e verifica limpeza inclusive em erro. A comparação continua diagnóstica; mudanças de configuração reconhecidas ainda bloqueiam aprovação (HC-201).
+**Corrigido no diagnóstico.** Uma execução aberta com `:indice` guarda uma árvore Git, mas a leitura de perfil anterior exigia commit quando havia configuração alterada. Agora o motor cria um commit temporário sem referência para ancorar a árvore exata no worktree, sem alterar HEAD ou índice. `test/tools-obrigatorias-codex.test.mjs` compara o resultado com o de uma base commit e verifica limpeza inclusive em erro. A comparação é diagnóstica; para a política posterior de alterações declaradas, veja HC-208.
+
+## HC-208 — alterações de configuração eram sempre bloqueadas na coleta
+
+**Corrigido para alterações declaradas.** O plano assinado pode justificar cada arquivo em `alteracoesConfiguracao`, desde que previsto em microtask escritora. A evidência preliminar só aprova quando há verificadores obrigatórios identificados e planejados tanto na base como na árvore final, sem substituições ou dispensas; revalida a decisão contra o plano e o relatório. `test/tools-obrigatorias-codex.test.mjs` cobre ausências, perfil manual, ID dispensado e fluxo completo com Git real e Codex simulado. Comandos iguais não provam semântica igual: a revisão ainda precisa avaliar a mudança, e a evidência não certifica a execução. A lista de configurações não é exaustiva. Relatórios anteriores à versão 11 exigem nova coleta.
