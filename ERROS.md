@@ -411,3 +411,7 @@
 ## HC-103 — configuração Jest ilegível podia parecer cobertura de testes
 
 **Corrigido para configuração explícita e caminhos observados.** O seletor agora marca como inconclusiva uma configuração explícita que não pode interpretar e recusa diretório do critério ou configuração resolvidos fora da árvore. O motivo acompanha a lista de testes não alcançados. `test/vermelho-core.test.mjs` cobre regex posicional, configuração válida, ausente, caminho externo e link simbólico. Sem configuração explícita ainda há fallback heurístico, e trocas concorrentes de links e execução integrada permanecem pendentes.
+
+## HC-104 — prova podia ser verde sem execução de testes
+
+**Corrigido no componente isolado.** Uma saída conhecida de zero testes era inconclusiva apenas com código diferente de zero; agora também é inconclusiva com código zero. A seleção do Jest também exige configuração interpretável, explícita ou implícita, antes de atribuir alcance aos arquivos. `test/vermelho-core.test.mjs` cobre esses casos. A regra é conservadora: configurações válidas que o parser não entende ficam inconclusivas; não prova que todos os testes declarados rodaram, e a integração ao ciclo permanece pendente.

@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, symlinkSync, existsSync, lstatSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join, basename } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { arvoreDoRefazer, comandoDosTestes, comandosDaProva } from '../motor-core/lib/vermelho.mjs'
+import { arvoreDoRefazer, comandoDosTestes, comandosDaProva, classificar } from '../motor-core/lib/vermelho.mjs'
 test('refazer monta árvore descartável sem aceitar travessia',async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-vermelho-')); const git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'})
  git('init','-q');git('config','user.name','test');git('config','user.email','test@example.invalid')
@@ -25,10 +25,12 @@ test('não cria node_modules fora da árvore por diretório symlinkado',async()=
  try {assert.equal(lstatSync(join(a.dir,'link')).isSymbolicLink(),true);assert.equal(existsSync(join(alvo,'node_modules')),false)} finally {a.limpar()}
 })
 
-test('E-246: posicional do Jest em regex restringe os testes alcançados',()=>{
+test('E-246: posicional do Jest em regex restringe os testes alcançados',t=>{
+ const raiz=mkdtempSync(join(tmpdir(),'hii-jest-regex-'));t.after(()=>rmSync(raiz,{recursive:true,force:true}));mkdirSync(join(raiz,'app'))
+ writeFileSync(join(raiz,'app','jest.config.json'),JSON.stringify({testRegex:'\\.spec\\.ts$'}))
  const cmd={binario:'jest',argumentos:['--runInBand','(core/database|modules/system)/'],diretorio:'app'}
  const testes=['app/core/database/a.spec.ts','app/modules/system/b.spec.ts','app/core/other.spec.ts']
- const r=comandoDosTestes(cmd,testes)
+ const r=comandoDosTestes(cmd,testes,raiz)
  assert.deepEqual(r.alcance,testes.slice(0,2));assert.ok(r.comando.argumentos.includes('--runTestsByPath'))
 })
 test('E-247: config explícita filtra testes; config ilegível não comprova alcance',t=>{
@@ -38,6 +40,8 @@ test('E-247: config explícita filtra testes; config ilegível não comprova alc
  const criterio={id:'integracao',obrigatorio:true,comando:{binario:'jest',argumentos:['--config','jest.json'],diretorio:'app'}}
  const r=comandosDaProva([criterio],arquivos,[],raiz)
  assert.deepEqual(r.foraDeAlcance,['app/a.spec.ts']);assert.deepEqual(r.comandos[0].argumentos,['--config','jest.json','--runTestsByPath','a.int-spec.ts'])
+ const implicita={...criterio,comando:{...criterio.comando,argumentos:[]}}
+ assert.deepEqual(comandosDaProva([implicita],arquivos,[],raiz).foraDeAlcance,arquivos)
  const ausente={...criterio,comando:{...criterio.comando,argumentos:['--config','inexistente.json']}}
  const desconhecido=comandosDaProva([ausente],arquivos,[],raiz)
  assert.deepEqual(desconhecido.foraDeAlcance,arquivos);assert.equal(desconhecido.comandos.length,0);assert.match(desconhecido.avisos.join(' '),/alcance inconclusivo/)
@@ -49,4 +53,13 @@ test('E-247: config explícita filtra testes; config ilegível não comprova alc
   const suspeito={...criterio,comando:{...criterio.comando,argumentos:['--config',config]}}
   assert.deepEqual(comandosDaProva([suspeito],arquivos,[],raiz).foraDeAlcance,arquivos)
  }
+})
+
+test('prova não fica verde quando o runner informa zero testes com saída zero',()=>{
+ for(const saida of ['No tests found, exiting with code 0','ℹ tests 0','no tests ran']) {
+  assert.equal(classificar({exitCode:0,saida}).estado,'inconclusivo',saida)
+  assert.equal(classificar({exitCode:1,saida}).estado,'inconclusivo',saida)
+ }
+ assert.equal(classificar({exitCode:0,saida:'1 test passed'}).estado,'verde')
+ assert.equal(classificar({exitCode:1,saida:'AssertionError'}).estado,'vermelho')
 })

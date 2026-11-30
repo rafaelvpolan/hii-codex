@@ -430,7 +430,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-244: contagem de tabelas e limite testados no núcleo; leitura e ciclo integrados pendentes.
 - E-245: análise funcional e teste correspondente pendentes.
 - E-246: alcance por regex posicional testado; prova integrada pendente.
-- E-247: filtro explícito testado; config ilegível é inconclusiva (HC-103); fallback implícito e ciclo pendentes.
+- E-247: configuração explícita ou implícita não interpretável é inconclusiva; prova integrada e evidência por teste pendentes (HC-103 e HC-104).
 - E-248: rotas e caminhos externos testados; falso negativo por sufixo corrigido (HC-102), integração pendente.
 - E-249: diagnóstico relativo e por alias testado; proteção de links observados corrigida; integração ao plano pendente (HC-098).
 - E-250: estimativa histórica parcial de despachos testada; condutor, verificações, gate e ciclo pendentes.

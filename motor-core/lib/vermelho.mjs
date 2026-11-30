@@ -256,9 +256,8 @@ export function comandoDosTestes(comando, arquivos, raiz = '') {
     if (!alcance.length)
         return { comando: null, alcance: [], motivo: `os testes novos nao casam o alcance do criterio (${posicionais.join(' ')})` };
     const daConfig = runner === 'jest' && raiz ? filtroDaConfigDoJest(join(raiz, dir), flags, raiz) : null;
-    const configExplicita = runner === 'jest' && flags.some(f => f === '-c' || f === '--config' || f.startsWith('--config='));
-    if (configExplicita && !daConfig)
-        return { comando: null, alcance: [], motivo: 'configuracao explicita do Jest nao pode ser interpretada: alcance inconclusivo' };
+    if (runner === 'jest' && !daConfig)
+        return { comando: null, alcance: [], motivo: 'configuracao do Jest nao pode ser interpretada: alcance inconclusivo' };
     if (daConfig) {
         alcance = alcance.filter(a => daConfig.reconhece(a));
         if (!alcance.length)
@@ -281,7 +280,7 @@ export function classificar(r) {
         return { estado: 'inconclusivo', motivo: 'o comando nao executou (binario ausente ou morto por sinal)' };
     if (r.exitCode === 126 || r.exitCode === 127)
         return { estado: 'inconclusivo', motivo: `exit=${r.exitCode}: comando nao encontrado` };
-    if (r.exitCode !== 0 && NENHUM_TESTE.test(r.saida))
+    if (NENHUM_TESTE.test(r.saida))
         return { estado: 'inconclusivo', motivo: 'nenhum teste rodou' };
     return r.exitCode === 0 ? { estado: 'verde', motivo: '' } : { estado: 'vermelho', motivo: '' };
 }
