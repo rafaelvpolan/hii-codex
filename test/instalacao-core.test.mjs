@@ -20,6 +20,7 @@ test('E-287: instalação e comando da skill funcionam em caminho com espaços',
     assert.match(readFileSync(join(home, 'skills', nome, 'SKILL.md'), 'utf8'), /name:/)
   }
   assert.match(readFileSync(join(home, 'skills', 'hii-plan', 'references', 'enxuto.md'), 'utf8'), /Concorrência e persistência/)
+  assert.match(readFileSync(join(home, 'skills', 'hii', 'references', 'execucao-codex.md'), 'utf8'), /gate --execucao/)
   const modo = spawnSync('bash', ['-c', 'node "$HII_CODEX_HOME/bin/hii.mjs" modo "ajustar leitura" --arquivos src/a.js --json'], { env, encoding: 'utf8' })
   assert.equal(modo.status, 0, modo.stderr)
   assert.equal(typeof JSON.parse(modo.stdout), 'object')

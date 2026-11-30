@@ -846,3 +846,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-208 — alterações de configuração eram sempre bloqueadas na coleta
 
 **Corrigido para alterações declaradas.** O plano assinado pode justificar cada arquivo em `alteracoesConfiguracao`, desde que previsto em microtask escritora. A evidência preliminar só aprova quando há verificadores obrigatórios identificados e planejados tanto na base como na árvore final, sem substituições ou dispensas; revalida a decisão contra o plano e o relatório. `test/tools-obrigatorias-codex.test.mjs` cobre ausências, perfil manual, ID dispensado e fluxo completo com Git real e Codex simulado. Comandos iguais não provam semântica igual: a revisão ainda precisa avaliar a mudança, e a evidência não certifica a execução. A lista de configurações não é exaustiva. Relatórios anteriores à versão 11 exigem nova coleta.
+
+## HC-209 — skill principal não orientava o fluxo do motor disponível
+
+**Corrigido na documentação da skill.** A skill principal encaminhava apenas para classificação e checklist, sem instruções para usar os comandos existentes de abertura, planejamento assinado, despacho, integração, revisão, evidências e gate preliminar. A referência `skills/hii/references/execucao-codex.md` descreve a ordem, tratamento de falhas e limites sem alegar fecho ou certificação. O instalador copia recursivamente a referência; isso não implementa os comandos ainda ausentes nem prova execução automática da skill.
