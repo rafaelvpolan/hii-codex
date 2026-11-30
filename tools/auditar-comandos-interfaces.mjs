@@ -27,8 +27,30 @@ const conhecidos={
  'comandos.mjs:descreverFasesPendentes':['motor-core/lib/fases-codex.mjs','diagnosticarFasesCodex'],
  'comandos-cadeia.mjs:despachar':['motor-core/lib/despacho-codex.mjs','despacharMicrotaskIsolada'],
 }
+// Análise individual do módulo de orquestração de fases; não pressupõe paridade.
+const detalhesCadeia = {
+ despacho:['Parcial','Seleção de especialistas em `decidirEspecs`; comando completo e contexto integrados não comprovados.', 'motor-core/lib/despacho.mjs','decidirEspecs'],
+ cadeia:['Parcial','`diagnosticarFasesCodex` mostra candidatas; não marca fases como cumpridas.', 'motor-core/lib/fases-codex.mjs','diagnosticarFasesCodex'],
+ passo:['Ausente','Abertura sequencial de fases e cobertura no ciclo não foram portadas.'],
+ faseAbertaPorId:['Ausente','Não há seleção equivalente de tentativa de fase aberta.'],
+ encerrarPasso:['Ausente','Fechamento de fases e verificações associadas não estão integrados.'],
+ economia:['Parcial','`medirTentativasRegistradas` agrega escopo limitado; condutora, gate e custos faturados faltam.', 'motor-core/lib/medicao-sessao-codex.mjs','medirTentativasRegistradas'],
+ trabalhoAMao:['Ausente','Não há classificação equivalente do trabalho manual para o relatório de economia.'],
+ fechoDaEconomia:['Ausente','Apresentação e fecho do relatório de economia não foram portados.'],
+ planDaCadeia:['Parcial','`montarPlanoDaCadeia` monta plano isolado; CLI e validação integral da cadeia faltam.', 'motor-core/lib/cadeia.mjs','montarPlanoDaCadeia'],
+ despachar:['Parcial','`despacharMicrotaskIsolada` vincula plano e proposta; operação por fase, ferramentas e fecho integral faltam.', 'motor-core/lib/despacho-codex.mjs','despacharMicrotaskIsolada'],
+ aplicarPedidoDeOperacoes:['Parcial','`aplicarOperacoes` existe em componente isolado; ingestão do pedido e diário no ciclo faltam.', 'motor-core/lib/operacoes-de-arquivo.mjs','aplicarOperacoes'],
+ escritasForaDaEntrega:['Parcial','Despacho limita o write set; regra histórica de subprojetos e parada integrada não foram demonstradas.', 'motor-core/lib/despacho-codex.mjs','despacharMicrotaskIsolada'],
+ caiuNaApi:['Ausente','Não há classificação equivalente de erro da API com política de redespacho.'],
+ motivoSemBanco:['Ausente','Política em prompt existe, mas autorização técnica equivalente de banco não foi demonstrada.'],
+ acessoDaMicrotask:['Ausente','Controle equivalente de banco e leitura fora do checkout não está integrado.'],
+ registrarArquivosForaDoPlano:['Parcial','Despacho recusa alterações fora do write set; registro histórico e reconciliação não são equivalentes.', 'motor-core/lib/despacho-codex.mjs','despacharMicrotaskIsolada'],
+ despacharOnda:['Ausente','Execução e integração de ondas paralelas não estão ligadas à CLI.'],
+ agentes:['Parcial','Medição de tentativas registradas existe; relatório de agentes, negações e sessões filhas não é equivalente.', 'motor-core/lib/medicao-sessao-codex.mjs','medirTentativasRegistradas'],
+ refinar:['Parcial','`despacharRefino` existe isoladamente; aval, lente pós-refino e fecho integrados faltam.', 'motor-core/lib/refino.mjs','despacharRefino'],
+}
 const saida=['# Interfaces dos comandos da origem','','Origem: commit `'+pin+'`. Gerado por `node tools/auditar-comandos-interfaces.mjs --origem <checkout> --saida docs/auditoria-comandos-interfaces.md`.','','Cada export é relacionado à declaração de origem. Correspondências por nome são apenas pistas textuais; adaptações inspecionadas cobrem somente parte da responsabilidade. Ausência de nome não comprova ausência funcional, e nenhuma linha certifica o ciclo. Consulte [auditoria do ciclo](auditoria-ciclo.md) e [comparação dos exports](auditoria-exports.md).','','| Interface na origem | Classificação | Evidência no destino |','| --- | --- | --- |']
-let total=0, associados=0, nomes=0
+let total=0, associados=0, nomes=0, detalhados=0
 for(const arquivo of ['comandos.mjs','comandos-cadeia.mjs']) {
  const fonte=readFileSync(join(origem,'hii/lib',arquivo),'utf8'), ast=parse(fonte,{sourceType:'module'}).program.body
  const linhas=new Map()
@@ -42,12 +64,14 @@ for(const arquivo of ['comandos.mjs','comandos-cadeia.mjs']) {
   const linha=linhas.get(nome);if(!linha)throw new Error(`sem localização ${arquivo}:${nome}`)
   const chave=`${arquivo}:${nome}`, manual=conhecidos[chave], iguais=locais.filter(x=>x.nome===nome)
   let tipo, evid
-  if(manual){if(!locais.some(x=>x.path===manual[0]&&x.nome===manual[1]))throw new Error(`adaptação ausente: ${chave}`);tipo='Adaptação parcial identificada';evid=`\`${manual[0]}:${manual[1]}\`; integração ou contrato completo não comprovados`;associados++}
+  const detalhe=arquivo==='comandos-cadeia.mjs' ? detalhesCadeia[nome] : null
+  if(detalhe){if(detalhe[2]&&!locais.some(x=>x.path===detalhe[2]&&x.nome===detalhe[3]))throw new Error(`evidência ausente: ${chave}`);tipo=detalhe[0];evid=detalhe[1];detalhados++}
+  else if(manual){if(!locais.some(x=>x.path===manual[0]&&x.nome===manual[1]))throw new Error(`adaptação ausente: ${chave}`);tipo='Adaptação parcial identificada';evid=`\`${manual[0]}:${manual[1]}\`; integração ou contrato completo não comprovados`;associados++}
   else if(iguais.length){tipo='Mesmo nome em outro módulo';evid=iguais.map(x=>`\`${x.path}:${x.nome}\``).join(', ')+'; comportamento não comparado';nomes++}
   else {tipo='Sem correspondência identificada';evid='Ausência de export de mesmo nome; busca de substituição funcional pendente'}
   saida.push(`| [\`${chave}\`](https://github.com/rafaelvpolan/hii-claude/blob/${pin}/hii/lib/${arquivo}#L${linha}) | ${tipo} | ${evid} |`);total++
  }
 }
-saida.push('',`Total: ${total} interfaces; ${associados} adaptações parciais inspecionadas; ${nomes} com mesmo nome em outro módulo. Os demais não têm correspondência identificada.`, '')
+saida.push('',`Total: ${total} interfaces; ${detalhados} de orquestração analisadas individualmente; ${associados} outras adaptações parciais inspecionadas; ${nomes} com mesmo nome em outro módulo. As demais não têm correspondência identificada.`, '')
 writeFileSync(resolve(args[3]),saida.join('\n'))
-console.log(`Comandos: ${total} interfaces; ${associados} adaptações parciais; ${nomes} nomes coincidentes`)
+console.log(`Comandos: ${total} interfaces; ${detalhados} análises de cadeia; ${associados} outras adaptações parciais; ${nomes} nomes coincidentes`)
