@@ -4,7 +4,7 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { capturarDiffGate, executarGateCodex, impressaoDoDiff, prepararGateCodex, conferirGateCodex } from '../motor-core/lib/gate-codex.mjs';
+import { capturarDiffGate, executarGateCodex, impressaoDoDiff, prepararGateCodex, conferirGateCodex, planoDeLentesCodex } from '../motor-core/lib/gate-codex.mjs';
 
 const diff = { nomes: 'M a.js', patch: '+um' };
 const ids = ['c-erro'];
@@ -96,6 +96,25 @@ test('captura Git inclui arquivos novos e preserva o índice, e uma edição inv
 });
 
 
+test('gate identifica caminhos especiais do Git sem perder gatilhos de lentes', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-gate-nomes-'));
+ const git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'}).trim();
+ try {
+  git('init','-q'); writeFileSync(join(d,'base.txt'),'base\n'); git('add','.');
+  git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); const base=git('rev-parse','HEAD');
+  const nomes=['a b.txt','ação.txt','auth\nsegredo.js','tab\tarquivo.txt'];
+  for(const nome of nomes) writeFileSync(join(d,nome),'conteúdo\n');
+  const diff=await capturarDiffGate(d,base), {plano}=prepararGateCodex(diff,{rotulo:'r',limite:10000,maxLotes:4});
+  assert.deepEqual([...diff.arquivos].sort(),[...nomes].sort());
+  assert.deepEqual(plano.lotes.flatMap(l=>l.arquivos).sort(),[...nomes].sort());
+  assert.ok(planoDeLentesCodex(d,diff).alvos.some(a=>a.lente.id==='seguranca'));
+  assert.throws(()=>prepararGateCodex({...diff,arquivos:diff.arquivos.slice(1)},{rotulo:'r',limite:10000,maxLotes:4}),/divergem/);
+  git('config','core.quotePath','false'); git('mv','base.txt','nome novo.txt');
+  const renomeado=await capturarDiffGate(d,base), outro=prepararGateCodex(renomeado,{rotulo:'r',limite:10000,maxLotes:4});
+  assert.deepEqual(outro.plano.lotes.flatMap(l=>l.arquivos).sort(),[...nomes,'base.txt','nome novo.txt'].sort());
+ } finally {rmSync(d,{recursive:true,force:true})}
+});
+
 test('gate despacha Codex read-only e recusa mudança do checkout durante a revisão', async () => {
  const d = mkdtempSync(join(tmpdir(), 'hii-gate-ciclo-'));
  const repo = join(d, 'repo'), logs = join(d, 'logs'), bin = join(d, 'codex-falso');
@@ -119,7 +138,7 @@ test('gate despacha Codex read-only e recusa mudança do checkout durante a revi
   const pedidos=readFileSync(captura,'utf8').split('--PEDIDO--').filter(x=>x.trim());assert.equal(pedidos.length,3);assert.ok(pedidos.every(p=>p.includes('ALERTA TESTE DE IMPORT')));delete process.env.HII_TEST_GATE_CAPTURA;
   assert.equal(dois.despachos.length, 2); assert.equal(dois.despachoConjunto.veredito.verdict, 'APPROVED');
   assert.equal(dois.conjunto.verdict, 'APPROVED');
-  writeFileSync(join(repo, 'auth.js'), 'export const auth = true\n');
+  writeFileSync(join(repo, 'auth\nsegredo.js'), 'export const auth = true\n');
   const comLentes = await executarGateCodex({ ...req, limite: 200, maxLotes: 4, multiplasLentes: true });
   assert.deepEqual(comLentes.lentes, ['qualidade', 'seguranca', 'arquitetura']);
   assert.equal(comLentes.despachos.length, comLentes.lotes.length * 3);
@@ -134,7 +153,7 @@ test('gate despacha Codex read-only e recusa mudança do checkout durante a revi
   assert.match(bloqueadoPorLente.veredito.reason, /acesso sem autorização/);
   assert.ok(bloqueadoPorLente.despachos.some(d => d.lente === 'seguranca' && d.veredito.verdict === 'BLOCKED'));
   writeFileSync(bin, binAprovador);
-  rmSync(join(repo, 'auth.js'));
+  rmSync(join(repo, 'auth\nsegredo.js'));
   // E-010: um lote mudo após outro válido nunca produz consolidação aprovada.
   const codigoOriginal = readFileSync(bin, 'utf8'), contador = join(d, 'chamadas');
   writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs'), p=${JSON.stringify(contador)};let n=fs.existsSync(p)?Number(fs.readFileSync(p,'utf8')):0;fs.writeFileSync(p,String(++n));process.stdin.resume();process.stdin.on('end',()=>{if(n===1){console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))}else process.exitCode=1})\n`);

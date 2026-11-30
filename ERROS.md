@@ -930,3 +930,7 @@ Os componentes tinham testes separados, sem uma verificação do encadeamento co
 A leitura de `git diff --name-only` separava por quebra de linha e aceitava nomes escapados pelo Git; uma alteração de código podia deixar de acionar fases. A falha de `--numstat` também resultava em zero linhas. O contexto agora usa registros terminados em NUL, preserva nomes e recusa contagem inválida, truncada ou divergente. Teste com Git real e caminho contendo acento e quebra de linha verifica nome, número de linhas e gatilhos. O diagnóstico continua sem fechar fases ou certificar a execução.
 
 HC-227 — verificação complementar: dois casos literais de `motor.test.mjs` da origem sobre condições e seleção de fases passaram no núcleo Codex. O seletor também executou todos os outros casos selecionados; isso não prova o fechamento das fases.
+
+## HC-228 — Gate recusava caminhos especiais
+
+O preparador do gate exigia cabeçalhos sem espaços e não reconhecia caminhos citados pelo Git. A captura agora desativa detecção de renomeação, lê a lista de nomes em registros NUL e confere seus nomes contra os blocos do patch; o decodificador reconhece escapes do Git e recusa caminhos ambíguos. Teste com Git real cobre espaços, acentos, tabulação, quebra de linha, configuração `core.quotePath=false` e renomeação tratada como remoção e adição. O gate continua recusando patches que não consegue identificar; o teste não prova isolamento da arena.

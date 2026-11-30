@@ -31,13 +31,64 @@ export async function capturarDiffGate(raiz, base) {
     const baseArvore = resolvida.stdout.trim();
     const atual = await arvoreDoTrabalho(raiz);
     const opcoes = { arvore: atual.arvore, pathspec: ['.'] };
-    const [nomes, patch] = await Promise.all([
-        diffContraArvore(raiz, baseArvore, { ...opcoes, extra: ['--name-status'] }),
-        diffContraArvore(raiz, baseArvore, opcoes),
+    const [nomes, patch, caminhos] = await Promise.all([
+        diffContraArvore(raiz, baseArvore, { ...opcoes, extra: ['--name-status', '--no-renames'] }),
+        diffContraArvore(raiz, baseArvore, { ...opcoes, extra:['--no-renames'] }),
+        diffContraArvore(raiz, baseArvore, { ...opcoes, extra:['--name-only', '-z', '--no-renames'] }),
     ]);
-    if (nomes.err || patch.err) throw new Error('não foi possível ler o diff completo do gate');
+    if (nomes.err || patch.err || caminhos.err) throw new Error('não foi possível ler o diff completo do gate');
+    if ((caminhos.stdout && !caminhos.stdout.endsWith('\0')) || caminhos.stdout.includes('\ufffd')) throw new Error('nomes do diff incompletos ou inválidos');
+    const arquivos = caminhos.stdout ? caminhos.stdout.slice(0,-1).split('\0') : [];
     if ((await arvoreDoTrabalho(raiz)).arvore !== atual.arvore) throw new Error('árvore mudou durante a captura do gate');
-    return { nomes: nomes.stdout, patch: patch.stdout, arvore: atual.arvore, baseArvore, fingerprint: atual.fingerprint };
+    return { nomes: nomes.stdout, patch: patch.stdout, arquivos, arvore: atual.arvore, baseArvore, fingerprint: atual.fingerprint };
+}
+
+// Git usa aspas C e escapes octais para caminhos com caracteres especiais.
+function caminhoGitCitado(valor) {
+    if (!valor.startsWith('"') || !valor.endsWith('"')) return null;
+    const bytes = [], texto = valor.slice(1,-1);
+    for (let i=0;i<texto.length;i++) {
+        if (texto[i] !== '\\') {
+            const ponto = texto.codePointAt(i), caractere = String.fromCodePoint(ponto);
+            bytes.push(...Buffer.from(caractere)); if (ponto > 0xffff) i++;
+            continue;
+        }
+        const c = texto[++i];
+        if (c === undefined) return null;
+        if (/[0-7]/.test(c)) {
+            const octal = texto.slice(i,i+3);
+            if (!/^[0-7]{3}$/.test(octal) || parseInt(octal,8) > 255) return null;
+            bytes.push(parseInt(octal,8)); i+=2; continue;
+        }
+        const escapes = { '"':34, '\\':92, a:7, b:8, t:9, n:10, v:11, f:12, r:13 };
+        if (!Object.hasOwn(escapes,c)) return null;
+        bytes.push(escapes[c]);
+    }
+    try { return new TextDecoder('utf-8', { fatal:true }).decode(Uint8Array.from(bytes)); }
+    catch { return null; }
+}
+function caminhoDoCabecalho(texto) {
+    const linha = texto.split('\n',1)[0];
+    if (!linha.startsWith('diff --git ')) return null;
+    const conteudo = linha.slice('diff --git '.length);
+    let a, b;
+    if (conteudo.startsWith('"')) {
+        const m = /^("(?:\\.|[^"\\])*") ("(?:\\.|[^"\\])*")$/.exec(conteudo);
+        if (!m) return null;
+        a = caminhoGitCitado(m[1]); b = caminhoGitCitado(m[2]);
+    } else {
+        if (!conteudo.startsWith('a/')) return null;
+        // Sem renomeações os dois nomes são iguais, mesmo que incluam espaços.
+        for (let i=2;i<conteudo.length;i++) if (conteudo.startsWith(' b/',i)) {
+            const esquerda=conteudo.slice(2,i), direita=conteudo.slice(i+3);
+            if (esquerda === direita) { a=`a/${esquerda}`; b=`b/${direita}`; break; }
+        }
+    }
+    if (!a?.startsWith('a/') || !b?.startsWith('b/') || a.slice(2) !== b.slice(2) || !a.slice(2) || a.includes('\0')) return null;
+    return a.slice(2);
+}
+function blocosDoGate(patch) {
+    return blocosDoPatch(patch).map(b => ({ ...b, caminho:caminhoDoCabecalho(b.texto) ?? '?' }));
 }
 
 // Um plano confiável é criado a partir do patch completo; qualquer bloco que o
@@ -46,9 +97,12 @@ export function prepararGateCodex(diff, { rotulo, limite, maxLotes }) {
     const impressao = impressaoDoDiff(diff);
     if (typeof rotulo !== 'string' || !rotulo.trim() || !Number.isSafeInteger(limite) || limite < 1 || !Number.isSafeInteger(maxLotes) || maxLotes < 1)
         throw new Error('parâmetros do gate inválidos');
-    const blocos = blocosDoPatch(diff.patch);
-    if (!blocos.length || blocos.map(b => b.texto).join('') !== diff.patch || blocos.some(b => b.caminho === '?' || !/^diff --git a\/[^\s]+ b\/[^\s]+$/m.test(b.texto)))
+    const blocos = blocosDoGate(diff.patch);
+    if (!blocos.length || blocos.map(b => b.texto).join('') !== diff.patch || blocos.some(b => b.caminho === '?'))
         throw new Error('patch vazio ou não reconhecido integralmente');
+    if (diff.arquivos !== undefined && (!Array.isArray(diff.arquivos) || diff.arquivos.some(a => typeof a !== 'string' || !a) ||
+        new Set(diff.arquivos).size !== diff.arquivos.length || JSON.stringify([...diff.arquivos].sort()) !== JSON.stringify(blocos.map(b => b.caminho).sort())))
+        throw new Error('arquivos do patch divergem da lista do Git');
     const cobertura = lotesDoDiff(blocos, { limite, maxLotes, ehTeste: () => false });
     const lotes = cobertura.lotes.map((l, i) => ({ ...l, indice: i + 1 }));
     const resumoCobertura = { naoVistos: cobertura.naoVistos, parciais: cobertura.parciais, producaoNaoVista: cobertura.producaoNaoVista };
@@ -119,7 +173,8 @@ export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
 
 // Vincula seleção, perfil e instruções ao resultado persistido do gate.
 export function planoDeLentesCodex(raiz, diff) {
-    const arquivos = blocosDoPatch(diff.patch).map(b => b.caminho);
+    const arquivos = blocosDoGate(diff.patch).map(b => b.caminho);
+    if (arquivos.some(a => a === '?')) throw new Error('caminho do patch não reconhecido');
     const selecionadas = lentesPara(arquivos);
     const contrato = contratoParaOsArquivos(raiz, arquivos);
     if (contrato.truncado) throw new Error('contrato das lentes excede o limite');
@@ -178,7 +233,7 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
         return { veredito: validarVereditoDoGate(r.estruturado, ids), log: r.log, usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, effortSolicitado: r.effortSolicitado, ms: r.ms, ferramentas: r.ferramentas, turnos: r.turnos, custoEquivalenteApi: r.custoEquivalenteApi };
     };
     for (const lote of plano.lotes) {
-        const diffLote = { nomes: lote.arquivos.join('\n'), patch: lote.patch };
+        const diffLote = { nomes: lote.arquivos.map(a => JSON.stringify(a)).join('\n'), patch: lote.patch };
         if (!alvos) {
             const pedido = promptDoZambot(objetivo, diffLote, { criterios, tabelas: contexto });
             resultados.push({ indice: lote.indice, ...(await despachar(`lote-${lote.indice}`, pedido)) });
