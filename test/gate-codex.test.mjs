@@ -4,7 +4,7 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { capturarDiffGate, executarGateCodex, impressaoDoDiff, prepararGateCodex, conferirGateCodex, planoDeLentesCodex } from '../motor-core/lib/gate-codex.mjs';
+import { capturarDiffGate, executarGateCodex, impressaoDoDiff, prepararGateCodex, conferirGateCodex, planoDeLentesCodex, contextoDosContratosGate } from '../motor-core/lib/gate-codex.mjs';
 
 const diff = { nomes: 'M a.js', patch: '+um' };
 const ids = ['c-erro'];
@@ -168,4 +168,18 @@ test('gate despacha Codex read-only e recusa mudança do checkout durante a revi
   if (capturaAnterior === undefined) delete process.env.HII_TEST_GATE_CAPTURA; else process.env.HII_TEST_GATE_CAPTURA = capturaAnterior;
   rmSync(d, { recursive: true, force: true });
  }
+});
+
+
+test('contexto do consumidor usa somente blobs regulares da árvore e recusa caminhos externos',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-contrato-gate-')),git=(...a)=>execFileSync('git',['-C',d,...a],{encoding:'utf8'}).trim();
+ try {
+  git('init','-q');writeFileSync(join(d,'consumer.js'),"const idioma='pt';\n");git('add','.');
+  const arvore=git('write-tree'), plano={contratos:[{consumidor:'tela',arquivos:['consumer.js'],campos:[{nome:'idioma'}],teste:'t'}]};
+  const inicial=await contextoDosContratosGate(d,plano,arvore);assert.match(inicial.texto,/idioma/);assert.match(inicial.texto,/não confiáveis/);
+  writeFileSync(join(d,'consumer.js'),"const idioma='en';\n");assert.equal((await contextoDosContratosGate(d,plano,arvore)).hash,inicial.hash);
+  for(const caminho of ['../fora.js','ref:main:consumer.js','ausente.js']) {
+   await assert.rejects(()=>contextoDosContratosGate(d,{contratos:[{...plano.contratos[0],arquivos:[caminho]}]},arvore));
+  }
+ } finally {rmSync(d,{recursive:true,force:true});}
 });

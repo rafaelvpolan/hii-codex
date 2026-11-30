@@ -4,7 +4,7 @@ import { closeSync, existsSync, fsyncSync, linkSync, lstatSync, openSync, readFi
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco, ARQUIVO_DA_TRAVA, pidVivo } from './estado.mjs';
-import { capturarDiffGate, executarGateCodex, impressaoDosCriterios, planoDeLentesCodex, prepararGateCodex, conferirGateCodex, validarVereditoDoGate } from './gate-codex.mjs';
+import { capturarDiffGate, executarGateCodex, impressaoDosCriterios, planoDeLentesCodex, prepararGateCodex, conferirGateCodex, validarVereditoDoGate, contextoDosContratosGate } from './gate-codex.mjs';
 import { decidirPeloVeredito, idsDeCorrecao, idsDeCriterio, lerCriterios } from './zambot.mjs';
 import { runGit } from './git.mjs';
 import { evidenciaCodexVigente } from './evidencia-codex.mjs';
@@ -41,7 +41,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         const preliminar = estado.status === 'EXECUTING';
         if (estado.status !== 'EXECUTED' && !preliminar) throw new Error('gate exige execução concluída ou evidência preliminar vigente');
         if (preliminar && !await evidenciaCodexVigente({ raiz, id })) throw new Error('gate preliminar exige evidência aprovada e vigente');
-        conferirPlano(dir, estado);
+        const planoDaExecucao = conferirPlano(dir, estado).plano;
         if (!await headDaAberturaVigente(raiz, estado)) throw new Error('HEAD mudou desde a abertura sobre o índice');
         const base = baseDaExecucao(estado), alertas = alertasDoVermelho(estado.vermelho);
         const rotulo = `gate-${randomUUID()}`, diario = `${rotulo}.jsonl`;
@@ -55,7 +55,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         inicioPersistido = antes;
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes) throw new Error('intenção do gate não foi persistida');
         const aoDespacho = evento => { writeSync(diarioFd, `${JSON.stringify(evento)}\n`); fsyncSync(diarioFd); };
-        const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas, multiplasLentes: true, aoDespacho });
+        const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas, multiplasLentes: true, aoDespacho, planoDaExecucao });
         const atualizado = lerExecucao(raiz, id).estado;
         if (JSON.stringify(atualizado) !== antes) throw new Error('estado mudou durante o gate');
         conferirPlano(dir, atualizado);
@@ -65,7 +65,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         if (atual.arvore !== r.arvore || atual.baseArvore !== r.baseArvore) throw new Error('árvore mudou antes de registrar o gate');
         const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito,
             { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) });
-        const registro = { versao: 2, preliminar, ...(preliminar ? { evidenciaHash: estado.evidenciasCodex.hash } : {}), instante: new Date().toISOString(), planoRevisao: estado.planoRevisao, planoHash: estado.planoHash,
+        const registro = { versao: 3, contratosHash:r.contratosHash, preliminar, ...(preliminar ? { evidenciaHash: estado.evidenciasCodex.hash } : {}), instante: new Date().toISOString(), planoRevisao: estado.planoRevisao, planoHash: estado.planoHash,
             base, alertas, criteriosHash: r.criteriosHash, objetivoHash: hashDoObjetivo(estado.objetivo), baseArvore: r.baseArvore, arvore: r.arvore, fingerprint: r.fingerprint, veredito: r.veredito, decisao,
             diario, rotulo, limite, maxLotes, cobertura: r.cobertura, lentes: r.lentes, politicaLentesHash: r.politicaLentesHash, lotes: r.lotes, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
         atualizado.revisoesCodex = [...(atualizado.revisoesCodex ?? []), registro];
@@ -150,16 +150,19 @@ export async function gateDaExecucaoVigente({ raiz, id }) {
     const preliminar = estado.status === 'EXECUTING';
     if (!['EXECUTED', 'REVIEWED', 'EXECUTING'].includes(estado.status) || !await headDaAberturaVigente(raiz, estado)) return false;
     if (preliminar && !await evidenciaCodexVigente({ raiz, id })) return false;
-    conferirPlano(dir, estado);
+    const planoDaExecucao = conferirPlano(dir, estado).plano;
     const registro = Array.isArray(estado.revisoesCodex) ? estado.revisoesCodex.at(-1) : null;
     const alertas = alertasDoVermelho(estado.vermelho);
-    if (!registro || estado.gateTentativaAtual?.estado !== 'concluida' || estado.gateTentativaAtual.diario !== registro.diario || JSON.stringify(registro.alertas ?? []) !== JSON.stringify(alertas) || registro.versao !== 2 || (preliminar && (registro.preliminar !== true || registro.evidenciaHash !== estado.evidenciasCodex?.hash)) ||
+    if (!registro || estado.gateTentativaAtual?.estado !== 'concluida' || estado.gateTentativaAtual.diario !== registro.diario || JSON.stringify(registro.alertas ?? []) !== JSON.stringify(alertas) || registro.versao !== 3 || (preliminar && (registro.preliminar !== true || registro.evidenciaHash !== estado.evidenciasCodex?.hash)) ||
         (!preliminar && registro.preliminar === true) || registro.planoRevisao !== estado.planoRevisao || registro.planoHash !== estado.planoHash ||
         registro.base !== baseDaExecucao(estado) || registro.criteriosHash !== impressaoDosCriterios(lerCriterios()) || registro.objetivoHash !== hashDoObjetivo(estado.objetivo) || registro.veredito?.verdict !== 'APPROVED' || registro.decisao?.acao !== 'seguir' ||
         !Array.isArray(registro.decisao?.correcao) || registro.decisao.correcao.length || registro.veredito?.coberturaIncompleta === true ||
         !Array.isArray(registro.cobertura?.naoVistos) || registro.cobertura.naoVistos.length ||
         !Array.isArray(registro.cobertura?.parciais) || registro.cobertura.parciais.length) return false;
     const atual = await capturarDiffGate(raiz, registro.base);
+    let contratos;
+    try { contratos = await contextoDosContratosGate(raiz, planoDaExecucao, atual.arvore); } catch { return false; }
+    if (registro.contratosHash !== contratos.hash) return false;
     const politica = planoDeLentesCodex(raiz, atual);
     const esperadas = politica.alvos.map(a => a.lente.id);
     if (registro.politicaLentesHash !== politica.hash || JSON.stringify(registro.lentes) !== JSON.stringify(esperadas) ||

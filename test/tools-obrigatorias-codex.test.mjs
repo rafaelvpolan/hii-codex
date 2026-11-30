@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -281,11 +281,18 @@ for (const completo of [false,true]) test(`E-160: valores do consumidor ${comple
    rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);
   await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
-  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('saida.js',${JSON.stringify(completo ? "module.exports = ['pt','en'];\n" : "module.exports = 'en';\n")});console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
+  const prompts=join(d,'prompts.jsonl');
+  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');let input='';process.stdin.on('data',x=>input+=x);process.stdin.on('end',()=>{fs.appendFileSync(${JSON.stringify(prompts)},JSON.stringify(input)+'\\n');if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('saida.js',${JSON.stringify(completo ? "module.exports = ['pt','en'];\n" : "module.exports = 'en';\n")});console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
   const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
   const evidencias=await coletarEvidenciaCodex(req);assert.equal(evidencias.criteriosAprovados,true);assert.equal(evidencias.valoresDosContratos.conferido,true);
   if (completo) {
    assert.deepEqual(evidencias.valoresDosContratos.divergencias,[]);assert.equal(evidencias.aprovado,true);assert.equal(await evidenciaCodexVigente(req),true);
+   const anteriores=readFileSync(prompts,'utf8').trim().split('\n').length;
+   const gate=await executarGateDaExecucao({...req,spec:{id:'lattes'}});assert.equal(gate.veredito.verdict,'APPROVED');assert.equal(await gateDaExecucaoVigente(req),true);
+   const entradas=readFileSync(prompts,'utf8').trim().split('\n').slice(anteriores).map(JSON.parse);
+   assert.equal(entradas.length,gate.despachos.length+(gate.despachoConjunto?1:0));
+   for(const entrada of entradas){assert.match(entrada,/CONTRATOS DO CONSUMIDOR E FONTES DA ÁRVORE/);assert.match(entrada,/consumidor.js/);assert.match(entrada,/codigos/);}
+   const salvo=lerExecucao(repo,aberta.id);salvo.estado.revisoesCodex.at(-1).contratosHash='adulterado';salvarExecucao(salvo.dir,salvo.estado);assert.equal(await gateDaExecucaoVigente(req),false);
   } else {
    assert.match(evidencias.valoresDosContratos.divergencias.join(' '),/pt/);assert.equal(evidencias.aprovado,false);assert.equal(await evidenciaCodexVigente(req),false);
    await assert.rejects(()=>executarGateDaExecucao({...req,spec:{id:'lattes'}}),/evidência aprovada e vigente/);

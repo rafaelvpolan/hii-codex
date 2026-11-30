@@ -1014,3 +1014,7 @@ O diagnóstico usava apenas o fingerprint do registro concluído. Ele agora exig
 ## HC-246 — Coleta ignorava valores declarados no contrato do consumidor
 
 A coleta preliminar agora executa a conferência literal de valores sobre o diff e a árvore imutável final, guarda as divergências e impede a aprovação quando existem; a consulta de vigência refaz a mesma verificação. O relatório avançou para a versão 12, de modo que relatórios anteriores exigem nova coleta. Testes integrados cobrem valores ausentes e presentes com Codex simulado. A detecção literal não comprova semântica, associação ao campo ou cobertura total; falta integrar o contrato e os achados às lentes do gate conforme a origem.
+
+## HC-247 — Lentes não recebiam contrato e consumidor da árvore revisada
+
+O gate vinculado a execução agora envia a cada lente e à revisão de conjunto a tabela do plano e os blobs regulares dos consumidores na árvore examinada. O hash desse contexto é persistido e recalculado ao verificar o gate; o formato passou à versão 3. Os testes capturam os prompts do Codex simulado, verificam todas as lentes e invalidam o hash adulterado. Arquivos fora da árvore, referências externas, arquivos especiais e conteúdo acima dos limites são recusados; suporte seguro a consumidores externos continua pendente. O texto é dado não confiável e sua presença não comprova compreensão do modelo.
