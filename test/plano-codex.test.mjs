@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -126,6 +126,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   await assert.rejects(()=>integrarPropostaCodex({raiz:repo,id:aberta.id}),/pré-checagem ou prova do vermelho não está completa/);
   const estadoParaTeste=lerExecucao(repo,aberta.id).estado; estadoParaTeste.checkpoint.tentativas=[]; salvarExecucao(dirDaExecucao(repo,aberta.id),estadoParaTeste);
   const proposta=await despacharMicrotaskIsolada(pedidoDespacho); assert.equal(proposta.estado,'proposta'); assert.deepEqual(proposta.arquivos,['a.txt']); assert.equal(proposta.prechecagem.estado,'executada'); assert.equal(proposta.prechecagem.rodados[0].ok,true);
+  assert.equal(typeof proposta.checkoutDespacho,'string'); assert.equal(existsSync(proposta.checkoutDespacho),false);
   assert.match(readFileSync(proposta.patchArquivo,'utf8'),/proposta/); assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),original);
   await assert.rejects(()=>despacharMicrotaskIsolada(pedidoDespacho),/proposta pendente/);
   const repetido=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'despachar','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});

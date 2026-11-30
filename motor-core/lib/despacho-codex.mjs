@@ -146,6 +146,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
             throw new Error('árvore mudou antes do isolamento');
         isolamento = await abrirIsolamento(raiz, id, [preparado.microtask.id], ancora);
         const posto = isolamento.postos[0];
+        const checkoutDespacho = realpathSync(posto.dir);
         const r = await despacharEspecialista({ raiz: posto.dir, cwd: posto.dir, dirLog, spec: preparado.spec, prompt: preparado.prompt,
             rotulo: `microtask-${preparado.microtask.id}` });
         log = r.log;
@@ -159,7 +160,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
             if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
                 throw new Error('estado, árvore, ramo ou plano mudou durante a leitura');
             const tentativa = { id: randomUUID(), tipo: 'leitura', microtask: preparado.microtask.id, estado: 'concluida', planoHash: preparado.planoHash,
-                fingerprint: preparado.fingerprint, ancora, texto, textoHash: createHash('sha256').update(texto).digest('hex'), log: r.log,
+                fingerprint: preparado.fingerprint, ancora, checkoutDespacho, texto, textoHash: createHash('sha256').update(texto).digest('hex'), log: r.log,
                 usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
             estado.checkpoint.tentativas.push(tentativa); estado.checkpoint.feitas.push(preparado.microtask.id);
             estado.checkpoint.fingerprint = preparado.fingerprint; estado.checkpoint.arvore = arvore.stdout.trim(); estado.status = 'EXECUTING';
@@ -210,7 +211,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
         const patchArquivo = join(dirLog, `proposta-${randomUUID()}.patch`);
         escreverAtomico(patchArquivo, pedaco.patch);
         const tentativa = { id: randomUUID(), microtask: preparado.microtask.id, estado: 'proposta', planoHash: preparado.planoHash,
-            fingerprint: preparado.fingerprint, ancora, ancoraDaMicrotask: preparado.ancoraDaMicrotask ?? ancora, reparoDe: preparado.reparoDe, arvoreProposta: arvoreProposta.stdout.trim(), arquivos: tocados, patchArquivo, patchHash, log: r.log, exigeVermelho, provaVermelho, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
+            fingerprint: preparado.fingerprint, ancora, checkoutDespacho, ancoraDaMicrotask: preparado.ancoraDaMicrotask ?? ancora, reparoDe: preparado.reparoDe, arvoreProposta: arvoreProposta.stdout.trim(), arquivos: tocados, patchArquivo, patchHash, log: r.log, exigeVermelho, provaVermelho, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
             usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
         estado.checkpoint.tentativas.push(tentativa);
         salvarExecucao(dir, estado);

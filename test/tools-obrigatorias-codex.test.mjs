@@ -10,6 +10,7 @@ import { lerExecucao } from '../motor-core/lib/estado.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado } from '../motor-core/lib/plano-codex.mjs';
 import { despacharMicrotaskIsolada, integrarPropostaCodex, revisarMicrotaskAplicada, concluirMicrotaskCodex } from '../motor-core/lib/despacho-codex.mjs';
+import { medirSessaoDaTentativa } from '../motor-core/lib/medicao-sessao-codex.mjs';
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs';
 import { toolsDoDiff, toolsParaArquivos, avaliarMudancasConfiguracao } from '../motor-core/lib/tools-obrigatorias-codex.mjs';
 
@@ -49,8 +50,14 @@ test('evidência não aprova validador do perfil omitido do plano', async () => 
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')),estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'check',descricao:'verifica',obrigatorio:true,comando:{binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'m1',titulo:'ajustar',instrucao:'editar',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['check']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.match(draft.avisos.join(' '),/teste-repo/);assert.deepEqual(draft.pendencias,[]);await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
-  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('a.txt','editado\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
-  const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
+  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{console.log(JSON.stringify({type:'thread.started',thread_id:'00000000-0000-4000-8000-000000000001'}));if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('a.txt','editado\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
+  const req={raiz:repo,id:aberta.id,dirLog:logs};const tentativa=await despacharMicrotaskIsolada(req);
+  const sessoes=join(d,'sessions');mkdirSync(sessoes);const sid=tentativa.sessionId,turno='t1';
+  const eventos=[{type:'session_meta',payload:{id:sid,cwd:tentativa.checkoutDespacho}},{type:'turn_context',payload:{root_turn_id:turno,model:'gpt-6.1-sol'}},{type:'token_usage_record',payload:{session_id:sid,root_turn_id:turno,response_id:'r1',usage:{input_tokens:2,cached_input_tokens:0,cache_write_input_tokens:0,output_tokens:1}}}];
+  writeFileSync(join(sessoes,`rollout-2026-11-30T00-00-00-${sid}.jsonl`),eventos.map(JSON.stringify).join('\n'));
+  const medicao=medirSessaoDaTentativa({raiz:repo,id:aberta.id,tentativaId:tentativa.id,diretorio:sessoes});assert.equal(medicao.verificacaoCheckout,'caminho-registrado');assert.equal(medicao.usoPorModelo[0].input_tokens,'2');assert.equal(medicao.incluiSessoesFilhas,false);
+  assert.throws(()=>medirSessaoDaTentativa({raiz:repo,id:aberta.id,tentativaId:'inexistente',diretorio:sessoes}),/ausente/);
+  await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
   const evid=await coletarEvidenciaCodex(req);assert.equal(evid.criteriosAprovados,true);assert.equal(evid.aprovado,false);assert.deepEqual(evid.tools.faltando.map(x=>x.id),['teste-repo']);assert.equal(await evidenciaCodexVigente(req),false);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });

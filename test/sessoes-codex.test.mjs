@@ -84,3 +84,15 @@ test('descobre sessão por ID exato e recusa ambiguidade ou busca incompleta',()
   rmSync(duplicado);symlinkSync(repo,join(sessoes,'atalho'));assert.throws(()=>medirSessaoDescoberta({diretorio:sessoes,sessao:id,checkout:repo}),/link simbólico/);
  } finally {rmSync(d,{recursive:true,force:true})}
 });
+
+
+test('checkout removido exige caminho registrado explícito e igualdade literal',()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-sessao-encerrada-')),repo=join(d,'posto'),arquivo=join(d,'sessao.jsonl');mkdirSync(repo);
+ try {
+  writeFileSync(arquivo,jsonl([evento('session_meta',{id:'sessao',cwd:repo}),ctx,registro('a')]));rmSync(repo,{recursive:true});
+  assert.throws(()=>medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:repo}),/não pôde ser confirmado/);
+  const r=medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:repo,checkoutEncerrado:true});assert.equal(r.verificacaoCheckout,'caminho-registrado');assert.equal(r.usoPorModelo[0].input_tokens,'100');
+  assert.throws(()=>medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:repo+'-outro',checkoutEncerrado:true}),/não corresponde/);
+  symlinkSync(join(d,'ausente'),repo);assert.throws(()=>medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:repo,checkoutEncerrado:true}),/não deve ser link/);
+ } finally {rmSync(d,{recursive:true,force:true})}
+});

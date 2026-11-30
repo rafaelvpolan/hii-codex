@@ -854,3 +854,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-210 — resposta do especialista contendo apenas espaços era aceita
 
 **Corrigido no adaptador Codex.** O resultado de processo concluído era aceito quando o texto era apenas espaços ou um valor JSON não textual. Agora sucesso exige mensagem textual não vazia após remoção de espaços. `test/codex.test.mjs` cobre resposta vazia, espaços, objeto e número; isso não comprova que o resumo corresponda ao diff, que continua sujeito às demais verificações do despacho.
+
+## HC-211 — sessão de despacho não podia ser associada após remover worktree
+
+**Mitigado para novas tentativas.** O despacho registra no checkpoint o caminho real do posto temporário antes de removê-lo. `medirSessaoDaTentativa` exige plano vigente e tentativa única, busca a sessão pelo ID registrado e compara o checkout informado pelo transcript com o caminho capturado. Se o diretório já foi removido, a comparação é literal e o resultado indica `caminho-registrado`; não comprova autoria, identidade do diretório após a remoção ou sessões filhas. Tentativas antigas sem caminho não são recuperadas automaticamente; custo faturado e associação da sessão condutora permanecem desconhecidos. Testes usam Git real e Codex simulado (`test/tools-obrigatorias-codex.test.mjs` e `test/sessoes-codex.test.mjs`).
