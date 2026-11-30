@@ -41,3 +41,11 @@ test('E-245: sugestão para symlink usa caminhos literais, inclusive nomes de sh
  symlinkSync(outra,join(raiz,'atalho'));symlinkSync(externo,join(outra,'node_modules'))
  assert.throws(()=>avisoDoNodeModulesFora({link:'atalho/node_modules',alvo:externo},raiz),/nao corresponde/)
 })
+
+
+test('prompt preserva avisos da base estruturada e recusa formato inválido',()=>{
+ const p={spec:{nome:'A',area:'codigo',instrucao:'implemente',escopo:'escreve'},objetivo:'corrigir',microtask:{id:'m',titulo:'ajuste',instrucao:'faça',arquivos:['a.js']},criterios:[]}
+ const r=promptDoEspecialista({...p,base:{texto:'regras conhecidas',avisos:['regras incompletas']}})
+ assert.match(r,/regras conhecidas/);assert.match(r,/AVISOS DA BASE: regras incompletas/);assert.doesNotMatch(r,/\[object Object\]/)
+ assert.throws(()=>promptDoEspecialista({...p,base:{texto:'x',avisos:'inválido'}}),/base do especialista inválida/)
+})

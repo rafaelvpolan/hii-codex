@@ -104,6 +104,15 @@ export function dirsDoConsumidorFora(origens) {
     return [...dirs].filter(d => existsSync(d)).sort();
 }
 export function promptDoEspecialista(p) {
+    let base = '';
+    if (p.base !== undefined && p.base !== null) {
+        if (typeof p.base === 'string') base = p.base;
+        else if (typeof p.base === 'object' && !Array.isArray(p.base) && typeof p.base.texto === 'string' &&
+            Array.isArray(p.base.avisos) && p.base.avisos.every(a => typeof a === 'string')) {
+            base = p.base.texto;
+            if (p.base.avisos.length) base += `\nAVISOS DA BASE: ${p.base.avisos.join('; ')}`;
+        } else throw new TypeError('base do especialista inválida');
+    }
     const criterios = p.criterios.map(c => `- ${c.id}: ${c.descricao}`).join('\n');
     return [
         `Voce e ${p.spec.nome}, especialista em ${p.spec.area}.`,
@@ -119,7 +128,7 @@ export function promptDoEspecialista(p) {
         `Esta entrega sera verificada por comando, nao por relato. Os validadores sao:\n${criterios}`,
         '',
         p.contrato ? `\n${blocoDoContrato(p.contrato)}\n` : '',
-        p.base ? `\n${p.base}\n` : '',
+        base ? `\n${base}\n` : '',
         p.tabelas ? `\n${p.tabelas}\n` : '',
         p.aprendizados ? `\n${p.aprendizados}\n` : '',
         p.spec.escopo === 'read-only' ? '' : FONTE_DA_BIBLIOTECA,

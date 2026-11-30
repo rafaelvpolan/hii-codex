@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { baseParaOPayload } from '../motor-core/lib/base.mjs'
+import { promptDoEspecialista } from '../motor-core/lib/harness.mjs'
 
 const cli=resolve('bin/hii.mjs')
 test('base registra nota e a mantém isolada entre repositórios', t=>{
@@ -45,4 +46,6 @@ test('payload informa regras não interpretadas e registros inválidos', t=>{
  writeFileSync(join(repo,'.codefox.yaml'),'global_rules: ["regra não lida"]\n')
  const resultado=baseParaOPayload(repo,['src/a.js'])
  assert.match(resultado.texto,/BASE INCOMPLETA/);assert.match(resultado.texto,/global_rules/);assert.match(resultado.texto,/1 registro/);assert.equal(resultado.avisos.length,2);assert.equal(resultado.citadas,0)
+ const prompt=promptDoEspecialista({spec:{nome:'A',area:'codigo',instrucao:'edite',escopo:'escreve'},objetivo:'corrigir',microtask:{id:'m',titulo:'ajuste',instrucao:'faça',arquivos:['src/a.js']},criterios:[],base:resultado})
+ assert.match(prompt,/AVISOS DA BASE/);assert.match(prompt,/global_rules/);assert.doesNotMatch(prompt,/\[object Object\]/)
 })

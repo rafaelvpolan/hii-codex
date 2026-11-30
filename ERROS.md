@@ -546,3 +546,8 @@
 ## HC-134 — payload podia omitir corrupção e regras de formato não lido
 
 **Corrigido nos casos detectados pelo montador isolado.** O payload podia ficar vazio mesmo quando a base tinha registros inválidos ou uma chave conhecida da configuração usava formato inline que o leitor não interpreta. Agora inclui aviso textual e estruturado nesses casos, sem contá-lo como regra citada. `test/base-cli.test.mjs` cobre os dois sinais juntos. O leitor de YAML continua deliberadamente limitado; outros formatos parcialmente interpretados exigem análise, e o ciclo precisa propagar os avisos.
+
+
+## HC-135 — objeto de base podia perder avisos no prompt do especialista
+
+**Corrigido na montagem isolada.** O montador aceitava `base` como texto; ao receber o objeto retornado por `baseParaOPayload`, interpolava `[object Object]` e perdia regras e avisos. Agora aceita o objeto estruturado, inclui texto e avisos, e recusa formatos inválidos. `test/base-cli.test.mjs` conecta o montador de base ao prompt; `test/harness-core.test.mjs` cobre validação. O fluxo de despacho ainda precisa chamar essa montagem e passar o resultado no ciclo integrado.
