@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, symlinkSync, existsSync, lstatSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join, basename } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { arvoreDoRefazer, comandoDosTestes, comandosDaProva, classificar } from '../motor-core/lib/vermelho.mjs'
+import { arvoreDoRefazer, comandoDosTestes, comandosDaProva, classificar, juizoDoVermelho } from '../motor-core/lib/vermelho.mjs'
 test('refazer monta árvore descartável sem aceitar travessia',async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-vermelho-')); const git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'})
  git('init','-q');git('config','user.name','test');git('config','user.email','test@example.invalid')
@@ -72,3 +72,15 @@ test('E-094: reconhece critério de testes em português sem tratar lint como te
  assert.equal(ehCriterioDeTeste(c('teste-unitario')),true)
  assert.equal(ehCriterioDeTeste(c('lint')),false)
 })
+
+
+test('prova do vermelho exige resultado válido para cada comando previsto', () => {
+ const prova={semCriterio:false,foraDeAlcance:[],comandos:[{binario:'node'}]};
+ const testes=['a.test.js'];
+ assert.equal(juizoDoVermelho(prova,[],testes).ok,false);
+ assert.equal(juizoDoVermelho(prova,[{estado:'inventado'}],testes).ok,false);
+ assert.equal(juizoDoVermelho(prova,[{estado:'vermelho',exitCode:0}],testes).ok,false);
+ assert.equal(juizoDoVermelho(prova,[{estado:'vermelho',exitCode:null}],testes).ok,false);
+ assert.equal(juizoDoVermelho(prova,[{estado:'vermelho',exitCode:1,timeout:true}],testes).ok,false);
+ assert.equal(juizoDoVermelho(prova,[{estado:'vermelho',exitCode:1,timeout:false}],testes).ok,true);
+});

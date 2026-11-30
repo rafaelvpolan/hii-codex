@@ -694,3 +694,11 @@ A microtask aplicada não tinha revisão nem fechamento. `revisar-microtask` des
 ## HC-170 — revisão reprovada bloqueava sem caminho de reparo
 
 Após reprovação da lente, o motor recusava outra revisão e não tinha reparador integrado. `despachar --reparo` agora usa o motivo da revisão vigente, mantém o write set e o teto de reparos, integra a proposta pelas mesmas guardas e revê o diff completo desde o início da microtask. A tentativa anterior é preservada como superada. `test/plano-codex.test.mjs` cobre reprovação, reparo, recuperação simulada e aprovação posterior; o laço automático e a prova do vermelho continuam pendentes.
+
+## HC-171 — prova do vermelho aceitava ausência ou formato inválido de resultado
+
+O juízo do vermelho podia retornar sucesso sem resultado para todos os comandos ou com um estado desconhecido. Ele agora exige pelo menos um comando, um resultado para cada comando e falha vermelha com exit code válido e sem timeout. `test/vermelho-core.test.mjs` cobre resultados vazios, inválidos e a falha válida. A prova foi ligada ao despacho e fechamento de testes no caso coberto por `test/plano-codex.test.mjs`; reabertura e revisão do plano permanecem pendentes.
+
+## HC-172 — microtask de teste não podia provar o vermelho no ciclo
+
+O despacho tratava testes que deveriam falhar como pré-checagem reprovada e o fechamento recusava todo plano com provador. Agora o provador executa a prova do vermelho no worktree isolado, vincula comandos e blobs à árvore e só fecha com prova e revisão válidas; o próximo escritor verifica que os blobs continuam iguais. `test/plano-codex.test.mjs` usa Node e Git reais para testar caso verde recusado e caso vermelho aceito com Codex simulado. Reabertura, provas isoladas de revisões e o fluxo completo da origem ainda não estão portados.

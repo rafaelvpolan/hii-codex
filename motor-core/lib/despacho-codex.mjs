@@ -15,7 +15,7 @@ import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
 import { runGit } from './git.mjs';
 import { executarGateCodex, impressaoDosCriterios } from './gate-codex.mjs';
 import { decidirPeloVeredito, idsDeCorrecao, lerCriterios, maxDeReparo } from './zambot.mjs';
-import { provadorDaCadeia, provaAntesDoCodigo } from './vermelho.mjs';
+import { blobsNaArvore, ehAuxiliarDeTeste, ehCriterioDeTeste, provarOVermelhoDosTestes, provadorDaCadeia, provaAntesDoCodigo, regexDeTeste } from './vermelho.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
 import { preChecarMicrotask } from './pre-checagem.mjs';
 
@@ -125,20 +125,32 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
                 throw new Error('despacho produziu arquivo especial ou índice inválido');
         }
         const plano = lerPlano(dir, estado.planoRevisao).plano;
-        const prechecagem = await preChecarMicrotask({ raiz: posto.dir, criterios: plano.criterios, microtask: { ...preparado.microtask, escopo: preparado.spec.escopo }, tocados });
-        const depoisDaChecagem = await pedacoDaMicrotask(posto, ancora);
-        if (depoisDaChecagem.patch !== pedaco.patch) throw new Error('pré-checagem alterou a proposta; execute-a novamente');
+        const elenco = lerElenco(raiz), provador = provadorDaCadeia(raiz);
+        const exigeVermelho = provaAntesDoCodigo(preparado.microtask, plano.microtasks, estado.checkpoint.feitas, elenco, provador);
+        const criteriosPre = exigeVermelho ? plano.criterios.filter(c => !ehCriterioDeTeste(c)) : plano.criterios;
+        const prechecagem = await preChecarMicrotask({ raiz: posto.dir, criterios: criteriosPre, microtask: { ...preparado.microtask, escopo: preparado.spec.escopo }, tocados });
         const arvoreProposta = await runGit(posto.dir, ['write-tree']);
         if (arvoreProposta.err || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(arvoreProposta.stdout.trim())) throw new Error('árvore da proposta inválida');
+        let provaVermelho = null;
+        if (exigeVermelho) {
+            const rx = regexDeTeste(elenco, provador);
+            const testes = tocados.filter(a => { rx.lastIndex = 0; return rx.test(a) && !ehAuxiliarDeTeste(a); });
+            if (tocados.some(a => { rx.lastIndex = 0; return !rx.test(a); })) throw new Error('prova do vermelho recusa alteração de código fora dos testes');
+            provaVermelho = await provarOVermelhoDosTestes({ raiz: posto.dir, criterios: plano.criterios, testes,
+                ids: preparado.microtask.criterios, arvore: arvoreProposta.stdout.trim(), rotulo: preparado.microtask.id });
+            if (provaVermelho.ok && provaVermelho.registro.arquivos.some(a => !a.blob)) throw new Error('prova do vermelho sem blobs verificáveis');
+        }
+        const depoisDaChecagem = await pedacoDaMicrotask(posto, ancora);
+        if (depoisDaChecagem.patch !== pedaco.patch) throw new Error('pré-checagem alterou a proposta; execute-a novamente');
         const estadoDaChecagem = prechecagem.rodados.some(x => !x.ok) || prechecagem.inconclusivos.length ? 'reprovada' :
-            !prechecagem.rodados.length ? 'não executada' : prechecagem.pulados.length ? 'incompleta' : 'executada';
+            !prechecagem.rodados.length ? (exigeVermelho && provaVermelho?.ok ? 'dispensada-vermelho' : 'não executada') : prechecagem.pulados.length ? 'incompleta' : 'executada';
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }))
             throw new Error('estado, árvore ou plano mudou durante o despacho');
         const patchHash = createHash('sha256').update(pedaco.patch).digest('hex');
         const patchArquivo = join(dirLog, `proposta-${randomUUID()}.patch`);
         escreverAtomico(patchArquivo, pedaco.patch);
         const tentativa = { id: randomUUID(), microtask: preparado.microtask.id, estado: 'proposta', planoHash: preparado.planoHash,
-            fingerprint: preparado.fingerprint, ancora, ancoraDaMicrotask: preparado.ancoraDaMicrotask ?? ancora, reparoDe: preparado.reparoDe, arvoreProposta: arvoreProposta.stdout.trim(), arquivos: tocados, patchArquivo, patchHash, log: r.log, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
+            fingerprint: preparado.fingerprint, ancora, ancoraDaMicrotask: preparado.ancoraDaMicrotask ?? ancora, reparoDe: preparado.reparoDe, arvoreProposta: arvoreProposta.stdout.trim(), arquivos: tocados, patchArquivo, patchHash, log: r.log, exigeVermelho, provaVermelho, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
             usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
         estado.checkpoint.tentativas.push(tentativa);
         salvarExecucao(dir, estado);
@@ -167,7 +179,8 @@ function anteriorDoReparo(estado, t) {
 }
 function prechecagemApta(t) {
     const p = t.prechecagem;
-    return p?.estado === 'executada' && Array.isArray(p.rodados) && p.rodados.length > 0 && p.rodados.every(r => r.ok === true) &&
+    const vermelhoSemOutrosComandos = t.exigeVermelho === true && t.provaVermelho?.ok === true && p?.estado === 'dispensada-vermelho';
+    return (p?.estado === 'executada' && Array.isArray(p.rodados) && p.rodados.length > 0 || vermelhoSemOutrosComandos && Array.isArray(p.rodados) && !p.rodados.length) && p.rodados.every(r => r.ok === true) &&
         Array.isArray(p.pulados) && !p.pulados.length && Array.isArray(p.inconclusivos) && !p.inconclusivos.length &&
         Array.isArray(p.alheios) && !p.alheios.length;
 }
@@ -190,7 +203,7 @@ export async function integrarPropostaCodex({ raiz, id }) {
         const anterior = anteriorDoReparo(estado, t);
         if (!anterior && estado.checkpoint.tentativas.some(x => x !== t && ['aplicada', 'integrando', 'proposta'].includes(x.estado))) throw new Error('outra tentativa está pendente');
         if (!assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado)) throw new Error('plano ou ramo não está vigente');
-        if (!prechecagemApta(t)) throw new Error('pré-checagem não está completa e aprovada');
+        if (!prechecagemApta(t) || t.exigeVermelho && !t.provaVermelho?.ok) throw new Error('pré-checagem ou prova do vermelho não está completa e aprovada');
         if (!/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(t.arvoreProposta ?? '') || !/^[a-f0-9]{64}$/.test(t.patchHash ?? '')) throw new Error('identidade da proposta inválida');
         if (await fingerprintDoTrabalho(raiz) !== t.fingerprint) throw new Error('árvore mudou desde o despacho');
         const stat = lstatSync(t.patchArquivo);
@@ -259,7 +272,7 @@ export async function revisarMicrotaskAplicada({ raiz, id, dirLog }) {
         if (!m) throw new Error('microtask não pertence ao plano');
         const elenco = lerElenco(raiz), auditor = elenco.especialistas.find(e => e.id === 'lattes');
         if (!auditor || auditor.escopo !== 'read-only') throw new Error('auditor read-only indisponível');
-        const resultado = await executarGateCodex({ raiz, base: t.ancoraDaMicrotask ?? t.ancora, objetivo: `${plano.objetivo}\nMicrotask ${m.id}: ${m.titulo}\n${m.instrucao}`,
+        const resultado = await executarGateCodex({ raiz, base: t.ancoraDaMicrotask ?? t.ancora, objetivo: `${plano.objetivo}\nMicrotask ${m.id}: ${m.titulo}\n${m.instrucao}${t.exigeVermelho ? '\nOs testes desta microtask devem falhar antes da implementação; não trate o vermelho esperado como defeito.' : ''}`,
             spec: { ...auditor, perfil: perfilDePapel(auditor.papel, elenco.perfis) }, dirLog, rotulo: `lente-${randomUUID()}`, limite: 60000, maxLotes: 4 });
         if (resultado.fingerprint !== fingerprint || JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
             throw new Error('estado, árvore, plano ou ramo mudou durante a revisão');
@@ -290,9 +303,24 @@ export async function concluirMicrotaskCodex({ raiz, id }) {
         const plano = lerPlano(dir, estado.planoRevisao).plano, m = plano.microtasks.find(x => x.id === t.microtask);
         if (!m || estado.checkpoint.feitas.includes(m.id) || m.dependeDe.some(d => !estado.checkpoint.feitas.includes(d))) throw new Error('microtask ou dependências inválidas');
         const elenco = lerElenco(raiz), provador = provadorDaCadeia(raiz);
-        if (provaAntesDoCodigo(m, plano.microtasks, estado.checkpoint.feitas, elenco, provador) ||
-            plano.microtasks.some(x => String(x.agente).toLowerCase() === provador))
-            throw new Error('prova do vermelho ainda não está integrada');
+        const requer = provaAntesDoCodigo(m, plano.microtasks, estado.checkpoint.feitas, elenco, provador);
+        if (requer) {
+            const prova = t.provaVermelho?.registro;
+            if (!t.exigeVermelho || !t.provaVermelho?.ok || !prova || prova.arvore !== t.arvoreProposta || !Array.isArray(prova.arquivos) || !prova.arquivos.length ||
+                !Array.isArray(prova.comandos) || !prova.comandos.length || prova.comandos.some(c => !Number.isSafeInteger(c.exitCode) || c.exitCode === 0)) throw new Error('prova do vermelho inválida');
+            const blobs = await blobsNaArvore(raiz, t.arvoreProposta, prova.arquivos.map(a => a.caminho));
+            if (prova.arquivos.some(a => !a.blob || blobs[a.caminho] !== a.blob)) throw new Error('testes do vermelho não correspondem à árvore');
+            estado.vermelho ??= [];
+            estado.vermelho.push({ ...prova, planoHash: estado.planoHash, planoRevisao: estado.planoRevisao });
+        } else if (String(m.agente).toLowerCase() !== provador) {
+            const testesDoPlano = plano.microtasks.filter(x => String(x.agente).toLowerCase() === provador);
+            for (const teste of testesDoPlano) {
+                const prova = (estado.vermelho ?? []).find(v => v.microtask === teste.id && v.planoHash === estado.planoHash);
+                if (!estado.checkpoint.feitas.includes(teste.id) || !prova || !Array.isArray(prova.arquivos) || !prova.arquivos.length || !Array.isArray(prova.comandos) || !prova.comandos.length || prova.comandos.some(c => !Number.isSafeInteger(c.exitCode) || c.exitCode === 0)) throw new Error('prova do vermelho anterior ausente');
+                const blobs = await blobsNaArvore(raiz, t.arvoreProposta, prova.arquivos.map(a => a.caminho));
+                if (prova.arquivos.some(a => !a.blob || blobs[a.caminho] !== a.blob)) throw new Error('testes do vermelho mudaram após a prova');
+            }
+        }
         if (await fingerprintDoTrabalho(raiz) !== fingerprint || JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({ raiz, id }))
             throw new Error('estado, árvore ou plano mudou antes do fechamento');
         t.estado = 'concluida'; t.fim = new Date().toISOString(); t.arvoreDoFecho = t.arvoreProposta; t.fingerprintDoFecho = fingerprint;

@@ -99,7 +99,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   process.env.HII_TEST_PRE_MUTAR='1'; await assert.rejects(()=>despacharMicrotaskIsolada(pedidoDespacho),/pré-checagem alterou/); delete process.env.HII_TEST_PRE_MUTAR;
   process.env.HII_TEST_PRE_FALHAR='1'; const reprovada=await despacharMicrotaskIsolada(pedidoDespacho); delete process.env.HII_TEST_PRE_FALHAR;
   assert.equal(reprovada.prechecagem.estado,'reprovada'); assert.equal(reprovada.prechecagem.rodados[0].ok,false);
-  await assert.rejects(()=>integrarPropostaCodex({raiz:repo,id:aberta.id}),/pré-checagem não está completa/);
+  await assert.rejects(()=>integrarPropostaCodex({raiz:repo,id:aberta.id}),/pré-checagem ou prova do vermelho não está completa/);
   const estadoParaTeste=lerExecucao(repo,aberta.id).estado; estadoParaTeste.checkpoint.tentativas=[]; salvarExecucao(dirDaExecucao(repo,aberta.id),estadoParaTeste);
   const proposta=await despacharMicrotaskIsolada(pedidoDespacho); assert.equal(proposta.estado,'proposta'); assert.deepEqual(proposta.arquivos,['a.txt']); assert.equal(proposta.prechecagem.estado,'executada'); assert.equal(proposta.prechecagem.rodados[0].ok,true);
   assert.match(readFileSync(proposta.patchArquivo,'utf8'),/proposta/); assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),original);
@@ -157,6 +157,40 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   if(bloquear===undefined) delete process.env.HII_TEST_LENTE_BLOQUEAR; else process.env.HII_TEST_LENTE_BLOQUEAR=bloquear;
   if(reparar===undefined) delete process.env.HII_TEST_REPARAR; else process.env.HII_TEST_REPARAR=reparar;
   if(tetoReparo===undefined) delete process.env.MOTOR_REPARO_VOLTAS; else process.env.MOTOR_REPARO_VOLTAS=tetoReparo;
+  rmSync(d,{recursive:true,force:true});
+ }
+});
+
+
+test('prova vermelho real antes de fechar microtask de testes', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-fluxo-vermelho-')), repo=join(d,'repo'), logs=join(d,'logs'), bin=join(d,'codex-falso'); mkdirSync(repo); mkdirSync(logs);
+ const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
+ const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, verde=process.env.HII_TEST_VERDE, frase='frase longa apenas para teste';
+ try {
+  process.env.MOTOR_HOME=join(d,'estado'); process.env.XDG_CONFIG_HOME=join(d,'config'); process.env.HII_CODEX_BIN=bin;
+  const respostas=[frase,frase]; await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
+  git('init','-q'); writeFileSync(join(repo,'a.js'),'module.exports = n => n;\n'); git('add','a.js'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); git('checkout','-qb','trabalho');
+  const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')); const estado=lerExecucao(repo,aberta.id).estado;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'testes',descricao:'teste comprova o resultado',obrigatorio:true,comando:{binario:process.execPath,argumentos:['--test','a.test.cjs'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'testar',titulo:'teste',instrucao:'escrever teste',agente:'chagas',dependeDe:[],arquivos:['a.test.cjs'],criterios:['testes']},{id:'implementar',titulo:'código',instrucao:'ajustar saída',agente:'dumont',dependeDe:['testar'],arquivos:['a.js'],criterios:['testes']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
+  await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only')){console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}))}else{fs.writeFileSync('a.test.cjs',"const {test}=require('node:test');const assert=require('node:assert/strict');test('novo comportamento',()=>assert.equal(1,"+(process.env.HII_TEST_VERDE?'1':'2')+"));\\n");console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'teste escrito'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);
+  const req={raiz:repo,id:aberta.id,dirLog:logs};
+  process.env.HII_TEST_VERDE='1'; const verdeNaoProva=await despacharMicrotaskIsolada(req); delete process.env.HII_TEST_VERDE;
+  assert.equal(verdeNaoProva.provaVermelho.ok,false); await assert.rejects(()=>integrarPropostaCodex(req),/prova do vermelho/);
+  const estadoTeste=lerExecucao(repo,aberta.id).estado; estadoTeste.checkpoint.tentativas=[]; salvarExecucao(dirDaExecucao(repo,aberta.id),estadoTeste);
+  const t=await despacharMicrotaskIsolada(req);
+  assert.equal(t.exigeVermelho,true); assert.equal(t.provaVermelho.ok,true); assert.equal(t.prechecagem.estado,'dispensada-vermelho');
+  await integrarPropostaCodex(req); await revisarMicrotaskAplicada(req); await concluirMicrotaskCodex(req);
+  const salvo=lerExecucao(repo,aberta.id).estado; assert.deepEqual(salvo.checkpoint.feitas,['testar']);
+  assert.equal(salvo.vermelho[0].microtask,'testar'); assert.ok(salvo.vermelho[0].arquivos[0].blob);
+  assert.equal((await prepararProximaMicrotask(req)).microtask.id,'implementar');
+  writeFileSync(join(repo,'a.test.cjs'),'teste adulterado\n'); await assert.rejects(()=>prepararProximaMicrotask(req),/último checkpoint/);
+ } finally {
+  if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
+  if(xdg===undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME=xdg;
+  if(codex===undefined) delete process.env.HII_CODEX_BIN; else process.env.HII_CODEX_BIN=codex;
+  if(verde===undefined) delete process.env.HII_TEST_VERDE; else process.env.HII_TEST_VERDE=verde;
   rmSync(d,{recursive:true,force:true});
  }
 });

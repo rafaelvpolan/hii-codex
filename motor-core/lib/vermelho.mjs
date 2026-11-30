@@ -361,6 +361,11 @@ export function juizoDoVermelho(prova, resultados, testes) {
         return { ok: false, motivo: `o plano nao tem criterio de teste com comando: o motor nao tem como rodar ${testes.join(', ')} — inclua o comando de teste do perfil no plano` };
     if (prova.foraDeAlcance.length)
         return { ok: false, motivo: `os testes novos ${prova.foraDeAlcance.join(', ')} nao estao no alcance de nenhum criterio de teste do plano: a evidencia nunca os rodaria — mova o teste para onde o comando de teste olha, ou ajuste o criterio` };
+    if (!Array.isArray(prova.comandos) || !prova.comandos.length || !Array.isArray(resultados) || resultados.length !== prova.comandos.length)
+        return { ok: false, motivo: 'a prova não executou todos os comandos de teste previstos' };
+    if (resultados.some(r => !r || !['verde', 'vermelho', 'inconclusivo'].includes(r.estado) ||
+        (r.estado === 'vermelho' && (!Number.isSafeInteger(r.exitCode) || r.exitCode === 0 || r.timeout))))
+        return { ok: false, motivo: 'resultado da prova do vermelho inválido ou incompleto' };
     const inconclusivos = resultados.filter(r => r.estado === 'inconclusivo');
     if (inconclusivos.length)
         return { ok: false, motivo: `nao consegui rodar os testes novos: ${inconclusivos.map(r => `${r.comando.join(' ')} — ${r.motivo}`).join('; ')}` };
