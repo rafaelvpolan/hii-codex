@@ -359,3 +359,7 @@
 ## HC-090 — triagem podia aceitar diff sem todos os arquivos de produção
 
 **Corrigido para ausência de cabeçalhos identificáveis.** Um diff não vazio de outro arquivo podia ser tratado como prova suficiente para classificar um PR como leve. Agora arquivos de produção ausentes do diff reconhecido forçam faixa pesada. `test/triagem-review-pr.test.mjs` cobre o caso. Ainda é necessário validar integridade de hunks e obtenção do diff no fluxo real; a presença de um cabeçalho não prova conteúdo completo.
+
+## HC-091 — suíte podia herdar estado e configuração reais do motor
+
+**Corrigido no comando da suíte.** `npm test` agora cria diretório temporário, substitui HOME, MOTOR_HOME, CODEX_HOME e diretórios XDG, remove configurações herdadas do motor, Git, opções Node e variáveis com nomes sensíveis, e limpa o diretório ao terminar. `test/suite-isolada.test.mjs` verifica a construção do ambiente. Isso não é contenção de rede nem sandbox de arquivos; execução direta de `node --test` também não usa o wrapper.

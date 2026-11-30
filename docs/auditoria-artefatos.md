@@ -389,7 +389,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-203: análise funcional e teste correspondente pendentes.
 - E-204: análise funcional e teste correspondente pendentes.
 - E-205: análise funcional e teste correspondente pendentes.
-- E-206: análise funcional e teste correspondente pendentes.
+- E-206: `npm test` isola estado, configurações e credenciais nomeadas; execução direta e contenção de rede/arquivos não cobertas.
 - E-207: cenários adaptados de seleção e contrato verificados; ciclo pendente.
 - E-208: análise funcional e teste correspondente pendentes.
 - E-209: cenários adaptados de seleção e contrato verificados; ciclo pendente.

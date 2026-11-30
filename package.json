@@ -1,1 +1,1 @@
-{"name":"hii-codex","private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs"}}
+{"name":"hii-codex","private":true,"type":"module","scripts":{"test":"node tools/rodar-testes.mjs"}}
