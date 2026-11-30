@@ -248,22 +248,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-62: identificação de trabalho manual depende de `comandos-cadeia.mjs`, ainda ausente.
 - E-63: deduplicação de custo na ingestão de lentes depende do fluxo integrado ausente.
 - E-64: persistência do gasto antes da validação do veredito depende do comando e do ciclo ausentes.
-- E-65: análise funcional e teste correspondente pendentes.
-- E-66: análise funcional e teste correspondente pendentes.
-- E-67: análise funcional e teste correspondente pendentes.
-- E-68: análise funcional e teste correspondente pendentes.
-- E-69: análise funcional e teste correspondente pendentes.
-- E-70: análise funcional e teste correspondente pendentes.
-- E-71: análise funcional e teste correspondente pendentes.
-- E-72: análise funcional e teste correspondente pendentes.
-- E-73: análise funcional e teste correspondente pendentes.
-- E-74: análise funcional e teste correspondente pendentes.
-- E-75: análise funcional e teste correspondente pendentes.
-- E-76: análise funcional e teste correspondente pendentes.
-- E-77: análise funcional e teste correspondente pendentes.
-- E-78: análise funcional e teste correspondente pendentes.
-- E-79: análise funcional e teste correspondente pendentes.
-- E-80: análise funcional e teste correspondente pendentes.
+- E-65: teste original do runner ausente passou: evidência inconclusiva; fecho integrado pendente.
+- E-66: separação de binários existe em `evidencias.mjs`; comportamento completo no prompt do gate pendente.
+- E-67: seleção de arquivos citados para reparo depende de `comandos.mjs`, ainda ausente.
+- E-68: preservação da razão no redespacho depende do fluxo de veredito e reparo integrado.
+- E-69: aviso de arquivos fora do previsto depende dos comandos e fecho da arena ainda ausentes.
+- E-70: verificação antecipada do fecho depende de `comandos.mjs`, ainda ausente.
+- E-71: código de saída sem certificado depende da CLI e do laço integrados ausentes.
+- E-72: componentes de prova vermelho/verde existem e têm testes parciais; ordem, redespacho e fecho integrados pendentes.
+- E-73: teste de `node --test` filho com contexto herdado passou em `processo-core.test.mjs`; evidências integradas pendentes.
+- E-74: itens do provedor anterior foram parcialmente adaptados; modelo, custo e schema no ciclo integrado pendentes.
+- E-75: classificação de válvulas testada; certificado integrado ausente.
+- E-76: lentes aceitam raiz de regras separada; escolha confiável da raiz no fluxo de PR ainda não está integrada.
+- E-77: registro de avisos tem componente de medição; equivalência de hooks e negações no Codex não comprovada.
+- E-78: documentação de MCP da origem não se aplica diretamente; acesso técnico ao banco no Codex não comprovado.
+- E-79: bloqueio antecipado de gate e laço depende de `laco.mjs` e comandos ausentes.
+- E-80: motivo do reparo após falha verde depende de `laco.mjs` e comandos ausentes.
 - E-81: análise funcional e teste correspondente pendentes.
 - E-82: análise funcional e teste correspondente pendentes.
 - E-83: análise funcional e teste correspondente pendentes.

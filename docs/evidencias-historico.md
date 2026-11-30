@@ -68,22 +68,22 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-62 | Nenhum identificado por ID | Nenhum identificado por imports | identificação de trabalho manual depende de `comandos-cadeia.mjs`, ainda ausente. |
 | E-63 | Nenhum identificado por ID | Nenhum identificado por imports | deduplicação de custo na ingestão de lentes depende do fluxo integrado ausente. |
 | E-64 | Nenhum identificado por ID | Nenhum identificado por imports | persistência do gasto antes da validação do veredito depende do comando e do ciclo ausentes. |
-| E-65 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-66 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-67 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-68 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-69 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-70 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-71 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-72 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-73 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-74 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-75 | `arena-correcao1.test.mjs`, `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `medicao-core.test.mjs`, `perfil-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-76 | `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-77 | `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-78 | `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-79 | `correcao2-fechamento.test.mjs`, `correcao2-fluxo.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-80 | `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
+| E-65 | Nenhum identificado por ID | Nenhum identificado por imports | teste original do runner ausente passou: evidência inconclusiva; fecho integrado pendente. |
+| E-66 | Nenhum identificado por ID | Nenhum identificado por imports | separação de binários existe em `evidencias.mjs`; comportamento completo no prompt do gate pendente. |
+| E-67 | Nenhum identificado por ID | Nenhum identificado por imports | seleção de arquivos citados para reparo depende de `comandos.mjs`, ainda ausente. |
+| E-68 | Nenhum identificado por ID | Nenhum identificado por imports | preservação da razão no redespacho depende do fluxo de veredito e reparo integrado. |
+| E-69 | Nenhum identificado por ID | Nenhum identificado por imports | aviso de arquivos fora do previsto depende dos comandos e fecho da arena ainda ausentes. |
+| E-70 | Nenhum identificado por ID | Nenhum identificado por imports | verificação antecipada do fecho depende de `comandos.mjs`, ainda ausente. |
+| E-71 | Nenhum identificado por ID | Nenhum identificado por imports | código de saída sem certificado depende da CLI e do laço integrados ausentes. |
+| E-72 | Nenhum identificado por ID | Nenhum identificado por imports | componentes de prova vermelho/verde existem e têm testes parciais; ordem, redespacho e fecho integrados pendentes. |
+| E-73 | Nenhum identificado por ID | Nenhum identificado por imports | teste de `node --test` filho com contexto herdado passou em `processo-core.test.mjs`; evidências integradas pendentes. |
+| E-74 | Nenhum identificado por ID | Nenhum identificado por imports | itens do provedor anterior foram parcialmente adaptados; modelo, custo e schema no ciclo integrado pendentes. |
+| E-75 | `arena-correcao1.test.mjs`, `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `medicao-core.test.mjs`, `perfil-core.test.mjs`, `processo-core.test.mjs` | classificação de válvulas testada; certificado integrado ausente. |
+| E-76 | `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | lentes aceitam raiz de regras separada; escolha confiável da raiz no fluxo de PR ainda não está integrada. |
+| E-77 | `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | registro de avisos tem componente de medição; equivalência de hooks e negações no Codex não comprovada. |
+| E-78 | `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | documentação de MCP da origem não se aplica diretamente; acesso técnico ao banco no Codex não comprovado. |
+| E-79 | `correcao2-fechamento.test.mjs`, `correcao2-fluxo.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | bloqueio antecipado de gate e laço depende de `laco.mjs` e comandos ausentes. |
+| E-80 | `correcao2-fechamento.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs` | motivo do reparo após falha verde depende de `laco.mjs` e comandos ausentes. |
 | E-81 | `correcao-20261102-g3.test.mjs`, `correcao-20261102-g4.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `estado-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
 | E-82 | `correcao-20261102-g5.test.mjs` | `ambiente-arena.test.mjs`, `chave-humana-core.test.mjs`, `estado-core.test.mjs`, `harness-core.test.mjs`, `medicao-core.test.mjs`, `processo-core.test.mjs`, `progresso-core.test.mjs` | Validação funcional pendente |
 | E-83 | `correcao3.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `estado-core.test.mjs`, `harness-core.test.mjs`, `processo-core.test.mjs`, `vermelho-core.test.mjs` | Validação funcional pendente |

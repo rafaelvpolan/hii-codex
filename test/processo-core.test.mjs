@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, existsSync } from 'node:fs'
+import { mkdtempSync, existsSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -46,4 +46,12 @@ test('namespace permite escrita autorizada e falha sem Bubblewrap', {skip:proces
  assert.equal(r.err,null); assert.equal(existsSync(marcador),true)
  const indisponivel=await run('/bin/true',[],{cwd:d,timeoutMs:5000,conterDescendentes:true,env:{PATH:'/nao-existe'}})
  assert.notEqual(indisponivel.err,null)
+})
+
+
+test('E-073: node --test filho não herda contexto e falha com teste vermelho',async t=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-node-red-'));t.after(()=>rmSync(d,{recursive:true,force:true}))
+ const arquivo=join(d,'falha.test.mjs');writeFileSync(arquivo,"import { test } from 'node:test'; import assert from 'node:assert/strict'; test('falha esperada',()=>assert.equal(1,2))\n")
+ const r=await run(process.execPath,['--test',arquivo],{cwd:d,env:{NODE_TEST_CONTEXT:'child-v8'},timeoutMs:10000})
+ assert.notEqual(r.err,null);assert.equal(r.err.code,1);assert.match(r.stdout,/falha esperada/)
 })

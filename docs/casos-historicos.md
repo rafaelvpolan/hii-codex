@@ -1,6 +1,6 @@
 # Casos de teste históricos por título literal
 
-Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `70d90a7b1b9275ddb36ccd8a6dae0f20f201ca8fbe1170ca72fb21b23359e778`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
+Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `5f627e77d0af9e69758492879bc44260d07bf288c2acdce2e9ef52a1ccdc31f7`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
 
 Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no início da linha; ignora nomes dinâmicos, chamadas em outras posições e métodos como `test.skip`. É uma busca textual que pode reconhecer exemplos em comentários de bloco; não inspeciona o corpo nem detecta opções de skip, cobertura, execução ou equivalência. IDs ausentes no título não provam falta de teste. Consulte os arquivos e a matriz funcional antes de qualquer conclusão.
 
@@ -78,7 +78,7 @@ Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no iníc
 | E-70 | — | — | Sem caso com ID literal |
 | E-71 | — | — | Sem caso com ID literal |
 | E-72 | — | — | Sem caso com ID literal |
-| E-73 | — | — | Sem caso com ID literal |
+| E-73 | — | [processo-core.test.mjs:50](../test/processo-core.test.mjs#L50) | Só caso local com ID |
 | E-74 | — | — | Sem caso com ID literal |
 | E-75 | — | — | Sem caso com ID literal |
 | E-76 | — | — | Sem caso com ID literal |
@@ -295,4 +295,4 @@ Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no iníc
 | E-288 | [a10-fatiaC.test.mjs:223](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L223), [a10-fatiaC.test.mjs:230](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L230), [a10-fatiaC.test.mjs:237](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L237), [a10-fatiaC.test.mjs:246](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L246), [a10-fatiaC.test.mjs:251](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L251), [a10-fatiaC.test.mjs:257](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L257), [a10-fatiaC.test.mjs:266](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L266), [a10-fatiaC.test.mjs:271](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L271), [a10-fatiaC.test.mjs:290](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L290), [a10-fatiaC.test.mjs:300](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L300), [a10-fatiaC.test.mjs:314](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L314), [a10-fatiaC.test.mjs:322](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/a10-fatiaC.test.mjs#L322) | [requisitos-historico.test.mjs:18](../test/requisitos-historico.test.mjs#L18), [requisitos-historico.test.mjs:25](../test/requisitos-historico.test.mjs#L25), [requisitos-historico.test.mjs:33](../test/requisitos-historico.test.mjs#L33) | Casos com ID nos dois lados |
 | E-289 | — | — | Sem caso com ID literal |
 
-Total: 288 entradas. Casos com ID nos dois lados: 54; Sem caso com ID literal: 65; Só caso de origem com ID: 169.
+Total: 288 entradas. Casos com ID nos dois lados: 54; Sem caso com ID literal: 64; Só caso de origem com ID: 169; Só caso local com ID: 1.
