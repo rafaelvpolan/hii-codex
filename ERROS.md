@@ -964,3 +964,7 @@ HC-023 — verificação complementar: uma sonda local conectou a um servidor TC
 ## HC-234 — Worktree do motor não podia ser criado no sandbox da arena
 
 O runtime HII abria a execução, mas a criação de worktrees falhava dentro do sandbox: os temporários e os metadados Git estavam protegidos contra escrita. A variante HII agora usa temporários no estado separado e recebe escrita explícita em `.git` do clone descartável; o preflight cria e remove worktrees de prova. Ao terminar, o executor recusa comparação se HEAD, branch, remotos ou número de worktrees divergirem. Os testes usam sandbox local e processos simulados. Essas verificações não autenticam metadados nem resolvem o canal interno, a contenção de descendentes ou o ciclo completo.
+
+## HC-235 — Saída ilimitada de despacho podia esgotar memória
+
+O adaptador acumulava stdout e stderr inteiros até o processo terminar. Um despacho com saída excessiva podia consumir memória sem limite. Agora há tetos de 8 MiB para stdout e 1 MiB para stderr; ao ultrapassá-los, o processo e seu grupo são encerrados, o despacho falha e o uso completo fica desconhecido. O log registra que houve corte. Testes usam processo simulado para os dois canais. A contenção continua limitada ao grupo de processos, sem garantia para descendentes que escapam dele.

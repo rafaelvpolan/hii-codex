@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, chmodSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { despacharCodex, tempoLimiteDoAgente } from '../lib/codex.mjs'
+import { despacharCodex, tempoLimiteDoAgente, LIMITE_SAIDA_BYTES, LIMITE_ERRO_BYTES } from '../lib/codex.mjs'
 const dir = () => mkdtempSync(join(tmpdir(), 'hii-test-'))
 test('recusa escopo e limite que não consegue comprovar', async () => {
   assert.equal((await despacharCodex({spec:{escopo:'desconhecido'}})).ok, false)
@@ -166,3 +166,15 @@ test('despacho não aceita resposta vazia ou que não seja texto', async () => {
   const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'escreve'},prompt:'oi'},{bin});assert.equal(r.ok,false);
  }
 });
+
+
+test('saída excessiva interrompe despacho e não declara uso completo', async () => {
+ const d=dir(),bin=join(d,'fake')
+ for(const [canal,limite] of [[1,LIMITE_SAIDA_BYTES],[2,LIMITE_ERRO_BYTES]]) {
+  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'ok'}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:1,output_tokens:1}}));process[${canal}===1?'stdout':'stderr'].write(Buffer.alloc(${limite}+65536,120));setInterval(()=>{},1000)})\n`);chmodSync(bin,0o755)
+  const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'excesso',escopo:'read-only'},prompt:'oi',timeoutMs:10000},{bin})
+  assert.equal(r.ok,false);assert.match(r.motivo,/excedeu o limite/);assert.equal(r.usage,null);assert.equal(r.timeout,false)
+  assert.ok(statSync(r.log).size <= LIMITE_SAIDA_BYTES + 1000)
+  assert.match(readFileSync(r.log,'utf8'),/hii\.output_limit/)
+ }
+})
