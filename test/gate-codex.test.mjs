@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -102,19 +102,21 @@ test('gate despacha Codex read-only e recusa mudança do checkout durante a revi
  const { mkdirSync } = await import('node:fs');
  mkdirSync(repo); mkdirSync(logs);
  const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
- const anterior = process.env.HII_CODEX_BIN, mutar = process.env.HII_TEST_GATE_MUTAR;
+ const anterior = process.env.HII_CODEX_BIN, mutar = process.env.HII_TEST_GATE_MUTAR, capturaAnterior=process.env.HII_TEST_GATE_CAPTURA;
  try {
   git('init', '-q'); writeFileSync(join(repo, 'a.txt'), 'antes\n'); git('add', 'a.txt');
   git('-c', 'user.name=Teste', '-c', 'user.email=teste@example.invalid', 'commit', '-qm', 'base');
   const base = git('rev-parse', 'HEAD'); writeFileSync(join(repo, 'a.txt'), 'depois\n');
-  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.env.HII_TEST_GATE_MUTAR)fs.writeFileSync(process.env.HII_TEST_GATE_MUTAR,'mudou\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);
+  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');let entrada='';process.stdin.setEncoding('utf8');process.stdin.on('data',x=>entrada+=x);process.stdin.on('end',()=>{if(process.env.HII_TEST_GATE_CAPTURA)fs.appendFileSync(process.env.HII_TEST_GATE_CAPTURA,entrada+'\\n--PEDIDO--\\n');if(process.env.HII_TEST_GATE_MUTAR)fs.writeFileSync(process.env.HII_TEST_GATE_MUTAR,'mudou\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);
   chmodSync(bin, 0o755); process.env.HII_CODEX_BIN = bin;
   const req = { raiz: repo, base, objetivo: 'revisar alteração', spec: { id: 'revisor', perfil: { effort: 'low' } }, dirLog: logs, rotulo: 'rodada', limite: 10000, maxLotes: 2 };
   const r = await executarGateCodex(req);
   assert.equal(r.veredito.verdict, 'APPROVED'); assert.equal(r.despachos.length, 1); assert.equal(r.despachos[0].usage.input_tokens, 2);
   await assert.rejects(() => executarGateCodex({ ...req, dirLog: repo }), /fora do checkout/);
   writeFileSync(join(repo, 'b.txt'), 'outro arquivo\n');
-  const dois = await executarGateCodex({ ...req, limite: 100, maxLotes: 4 });
+  const captura=join(d,'pedidos.txt');process.env.HII_TEST_GATE_CAPTURA=captura;
+  const dois = await executarGateCodex({ ...req, limite: 100, maxLotes: 4, alertas:['ALERTA TESTE DE IMPORT'] });
+  const pedidos=readFileSync(captura,'utf8').split('--PEDIDO--').filter(x=>x.trim());assert.equal(pedidos.length,3);assert.ok(pedidos.every(p=>p.includes('ALERTA TESTE DE IMPORT')));delete process.env.HII_TEST_GATE_CAPTURA;
   assert.equal(dois.despachos.length, 2); assert.equal(dois.despachoConjunto.veredito.verdict, 'APPROVED');
   assert.equal(dois.conjunto.verdict, 'APPROVED');
   process.env.HII_TEST_GATE_MUTAR = join(repo, 'a.txt');
@@ -122,6 +124,7 @@ test('gate despacha Codex read-only e recusa mudança do checkout durante a revi
  } finally {
   if (anterior === undefined) delete process.env.HII_CODEX_BIN; else process.env.HII_CODEX_BIN = anterior;
   if (mutar === undefined) delete process.env.HII_TEST_GATE_MUTAR; else process.env.HII_TEST_GATE_MUTAR = mutar;
+  if (capturaAnterior === undefined) delete process.env.HII_TEST_GATE_CAPTURA; else process.env.HII_TEST_GATE_CAPTURA = capturaAnterior;
   rmSync(d, { recursive: true, force: true });
  }
 });

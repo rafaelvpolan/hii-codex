@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { dirDaExecucao, novaExecucao, salvarExecucao, salvarPlano, lerExecucao } from '../motor-core/lib/estado.mjs';
+import { alertasDoVermelho } from '../motor-core/lib/alertas-vermelho.mjs';
 import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib/gate-execucao.mjs';
 
 test('gate persiste na execução e deixa de valer após mudança de árvore ou plano', async () => {
@@ -19,11 +20,13 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   writeFileSync(join(repo,'a.txt'),'depois\n');
   writeFileSync(bin, `#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on('end',()=>{if(process.env.HII_TEST_MUTAR_ESTADO){const fs=require('node:fs'),p=process.env.HII_TEST_MUTAR_ESTADO,e=JSON.parse(fs.readFileSync(p,'utf8'));e.objetivo='alterado';fs.writeFileSync(p,JSON.stringify(e))}console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);
   const dir=dirDaExecucao(repo,'exec1'); const estado=novaExecucao({id:'exec1',repoRaiz:repo,repo:'teste/repo',base,objetivo:'revisar alteração'});
-  estado.status='EXECUTED'; estado.baseOrigem='indice'; estado.headNaAbertura=base; const plano=salvarPlano(dir,{objetivo:estado.objetivo},1); estado.planoRevisao=1; estado.planoHash=plano.hash; salvarExecucao(dir,estado);
+  estado.status='EXECUTED'; estado.vermelho=[{microtask:'m1',comandos:[{vermelhoDeImport:true}]}]; estado.baseOrigem='indice'; estado.headNaAbertura=base; const plano=salvarPlano(dir,{objetivo:estado.objetivo},1); estado.planoRevisao=1; estado.planoHash=plano.hash; salvarExecucao(dir,estado);
   const req={raiz:repo,id:'exec1',dirLog:logs,spec:{id:'lattes'}};
   const r=await executarGateDaExecucao(req); assert.equal(r.veredito.verdict,'APPROVED');
   assert.equal(lerExecucao(repo,'exec1').estado.status,'EXECUTED');
-  assert.equal(await gateDaExecucaoVigente(req),true);
+  assert.equal(await gateDaExecucaoVigente(req),true);assert.match(r.alertas[0],/VERMELHO DE IMPORT/);
+  const avisoAlterado=lerExecucao(repo,'exec1').estado;avisoAlterado.vermelho[0].comandos[0].vermelhoDeImport=false;salvarExecucao(dir,avisoAlterado);
+  assert.equal(await gateDaExecucaoVigente(req),false);avisoAlterado.vermelho[0].comandos[0].vermelhoDeImport=true;salvarExecucao(dir,avisoAlterado);
   git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','--allow-empty','-qm','commit durante arena');
   assert.equal(await gateDaExecucaoVigente(req),false);
   await assert.rejects(()=>executarGateDaExecucao(req),/HEAD mudou/);
@@ -44,4 +47,12 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   if(mutar===undefined) delete process.env.HII_TEST_MUTAR_ESTADO; else process.env.HII_TEST_MUTAR_ESTADO=mutar;
   rmSync(d,{recursive:true,force:true});
  }
+});
+
+
+test('alerta preserva incerteza em prova antiga sem classificação', () => {
+ assert.deepEqual(alertasDoVermelho([]),[]);
+ assert.match(alertasDoVermelho([{microtask:'m1',comandos:[{}]}])[0],/SEM CLASSIFICAÇÃO/);
+ assert.match(alertasDoVermelho([{microtask:'m1',comandos:[{vermelhoDeImport:false},{vermelhoDeImport:true}]}])[0],/VERMELHO DE IMPORT/);
+ assert.throws(()=>alertasDoVermelho([{microtask:'../inseguro',comandos:[{}]}]),/inválido/);
 });

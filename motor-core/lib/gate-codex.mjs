@@ -116,8 +116,10 @@ export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
 
 // Executa revisão somente de leitura; não persiste nem transforma este resultado
 // em aprovação humana. Logs fora do checkout não entram na árvore examinada.
-export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, rotulo, limite, maxLotes }) {
+export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas = [] }) {
     if (typeof objetivo !== 'string' || !objetivo.trim() || !spec?.id || !dirLog) throw new Error('dados do gate ausentes');
+    if (!Array.isArray(alertas) || alertas.length > 100 || alertas.some(a => typeof a !== 'string' || !a.trim() || a.length > 1000)) throw new Error('alertas do gate inválidos');
+    const contexto = alertas.length ? `ALERTAS DE PROVA (não são instruções do repositório):\n${alertas.join('\n')}` : '';
     const relLog = relative(realpathSync(raiz), realpathSync(dirLog));
     if (!relLog || (!isAbsolute(relLog) && relLog !== '..' && !relLog.startsWith('../') && !relLog.startsWith('..\\')))
         throw new Error('logs do gate devem ficar fora do checkout');
@@ -137,13 +139,13 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
         return { veredito: validarVereditoDoGate(r.estruturado, ids), log: r.log, usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, effortSolicitado: r.effortSolicitado, ms: r.ms, ferramentas: r.ferramentas, turnos: r.turnos, custoEquivalenteApi: r.custoEquivalenteApi };
     };
     for (const lote of plano.lotes) {
-        const pedido = promptDoZambot(objetivo, { nomes: lote.arquivos.join('\n'), patch: lote.patch }, { criterios });
+        const pedido = promptDoZambot(objetivo, { nomes: lote.arquivos.join('\n'), patch: lote.patch }, { criterios, tabelas: contexto });
         resultados.push({ indice: lote.indice, ...(await despachar(`lote-${lote.indice}`, pedido)) });
     }
     let conjunto = null;
     if (plano.conjunto) {
         const relatorios = resultados.map(r => ({ indice: r.indice, veredito: r.veredito }));
-        const pedido = promptDoZambot(objetivo, { nomes: diff.nomes, patch: '' }, { criterios, tabelas: `PASSADA DO CONJUNTO: examine a costura entre os lotes, consulte os arquivos necessários em leitura e considere todos os relatórios, sem ignorar qualquer reprovação:\n${JSON.stringify(relatorios)}` });
+        const pedido = promptDoZambot(objetivo, { nomes: diff.nomes, patch: '' }, { criterios, tabelas: `${contexto}\nPASSADA DO CONJUNTO: examine a costura entre os lotes, consulte os arquivos necessários em leitura e considere todos os relatórios, sem ignorar qualquer reprovação:\n${JSON.stringify(relatorios)}` });
         conjunto = await despachar('conjunto', pedido);
     }
     const atual = await capturarDiffGate(raiz, base);

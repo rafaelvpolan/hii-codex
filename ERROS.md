@@ -782,3 +782,7 @@ O gate exigia `EXECUTED`, mas o despacho Codex permanece em `EXECUTING` enquanto
 ## HC-192 — garantias da base não rodavam antes da construção
 
 O Provar conferia o vermelho dos testes novos, mas não executava os testes existentes apontados nas garantias da base antes de o escritor atuar. A proposta agora executa esses testes separadamente, exige verde quando há comando restrito alcançável e registra arquivos, blobs e comandos; o fechamento revalida os registros. O teste integrado cobre garantia reprovada, aprovação e registro adulterado. Comandos sem restrição verificável são recusados nesta etapa; reabertura e equivalência de todos os cenários históricos continuam pendentes.
+
+## HC-193 — vermelho por import não era informado ao revisor
+
+O motor registrava a causa do vermelho, mas a lente de microtask e o gate não recebiam o alerta da melhoria histórica E-084. Os pedidos agora incluem aviso quando qualquer comando falhou só por importação, ou quando registro antigo não informa a classificação; o alerta fica vinculado ao registro de revisão. Testes capturam o prompt de cada lote e da passada de conjunto e verificam invalidação ao alterar o registro. O aviso não prova que o teste cubra o comportamento; diário e certificado finais seguem pendentes.

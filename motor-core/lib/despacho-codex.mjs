@@ -15,6 +15,7 @@ import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
 import { runGit } from './git.mjs';
 import { executarGateCodex, impressaoDosCriterios } from './gate-codex.mjs';
 import { decidirPeloVeredito, idsDeCorrecao, lerCriterios, maxDeReparo } from './zambot.mjs';
+import { alertasDoVermelho } from './alertas-vermelho.mjs';
 import { blobsNaArvore, comandosDaProva, ehAuxiliarDeTeste, ehCriterioDeTeste, provarOVermelhoDosTestes, rodarComando, provadorDaCadeia, provaAntesDoCodigo, provadoresAncestrais, regexDeTeste } from './vermelho.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
 import { preChecarMicrotask } from './pre-checagem.mjs';
@@ -327,13 +328,15 @@ export async function revisarMicrotaskAplicada({ raiz, id, dirLog }) {
         if (!m) throw new Error('microtask não pertence ao plano');
         const elenco = lerElenco(raiz), auditor = elenco.especialistas.find(e => e.id === 'lattes');
         if (!auditor || auditor.escopo !== 'read-only') throw new Error('auditor read-only indisponível');
+        const alertas = alertasDoVermelho([...(estado.vermelho ?? []), ...(t.provaVermelho?.ok ? [t.provaVermelho.registro] : [])]);
         const resultado = await executarGateCodex({ raiz, base: t.ancoraDaMicrotask ?? t.ancora, objetivo: `${plano.objetivo}\nMicrotask ${m.id}: ${m.titulo}\n${m.instrucao}${t.exigeVermelho ? '\nOs testes desta microtask devem falhar antes da implementação; não trate o vermelho esperado como defeito.' : ''}`,
+            alertas,
             spec: { ...auditor, perfil: perfilDePapel(auditor.papel, elenco.perfis) }, dirLog, rotulo: `lente-${randomUUID()}`, limite: 60000, maxLotes: 4 });
         if (resultado.fingerprint !== fingerprint || JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
             throw new Error('estado, árvore, plano ou ramo mudou durante a revisão');
         const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, resultado.veredito,
             { aceitaAberto: false, correcao: idsDeCorrecao(resultado.veredito, resultado.classesCorrecao) });
-        t.revisao = { instante: new Date().toISOString(), fingerprint, criteriosHash: resultado.criteriosHash, veredito: resultado.veredito, decisao,
+        t.revisao = { instante: new Date().toISOString(), fingerprint, alertas, criteriosHash: resultado.criteriosHash, veredito: resultado.veredito, decisao,
             cobertura: resultado.cobertura, despachos: resultado.despachos, despachoConjunto: resultado.despachoConjunto, custoDosDespachos: resultado.custoDosDespachos };
         salvarExecucao(dir, estado);
         const salvo = tentativaUnica(lerExecucao(raiz, id).estado, ['aplicada']);
@@ -351,7 +354,8 @@ export async function concluirMicrotaskCodex({ raiz, id }) {
         if (estado.status !== 'EXECUTING' || !assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado) || !prechecagemApta(t))
             throw new Error('plano, ramo ou pré-checagem não está vigente');
         const fingerprint = hashDaArvore(t.arvoreProposta), revisao = t.revisao;
-        if (!revisao || revisao.fingerprint !== fingerprint || revisao.criteriosHash !== impressaoDosCriterios(lerCriterios()) ||
+        const alertas = alertasDoVermelho([...(estado.vermelho ?? []), ...(t.provaVermelho?.ok ? [t.provaVermelho.registro] : [])]);
+        if (!revisao || JSON.stringify(revisao.alertas ?? []) !== JSON.stringify(alertas) || revisao.fingerprint !== fingerprint || revisao.criteriosHash !== impressaoDosCriterios(lerCriterios()) ||
             revisao.veredito?.verdict !== 'APPROVED' || revisao.decisao?.acao !== 'seguir' || revisao.veredito?.coberturaIncompleta ||
             !Array.isArray(revisao.decisao?.correcao) || revisao.decisao.correcao.length || !Array.isArray(revisao.cobertura?.naoVistos) || revisao.cobertura.naoVistos.length ||
             !Array.isArray(revisao.cobertura?.parciais) || revisao.cobertura.parciais.length) throw new Error('revisão da microtask ausente, reprovada ou desatualizada');

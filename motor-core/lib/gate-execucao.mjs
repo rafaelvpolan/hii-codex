@@ -8,6 +8,7 @@ import { capturarDiffGate, executarGateCodex, impressaoDosCriterios } from './ga
 import { decidirPeloVeredito, idsDeCorrecao, lerCriterios } from './zambot.mjs';
 import { runGit } from './git.mjs';
 import { evidenciaCodexVigente } from './evidencia-codex.mjs';
+import { alertasDoVermelho } from './alertas-vermelho.mjs';
 
 const hashDoObjetivo = objetivo => createHash('sha256').update(String(objetivo ?? '')).digest('hex');
 function baseDaExecucao(estado) {
@@ -39,8 +40,8 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         if (preliminar && !await evidenciaCodexVigente({ raiz, id })) throw new Error('gate preliminar exige evidência aprovada e vigente');
         conferirPlano(dir, estado);
         if (!await headDaAberturaVigente(raiz, estado)) throw new Error('HEAD mudou desde a abertura sobre o índice');
-        const antes = JSON.stringify(estado), base = baseDaExecucao(estado);
-        const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo: `gate-${randomUUID()}`, limite, maxLotes });
+        const antes = JSON.stringify(estado), base = baseDaExecucao(estado), alertas = alertasDoVermelho(estado.vermelho);
+        const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo: `gate-${randomUUID()}`, limite, maxLotes, alertas });
         const atualizado = lerExecucao(raiz, id).estado;
         if (JSON.stringify(atualizado) !== antes) throw new Error('estado mudou durante o gate');
         conferirPlano(dir, atualizado);
@@ -51,7 +52,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito,
             { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) });
         const registro = { versao: 1, preliminar, ...(preliminar ? { evidenciaHash: estado.evidenciasCodex.hash } : {}), instante: new Date().toISOString(), planoRevisao: estado.planoRevisao, planoHash: estado.planoHash,
-            base, criteriosHash: r.criteriosHash, objetivoHash: hashDoObjetivo(estado.objetivo), baseArvore: r.baseArvore, arvore: r.arvore, fingerprint: r.fingerprint, veredito: r.veredito, decisao,
+            base, alertas, criteriosHash: r.criteriosHash, objetivoHash: hashDoObjetivo(estado.objetivo), baseArvore: r.baseArvore, arvore: r.arvore, fingerprint: r.fingerprint, veredito: r.veredito, decisao,
             cobertura: r.cobertura, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
         atualizado.revisoesCodex = [...(atualizado.revisoesCodex ?? []), registro];
         salvarExecucao(dir, atualizado);
@@ -67,7 +68,8 @@ export async function gateDaExecucaoVigente({ raiz, id }) {
     if (preliminar && !await evidenciaCodexVigente({ raiz, id })) return false;
     conferirPlano(dir, estado);
     const registro = Array.isArray(estado.revisoesCodex) ? estado.revisoesCodex.at(-1) : null;
-    if (!registro || registro.versao !== 1 || (preliminar && (registro.preliminar !== true || registro.evidenciaHash !== estado.evidenciasCodex?.hash)) ||
+    const alertas = alertasDoVermelho(estado.vermelho);
+    if (!registro || JSON.stringify(registro.alertas ?? []) !== JSON.stringify(alertas) || registro.versao !== 1 || (preliminar && (registro.preliminar !== true || registro.evidenciaHash !== estado.evidenciasCodex?.hash)) ||
         (!preliminar && registro.preliminar === true) || registro.planoRevisao !== estado.planoRevisao || registro.planoHash !== estado.planoHash ||
         registro.base !== baseDaExecucao(estado) || registro.criteriosHash !== impressaoDosCriterios(lerCriterios()) || registro.objetivoHash !== hashDoObjetivo(estado.objetivo) || registro.veredito?.verdict !== 'APPROVED' || registro.decisao?.acao !== 'seguir' ||
         !Array.isArray(registro.decisao?.correcao) || registro.decisao.correcao.length || registro.veredito?.coberturaIncompleta === true ||
