@@ -988,3 +988,7 @@ A coleta e verificação de evidências agora recusam candidatas concluídas de 
 ## HC-240 — Reauditoria bloqueava o ciclo sem permitir repetir a microtask
 
 Ao terminar as microtasks, `proxima` agora seleciona a candidata concluída cuja fase exige revalidação e o despacho a executa novamente. O checkpoint mantém as tarefas concluídas e as dependências, registra outra tentativa e invalida evidência e aval anteriores antes do despacho. O teste de integração percorre despacho, integração, revisão, conclusão e nova coleta; o histórico anterior permanece. Ainda há uma limitação: uma candidata escritora que não precise alterar arquivos não pode concluir a reauditoria, pois o despacho exige patch; falta também provar e fechar todas as fases do ciclo.
+
+## HC-241 — Reauditoria sem alterações exigia patch artificial
+
+O especialista pode concluir uma reauditoria sem patch com parecer JSON validado como aprovado, sem perguntas ou critério pendente. O registro inclui fingerprint, parecer, hash do texto e medição; evidência e aval anteriores são invalidados antes da tentativa. O teste recusa parecer inválido e condicional e confirma a nova coleta após parecer aprovado. A aprovação é uma declaração do especialista e não comprova por si a cobertura nem a conclusão integral da fase.

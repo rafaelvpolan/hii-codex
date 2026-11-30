@@ -187,6 +187,20 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
   assert.equal((await prepararProximaMicrotask(req)).concluido,true);
   assert.equal(await evidenciaCodexVigente(req),false); assert.equal(await gateDaExecucaoVigente(reqGate),false); assert.equal(await avalDaExecucaoVigente(req),false);
   assert.equal((await coletarEvidenciaCodex(req)).aprovado,true);
+  // Reauditoria sem alteração: parecer inválido não pode virar conclusão.
+  const estadoReauditado=lerExecucao(repo,aberta.id), ultima=estadoReauditado.estado.checkpoint.tentativas.filter(t=>t.microtask==='m1' && t.estado==='concluida').at(-1);
+  ultima.fingerprintDoFecho='arvore-anterior'; salvarExecucao(estadoReauditado.dir,estadoReauditado.estado);
+  const parecerArquivo=join(d,'parecer.json'); writeFileSync(parecerArquivo,'não é JSON');
+  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:fs.readFileSync(${JSON.stringify(parecerArquivo)},'utf8')}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
+  await assert.rejects(()=>despacharMicrotaskIsolada(req),/parecer de reauditoria ausente ou inválido/);
+  writeFileSync(parecerArquivo,JSON.stringify({verdict:'CONDITIONAL',reason:'pendente',criterio:'',questions:[]}));
+  await assert.rejects(()=>despacharMicrotaskIsolada(req),/parecer de reauditoria não aprovado/);
+  writeFileSync(parecerArquivo,JSON.stringify({verdict:'APPROVED',reason:'Árvore examinada sem achados pendentes',criterio:'',questions:[]}));
+  const semPatch=await despacharMicrotaskIsolada(req); assert.equal(semPatch.tipo,'reauditoria-sem-patch'); assert.equal(semPatch.parecer.verdict,'APPROVED');
+  assert.equal((await prepararProximaMicrotask(req)).concluido,true);
+  assert.deepEqual(lerExecucao(repo,aberta.id).estado.checkpoint.feitas,['m1']);
+  assert.equal(await evidenciaCodexVigente(req),false); assert.equal(await gateDaExecucaoVigente(reqGate),false); assert.equal(await avalDaExecucaoVigente(req),false);
+  assert.equal((await coletarEvidenciaCodex(req)).aprovado,true);
   writeFileSync(join(repo,'package.json'),JSON.stringify({name:'modificado'}));
   assert.equal(await evidenciaCodexVigente(req),false); assert.equal(await gateDaExecucaoVigente(reqGate),false); assert.equal(await avalDaExecucaoVigente(req),false);
   await assert.rejects(()=>executarGateDaExecucao(reqGate),/evidência aprovada e vigente/);
