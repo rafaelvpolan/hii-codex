@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -121,9 +121,13 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   const antesRecuperar=lerExecucao(repo,aberta.id).estado;
   const intencao={id:'simulada',microtask:'m1',estado:'executando',planoHash:antesRecuperar.planoHash,fingerprint:antesRecuperar.aprovacaoDoPlano.fingerprint,processoMotor:process.pid,processoCodex:process.pid};
   antesRecuperar.checkpoint.tentativas.push(intencao);salvarExecucao(dirDaExecucao(repo,aberta.id),antesRecuperar);
-  await assert.rejects(()=>recuperarIntegracaoCodex(pedidoDespacho),/ainda está ativo/);
-  intencao.processoMotor=2147483646;intencao.processoCodex=null;salvarExecucao(dirDaExecucao(repo,aberta.id),antesRecuperar);await assert.rejects(()=>recuperarIntegracaoCodex(pedidoDespacho),/não identificável/);
-  intencao.processoCodex=2147483646;salvarExecucao(dirDaExecucao(repo,aberta.id),antesRecuperar);assert.equal((await recuperarIntegracaoCodex(pedidoDespacho)).estado,'interrompida');
+  const travaTeste=join(dirDaExecucao(repo,aberta.id),'laco.trava'), trava=(pid)=>JSON.stringify({pid,comando:'despachar',identidade:'00000000-0000-4000-8000-000000000001'});
+  writeFileSync(travaTeste,trava(process.pid));await assert.rejects(()=>recuperarIntegracaoCodex(pedidoDespacho),/processo ativo/);assert.equal(existsSync(travaTeste),true);
+  rmSync(travaTeste);intencao.processoMotor=2147483646;intencao.processoCodex=null;salvarExecucao(dirDaExecucao(repo,aberta.id),antesRecuperar);await assert.rejects(()=>recuperarIntegracaoCodex(pedidoDespacho),/não identificável/);
+  intencao.processoCodex=2147483646;salvarExecucao(dirDaExecucao(repo,aberta.id),antesRecuperar);
+  writeFileSync(travaTeste,'{');await assert.rejects(()=>recuperarIntegracaoCodex(pedidoDespacho),/trava inválida/);assert.equal(readFileSync(travaTeste,'utf8'),'{');
+  writeFileSync(travaTeste,trava(2147483646));assert.equal((await recuperarIntegracaoCodex(pedidoDespacho)).estado,'interrompida');
+  assert.equal(existsSync(travaTeste),false);assert.equal(readdirSync(dirDaExecucao(repo,aberta.id)).filter(n=>n.startsWith('laco.trava.abandonada-')).length,1);
   const aposRecuperar=lerExecucao(repo,aberta.id).estado;aposRecuperar.checkpoint.tentativas=[];salvarExecucao(dirDaExecucao(repo,aberta.id),aposRecuperar);
   process.env.HII_TEST_ESTADO=join(dirDaExecucao(repo,aberta.id),'estado.json');
   process.env.HII_TEST_CODEX_ERRO='1';await assert.rejects(()=>despacharMicrotaskIsolada(pedidoDespacho),/falha simulada/);delete process.env.HII_TEST_CODEX_ERRO;

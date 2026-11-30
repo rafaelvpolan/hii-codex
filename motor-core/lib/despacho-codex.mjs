@@ -1,5 +1,5 @@
 // Preparação verificável: ainda não executa nem altera o checkout.
-import { existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, lstatSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
@@ -328,9 +328,37 @@ export async function integrarPropostaCodex({ raiz, id }) {
     }
 }
 
+// Arquiva somente a trava regular que corresponde à intenção do despacho e
+// cujos processos e grupo já não existem. Não remove o worktree do usuário.
+async function arquivarTravaDeDespachoOrfa(raiz, id, dir) {
+    const arquivo = join(dir, ARQUIVO_DA_TRAVA), info = lstatSync(arquivo);
+    if (!info.isFile() || info.isSymbolicLink() || info.size > 4096) throw new Error('trava inválida; inspeção necessária');
+    const bruto = readFileSync(arquivo, 'utf8');
+    let trava; try { trava = JSON.parse(bruto); } catch { throw new Error('trava inválida; inspeção necessária'); }
+    if (!Number.isSafeInteger(trava?.pid) || trava.pid <= 0 || trava.comando !== 'despachar' || typeof trava.identidade !== 'string' || !/^[a-f0-9-]{36}$/.test(trava.identidade)) throw new Error('trava sem identidade de despacho verificável');
+    const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
+    const ativos = (estado.checkpoint?.tentativas ?? []).filter(t => t?.estado === 'executando');
+    if (ativos.length !== 1 || ativos[0].processoMotor !== trava.pid) throw new Error('trava não corresponde a uma única intenção de despacho');
+    const t = ativos[0];
+    if (!assinaturaDoPlanoVigente({raiz,id}) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz,estado) || await fingerprintDoTrabalho(raiz) !== t.fingerprint) throw new Error('plano, ramo ou árvore mudou durante o despacho');
+    if (!Number.isSafeInteger(t.processoCodex) || t.processoCodex <= 0) throw new Error('processo do despacho não identificável; inspeção necessária');
+    if (pidVivo(trava.pid) || pidVivo(t.processoCodex)) throw new Error('trava de despacho tem processo ativo');
+    try { process.kill(-t.processoCodex, 0); throw new Error('grupo do despacho ainda está ativo'); } catch (e) { if (e.code !== 'ESRCH') throw e; }
+    const atual = lstatSync(arquivo);
+    if (!atual.isFile() || atual.dev !== info.dev || atual.ino !== info.ino || atual.size !== info.size || atual.mtimeMs !== info.mtimeMs || readFileSync(arquivo,'utf8') !== bruto || JSON.stringify(lerExecucao(raiz,id).estado) !== antes) throw new Error('trava ou estado mudou durante recuperação');
+    const arquivoAntigo = join(dir, `laco.trava.abandonada-${randomUUID()}`);
+    renameSync(arquivo, arquivoAntigo);
+    const movida = lstatSync(arquivoAntigo);
+    if (movida.dev !== info.dev || movida.ino !== info.ino || readFileSync(arquivoAntigo,'utf8') !== bruto) {
+        try { linkSync(arquivoAntigo, arquivo); } catch {}
+        throw new Error('trava mudou ao ser arquivada; inspeção necessária');
+    }
+    return arquivoAntigo;
+}
+
 export async function recuperarIntegracaoCodex({ raiz, id }) {
     const { dir } = lerExecucao(raiz, id);
-    if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
+    if (lstatSync(join(dir, ARQUIVO_DA_TRAVA), {throwIfNoEntry:false})) await arquivarTravaDeDespachoOrfa(raiz,id,dir);
     tomarTravaDoLaco(dir, 'recuperar');
     try {
         const { estado } = lerExecucao(raiz, id);
