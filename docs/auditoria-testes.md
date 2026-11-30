@@ -8,7 +8,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | --- | ---: | --- | --- | --- |
 | `_skill.mjs` | 0 | — | — | Auxiliar; adaptar consumidores |
 | `a10-fatiaA.test.mjs` | 15 | `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
-| `a10-fatiaB.test.mjs` | 17 | `aval-humano.mjs`, `comandos.mjs` | — | 3 casos E-281 e E-283 executados por extração literal controlada; demais casos pendentes |
+| `a10-fatiaB.test.mjs` | 17 | `aval-humano.mjs`, `comandos.mjs` | — | 4 casos E-281, E-282 e E-283 executados por extração literal controlada; demais casos pendentes |
 | `a10-fatiaC.test.mjs` | 28 | `comandos.mjs` | referência a skills | Não executado neste levantamento |
 | `a10-fatiaD.test.mjs` | 9 | — | referência a skills | Não executado neste levantamento |
 | `arena-correcao1.test.mjs` | 20 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior | 2 casos executados por extração literal controlada; demais casos pendentes |
