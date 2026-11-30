@@ -185,6 +185,7 @@ export function gatilhoTextualDeContrato(textos) {
     const motivos = [];
     const soltos = [];
     const semDto = [];
+    const saidasExplicitas = [];
     for (const t of textos.filter(Boolean)) {
         const s = String(t).replace(CARD_DE_TAREFA, ' ');
         const termo = TERMOS_DE_CONTRATO.find(p => contemTrecho(s, p));
@@ -193,6 +194,8 @@ export function gatilhoTextualDeContrato(textos) {
             soltos.push(`"${termo}" no texto`);
         }
         const normal = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+        if (DTO_SOLTO.has(termo) && DTO_DE_SAIDA.test(normal))
+            saidasExplicitas.push(`"${termo}" no texto`);
         const termoSemDto = DTO_SOLTO.has(termo) && !DTO_DE_SAIDA.test(normal) ? TERMOS_DE_CONTRATO.find(p => !DTO_SOLTO.has(p) && contemTrecho(s, p)) : termo;
         if (termoSemDto) {
             semDto.push(`"${termoSemDto}" no texto`);
@@ -215,7 +218,7 @@ export function gatilhoTextualDeContrato(textos) {
         }
     }
     const unicos = [...new Set(motivos)];
-    const fortes = unicos.filter(m => !soltos.includes(m));
+    const fortes = [...new Set([...unicos.filter(m => !soltos.includes(m)), ...saidasExplicitas])];
     return { ativo: unicos.length > 0, motivos: unicos, fortes, semDto: [...new Set(semDto)] };
 }
 export function soTocaArquivoExistenteNumPacote(raiz, previstos, produtores) {

@@ -363,3 +363,7 @@
 ## HC-091 — suíte podia herdar estado e configuração reais do motor
 
 **Corrigido no comando da suíte.** `npm test` agora cria diretório temporário, substitui HOME, MOTOR_HOME, CODEX_HOME e diretórios XDG, remove configurações herdadas do motor, Git, opções Node e variáveis com nomes sensíveis, e limpa o diretório ao terminar. `test/suite-isolada.test.mjs` verifica a construção do ambiente. Isso não é contenção de rede nem sandbox de arquivos; execução direta de `node --test` também não usa o wrapper.
+
+## HC-092 — DTO explícito de saída podia perder alerta de contrato
+
+**Corrigido no detector isolado.** Quando todos os caminhos previstos já existiam em um pacote, o ramo de filtragem descartava até uma referência explícita a DTO de resposta/saída. Esse sinal agora é forte; DTO de entrada genérico continua filtrado. `test/contrato-e261.test.mjs` cobre arquivo e diretório existentes, campo somente lido, campo escrito e literal de objeto. A aplicação do alerta no plano e no ciclo ainda precisa ser integrada.
