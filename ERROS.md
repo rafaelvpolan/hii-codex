@@ -594,3 +594,7 @@ O preparo do gate retornava cobertura separada do plano, permitindo que uma list
 ## HC-145 — gate Codex não era acessível pela CLI pública
 
 A execução do gate só estava disponível como função. `hii gate --base <sha> --objetivo <texto>` executa revisão isolada com logs externos e informa árvore, cobertura, uso e veredito; retorna erro em veredito não aprovado, achado de correção ou cobertura incompleta, mesmo se o veredito vier marcado como aprovado. `test/gate-cli.test.mjs` usa Git real e Codex simulado. A saída não equivale a aval humano, evidência nem certificado; integração ao ciclo e validação real permanecem pendentes.
+
+## HC-146 — gate aceitava critério desconhecido e podia trocar regras entre lotes
+
+A validação genérica descartava critérios desconhecidos sem impedir o gate; além disso, o prompt relia a configuração para cada despacho. O gate agora rejeita qualquer critério não reconhecido e fixa o conteúdo dos critérios para todas as passadas da rodada. `test/gate-codex.test.mjs` reproduz a aceitação indevida de critério desconhecido. A validação real e integração ao ciclo permanecem pendentes.

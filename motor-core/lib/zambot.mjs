@@ -97,7 +97,7 @@ export function renderizarCriterios(c = lerCriterios()) {
 export function promptDoZambot(objetivo, diff, extra = {}) {
     return [
         'Voce e o ZAMBOT — revisor adversarial read-only. Revise o diff ACUMULADO abaixo (toda a cadeia de alteracoes da branch vs a base) contra a tarefa e o criterio escrito.',
-        renderizarCriterios(),
+        renderizarCriterios(extra.criterios),
         `TAREFA (objetivo da execucao): "${objetivo}"`,
         '',
         ...(extra.tabelas ? [extra.tabelas, ''] : []),

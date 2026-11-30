@@ -1,7 +1,7 @@
 // Vínculo de resultados ao pedido completo de revisão. Não autentica quem executou
 // o Codex; o chamador deve conservar o plano confiável e obter o diff atual do Git.
 import { createHash } from 'node:crypto';
-import { idsDeCriterio, promptDoZambot, schemaDoVeredito, validarVeredito } from './zambot.mjs';
+import { classesDeCorrecao, idsDeCriterio, lerCriterios, promptDoZambot, schemaDoVeredito, validarVeredito } from './zambot.mjs';
 import { despacharEspecialista } from './harness.mjs';
 import { realpathSync } from 'node:fs';
 import { isAbsolute, relative } from 'node:path';
@@ -48,6 +48,12 @@ export function prepararGateCodex(diff, { rotulo, limite, maxLotes }) {
     return { plano, cobertura: resumoCobertura };
 }
 
+function validarVereditoDoGate(veredito, ids) {
+    const valido = validarVeredito(veredito, ids);
+    if (valido.criteriosIgnorados?.length) throw new Error('veredito cita critério desconhecido');
+    return valido;
+}
+
 export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
     if (!plano || typeof plano.rotulo !== 'string' || !plano.rotulo.trim() || !Array.isArray(plano.lotes) || !plano.lotes.length)
         throw new Error('plano do gate inválido');
@@ -74,13 +80,13 @@ export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
     for (const item of resultado.lotes) {
         if (!item || !indices.includes(item.indice) || porIndice.has(item.indice)) throw new Error('lote desconhecido ou repetido');
         if (item.ok !== true || !item.veredito) throw new Error('lote sem resultado válido');
-        porIndice.set(item.indice, validarVeredito(item.veredito, ids));
+        porIndice.set(item.indice, validarVereditoDoGate(item.veredito, ids));
     }
     const lotes = indices.map(i => ({ indice: i, veredito: porIndice.get(i) }));
     let conjunto = null;
     if (plano.conjunto === true) {
         if (resultado.conjunto?.ok !== true || !resultado.conjunto.veredito) throw new Error('resultado sem passada do conjunto');
-        conjunto = validarVeredito(resultado.conjunto.veredito, ids);
+        conjunto = validarVereditoDoGate(resultado.conjunto.veredito, ids);
     }
     // Até a classificação ser derivada de fonte confiável, qualquer arquivo não
     // visto ou parcial impede aprovação; o chamador não pode declará-lo teste.
@@ -98,26 +104,27 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
         throw new Error('logs do gate devem ficar fora do checkout');
     const diff = await capturarDiffGate(raiz, base);
     const { plano, cobertura } = prepararGateCodex(diff, { rotulo, limite, maxLotes });
-    const ids = idsDeCriterio();
+    const criterios = lerCriterios();
+    const ids = idsDeCriterio(criterios);
     const schema = schemaDoVeredito(ids);
     const resultados = [];
     const despachar = async (sufixo, prompt) => {
         const r = await despacharEspecialista({ raiz, dirLog, spec: { ...spec, escopo: 'read-only' }, rotulo: `${rotulo}-${sufixo}`, prompt, schema });
         if (!r.ok) throw new Error(`despacho ${sufixo} falhou: ${r.motivo || 'sem resultado'}`);
-        return { veredito: validarVeredito(r.estruturado, ids), log: r.log, usage: r.usage, custoEquivalenteApi: r.custoEquivalenteApi };
+        return { veredito: validarVereditoDoGate(r.estruturado, ids), log: r.log, usage: r.usage, custoEquivalenteApi: r.custoEquivalenteApi };
     };
     for (const lote of plano.lotes) {
-        const pedido = promptDoZambot(objetivo, { nomes: lote.arquivos.join('\n'), patch: lote.patch });
+        const pedido = promptDoZambot(objetivo, { nomes: lote.arquivos.join('\n'), patch: lote.patch }, { criterios });
         resultados.push({ indice: lote.indice, ...(await despachar(`lote-${lote.indice}`, pedido)) });
     }
     let conjunto = null;
     if (plano.conjunto) {
         const relatorios = resultados.map(r => ({ indice: r.indice, veredito: r.veredito }));
-        const pedido = promptDoZambot(objetivo, { nomes: diff.nomes, patch: '' }, { tabelas: `PASSADA DO CONJUNTO: examine a costura entre os lotes, consulte os arquivos necessários em leitura e considere todos os relatórios, sem ignorar qualquer reprovação:\n${JSON.stringify(relatorios)}` });
+        const pedido = promptDoZambot(objetivo, { nomes: diff.nomes, patch: '' }, { criterios, tabelas: `PASSADA DO CONJUNTO: examine a costura entre os lotes, consulte os arquivos necessários em leitura e considere todos os relatórios, sem ignorar qualquer reprovação:\n${JSON.stringify(relatorios)}` });
         conjunto = await despachar('conjunto', pedido);
     }
     const atual = await capturarDiffGate(raiz, base);
     if (atual.arvore !== diff.arvore || atual.baseArvore !== diff.baseArvore) throw new Error('árvore mudou durante o gate');
     const cru = { rotulo, impressao: plano.impressao, lotes: resultados.map(r => ({ ...r, ok: true })), conjunto: conjunto ? { ...conjunto, ok: true } : null };
-    return { ...conferirGateCodex(plano, cru, atual, ids, cobertura), arvore: atual.arvore, fingerprint: atual.fingerprint, baseArvore: atual.baseArvore, cobertura, despachos: resultados, despachoConjunto: conjunto };
+    return { ...conferirGateCodex(plano, cru, atual, ids, cobertura), arvore: atual.arvore, fingerprint: atual.fingerprint, baseArvore: atual.baseArvore, cobertura, classesCorrecao: classesDeCorrecao(criterios), despachos: resultados, despachoConjunto: conjunto };
 }

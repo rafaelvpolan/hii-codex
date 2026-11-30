@@ -103,3 +103,11 @@ test('E-285: revisão de paridade exige oráculo real e explicita limites da pro
  const prompt=promptDaLente(lente,'paridade',{nomes:'a.sql',patch:'+x'})
  assert.match(prompt,/ORACULO REAL/); assert.match(prompt,/dois oraculos independentes/); assert.match(prompt,/regimes que a base nao exercita/)
 })
+
+
+test('prompt do gate utiliza critérios fornecidos para a rodada', () => {
+ const criterios = { versao: 42, criterios: [{ id: 'c-teste', titulo: 'Teste', checa: 'regra da rodada', classe: 'correcao' }], cenarios: [] };
+ const prompt = promptDoZambot('objetivo', { nomes: 'a.js', patch: '+x' }, { criterios });
+ assert.match(prompt, /review-criteria\.json v42/);
+ assert.match(prompt, /regra da rodada/);
+});

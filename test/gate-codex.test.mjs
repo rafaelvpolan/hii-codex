@@ -31,6 +31,7 @@ test('gate recusa falha ou resposta inválida e não perde reprovação ou cober
  const { plano, resultado } = exemplo();
  assert.throws(() => conferirGateCodex(plano, { ...resultado, lotes: [{ indice: 1, ok: false, veredito: aprovado }, resultado.lotes[1]] }, diff, ids, cobertura), /resultado válido/);
  assert.throws(() => conferirGateCodex(plano, { ...resultado, conjunto: { ok: true, veredito: {} } }, diff, ids, cobertura), /veredito ausente/);
+ assert.throws(() => conferirGateCodex(plano, { ...resultado, lotes: [{ indice: 1, ok: true, veredito: { ...aprovado, criterio: 'c-desconhecido' } }, resultado.lotes[1]] }, diff, ids, cobertura), /critério desconhecido/);
  const r = conferirGateCodex(plano, { ...resultado, conjunto: { ok: true, veredito: bloqueado } }, diff, ids, cobertura);
  assert.equal(r.veredito.verdict, 'BLOCKED');
  const naoVisto = { naoVistos: ['a.js'], parciais: [], producaoNaoVista: ['a.js'] };
