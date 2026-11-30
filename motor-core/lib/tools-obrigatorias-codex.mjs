@@ -1,5 +1,4 @@
 // Verificadores derivados dos arquivos previstos ou do diff real.
-import { areasDoDiff } from './esqueleto.mjs';
 import { detectarPerfil, criteriosDoPerfil } from './perfil.mjs';
 import { assinaturaDeCobertura, avaliarCoberturaDeTools } from './derivados.mjs';
 import { runGit } from './git.mjs';
@@ -8,6 +7,18 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { abrirIsolamento, limparIsolamento } from './isolamento.mjs';
 
+// Inspeciona também projetos aninhados; o primeiro nível isolado perde
+// manifestos como apps/web/package.json quando o diff toca apps/web/src/x.
+function areasDosArquivos(arquivos) {
+    const areas = new Set();
+    for (const arquivo of arquivos) {
+        if (typeof arquivo !== 'string' || !arquivo || arquivo.startsWith('/') || arquivo.includes('\\') || arquivo.split('/').some(p => !p || p === '.' || p === '..')) throw new Error('arquivo inválido para derivar verificadores');
+        const partes = arquivo.split('/');
+        for (let i = 1; i < partes.length; i++) areas.add(partes.slice(0, i).join('/'));
+    }
+    return [...areas].sort();
+}
+
 export function toolsParaArquivos(raiz, arquivos, criterios) {
     if (!Array.isArray(arquivos) || !Array.isArray(criterios)) throw new Error('arquivos ou critérios inválidos');
     if (!arquivos.length) return { perfil: null, fontePerfil: null, derivadas: [], faltando: [], substituidas: [] };
@@ -15,7 +26,7 @@ export function toolsParaArquivos(raiz, arquivos, criterios) {
         try { if (lstatSync(join(raiz, parte)).isSymbolicLink()) throw new Error(`perfil não pode atravessar link simbólico: ${parte}`); }
         catch (erro) { if (erro.code !== 'ENOENT') throw erro; }
     }
-    const areas = areasDoDiff(arquivos), { perfil } = detectarPerfil(raiz, areas);
+    const areas = areasDosArquivos(arquivos), { perfil } = detectarPerfil(raiz, areas);
     const { criterios: derivadas } = criteriosDoPerfil(raiz, perfil, areas, arquivos);
     const cobertura = avaliarCoberturaDeTools(derivadas, criterios);
     const chave = c => ({ id: c.id, assinatura: assinaturaDeCobertura(c) });

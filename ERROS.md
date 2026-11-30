@@ -818,3 +818,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-201 — mudanças de configuração não mostravam validadores da base
 
 **Mitigado para diagnóstico.** Quando o diff altera configuração reconhecida, a derivação consulta também a base imutável em worktree temporário, registra o perfil e as ferramentas obrigatórias anteriores e remove o worktree mesmo em caso de erro. `test/tools-obrigatorias-codex.test.mjs` cobre mudança de perfil, falta de ferramenta e limpeza. A aprovação continua bloqueada para essas alterações: comandos iguais não provam que scripts ou dependências tenham a mesma semântica. Perfis com wrappers ou dependências não versionadas podem ser inconclusivos no worktree. Relatórios anteriores à versão 8 precisam ser coletados novamente.
+
+## HC-202 — manifesto aninhado não entrava na derivação do diff
+
+**Corrigido para áreas ancestrais do perfil selecionado.** A derivação considerava só o primeiro segmento do arquivo e podia omitir scripts obrigatórios de `apps/web/package.json` quando o diff atingia `apps/web/src/a.js`. Agora todos os diretórios ancestrais são consultados e caminhos inválidos são recusados; `test/tools-obrigatorias-codex.test.mjs` cobre pacote raiz e pacote aninhado. A seleção ainda escolhe um único perfil e não garante cobertura de múltiplas linguagens no mesmo monorepositório. Relatórios anteriores à versão 9 exigem nova coleta.

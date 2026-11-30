@@ -63,3 +63,16 @@ test('limpa worktrees quando o perfil da base é inválido', async () => {
   assert.equal(git('worktree','list','--porcelain').split('\n').filter(x=>x.startsWith('worktree ')).length,1);
  } finally {rmSync(d,{recursive:true,force:true})}
 });
+
+
+test('deriva scripts obrigatórios de pacote aninhado tocado pelo diff', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-tools-aninhado-'));
+ try {
+  mkdirSync(join(d,'apps','web','src'),{recursive:true});
+  writeFileSync(join(d,'package.json'),JSON.stringify({scripts:{test:'node --test'}}));
+  writeFileSync(join(d,'apps','web','package.json'),JSON.stringify({scripts:{test:'node --test'}}));
+  const r=toolsParaArquivos(d,['apps/web/src/a.js'],[]);
+  assert.equal(r.perfil,'node');assert.deepEqual(r.faltando.map(x=>x.id),['test--','test-apps-web']);
+  assert.throws(()=>toolsParaArquivos(d,['../fora.js'],[]),/arquivo inválido/);
+ } finally {rmSync(d,{recursive:true,force:true})}
+});
