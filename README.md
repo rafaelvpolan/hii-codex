@@ -85,3 +85,5 @@ Para consolidar apenas as tentativas registradas, execute `node bin/hii.mjs medi
 Se o processo do gate for interrompido, use `node bin/hii.mjs recuperar --gate <id>` após os processos associados terem encerrado. A recuperação verifica a intenção, o diário, a árvore e os PIDs e grupos registrados; quando não consegue identificá-los, recusa e exige inspeção. Processos que abandonaram o grupo não podem ser detectados por essa verificação, e o uso de uma chamada interrompida pode ser desconhecido.
 
 Para rodar a suíte com ambiente temporário, use `npm test`. O runner limita variáveis herdadas e separa os diretórios de estado; ele não isola rede nem sistema de arquivos. Comandos diretos como `node --test` não recebem automaticamente esse ambiente.
+
+A origem histórica é privada. No GitHub Actions, a auditoria cruzada exige o segredo de leitura `HII_CLAUDE_READ_TOKEN`; sem ele, a etapa aparece como ignorada e o resumo registra a ausência. Suíte verde não implica que a comparação com a origem foi executada.
