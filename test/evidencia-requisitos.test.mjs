@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { conferirRequisitosCodex } from '../motor-core/lib/evidencia-codex.mjs';
+import { conferirRequisitosCodex, conferirRequisitosETabelasCodex } from '../motor-core/lib/evidencia-codex.mjs';
 
 test('requisito por título exige teste alcançado por critério aprovado sem filtro', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-requisitos-'));
@@ -19,6 +19,11 @@ test('requisito por título exige teste alcançado por critério aprovado sem fi
   const r=await conferirRequisitosCodex(d,plano,aprovado);assert.equal(r.conferido,true);assert.deepEqual(r.semProva,[]);assert.deepEqual(r.arquivos,['a.test.cjs']);
   assert.equal((await conferirRequisitosCodex(d,plano,[])).semProva.length,1);
   assert.equal((await conferirRequisitosCodex(d,{...plano,requisitos:[{requisito:'limpeza',teste:'limpa o arquivo'}]},aprovado)).semProva.length,1);
+  const tabelado={...plano,corridas:[{teste:'cancela o job'},{teste:'limpa o arquivo'}],garantias:[{teste:'cancela o job',arquivo:'b.test.cjs'}],contratos:[{teste:'cancela o job'}]};
+  const tabela=await conferirRequisitosETabelasCodex(d,tabelado,aprovado);
+  assert.equal(tabela.tabelas.conferido,true);assert.deepEqual(tabela.tabelas.faltando,['corridas[1] \"limpa o arquivo\"','garantias[0] \"cancela o job\" (em b.test.cjs)']);
+  const ok=await conferirRequisitosETabelasCodex(d,{...plano,corridas:[{teste:'cancela o job'}],garantias:[{teste:'cancela o job',arquivo:'a.test.cjs'}],contratos:[{teste:'cancela o job'}]},aprovado);
+  assert.deepEqual(ok.tabelas.faltando,[]);
   const filtrado={...plano,criterios:[{...criterio,comando:{...criterio.comando,argumentos:['--test','--test-name-pattern=outro','a.test.cjs']}}]};
   assert.equal((await conferirRequisitosCodex(d,filtrado,aprovado)).semProva.length,1);
   assert.equal((await conferirRequisitosCodex(d,{...plano,requisitos:[{requisito:'x',criterio:'teste'}]},[])).semProva.length,1);

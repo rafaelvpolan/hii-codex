@@ -8,6 +8,7 @@ import { arquivoDeEvidencias, coletarEvidencias, escreverAtomico, fingerprintDoT
 import { ancorarOnda, abrirIsolamento, limparIsolamento } from './isolamento.mjs';
 import { runGit } from './git.mjs';
 import { coberturaDosRequisitos } from './requisitos.mjs';
+import { linhasSemTeste, temTabelas } from './risco.mjs';
 import { lerElenco } from './despacho.mjs';
 import { comandosDaProva, ehAuxiliarDeTeste, ehCriterioDeTeste, provadorDaCadeia, regexDeTeste } from './vermelho.mjs';
 
@@ -34,10 +35,10 @@ async function contexto(raiz, id) {
 
 // Vínculo conservador: um título só conta se um critério aprovado reconhecido
 // alcança o arquivo sem filtro de nome; não prova a qualidade da asserção.
-export async function conferirRequisitosCodex(raiz, plano, evidencias) {
-    if (!Array.isArray(plano.requisitos)) return { conferido: false, semProva: [], dispensados: [], arquivos: [], avisos: [] };
-    const precisaTitulos = plano.requisitos.some(r => typeof r.teste === 'string');
+export async function conferirRequisitosETabelasCodex(raiz, plano, evidencias) {
+    const precisaTitulos = (Array.isArray(plano.requisitos) && plano.requisitos.some(r => typeof r.teste === 'string')) || temTabelas(plano);
     let textoDosTestes = '', arquivos = [], avisos = [];
+    const textosPorArquivo = new Map();
     if (precisaTitulos) {
         const elenco = lerElenco(raiz), rx = regexDeTeste(elenco, provadorDaCadeia(raiz));
         const lista = await runGit(raiz, ['ls-files', '--stage', '-z']);
@@ -63,11 +64,16 @@ export async function conferirRequisitosCodex(raiz, plano, evidencias) {
             }
             const blob = await runGit(raiz, ['cat-file', 'blob', m[2]]);
             if (blob.err || blob.bruto.length !== bytes) { avisos.push(`teste não pôde ser lido: ${caminho}`); continue; }
-            textoDosTestes += `\n${blob.stdout}\n`; arquivos.push(caminho);
+            textoDosTestes += `\n${blob.stdout}\n`; arquivos.push(caminho); textosPorArquivo.set(caminho, blob.stdout);
         }
     }
     const resultado = coberturaDosRequisitos(plano, { textoDosTestes, evidencias });
-    return { ...resultado, arquivos, avisos };
+    const requisitos = { ...resultado, arquivos, avisos };
+    const tabelas = { conferido: temTabelas(plano), faltando: linhasSemTeste(plano, textoDosTestes, caminho => textosPorArquivo.get(caminho) ?? ''), arquivos, avisos };
+    return { requisitos, tabelas };
+}
+export async function conferirRequisitosCodex(raiz, plano, evidencias) {
+    return (await conferirRequisitosETabelasCodex(raiz, plano, evidencias)).requisitos;
 }
 
 export async function coletarEvidenciaCodex({ raiz, id }) {
@@ -85,7 +91,8 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         if (await fingerprintDoTrabalho(posto) !== ctx.fingerprint) throw new Error('worktree de evidência difere do checkpoint');
         const pasta = join(dir, 'evidencias-codex');
         const relatorio = await coletarEvidencias(ctx.plano, ctx.estado.planoRevisao, posto, pasta);
-        relatorio.requisitos = await conferirRequisitosCodex(posto, ctx.plano, relatorio.evidencias);
+        const conferencia = await conferirRequisitosETabelasCodex(posto, ctx.plano, relatorio.evidencias);
+        relatorio.requisitos = conferencia.requisitos; relatorio.tabelas = conferencia.tabelas;
         const depois = await contexto(raiz, id);
         if (await fingerprintDoTrabalho(posto) !== ctx.fingerprint && relatorio.aprovado) throw new Error('árvore isolada mudou após execução dos critérios');
         if (JSON.stringify(depois.estado) !== antes || depois.fingerprint !== ctx.fingerprint || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('estado, árvore ou plano mudou durante evidências');
@@ -93,11 +100,12 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         const arquivo = arquivoDeEvidencias(pasta, id, ctx.estado.planoRevisao);
         escreverAtomico(arquivo, `${JSON.stringify(relatorio, null, 2)}\n`);
         const requisitosAptos = !relatorio.requisitos.conferido || (!relatorio.requisitos.semProva.length && !relatorio.requisitos.avisos.length);
+        const tabelasAptas = !relatorio.tabelas.conferido || (!relatorio.tabelas.faltando.length && !relatorio.tabelas.avisos.length);
         const registro = { versao: 1, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
-            fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && requisitosAptos };
+            fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && requisitosAptos && tabelasAptas };
         ctx.estado.evidenciasCodex = registro; salvarExecucao(dir, ctx.estado);
         if (JSON.stringify(lerExecucao(raiz, id).estado.evidenciasCodex) !== JSON.stringify(registro)) throw new Error('evidência não foi persistida');
-        return { ...registro, criteriosAprovados: relatorio.aprovado, evidencias: relatorio.evidencias, requisitos: relatorio.requisitos, requisitosVerificados: relatorio.requisitos.conferido, certificada: false };
+        return { ...registro, criteriosAprovados: relatorio.aprovado, evidencias: relatorio.evidencias, requisitos: relatorio.requisitos, tabelas: relatorio.tabelas, requisitosVerificados: relatorio.requisitos.conferido, certificada: false };
     } finally {
         try { if (isolamento) await limparIsolamento(raiz, [...isolamento.postos, isolamento.consolidacao]); }
         finally { soltarTravaDoLaco(dir); }
@@ -115,6 +123,8 @@ export async function evidenciaCodexVigente({ raiz, id }) {
         const relatorio = JSON.parse(documento);
         if (!relatorio.requisitos || !Array.isArray(relatorio.requisitos.semProva) || !Array.isArray(relatorio.requisitos.avisos) ||
             (Array.isArray(ctx.plano.requisitos) !== relatorio.requisitos.conferido) || relatorio.requisitos.semProva.length || relatorio.requisitos.avisos.length) return false;
+        if (!relatorio.tabelas || relatorio.tabelas.conferido !== temTabelas(ctx.plano) || !Array.isArray(relatorio.tabelas.faltando) ||
+            !Array.isArray(relatorio.tabelas.avisos) || relatorio.tabelas.faltando.length || relatorio.tabelas.avisos.length) return false;
         if (relatorio.aprovado !== true || relatorio.fingerprint !== ctx.fingerprint || !relatorioConsistente(relatorio, { plano: ctx.plano, revisao: ctx.estado.planoRevisao })) return false;
         const depois = await contexto(raiz, id);
         return JSON.stringify(depois.estado) === JSON.stringify(ctx.estado) && depois.fingerprint === ctx.fingerprint && assinaturaDoPlanoVigente({ raiz, id });

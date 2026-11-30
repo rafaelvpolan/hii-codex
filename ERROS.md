@@ -758,3 +758,7 @@ A execução concluía microtasks sem mecanismo integrado para rodar os critéri
 ## HC-186 — coleta do checkpoint ignorava os requisitos do plano
 
 O relatório podia ficar vigente mesmo com uma linha da tabela de requisitos sem evidência. A coleta confere critérios aprovados e, para títulos, apenas arquivos regulares da árvore alcançados por critério de teste reconhecido, sem filtro de nome; linhas sem prova ou limites de leitura impedem aprovação. Testes cobrem critério reprovado, título fora do alcance e filtro. A análise é conservadora e não garante que um teste descoberto executou todas as asserções ou prove semanticamente o requisito; revisão e certificação seguem pendentes.
+
+## HC-187 — coleta não conferia testes das tabelas de corridas, garantias e contratos
+
+A evidência do checkpoint poderia ficar aprovada sem os testes indicados nas tabelas históricas. A coleta agora exige os títulos em arquivos alcançados por critério de teste aprovado e, para garantia vinculada a arquivo, naquele arquivo específico. O teste cobre título ausente, fora do alcance e garantia apontada a outro arquivo. Relatórios anteriores não têm a nova conferência e precisam ser coletados novamente; a presença do título não demonstra a qualidade da asserção nem encerra fases.
