@@ -178,3 +178,12 @@ test('saída excessiva interrompe despacho e não declara uso completo', async (
   assert.match(readFileSync(r.log,'utf8'),/hii\.output_limit/)
  }
 })
+
+
+test('evento JSON que não é objeto tipado reprova sem derrubar o adaptador',async()=>{
+ const d=dir(),bin=join(d,'fake'),req={raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},prompt:'oi'};
+ for (const invalido of ['null','[]','42','{}','"texto"']) {
+  writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\nprintf '%s\n' '${invalido}' '{"type":"item.completed","item":{"type":"agent_message","text":"OK"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`);chmodSync(bin,0o755);
+  const r=await despacharCodex(req,{bin});assert.equal(r.ok,false,invalido);assert.match(r.motivo,/inválida/);
+ }
+});

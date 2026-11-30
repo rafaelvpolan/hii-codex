@@ -18,3 +18,5 @@ Comparação com `hii/lib/harness.mjs` no commit `672ac32d95e80ba474f52c12bad2ac
 | `classificarNegacao` | Classificava negações registradas pelo provedor anterior. O adaptador captura erros e eventos do Codex, mas uma classificação equivalente de negações e seu uso pelo laço não foram comprovados. |
 
 A lista cobre os 23 exports que a comparação encontra ausentes no módulo homônimo. Algumas responsabilidades são específicas da origem e outras são requisitos de segurança: sua ausência pelo nome, por si só, não decide se a funcionalidade foi portada. Ver [comparação de exports](auditoria-exports.md) e [auditoria do ciclo](auditoria-ciclo.md).
+
+O adaptador recusa eventos JSON que não sejam objetos com tipo textual sem interromper o processo chamador (`test/codex.test.mjs`, HC-268). Isso não valida integralmente todos os tipos de evento do protocolo Codex.

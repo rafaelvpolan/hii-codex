@@ -1098,3 +1098,7 @@ O gerador de plano de revisão de PR agora informa valor numérico válido expli
 ## HC-267 — Recomendação herdada citava laço e comandos indisponíveis
 
 A recomendação isolada de modo agora aponta os comandos Codex de preparação, despacho e gate com execução identificada e não promete laço automático ou certificação. O modo manual não é descrito como ausência total de agentes. O componente segue sem integração com a CLI de modo; o teste cobre sua saída, não o ciclo completo.
+
+## HC-268 — Evento JSON sem objeto podia interromper o adaptador
+
+O leitor de eventos do Codex rejeita valores JSON que não sejam objetos com tipo textual, incluindo `null`, antes de acessar seus campos. Um binário simulado envia esses eventos junto de uma resposta aparentemente válida; o despacho deve retornar falha controlada. O teste não substitui a validação de todo o protocolo ou uma execução real.
