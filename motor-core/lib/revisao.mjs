@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { blocoDoContrato, despacharEspecialista } from './harness.mjs';
 import { lerElenco, perfilDaLente } from './despacho.mjs';
 import { FONTE_DA_BIBLIOTECA, REGRA_DA_CORRECAO, renderizarCriterios, schemaDasLentes } from './zambot.mjs';
@@ -50,6 +51,15 @@ export function lentesPara(arquivos) {
     const escolhidas = TODAS_AS_LENTES.filter(l => l.sempre || (l.quando && arquivos.some(a => new RegExp(l.quando, 'i').test(a))));
     return { lentes: escolhidas.slice(0, MAX_LENTES), cortadas: escolhidas.slice(MAX_LENTES).map(l => l.id) };
 }
+// As referências compartilhadas são lidas do pacote, não do repositório revisado.
+export function criteriosHistoricosDaLente(id) {
+    if (!/^[a-z-]+$/.test(id ?? '')) return '';
+    const texto = readFileSync(new URL('../../skills/hii-review-pr/references/criterios-da-arena.md', import.meta.url), 'utf8');
+    const inicio = `<!-- lente:${id} -->`, fim = `<!-- /lente:${id} -->`;
+    const a = texto.indexOf(inicio), b = texto.indexOf(fim);
+    if (a < 0 || b < a || texto.indexOf(inicio, a + inicio.length) >= 0 || texto.indexOf(fim, b + fim.length) >= 0) return '';
+    return texto.slice(a + inicio.length, b).trim();
+}
 export function promptDaLente(lente, objetivo, diff, contrato = '', jaComentado = '') {
     return [
         'Revisao read-only do diff abaixo. A sua dimensao de revisao vem DEPOIS do diff.',
@@ -63,6 +73,8 @@ export function promptDaLente(lente, objetivo, diff, contrato = '', jaComentado 
         jaComentado || '',
         `Voce e uma LENTE de revisao read-only: ${lente.id}.`,
         lente.pergunta,
+        criteriosHistoricosDaLente(lente.id),
+        lente.id === 'dados' ? readFileSync(new URL('../../skills/hii-review-pr/references/arquitetura-de-dados.md', import.meta.url), 'utf8') : '',
         lente.criterio ? renderizarCriterios() : '',
         lente.contrato && contrato ? blocoDoContrato(contrato) : '',
         '',

@@ -159,9 +159,9 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `skills/hii-review-pr/SKILL.md` | `skills/hii-review-pr/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
 | `skills/hii-review-pr/apoio.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
 | `skills/hii-review-pr/pilha.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
-| `skills/hii-review-pr/references/arquitetura-de-dados.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
-| `skills/hii-review-pr/references/criterios-da-arena.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
-| `skills/hii-review-pr/references/verificacao-local.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-review-pr/references/arquitetura-de-dados.md` | `skills/hii-review-pr/references/arquitetura-de-dados.md` | Adaptado; integração pendente | Referência disponível à skill; ligação à rodada de PR e execução integrada pendentes. |
+| `skills/hii-review-pr/references/criterios-da-arena.md` | `skills/hii-review-pr/references/criterios-da-arena.md` | Adaptado; integração pendente | Referência disponível à skill; ligação à rodada de PR e execução integrada pendentes. |
+| `skills/hii-review-pr/references/verificacao-local.md` | `skills/hii-review-pr/references/verificacao-local.md` | Adaptado; integração pendente | Referência disponível à skill; ligação à rodada de PR e execução integrada pendentes. |
 | `skills/hii-review-pr/rodada.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
 | `skills/hii-review-pr/triagem.mjs` | `skills/hii-review-pr/triagem.mjs` | Adaptado; integração pendente | Classificação e perfis Codex testados isoladamente; validar fluxo completo da revisão. |
 | `skills/hii-review/SKILL.md` | `skills/hii-review/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
@@ -467,7 +467,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-282: escopo testado com regra mais estrita para arquivos e binário; ciclo pendente.
 - E-283: fontes e ausência de fala testadas; autoria Codex e ciclo pendentes.
 - E-284: análise funcional e teste correspondente pendentes.
-- E-285: análise funcional e teste correspondente pendentes.
+- E-285: orientação de oráculo real no pedido da lente de dados e na referência histórica; execução de oráculos e ciclo integrados pendentes (HC-110).
 - E-286: casos de negação verificados; integração do ciclo pendente.
 - E-287: instalação e comando de modo verificados em caminho com espaços; demais comandos da origem ainda não estão disponíveis.
 - E-288: cenários de requisitos e evidência ausente testados; demais cenários e ciclo pendentes.

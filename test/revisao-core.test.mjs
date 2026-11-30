@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { juntarLentes, despacharLentes, TODAS_AS_LENTES, marcarLentesAusentes, podePromoverAprendizado, promptDaLente } from '../motor-core/lib/revisao.mjs'
+import { juntarLentes, despacharLentes, TODAS_AS_LENTES, marcarLentesAusentes, podePromoverAprendizado, promptDaLente, criteriosHistoricosDaLente } from '../motor-core/lib/revisao.mjs'
 test('consolidação não aprova ausência ou veredito inválido',()=>{
  assert.throws(()=>juntarLentes([]),/ausentes/)
  assert.throws(()=>juntarLentes([{lente:{id:'x'},veredito:{verdict:'invalido'}}]),/inválido/)
@@ -77,4 +77,17 @@ test('E-232: achado legado contraditório não desaparece como observação',()=
  assert.equal(normalizado.inconsistenciaClasse,true);assert.equal(achadoEfetivo(normalizado),true)
  assert.equal(legado.severidade,'media');assert.equal(legado.observacao,true);assert.equal(achadoEfetivo(legado),true)
  assert.equal(achadoEfetivo({...normalizado,decidido:true}),false)
+})
+
+
+test('critérios históricos entram apenas na lente correspondente',()=>{
+ const diff={nomes:'src/a.js',patch:'+a'}
+ const qualidade=promptDaLente({id:'qualidade',pergunta:'revise'},'ajustar',diff)
+ const dados=promptDaLente({id:'dados',pergunta:'revise'},'ajustar',diff)
+ assert.match(qualidade,/Borda de entrada/)
+ assert.doesNotMatch(qualidade,/Oráculo real|As cinco perguntas/)
+ assert.match(dados,/Oráculo real/)
+ assert.match(dados,/As cinco perguntas/)
+ assert.doesNotMatch(dados,/Borda de entrada/)
+ assert.equal(criteriosHistoricosDaLente('../dados'),'')
 })

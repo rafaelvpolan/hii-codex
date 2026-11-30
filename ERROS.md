@@ -435,3 +435,7 @@
 ## HC-109 — âncora de revisão sem validação local
 
 **Corrigido parcialmente.** A skill não disponibilizava verificação local da posição de um achado. `ancoras.mjs` compara o head informado, o trecho do lado novo de um diff completo e o conteúdo informado para a linha; `test/ancoras-pr.test.mjs` usa commits Git reais e cobre divergências e truncamento. O auxiliar ainda não obtém nem autentica dados do PR, não confirma o head remoto e não está integrado à rodada ou publicação. Essas etapas continuam necessárias antes de considerar a revisão de PR completa.
+
+## HC-110 — critérios históricos ausentes das lentes do núcleo
+
+**Corrigido no despacho de lentes do núcleo.** As referências de critérios e arquitetura de dados da origem não estavam disponíveis, e os pedidos não incluíam suas seções. As referências foram adaptadas para Codex; cada lente recebe sua seção, e dados também recebe a orientação de arquitetura. `test/revisao-core.test.mjs` verifica a seleção e ausência de mistura entre lentes. A rodada de revisão de PR, a seleção completa de lentes e sua integração ao ciclo permanecem pendentes.
