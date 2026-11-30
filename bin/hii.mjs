@@ -35,7 +35,7 @@ try {
     if (!(args.length === 2 || args.length === 3 && args[2] === '--reparo') || args[0] !== '--execucao' || !args[1]) throw new Error('uso: despachar --execucao <id> [--reparo]')
     const raiz = await raizDoRepo(process.cwd()), dirLog = mkdtempSync(join(tmpdir(), 'hii-despacho-'))
     const proposta = await despacharMicrotaskIsolada({ raiz, id: args[1], dirLog, reparo: args[2] === '--reparo' })
-    console.log(JSON.stringify({ ...proposta, aviso: 'Proposta isolada; não foi aplicada, verificada nem concluída.' }, null, 2))
+    console.log(JSON.stringify({ ...proposta, aviso: proposta.tipo === 'leitura' ? 'Leitura concluída; resultado não constitui revisão nem aprovação da entrega.' : 'Proposta isolada; não foi aplicada, verificada nem concluída.' }, null, 2))
   } else if (comando === 'proxima') {
     if (args.length !== 2 || args[0] !== '--execucao' || !args[1]) throw new Error('uso: proxima --execucao <id>')
     const raiz = await raizDoRepo(process.cwd())

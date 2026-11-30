@@ -714,3 +714,7 @@ A assinatura vinculava o elenco, mas não a cadeia que define o provador. O plan
 ## HC-175 — prova futura bloqueava implementação anterior
 
 O fechamento exigia todas as microtasks do provador, inclusive as que dependiam da própria implementação. O rascunho agora exige que cada implementador tenha provador ancestral com critério compartilhado quando houver provador no plano; o fechamento considera apenas essas provas ancestrais e verifica seus testes em verde. O teste integrado reproduz o encadeamento teste → implementação → teste futuro e a rejeição de dependência ausente. Isso não comprova que os critérios ou testes sejam semanticamente suficientes.
+
+## HC-176 — microtask de leitura aceita no plano não podia ser despachada
+
+O despacho aceitava apenas escritores, bloqueando tarefas que dependiam de leitura. Leituras agora rodam em worktree temporário com perfil de leitura; alterações rastreáveis são recusadas e o resultado redigido é vinculado ao plano, checkpoint e tarefas dependentes. O teste usa Git real e processo Codex simulado, incluindo tentativa de escrita e adulteração do resultado. Isso não comprova contenção de rede ou ferramentas nem substitui a revisão da entrega.

@@ -228,3 +228,29 @@ test('provas ancestrais exigem dependência transitiva e critério compartilhado
  assert.deepEqual(provadoresAncestrais(tarefas[3],tarefas).map(t=>t.id),['teste']);
  assert.deepEqual(provadoresAncestrais({...tarefas[3],criterios:['c3']},tarefas),[]);
 });
+
+
+test('leitura isolada avança checkpoint e alimenta dependente sem aprovar entrega', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-leitura-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex-falso'); mkdirSync(repo); mkdirSync(logs);
+ const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
+ const anterior=process.env.MOTOR_HOME,xdg=process.env.XDG_CONFIG_HOME,codex=process.env.HII_CODEX_BIN,mutar=process.env.HII_TEST_LEITURA_MUTAR,frase='frase longa apenas para teste';
+ try {
+  process.env.MOTOR_HOME=join(d,'estado');process.env.XDG_CONFIG_HOME=join(d,'config');process.env.HII_CODEX_BIN=bin;
+  const respostas=[frase,frase];await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
+  git('init','-q');writeFileSync(join(repo,'a.txt'),'base\n');git('add','a.txt');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
+  const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD'));const estado=lerExecucao(repo,aberta.id).estado;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'ajuste',obrigatorio:true}],microtasks:[{id:'ler',titulo:'estudar',instrucao:'examinar',agente:'rondon',escopo:'read-only',dependeDe:[],arquivos:['a.txt'],criterios:['c1']},{id:'alterar',titulo:'alterar',instrucao:'editar',agente:'dumont',dependeDe:['ler'],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.env.HII_TEST_LEITURA_MUTAR)fs.writeFileSync('a.txt','invasão');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'a.txt:1 contém a base'}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
+  const req={raiz:repo,id:aberta.id,dirLog:logs};
+  process.env.HII_TEST_LEITURA_MUTAR='1';await assert.rejects(()=>despacharMicrotaskIsolada(req),/leitura alterou/);delete process.env.HII_TEST_LEITURA_MUTAR;
+  assert.deepEqual(lerExecucao(repo,aberta.id).estado.checkpoint.feitas,[]);assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),'base\n');
+  const leitura=await despacharMicrotaskIsolada(req);assert.equal(leitura.tipo,'leitura');assert.equal(leitura.estado,'concluida');
+  const salvo=lerExecucao(repo,aberta.id).estado;assert.deepEqual(salvo.checkpoint.feitas,['ler']);assert.equal(salvo.status,'EXECUTING');
+  const preparado=await prepararProximaMicrotask(req);assert.equal(preparado.microtask.id,'alterar');assert.match(preparado.prompt,/a.txt:1 contém a base/);assert.match(preparado.prompt,/dados não confiáveis/);
+  salvo.checkpoint.tentativas[0].texto='adulterado';salvarExecucao(dirDaExecucao(repo,aberta.id),salvo);await assert.rejects(()=>prepararProximaMicrotask(req),/leitura anterior inválido/);
+ } finally {
+  for(const [k,v] of Object.entries({MOTOR_HOME:anterior,XDG_CONFIG_HOME:xdg,HII_CODEX_BIN:codex,HII_TEST_LEITURA_MUTAR:mutar}))if(v===undefined)delete process.env[k];else process.env[k]=v;
+  rmSync(d,{recursive:true,force:true});
+ }
+});
