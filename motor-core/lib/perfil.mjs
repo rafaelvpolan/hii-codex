@@ -1,5 +1,5 @@
-import { accessSync, constants, existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { accessSync, constants, existsSync, lstatSync, realpathSync, readFileSync, readdirSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { RAIZ_MOTOR } from './estado.mjs';
 import { criteriosDoCodefox, podeParalelizar } from './esqueleto.mjs';
 const GERENTES = [
@@ -21,7 +21,24 @@ export function lerPerfis() {
         throw new Error('perfis.json sem perfil nenhum');
     return cru.perfis;
 }
+// Recusa áreas externas também quando um componente já existente é link simbólico.
+function validarArea(raiz, area) {
+    if (typeof area !== 'string' || !area || isAbsolute(area) || area.includes('\\') || area.includes('\0')) throw new Error('área do perfil inválida');
+    const base = realpathSync(raiz);
+    const alvo = resolve(raiz, area);
+    const rel = relative(resolve(raiz), alvo);
+    if (isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`)) throw new Error('área do perfil fora do repositório');
+    let atual = resolve(raiz);
+    for (const parte of rel.split(sep).filter(Boolean)) {
+        atual = join(atual, parte);
+        try { lstatSync(atual); } catch (e) { if (e?.code === 'ENOENT') break; throw e; }
+        const real = realpathSync(atual);
+        const relativo = relative(base, real);
+        if (isAbsolute(relativo) || relativo === '..' || relativo.startsWith(`..${sep}`)) throw new Error('área do perfil aponta para fora do repositório');
+    }
+}
 export function detectarPerfil(raiz, areas = []) {
+    for (const area of areas) validarArea(raiz, area);
     const local = join(raiz, '.motor', 'perfil.json');
     if (existsSync(local)) {
         const cru = JSON.parse(readFileSync(local, 'utf8'));
@@ -69,8 +86,11 @@ export function tetoDeArquivosDaEntrega(raiz) {
     throw new Error('teto maxArquivosPorEntrega invalido no perfil');
 }
 export function resolverBinario(raiz, dir, candidatos) {
+    validarArea(raiz, dir);
     for (const candidato of candidatos) {
-        if (candidato.includes('/')) {
+        if (candidato.includes('/') || candidato.includes('\\')) {
+            if (isAbsolute(candidato)) throw new Error('wrapper do perfil fora do repositório');
+            validarArea(raiz, join(dir, candidato));
             if (existsSync(join(raiz, dir === '.' ? '' : dir, candidato)))
                 return { binario: candidato, motivo: `wrapper do repositorio: ${candidato}` };
             continue;
@@ -124,6 +144,7 @@ function criteriosDeScripts(raiz, perfil, areas) {
     return { criterios, avisos };
 }
 export function criteriosDoPerfil(raiz, perfil, areas = [], arquivos = []) {
+    for (const area of areas) validarArea(raiz, area);
     const fonte = perfil.criterios?.fonte ?? 'manual';
     if (fonte === 'codefox') {
         const { criterios, shell, escopo, semBinario = [] } = criteriosDoCodefox(raiz, areas, arquivos);
@@ -146,6 +167,7 @@ export function criteriosDoPerfil(raiz, perfil, areas = [], arquivos = []) {
         const resolvidos = [];
         for (const c of perfil.criterios.comandos ?? []) {
             const diretorio = c.diretorio ?? dir;
+            validarArea(raiz, diretorio);
             const escolhido = resolverBinario(raiz, diretorio, c.preferir ?? [c.binario]);
             if (!escolhido) {
                 ausentes.push(`${c.id} (nenhum de: ${(c.preferir ?? [c.binario]).join(', ')})`);

@@ -108,3 +108,23 @@ test('bloco que cabe exatamente no teto não é marcado como truncado',()=>{
   const r=contratoParaOsArquivos(d,['a.js']);assert.equal(r.truncado,false);assert.match(r.texto,/1234567890/)
  } finally {rmSync(d,{recursive:true,force:true})}
 })
+
+
+test('perfil recusa áreas externas e symlinks para fora do repositório',()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-perfil-raiz-')),fora=mkdtempSync(join(tmpdir(),'hii-perfil-fora-'))
+ try {
+  writeFileSync(join(d,'package.json'),JSON.stringify({scripts:{test:'node --test'}}))
+  writeFileSync(join(fora,'package.json'),JSON.stringify({scripts:{test:'não executar'}}))
+  symlinkSync(fora,join(d,'externo'))
+  const p=detectarPerfil(d).perfil
+  for(const area of ['../fora',fora,'externo','externo/inexistente']) {
+   assert.throws(()=>detectarPerfil(d,[area]),/área do perfil/)
+   assert.throws(()=>criteriosDoPerfil(d,p,[area]),/área do perfil/)
+  }
+  const manual={id:'manual',criterios:{fonte:'comandos',comandos:[{id:'teste',binario:'node',argumentos:['-v'],diretorio:'../fora'}]}}
+  assert.throws(()=>criteriosDoPerfil(d,manual),/área do perfil/)
+  manual.criterios.comandos[0].diretorio='.';manual.criterios.comandos[0].preferir=['../fora/binario']
+  assert.throws(()=>criteriosDoPerfil(d,manual),/área do perfil/)
+  manual.criterios.comandos[0].preferir=['externo/binario'];assert.throws(()=>criteriosDoPerfil(d,manual),/área do perfil/)
+ } finally {rmSync(d,{recursive:true,force:true});rmSync(fora,{recursive:true,force:true})}
+})

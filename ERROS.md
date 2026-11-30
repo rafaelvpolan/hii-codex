@@ -467,3 +467,7 @@
 ## HC-117 — teto podia cortar instruções obrigatórias do Codex
 
 **Corrigido no seletor isolado.** Mesmo priorizadas, instruções `AGENTS.md` podiam ser cortadas ou omitidas ao atingir o limite de caracteres. Agora o seletor recusa a montagem quando uma instrução obrigatória não cabe, e um bloco que cabe exatamente não é marcado como truncado. `test/perfil-core.test.mjs` cobre a recusa e o limite exato. O ciclo completo ainda precisa propagar essa recusa e a carga de instruções precisa ser verificada na integração.
+
+## HC-118 — perfil podia selecionar diretório fora do repositório
+
+**Corrigido na seleção isolada.** Áreas e diretórios configurados podiam atravessar a raiz ou passar por um link simbólico externo ao detectar perfis e resolver critérios; wrappers relativos também podiam apontar para fora. A validação verifica o caminho e os componentes existentes antes da seleção. `test/perfil-core.test.mjs` cobre travessia, caminho absoluto, link e wrapper. A verificação não impede troca concorrente de links após a checagem, nem substitui o isolamento no executor.
