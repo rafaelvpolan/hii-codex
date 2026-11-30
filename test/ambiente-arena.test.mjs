@@ -39,18 +39,22 @@ test('perfil deixa ler skill e nega credencial separada', async t => {
   const script='cat "$1" >/dev/null || exit 10; if cat "$2" >/dev/null 2>&1; then exit 11; fi; printf ok > "$3/prova" || exit 12; if printf ruim > "$4/alterado" 2>/dev/null; then exit 13; fi'
   const r=spawnSync('codex',['sandbox','-P','arena',...flags,'-C',w,'--','sh','-c',script,'--',skill,a.credencial,a.motorHome,a.hiiHome],{encoding:'utf8',timeout:10000,env:a.env})
   assert.equal(r.status,0,r.stderr || r.error?.message)
+  const git=(...args)=>{const x=spawnSync('git',args,{cwd:w,encoding:'utf8'});assert.equal(x.status,0,x.stderr)}
+  git('init','-q');writeFileSync(join(w,'base.txt'),'base\n');git('add','.');git('-c','user.name=Teste','-c','user.email=t@example.invalid','commit','-qm','base')
+  const antes=git('status','--porcelain')
   assert.equal(verificarRuntimeHii({ambiente:a,workspace:w}).ok,true)
   const semCanal=await verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs')})
   assert.equal(semCanal.ok,false);assert.match(semCanal.erro,/despacho interno sem canal/)
   const bloqueado={...a,perfil:{...a.perfil,motorHome:null}}
   assert.equal(verificarRuntimeHii({ambiente:bloqueado,workspace:w}).ok,false)
   const falha=await verificarPerfil({ambiente:bloqueado,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs')})
-  assert.equal(falha.ok,false);assert.match(falha.erro,/runtime HII/);assert.deepEqual(readdirSync(w),[])
-  const git=(...args)=>{const x=spawnSync('git',args,{cwd:w,encoding:'utf8'});assert.equal(x.status,0,x.stderr)}
-  git('init','-q');writeFileSync(join(w,'base.txt'),'base\n');git('add','.');git('-c','user.name=Teste','-c','user.email=t@example.invalid','commit','-qm','base')
+  assert.equal(falha.ok,false);assert.match(falha.erro,/runtime HII/);assert.equal(git('status','--porcelain'),antes)
   const abrir=spawnSync('codex',['sandbox','-P','arena',...flags,'-C',w,'--',process.execPath,join(a.hiiHome,'bin','hii.mjs'),'abrir','ajustar','--sobre','HEAD'],{encoding:'utf8',timeout:10000,env:a.env})
   assert.equal(abrir.status,0,abrir.stderr || abrir.error?.message)
   assert.ok(readdirSync(a.motorHome).length>1)
+  const trecho="const x=await import(process.argv[1]);const a=await x.ancorarOnda(process.cwd());const o=await x.abrirIsolamento(process.cwd(),'prova',['m1'],a);await x.limparIsolamento(process.cwd(),[...o.postos,o.consolidacao]);console.log('ok')"
+  const posto=spawnSync('codex',['sandbox','-P','arena',...perfilArena(a.perfil),'-C',w,'--',process.execPath,'--input-type=module','-e',trecho,join(a.hiiHome,'motor-core','lib','isolamento.mjs')],{encoding:'utf8',timeout:10000,env:a.env})
+  assert.equal(posto.status,0,posto.stderr || posto.error?.message)
  } finally { a.limpar() }
 })
 

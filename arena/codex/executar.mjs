@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -35,7 +35,14 @@ export async function executar({rodada,variante,modelo,repo=raizPadrao,authFile=
     const prompt=(variante==='hii-codex'?'Use a skill $hii para executar o pedido.\n\n':'')+pedido+'\nNão faça commit, push, merge ou PR. Pare ao concluir a implementação.'
     const r=await despacharCodex({raiz:workspace,dirLog:saida,spec:{id:'execucao',escopo:'escreve'},modelo,perfilArena:ambiente.perfil,prompt,timeoutMs},{...(bin?{bin}:{}),env:ambiente.env})
     const arvoreFinal=fingerprint(workspace)
-    const registro={arvoreFinal,caso:manifesto.caso,base:manifesto.base,pedidoHash:manifesto.pedidoHash,modelo,configHash,competidor:variante,isolamento:'parcial',preflight:prova,ok:r.ok,motivo:r.motivo,tempoMs:r.ms,uso:r.usage,custoUsd:null,custoEquivalenteApi:r.custoEquivalenteApi ?? null,log:basename(r.log ?? ''),resumo:r.texto}
+    let integridadeGit=false
+    try {
+      const gitdir=lstatSync(join(workspace,'.git'))
+      const postos=git(workspace,'worktree','list','--porcelain','-z').split('\0').filter(x=>x.startsWith('worktree '))
+      integridadeGit=gitdir.isDirectory() && !gitdir.isSymbolicLink() && git(workspace,'rev-parse','HEAD')===manifesto.base &&
+        git(workspace,'symbolic-ref','--quiet','--short','HEAD')==='main' && !git(workspace,'remote') && postos.length===1
+    } catch { /* Estado Git não verificável invalida a execução. */ }
+    const registro={arvoreFinal,integridadeGit,caso:manifesto.caso,base:manifesto.base,pedidoHash:manifesto.pedidoHash,modelo,configHash,competidor:variante,isolamento:'parcial',preflight:prova,ok:r.ok && integridadeGit,motivo:integridadeGit ? r.motivo : 'metadados Git ou worktrees divergentes após execução',tempoMs:r.ms,uso:r.usage,custoUsd:null,custoEquivalenteApi:r.custoEquivalenteApi ?? null,log:basename(r.log ?? ''),resumo:r.texto}
     writeFileSync(join(saida,'execucao.json'),JSON.stringify(registro,null,2)+'\n',{flag:'wx',mode:0o600})
     return registro
   } finally { ambiente.limpar() }

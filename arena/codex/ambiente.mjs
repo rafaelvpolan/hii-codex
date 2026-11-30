@@ -41,7 +41,7 @@ export function criarAmbiente({ workspace, variante, repo, authFile, modelo = nu
       copyFileSync(join(repo,'arena','codex','perfil.mjs'),join(hiiHome,'arena','codex','perfil.mjs'))
       for (const nome of ['package.json','package-lock.json']) copyFileSync(join(repo,nome),join(hiiHome,nome))
       cpSync(conferirDependencias(repo),join(hiiHome,'node_modules'),{recursive:true,dereference:true})
-      motorHome=join(dir,'motor-state'); mkdirSync(motorHome,{mode:0o700}); env.MOTOR_HOME=motorHome
+      motorHome=join(dir,'motor-state'); mkdirSync(motorHome,{mode:0o700}); const temporarios=join(motorHome,'tmp'); mkdirSync(temporarios,{mode:0o700}); Object.assign(env,{MOTOR_HOME:motorHome,TMPDIR:temporarios,TMP:temporarios,TEMP:temporarios})
       runtimePaths.push(skills,hiiHome)
     }
     const perfil={workspace:resolve(workspace),runtimePaths,denyPaths:[resolve(repo),credencial,...denyPaths.map(p => resolve(p))],hiiHome,motorHome,modelo}

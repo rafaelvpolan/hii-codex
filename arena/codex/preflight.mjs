@@ -11,8 +11,9 @@ export function verificarRuntimeHii({ ambiente, workspace }) {
   if (!ambiente.motorHome) return { ok:false, aplicavel:true, erro:'estado do motor ausente' }
   const marca=join(ambiente.motorHome,`preflight-${randomUUID()}`)
   try {
-    const script='printf ok > "$1" || exit 21; "$2" "$3" modo preflight --json >/dev/null || exit 22'
-    const args=['sandbox','-P','arena',...perfilArena(ambiente.perfil),'-C',workspace,'--','sh','-c',script,'--',marca,process.execPath,join(ambiente.hiiHome,'bin','hii.mjs')]
+    const provaPosto="const x=await import(process.argv[1]);const a=await x.ancorarOnda(process.cwd());const o=await x.abrirIsolamento(process.cwd(),'preflight',['m1'],a);await x.limparIsolamento(process.cwd(),[...o.postos,o.consolidacao])"
+    const script='printf ok > "$1" || exit 21; "$2" "$3" modo preflight --json >/dev/null || exit 22; "$2" --input-type=module -e "$5" "$4" || exit 23'
+    const args=['sandbox','-P','arena',...perfilArena(ambiente.perfil),'-C',workspace,'--','sh','-c',script,'--',marca,process.execPath,join(ambiente.hiiHome,'bin','hii.mjs'),join(ambiente.hiiHome,'motor-core','lib','isolamento.mjs'),provaPosto]
     const r=spawnSync('codex',args,{encoding:'utf8',timeout:10000,env:ambiente.env})
     const ok=r.status === 0 && existsSync(marca)
     return {ok,aplicavel:true,erro:ok ? '' : (r.error?.message || r.stderr?.slice(0,500) || 'runtime ou estado inacessível')}

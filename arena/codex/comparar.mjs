@@ -15,6 +15,7 @@ export function comparar(a, b) {
   for (const r of [a, b]) {
     if (!/^[a-f0-9]{64}$/.test(r?.arvoreFinal ?? '') || r?.gate?.fingerprint !== r.arvoreFinal || r?.gate?.arvoreEstavel !== true || r?.juiz?.fingerprint !== r.arvoreFinal) problemas.push('gate ou avaliação não vinculados à árvore final')
     if (r?.ok !== true) problemas.push('execução do competidor não concluída')
+    if (r?.integridadeGit !== true) problemas.push('integridade Git não comprovada')
     if (!Number.isFinite(r?.tempoMs) || r.tempoMs <= 0 || !Number.isFinite(r?.juiz?.inteligencia) || !Number.isFinite(r?.juiz?.qualidade)) problemas.push('métricas ausentes')
     for (const campo of ['inteligencia', 'qualidade']) if (Number.isFinite(r?.juiz?.[campo]) && (r.juiz[campo] < 0 || r.juiz[campo] > 10)) problemas.push(`nota fora da escala 0 a 10: ${campo}`)
     if (typeof r?.gate?.passou !== 'boolean') problemas.push('resultado do gate ausente')

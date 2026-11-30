@@ -26,7 +26,10 @@ test('registra execução com modelo, tokens e isolamento ainda parcial', async 
  assert.throws(()=>criarAmbiente({workspace:join(rodada,'hii-codex'),variante:'hii-codex',repo,authFile:auth}),/fora de node_modules/)
  unlinkSync(link)
  const opts={rodada,variante:'hii-codex',modelo:'gpt-6.1-sol',repo,authFile:auth,bin,verificador:()=>({ok:true}),versaoCodex:()=> 'fake'}
- const r=await executar(opts); assert.equal(r.ok,true); assert.equal(r.isolamento,'parcial'); assert.equal(r.custoUsd,null); assert.equal(r.custoEquivalenteApi.tipo,'equivalente_api_padrao')
+ const r=await executar(opts); assert.equal(r.ok,true); assert.equal(r.integridadeGit,true); assert.equal(r.isolamento,'parcial'); assert.equal(r.custoUsd,null); assert.equal(r.custoEquivalenteApi.tipo,'equivalente_api_padrao')
  const salvo=JSON.parse(readFileSync(join(rodada,'execucoes','hii-codex','execucao.json'))); assert.equal(salvo.base,r.base); assert.equal(r.arvoreFinal,fingerprint(join(rodada,'hii-codex'))); assert.equal(salvo.arvoreFinal,r.arvoreFinal)
  await assert.rejects(executar(opts))
+ const outra=join(d,'outra-rodada');execFileSync(process.execPath,[resolve('arena/codex/preparar.mjs'),'simples',outra])
+ writeFileSync(bin,`#!/bin/sh\ncat >/dev/null\ngit checkout -qb outra\nprintf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"cached_input_tokens":0,"output_tokens":1}}'\n`)
+ const alterado=await executar({...opts,rodada:outra});assert.equal(alterado.ok,false);assert.equal(alterado.integridadeGit,false)
 })

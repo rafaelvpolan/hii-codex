@@ -38,6 +38,8 @@ A execução registra o fingerprint da árvore final. Para comparar, os registro
 
 A preparação do runtime HII exige dependências instaladas com `npm ci`. Testes locais executam a CLI copiada e a abertura com estado separado; isso não comprova o ciclo completo nem valida todos os canais de isolamento.
 
-O preflight da variante HII também executa a CLI copiada e testa escrita no diretório de estado dentro do sandbox. Uma falha nessa verificação interrompe a rodada antes do despacho; o teste não comprova que o ciclo completo funciona ou que todos os canais estão isolados.
+O preflight da variante HII também executa a CLI copiada e cria e remove worktrees de prova dentro do sandbox. Os temporários ficam no estado separado; a variante HII recebe escrita explícita em `.git` do clone descartável para o Git administrar esses worktrees. Uma falha nessa verificação interrompe a rodada antes do despacho; o teste não comprova que o ciclo completo funciona ou que todos os canais estão isolados.
 
 O preflight HII recusa a execução enquanto não houver canal autenticado e isolado comprovado para os subprocessos Codex do motor. Uma sonda local confirmou que a conexão TCP direta permitida fora do sandbox é bloqueada dentro dele; as credenciais também são negadas às ferramentas. A ponte experimental existente não foi integrada nem comprovada como solução.
+
+Após cada execução, o executor verifica HEAD, branch, ausência de remotos e ausência de worktrees adicionais. Essa conferência detecta alterações específicas dos metadados Git; ela não autentica o estado nem substitui o isolamento completo.

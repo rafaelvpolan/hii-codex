@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { comparar } from '../arena/codex/comparar.mjs'
 const arvore='a'.repeat(64)
-const base = { arvoreFinal:arvore, ok:true, caso:'simples-1', base:'abc', pedidoHash:'p', modelo:'m', configHash:'c', isolamento:'validado', tempoMs:10, custoUsd:null, gate:{executado:true, passou:true, comandoHash:'g',fingerprint:arvore,arvoreEstavel:true}, juiz:{cego:true,inteligencia:8,qualidade:9,fingerprint:arvore} }
+const base = { arvoreFinal:arvore, integridadeGit:true, ok:true, caso:'simples-1', base:'abc', pedidoHash:'p', modelo:'m', configHash:'c', isolamento:'validado', tempoMs:10, custoUsd:null, gate:{executado:true, passou:true, comandoHash:'g',fingerprint:arvore,arvoreEstavel:true}, juiz:{cego:true,inteligencia:8,qualidade:9,fingerprint:arvore} }
 test('aceita par com custo desconhecido sem inventar zero', () => {
  const r = comparar({...base,competidor:'hii-codex',motor:{cicloComprovado:true,evidenciaHash:'e',fingerprint:arvore}}, {...base,competidor:'codex-puro'})
  assert.equal(r.valido,true); assert.equal(r.custoUsd.hii,null)
@@ -41,6 +41,7 @@ test('comparador recusa gate, juiz ou evidência de outra árvore',()=>{
  const a={...base,competidor:'hii-codex',motor:{cicloComprovado:true,evidenciaHash:'e',fingerprint:arvore}}, b={...base,competidor:'codex-puro'}
  for(const diferente of [
   {...b,arvoreFinal:'b'.repeat(64)},
+  {...b,integridadeGit:false},
   {...b,gate:{...b.gate,fingerprint:'b'.repeat(64)}},
   {...b,gate:{...b.gate,arvoreEstavel:false}},
   {...b,juiz:{...b.juiz,fingerprint:'b'.repeat(64)}},

@@ -960,3 +960,7 @@ O preparador da variante HII copiava apenas parte da CLI pública e, quando pres
 HC-233 — verificação complementar: o preflight da variante HII testa a CLI copiada e a escrita do estado dentro do sandbox; se a permissão de estado for retirada, o preflight recusa antes de iniciar o competidor. A abertura do motor também foi testada no sandbox local. A política ainda não comprova isolamento de todos os canais.
 
 HC-023 — verificação complementar: uma sonda local conectou a um servidor TCP fora do sandbox e falhou dentro do perfil HII; as credenciais seguem negadas às ferramentas. Ainda não há canal autenticado e isolado comprovado para os subprocessos Codex do motor. O preflight HII agora recusa a rodada explicitamente, mesmo se a flag de ciclo completo for alterada. A sonda não cobre todos os canais de rede e a ponte experimental ainda não é uma solução validada.
+
+## HC-234 — Worktree do motor não podia ser criado no sandbox da arena
+
+O runtime HII abria a execução, mas a criação de worktrees falhava dentro do sandbox: os temporários e os metadados Git estavam protegidos contra escrita. A variante HII agora usa temporários no estado separado e recebe escrita explícita em `.git` do clone descartável; o preflight cria e remove worktrees de prova. Ao terminar, o executor recusa comparação se HEAD, branch, remotos ou número de worktrees divergirem. Os testes usam sandbox local e processos simulados. Essas verificações não autenticam metadados nem resolvem o canal interno, a contenção de descendentes ou o ciclo completo.
