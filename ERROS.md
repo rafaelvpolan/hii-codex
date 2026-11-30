@@ -391,3 +391,7 @@
 ## HC-098 — diagnóstico de módulo ausente seguia caminho simbólico externo
 
 **Corrigido para links observados.** O diagnóstico usava apenas o limite lexical e podia indicar como arquivo da entrega um destino através de diretório ou arquivo simbólico. Agora descarta o diagnóstico quando o caminho ou qualquer candidato de extensão contém link simbólico; testes cobrem caminhos relativos, alias e links, inclusive link sem destino. A pré-checagem continua reprovada quando o comando falha. Troca concorrente de links e integração ao plano permanecem pendentes.
+
+## HC-099 — executor dos testes de origem aceitava casos pulados
+
+**Corrigido no executor controlado.** O script antes aceitava saída com código zero mesmo com testes pulados ou contagem reduzida. Agora exige contadores completos, número esperado por arquivo e zero falhas, cancelamentos, pulos e TODOs; também isola HOME e estado e remove configurações e credenciais herdadas por nome. `test/test_testar_origem_selecionada.py` testa a validação dos contadores. Este resultado continua limitado aos oito arquivos selecionados e não comprova o ciclo completo.
