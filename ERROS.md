@@ -826,3 +826,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-203 — seleção única podia omitir validadores em monorepositório poliglota
 
 **Corrigido para projetos reconhecidos do diff.** A derivação automática examina os diretórios ancestrais e agrega os critérios dos perfis reconhecidos em cada projeto; scripts Node continuam agrupados por pacote. Substituição por ID repetido não dispensa múltiplos validadores. Testes cobrem Node e Go e dois projetos com IDs iguais; não provam cobertura de linguagens ou convenções ausentes do catálogo. `.motor/perfil.json` explícito e Codefox continuam tratados como perfil global. Alterações em configurações reconhecidas seguem bloqueadas na coleta (HC-201). Relatórios anteriores à versão 10 exigem nova coleta.
+
+## HC-204 — tokens válidos desapareciam quando a tarifa era desconhecida
+
+**Corrigido no leitor estruturado.** A leitura não expunha totais de tokens quando a tarifa ou faixa de preço não era reconhecida, impedindo medir uso independentemente do custo. `usoPorModelo` agora agrega contagens em inteiros exatos serializados como strings, deduplica respostas e fica nulo se houver conflito ou dados incompletos. O custo continua desconhecido sem tarifa apropriada; `registrosValidos` mantém sua semântica anterior, que também exige preço. `test/sessoes-codex.test.mjs` cobre tarifa ausente, conflito e soma além do inteiro seguro. Isso não seleciona sessões nem contabiliza filhos automaticamente.

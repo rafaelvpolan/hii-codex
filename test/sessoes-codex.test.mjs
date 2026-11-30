@@ -32,3 +32,20 @@ test('E-284: sessão sem registros não vira custo zero',()=>{
   assert.ok(r.erros.some(e=>e.includes('nenhum registro de uso')))
  }
 })
+
+
+test('preserva tokens exatos quando a tarifa é desconhecida e rejeita totais conflitantes',()=>{
+ const semTarifa=evento('turn_context',{root_turn_id:'turno',model:'modelo-sem-tarifa'});
+ const r=medirRegistrosCodex(jsonl([meta,semTarifa,registro('a'),registro('a'),registro('b')]));
+ assert.equal(r.custoEquivalenteApi,null);assert.equal(r.registrosValidos,false);
+ assert.deepEqual(r.usoPorModelo,[{modelo:'modelo-sem-tarifa',respostas:2,input_tokens:'200',cached_input_tokens:'100',cache_write_input_tokens:'0',output_tokens:'20'}]);
+ const invalido=medirRegistrosCodex(jsonl([meta,semTarifa,registro('a'),registro('a',{...uso,output_tokens:11})]));
+ assert.equal(invalido.usoPorModelo,null);
+});
+
+
+test('soma tokens sem perder precisão mesmo além do limite de inteiro seguro',()=>{
+ const grande={...uso,input_tokens:Number.MAX_SAFE_INTEGER,cached_input_tokens:0};
+ const r=medirRegistrosCodex(jsonl([meta,ctx,registro('a',grande),registro('b',grande)]));
+ assert.equal(r.custoEquivalenteApi,null);assert.equal(r.usoPorModelo[0].input_tokens,'18014398509481982');
+});
