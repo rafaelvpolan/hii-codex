@@ -27,7 +27,7 @@ def gerar(origem: Path) -> str:
     arquivos = sorted(x for x in arquivos if x)
     linhas = ['# Auditoria dos arquivos de teste da origem', '',
       f'Origem: `{PIN}`. Geração: `python3 tools/auditar-testes.py --origem <checkout> --saida docs/auditoria-testes.md`.', '',
-      'Inventário textual de arquivos versionados. A contagem de chamadas de teste é aproximada; imports dinâmicos, indiretos, padrões alternativos e dependências de skills podem não ser detectados. Menção a variáveis de mock antigas indica necessidade de revisão, não prova execução real. Somente o subconjunto explícito em `tools/testar-origem-selecionada.py` foi executado contra o núcleo público; nenhuma outra linha significa teste aprovado.', '',
+      'Inventário textual de arquivos versionados. A contagem de chamadas de teste é aproximada; imports dinâmicos, indiretos, padrões alternativos e dependências de skills podem não ser detectados. Menção a variáveis de mock antigas indica necessidade de revisão, não prova execução real. O [inventário por declaração](inventario-casos.md) identifica casos sintáticos sem afirmar execução. Somente o subconjunto explícito em `tools/testar-origem-selecionada.py` foi executado contra o núcleo público; nenhuma outra linha significa teste aprovado.', '',
       '| Arquivo | Testes declarados (aprox.) | Imports locais ausentes | Indicadores | Situação |',
       '| --- | ---: | --- | --- | --- |']
     for nome in arquivos:
