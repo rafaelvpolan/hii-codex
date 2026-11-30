@@ -6,6 +6,7 @@ export function partesDaMicrotask(m, plano, projetista = false) {
     const leitura = m.escopo === 'read-only';
     return {
         id: m.id,
+        titulo: m.titulo ?? '',
         agente: m.agente ?? '',
         escopo: m.escopo ?? 'escreve',
         banco: m.banco === true,
@@ -17,7 +18,7 @@ export function partesDaMicrotask(m, plano, projetista = false) {
             corridas: plano.corridas ?? null, garantias: plano.garantias ?? null, semGarantias: plano.semGarantias ?? null, semCorridas: plano.semCorridas ?? null,
             contratos: contratosSemValores(plano.contratos), semContratos: plano.semContratos ?? null, requisitos: plano.requisitos ?? null, decisoesDoDono: plano.decisoesDoDono ?? null,
         },
-        plano: projetista ? (plano.microtasks ?? []).filter(x => x.id !== m.id).map(x => ({ id: x.id, arquivos: ordenado(x.arquivos), instrucao: x.instrucao })) : null,
+        plano: projetista ? (plano.microtasks ?? []).filter(x => x.id !== m.id).map(x => ({ id: x.id, titulo: x.titulo ?? '', arquivos: ordenado(x.arquivos), instrucao: x.instrucao })) : null,
     };
 }
 function contratosSemValores(contratos) {
