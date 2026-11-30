@@ -866,3 +866,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-213 — CLI media tentativas individualmente sem resumo de sessões registradas
 
 **Mitigado para tentativas registradas.** `medicao --execucao <id> --sessoes <diretorio>` associa todas as tentativas do checkpoint, rejeita total em caso de falha ou sessão duplicada e agrega tokens por modelo em inteiros exatos. O equivalente de API só é somado quando todas as parcelas possuem tarifa e uso completos; fontes individuais permanecem no resultado. Testes cobrem duplicidade, ausência, modelo sem preço, precisão decimal e CLI com Codex simulado. Chamadas que falharam antes de registrar tentativa, gate, sessão condutora e filhos não estão incluídos; não é custo total nem faturado.
+
+## HC-214 — falhas do despacho podiam desaparecer da medição
+
+**Mitigado para falhas capturadas.** Após iniciar o adaptador, erros retornados pelo Codex e falhas de validação posteriores passam a gerar tentativa `falhou` no checkpoint, com sessão e uso quando disponíveis. A gravação é recusada se estado, árvore ou plano mudarem; uma sessão ausente mantém o resumo de tentativas inconclusivo. `test/plano-codex.test.mjs` cobre erro do Codex, alteração fora do conjunto e pré-checagem que modifica a proposta. Uma interrupção abrupta antes da gravação ainda pode perder a tentativa; recuperação durável de intenção e custo faturado permanecem pendentes.

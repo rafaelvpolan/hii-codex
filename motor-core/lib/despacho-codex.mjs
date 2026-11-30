@@ -135,7 +135,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
     const { dir } = lerExecucao(raiz, id);
     if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
     tomarTravaDoLaco(dir, 'despachar');
-    let isolamento, log;
+    let isolamento, log, falhaEmAndamento;
     try {
         const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
         const preparado = await prepararProximaMicrotask({ raiz, id, reparo });
@@ -147,8 +147,10 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
         isolamento = await abrirIsolamento(raiz, id, [preparado.microtask.id], ancora);
         const posto = isolamento.postos[0];
         const checkoutDespacho = realpathSync(posto.dir);
+        falhaEmAndamento = { antes, preparado, ancora, checkoutDespacho, resultado: null };
         const r = await despacharEspecialista({ raiz: posto.dir, cwd: posto.dir, dirLog, spec: preparado.spec, prompt: preparado.prompt,
             rotulo: `microtask-${preparado.microtask.id}` });
+        falhaEmAndamento.resultado = r;
         log = r.log;
         if (!r.ok) throw new Error(`despacho falhou: ${r.motivo || 'sem resultado'}`);
         if (preparado.spec.escopo === 'read-only') {
@@ -217,7 +219,25 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
         salvarExecucao(dir, estado);
         if (!lerExecucao(raiz, id).estado.checkpoint.tentativas.some(t => t.id === tentativa.id)) throw new Error('proposta não foi persistida');
         return tentativa;
-    } catch (e) { if (log && !e.log) e.log = log; throw e; }
+    } catch (e) {
+        if (log && !e.log) e.log = log;
+        if (falhaEmAndamento) {
+            try {
+                const { antes, preparado, ancora, checkoutDespacho, resultado: r } = falhaEmAndamento;
+                const atual = lerExecucao(raiz, id).estado;
+                if (JSON.stringify(atual) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('estado ou árvore mudou');
+                const tentativa = { id: randomUUID(), microtask: preparado.microtask.id, estado: 'falhou', planoHash: preparado.planoHash,
+                    fingerprint: preparado.fingerprint, ancora, checkoutDespacho, reparoDe: preparado.reparoDe, log: r?.log ?? null,
+                    usage: r?.usage ?? null, sessionId: r?.sessionId ?? null, modeloSolicitado: r?.modeloSolicitado ?? null,
+                    ms: r?.ms ?? null, custoEquivalenteApi: r?.custoEquivalenteApi ?? null, motivo: 'despacho ou validação posterior falhou' };
+                atual.checkpoint.tentativas.push(tentativa);
+                salvarExecucao(dir, atual);
+                if (!lerExecucao(raiz, id).estado.checkpoint.tentativas.some(t => t.id === tentativa.id)) throw new Error('falha não persistida');
+                e.tentativaFalha = tentativa.id;
+            } catch (registroErro) { e.message += `; não foi possível registrar tentativa falha: ${registroErro.message}`; }
+        }
+        throw e;
+    }
     finally {
         try { if (isolamento) await limparIsolamento(raiz, [...isolamento.postos, isolamento.consolidacao]); }
         finally { soltarTravaDoLaco(dir); }
