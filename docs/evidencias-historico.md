@@ -252,7 +252,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-246 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | Validação funcional pendente |
 | E-247 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | Validação funcional pendente |
 | E-248 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | Validação funcional pendente |
-| E-249 | `construir-sem-saida-e249.test.mjs` | `derivados-core.test.mjs`, `lente-core.test.mjs`, `operacoes-core.test.mjs`, `pre-checagem-core.test.mjs` | Validação funcional pendente |
+| E-249 | `construir-sem-saida-e249.test.mjs` | `derivados-core.test.mjs`, `lente-core.test.mjs`, `operacoes-core.test.mjs`, `pre-checagem-core.test.mjs` | `pre-checagem-core.test.mjs`: caminhos relativos, alias e links; integração ao plano pendente (HC-098) |
 | E-250 | `a10-fatiaC.test.mjs` | `pre-checagem-core.test.mjs`, `preservacao-core.test.mjs`, `revisao-core.test.mjs` | Validação funcional pendente |
 | E-251 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
 | E-252 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |

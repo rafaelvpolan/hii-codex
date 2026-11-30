@@ -387,3 +387,7 @@
 ## HC-097 — nome do critério sozinho era aceito como justificativa
 
 **Corrigido no componente isolado.** Uma substituição com texto composto apenas pelo identificador e pontuação era tratada como motivada. A conferência agora exige conteúdo adicional e, quando outro critério faz a substituição, referência explícita ao identificador original. `test/derivados-core.test.mjs` cobre a E-256 e a ausência de justificativa. A presença de texto não prova que a justificativa seja adequada nem que a ferramenta tenha sido executada; plano e certificado integrados permanecem pendentes.
+
+## HC-098 — diagnóstico de módulo ausente seguia caminho simbólico externo
+
+**Corrigido para links observados.** O diagnóstico usava apenas o limite lexical e podia indicar como arquivo da entrega um destino através de diretório ou arquivo simbólico. Agora descarta o diagnóstico quando o caminho ou qualquer candidato de extensão contém link simbólico; testes cobrem caminhos relativos, alias e links, inclusive link sem destino. A pré-checagem continua reprovada quando o comando falha. Troca concorrente de links e integração ao plano permanecem pendentes.

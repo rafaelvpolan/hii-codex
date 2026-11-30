@@ -102,3 +102,16 @@ test('E-210: pré-checagem identifica regras e registra voltas anteriores',()=>{
  const texto=linhaDasVoltasDaPreChecagem([{regras:['a']},{regras:['b']},{regras:['c']}])
  assert.match(texto,/volta 1: a/);assert.match(texto,/volta 2: b/);assert.doesNotMatch(texto,/volta 3/)
 })
+
+test('E-249: diagnóstico de módulos ausentes reconhece caminho relativo e alias sem sair do repositório',t=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-modulos-')), repo=join(d,'repo'), fora=join(d,'fora')
+ t.after(()=>rmSync(d,{recursive:true,force:true}));mkdirSync(join(repo,'app','src'),{recursive:true});mkdirSync(fora)
+ writeFileSync(join(repo,'app','tsconfig.json'),'{"compilerOptions":{"baseUrl":".","paths":{"@src/*":["src/*"]}}}')
+ writeFileSync(join(repo,'app','src','existe.ts'),'export const x=1')
+ const saida=["Cannot find module './faltante' from 'src/teste.spec.ts'", "Cannot find module './existe' from 'src/teste.spec.ts'", "src/teste.spec.ts(1,1): error TS2307: Cannot find module '@src/faltante' or its corresponding type declarations."].join('\n')
+ assert.deepEqual(modulosAusentes(saida,repo,'app'),['app/src/faltante.ts'])
+ symlinkSync(fora,join(repo,'app','src','fora'))
+ assert.deepEqual(modulosAusentes("Cannot find module './fora/faltante' from 'src/teste.spec.ts'",repo,'app'),[])
+ symlinkSync(join(fora,'nao-existe.ts'),join(repo,'app','src','arquivo.ts'))
+ assert.deepEqual(modulosAusentes("Cannot find module './arquivo' from 'src/teste.spec.ts'",repo,'app'),[])
+})

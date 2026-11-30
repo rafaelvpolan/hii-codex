@@ -342,10 +342,14 @@ export function modulosAusentes(saida, raiz, diretorio = '.') {
     ];
     for (const { especificador, de } of pares) {
         const alvo = alvoDoEspecificador(especificador, de, cwd, tsconfig);
-        if (!alvo || relative(raiz, alvo).startsWith('..'))
+        const rel = alvo ? relative(resolve(raiz), alvo) : '';
+        if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel) || caminhoDeclaradoInseguro(raiz, rel))
             continue;
         const semExtensao = alvo.replace(/\.[cm]?js$/, '');
-        if (EXTENSOES_TENTADAS.some(e => existsSync(semExtensao + e)) || existsSync(alvo))
+        const candidatos = [alvo, ...EXTENSOES_TENTADAS.map(e => semExtensao + e)];
+        if (candidatos.some(c => caminhoDeclaradoInseguro(raiz, relative(resolve(raiz), c))))
+            continue;
+        if (candidatos.some(c => existsSync(c)))
             continue;
         const extensao = (de.match(/\.[cm]?[jt]sx?$/) ?? ['.ts'])[0].replace(/^\.(spec|test)\./, '.');
         vistos.add(relative(raiz, semExtensao + extensao).split('\\').join('/'));

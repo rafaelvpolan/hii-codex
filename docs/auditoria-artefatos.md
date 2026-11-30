@@ -432,7 +432,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-246: análise funcional e teste correspondente pendentes.
 - E-247: análise funcional e teste correspondente pendentes.
 - E-248: análise funcional e teste correspondente pendentes.
-- E-249: análise funcional e teste correspondente pendentes.
+- E-249: diagnóstico relativo e por alias testado; proteção de links observados corrigida; integração ao plano pendente (HC-098).
 - E-250: análise funcional e teste correspondente pendentes.
 - E-251: análise funcional e teste correspondente pendentes.
 - E-252: análise funcional e teste correspondente pendentes.
