@@ -43,7 +43,7 @@ export function fasesQueExigemReauditoria(fases) {
 
 export async function diagnosticarFasesCodex({ raiz, id }) {
     const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
-    if (!['PLAN_APPROVED', 'EXECUTING'].includes(estado.status) || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('diagnóstico exige plano assinado vigente');
+    if (!['PLAN_APPROVED', 'EXECUTING', 'EXECUTED', 'REVIEWED'].includes(estado.status) || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('diagnóstico exige plano assinado vigente');
     if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(String(estado.baseRef ?? ''))) throw new Error('base imutável ausente');
     const plano = lerPlano(dir, estado.planoRevisao).plano, fingerprint = await fingerprintDoTrabalho(raiz);
     const esperado = estado.checkpoint?.feitas?.length ? estado.checkpoint.fingerprint : estado.aprovacaoDoPlano?.fingerprint;

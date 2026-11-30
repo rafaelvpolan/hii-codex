@@ -41,10 +41,9 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         if (estado.gateTentativaAtual?.estado === 'executando') throw new Error('gate interrompido exige recuperação');
         const preliminar = estado.status === 'EXECUTING';
         if (estado.status !== 'EXECUTED' && !preliminar) throw new Error('gate exige execução concluída ou evidência preliminar vigente');
-        if (preliminar && !await evidenciaCodexVigente({ raiz, id })) throw new Error('gate preliminar exige evidência aprovada e vigente');
         const planoDaExecucao = conferirPlano(dir, estado).plano;
-        if (estado.aprovacaoDoPlano?.referenciasFixadas?.some(f => f.tipo === 'checkout') && !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('fotografia externa exige plano assinado vigente');
         if (!await headDaAberturaVigente(raiz, estado)) throw new Error('HEAD mudou desde a abertura sobre o índice');
+        if (!assinaturaDoPlanoVigente({ raiz, id }) || !await evidenciaCodexVigente({ raiz, id })) throw new Error('gate exige evidência aprovada e vigente e plano assinado');
         const base = baseDaExecucao(estado), alertas = alertasDoVermelho(estado.vermelho);
         const rotulo = `gate-${randomUUID()}`, diario = `${rotulo}.jsonl`;
         diarioFd = openSync(join(dir, diario), 'wx', 0o600);
@@ -62,12 +61,12 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         if (JSON.stringify(atualizado) !== antes) throw new Error('estado mudou durante o gate');
         conferirPlano(dir, atualizado);
         if (!await headDaAberturaVigente(raiz, atualizado)) throw new Error('HEAD mudou durante o gate sobre o índice');
-        if (preliminar && !await evidenciaCodexVigente({ raiz, id })) throw new Error('evidência mudou durante o gate preliminar');
+        if (!await evidenciaCodexVigente({ raiz, id })) throw new Error('evidência mudou durante o gate');
         const atual = await capturarDiffGate(raiz, base);
         if (atual.arvore !== r.arvore || atual.baseArvore !== r.baseArvore) throw new Error('árvore mudou antes de registrar o gate');
         const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito,
             { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) });
-        const registro = { versao: 3, contratosHash:r.contratosHash, preliminar, ...(preliminar ? { evidenciaHash: estado.evidenciasCodex.hash } : {}), instante: new Date().toISOString(), planoRevisao: estado.planoRevisao, planoHash: estado.planoHash,
+        const registro = { versao: 4, contratosHash:r.contratosHash, preliminar, evidenciaHash:estado.evidenciasCodex.hash, instante: new Date().toISOString(), planoRevisao: estado.planoRevisao, planoHash: estado.planoHash,
             base, alertas, criteriosHash: r.criteriosHash, objetivoHash: hashDoObjetivo(estado.objetivo), baseArvore: r.baseArvore, arvore: r.arvore, fingerprint: r.fingerprint, veredito: r.veredito, decisao,
             diario, rotulo, limite, maxLotes, cobertura: r.cobertura, lentes: r.lentes, politicaLentesHash: r.politicaLentesHash, lotes: r.lotes, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
         atualizado.revisoesCodex = [...(atualizado.revisoesCodex ?? []), registro];
@@ -151,12 +150,11 @@ export async function gateDaExecucaoVigente({ raiz, id }) {
     const { dir, estado } = lerExecucao(raiz, id);
     const preliminar = estado.status === 'EXECUTING';
     if (!['EXECUTED', 'REVIEWED', 'EXECUTING'].includes(estado.status) || !await headDaAberturaVigente(raiz, estado)) return false;
-    if (preliminar && !await evidenciaCodexVigente({ raiz, id })) return false;
+    if (!assinaturaDoPlanoVigente({ raiz, id }) || !await evidenciaCodexVigente({ raiz, id })) return false;
     const planoDaExecucao = conferirPlano(dir, estado).plano;
-    if (estado.aprovacaoDoPlano?.referenciasFixadas?.some(f => f.tipo === 'checkout') && !assinaturaDoPlanoVigente({ raiz, id })) return false;
     const registro = Array.isArray(estado.revisoesCodex) ? estado.revisoesCodex.at(-1) : null;
     const alertas = alertasDoVermelho(estado.vermelho);
-    if (!registro || estado.gateTentativaAtual?.estado !== 'concluida' || estado.gateTentativaAtual.diario !== registro.diario || JSON.stringify(registro.alertas ?? []) !== JSON.stringify(alertas) || registro.versao !== 3 || (preliminar && (registro.preliminar !== true || registro.evidenciaHash !== estado.evidenciasCodex?.hash)) ||
+    if (!registro || estado.gateTentativaAtual?.estado !== 'concluida' || estado.gateTentativaAtual.diario !== registro.diario || JSON.stringify(registro.alertas ?? []) !== JSON.stringify(alertas) || registro.versao !== 4 || registro.evidenciaHash !== estado.evidenciasCodex?.hash || (preliminar && registro.preliminar !== true) ||
         (!preliminar && registro.preliminar === true) || registro.planoRevisao !== estado.planoRevisao || registro.planoHash !== estado.planoHash ||
         registro.base !== baseDaExecucao(estado) || registro.criteriosHash !== impressaoDosCriterios(lerCriterios()) || registro.objetivoHash !== hashDoObjetivo(estado.objetivo) || registro.veredito?.verdict !== 'APPROVED' || registro.decisao?.acao !== 'seguir' ||
         !Array.isArray(registro.decisao?.correcao) || registro.decisao.correcao.length || registro.veredito?.coberturaIncompleta === true ||

@@ -40,12 +40,9 @@ test('CLI executa revisão isolada e recusa argumentos inválidos', () => {
   estado.planoRevisao = 1; estado.planoHash = plano.hash; estado.status = 'EXECUTED'; salvarExecucao(dirExec, estado);
   const envExec = { ...env, MOTOR_HOME: process.env.MOTOR_HOME };
   const exec = spawnSync(process.execPath, [cli, 'gate', '--execucao', 'exec1'], { cwd: repo, env: envExec, encoding: 'utf8' });
-  assert.equal(exec.status, 0, exec.stderr); const resultadoExec = JSON.parse(exec.stdout); assert.equal(resultadoExec.execucao, 'exec1');
+  assert.equal(exec.status,2);assert.match(exec.stderr,/evidência aprovada e vigente/);
   const verificar = () => spawnSync(process.execPath, [cli, 'gate', '--verificar', 'exec1'], { cwd: repo, env: envExec, encoding: 'utf8' });
-  assert.equal(JSON.parse(verificar().stdout).vigente, true);
-  writeFileSync(join(repo, 'a.txt'), 'alterado após revisão\n');
-  const expirado = verificar(); assert.equal(expirado.status, 1); assert.equal(JSON.parse(expirado.stdout).vigente, false);
-  rmSync(resultadoExec.logs, { recursive: true, force: true });
+  const naoVigente=verificar();assert.equal(naoVigente.status,1);assert.equal(JSON.parse(naoVigente.stdout).vigente,false);
   const invalido = spawnSync(process.execPath, [cli, 'gate', '--base', base, '--objetivo', 'x', '--extra'], { cwd: repo, env, encoding: 'utf8' });
   assert.equal(invalido.status, 2); assert.match(invalido.stderr, /uso: gate/);
  } finally { if (motorAnterior === undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME = motorAnterior; rmSync(d, { recursive: true, force: true }); }

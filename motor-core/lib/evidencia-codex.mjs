@@ -19,7 +19,7 @@ import { blobsNaArvore, comandosDaProva, comoMudou, ehAuxiliarDeTeste, ehCriteri
 
 async function contexto(raiz, id) {
     const { dir, estado } = lerExecucao(raiz, id);
-    if (estado.status !== 'EXECUTING' || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('evidência exige plano assinado e execução em andamento');
+    if (!['EXECUTING','EXECUTED','REVIEWED'].includes(estado.status) || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('evidência exige plano assinado e execução válida');
     const { plano, hash } = lerPlano(dir, estado.planoRevisao);
     if (hash !== estado.planoHash) throw new Error('plano alterado');
     const feitas = estado.checkpoint?.feitas, tentativas = estado.checkpoint?.tentativas;
@@ -133,6 +133,7 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
     let isolamento;
     try {
         const ctx = await contexto(raiz, id), antes = JSON.stringify(ctx.estado);
+        if (ctx.estado.status !== 'EXECUTING') throw new Error('coleta exige execução em andamento');
         const ancora = await ancorarOnda(raiz);
         const arvore = await runGit(raiz, ['rev-parse', '--verify', `${ancora}^{tree}`]);
         if (arvore.err || createHash('sha256').update(arvore.stdout.trim()).digest('hex') !== ctx.fingerprint) throw new Error('árvore mudou antes do isolamento');

@@ -37,7 +37,7 @@ node bin/hii.mjs recuperar --execucao '<id>'
 node bin/hii.mjs base
 node bin/hii.mjs base nota 'chave' 'aprendizado'
 node bin/hii.mjs gate --base '<sha-completo-da-base>' --objetivo 'descrever a mudança'
-# Para uma execução existente com plano verificado e status EXECUTED:
+# Para uma execução com plano assinado e evidência aprovada e vigente:
 node bin/hii.mjs gate --execucao '<id>'
 node bin/hii.mjs gate --verificar '<id>'
 npm test

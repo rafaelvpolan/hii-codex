@@ -1054,3 +1054,7 @@ A captura do consumidor externo verifica previamente se o caminho final é arqui
 ## HC-256 — Troca de consumidor externo entre verificação e leitura
 
 A fotografia abre o arquivo com `O_NOFOLLOW` e leitura limitada, verifica pelo descritor em `/proc/self/fd` que ele pertence ao checkout, compara identidade e metadados antes e depois e reconfere os remotos. O conteúdo assinado vem desse descritor, não de uma segunda abertura por caminho. Testes existentes cobrem arquivo grande, link final, outro origin e alteração antes e depois da assinatura. A verificação exige Linux com procfs e não autentica o servidor remoto nem garante contenção contra um adversário com controle total do sistema.
+
+## HC-257 — Gate aceitava estado EXECUTED sem plano ou evidência
+
+O gate vinculado a execução agora exige plano assinado e evidência aprovada e vigente também em `EXECUTED`, e o registro versão 4 sempre vincula o hash da evidência. A consulta revalida esse vínculo; relatórios de gate anteriores exigem nova execução. O teste recusa estado fabricado e percorre plano, microtask e evidência reais com Codex simulado antes de testar o gate. A mudança de status para EXECUTED no teste é simulada: a transição integral e a conclusão das fases ainda não existem.
