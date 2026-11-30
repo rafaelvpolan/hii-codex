@@ -280,8 +280,8 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-274 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Cenários de teto e corte testados em `test/escopo-historico.test.mjs`; perfil inválido deliberadamente recusado (HC-077), ciclo pendente |
 | E-275 | `fatia09-e275.test.mjs` | `pre-checagem-core.test.mjs` | Teste original associado passou no núcleo público; integração do ciclo pendente |
 | E-276 | `fatia09-e276.test.mjs` | `estado-core.test.mjs` | Depende de `comandos.mjs` não publicado; validação ponta a ponta pendente |
-| E-278 | `a10-fatiaA.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-279 | `a10-fatiaA.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
+| E-278 | `a10-fatiaA.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | detecção de ramo ancestral testada; abertura e aviso integrados pendentes. |
+| E-279 | `a10-fatiaA.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | critérios por arquivo e área testados; comando e rascunho integrados pendentes. |
 | E-280 | `a10-fatiaA.test.mjs` | `ambiente-arena.test.mjs`, `argv-core.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | Casos de classificação verificados em `test/modo.test.mjs`; integração do ciclo pendente |
 | E-281 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Validação e filtragem testadas em `test/dispensa-historico.test.mjs`; fecho integrado pendente |
 | E-282 | `a10-fatiaB.test.mjs` | `derivados-core.test.mjs`, `nucleo-contratos.test.mjs`, `perfil-core.test.mjs`, `preservacao-core.test.mjs` | Escopo e trocas testados em `test/derivados-core.test.mjs`; exige cobertura mais estrita que a origem (HC-079), ciclo pendente |

@@ -460,8 +460,8 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-274: teto e corte testados; perfil inválido é recusado deliberadamente (HC-077); ciclo pendente.
 - E-275: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-276: validação depende de comandos do ciclo ainda não publicados.
-- E-278: análise funcional e teste correspondente pendentes.
-- E-279: análise funcional e teste correspondente pendentes.
+- E-278: identificação de ramo ancestral empilhado testada em Git real; aviso, reabertura e comando integrados pendentes.
+- E-279: seleção de critérios por arquivo e área testada; opções e rascunho do comando integrado pendentes.
 - E-280: casos de classificação verificados; integração do ciclo pendente.
 - E-281: validação e filtragem de fases testadas; fecho integrado pendente.
 - E-282: escopo testado com regra mais estrita para arquivos e binário; ciclo pendente.
