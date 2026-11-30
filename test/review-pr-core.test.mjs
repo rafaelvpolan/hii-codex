@@ -41,3 +41,13 @@ test('E-197: aprovação antiga é informativa e não encerra revisão do head',
  assert.deepEqual(aprovacoesDoPr(desfeita).map(a=>a.login),['bia'])
  assert.match(linhaDasAprovacoes(aprovacoesDoPr({latestReviews:[{author:{login:'ana'},state:'APPROVED'}]}),head),/commit nao informado/)
 })
+
+
+test('resumo declara achados adicionais que não foram exibidos',()=>{
+ const achados=Array.from({length:10},(_,i)=>({classe:'c-erro',trecho:`erro ${i}`}))
+ for(const texto of ['ok','AVISO: '+ 'x'.repeat(700)]){
+  const r=resumirSaida('revisar',texto,{achados})
+  assert.match(r,/2 achado\(s\) não exibido\(s\)/)
+  assert.match(r,/erro 7/); assert.doesNotMatch(r,/erro 8/)
+ }
+})

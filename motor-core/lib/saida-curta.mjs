@@ -34,12 +34,15 @@ function ondeNoTrecho(trecho) {
     return [...por.entries()].slice(0, 2).map(([n, l]) => (l ? `${n}:${l}` : n));
 }
 export function linhasDosAchados(achados) {
-    return (achados ?? []).slice(0, 8).map(a => {
+    const itens = achados ?? [];
+    const linhas = itens.slice(0, 8).map(a => {
         const onde = ondeNoTrecho(a.trecho);
         const lugar = onde.length ? onde.join(', ') : (a.arquivos ?? []).slice(0, 2).join(', ');
         const marca = a.decidido ? ' (decidido)' : a.inconsistenciaClasse ? ' (classe e classificacao inconsistentes)' : a.observacao ? ' (observacao)' : '';
         return cortar(`  - [${a.classe}]${marca}${lugar ? ` ${lugar}` : ''} — ${String(a.trecho ?? '').replace(/\s+/g, ' ').slice(0, 110)}`);
     });
+    if (itens.length > 8) linhas.push(`  … ${itens.length - 8} achado(s) não exibido(s) no resumo`);
+    return linhas;
 }
 export function resumirSaida(comando, texto, extra = {}) {
     if (String(texto ?? '').length <= CURTA_O_BASTANTE) {

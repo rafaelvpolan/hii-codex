@@ -516,3 +516,8 @@
 ## HC-128 — instalação com origem incompleta podia copiar só parte das skills
 
 **Corrigido para arquivos de entrada ausentes.** O instalador verificava colisões no destino, mas não verificava se todas as skills de origem estavam disponíveis antes de começar a copiar. Agora recusa uma `SKILL.md` ausente ou ilegível antes de alterar o destino. `test/instalacao-core.test.mjs` cobre essa situação e o caminho com espaços. As cópias são preparadas antes da publicação e uma trava impede duas instâncias cooperativas do instalador; testes cobrem falha de cópia e trava ocupada. A publicação de cinco diretórios não é uma transação única: falhas ou processos externos concorrentes durante essa etapa podem deixar instalação parcial. O instalador requer `mv -T` dos utilitários GNU; interrupção abrupta pode deixar trava para inspeção. O README agora indica `npm test`, que usa o isolamento da suíte, em vez de executar os arquivos diretamente.
+
+
+## HC-129 — resumo omitia achados adicionais sem indicação
+
+**Corrigido no formatador isolado.** Ao receber mais de oito achados, a saída curta mostrava apenas os primeiros e não informava que havia outros. O resumo agora informa quantos não foram exibidos. `test/review-pr-core.test.mjs` cobre saída curta e longa. O registro completo dos achados e seu caminho de detalhe ainda dependem do gate e da CLI integrados.
