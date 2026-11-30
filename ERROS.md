@@ -496,3 +496,8 @@
 ## HC-124 — aliases incompletos podiam liberar tarefas dependentes em paralelo
 
 **Corrigido na análise isolada.** A leitura descartava erros de configuração, parava no primeiro arquivo com aliases e considerava apenas o primeiro destino encontrado. Isso podia ocultar um import entre microtasks. Agora reúne as configurações reconhecidas, considera todos os destinos existentes ou previstos e impede declarar independência quando a configuração é inválida ou usa herança ou referências ainda não resolvidas. `test/independencia-alias.test.mjs` cobre esses casos. A resolução de configurações herdadas, arquivos de configuração adicionais e a integração ao ciclo permanecem pendentes; a ausência de configuração reconhecida não comprova ausência de aliases definidos por outras ferramentas.
+
+
+## HC-125 — aliases de subprojetos e destinos alternativos ausentes no grafo
+
+**Corrigido nas análises isoladas.** A prova de independência examinava somente configurações na raiz e podia ignorar aliases em pastas ancestrais dos arquivos. O grafo da revisão registrava apenas o primeiro destino possível e ignorava erros de leitura de configuração. A análise agora reúne aliases das pastas ancestrais e recusa prova diante de configurações inconclusivas; o grafo inclui destinos possíveis e devolve avisos para configuração ou arquivo ilegível. `test/independencia-alias.test.mjs` cobre ambos. Herança e ferramentas de configuração alternativas ainda não são resolvidas, e o ciclo integrado precisa consumir os avisos do grafo antes de atribuir cobertura.

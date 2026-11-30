@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { grafoDoDiff } from '../motor-core/lib/grafo-do-diff.mjs'
 import { contextoDeIndependencia, independentes } from '../motor-core/lib/independencia.mjs'
 
 function projeto(t) {
@@ -37,4 +38,25 @@ test('destinos alternativos de alias são todos considerados na prova de indepen
  mkdirSync(join(p.raiz,'outro')); writeFileSync(join(p.raiz,'outro/b.ts'),'export const b=2')
  writeFileSync(join(p.raiz,'tsconfig.json'),JSON.stringify({compilerOptions:{paths:{'@app/*':['outro/*','src/*']}}}))
  const r=p.decidir(); assert.equal(r.independente,false); assert.match(r.motivo,/importa/)
+})
+
+test('aliases de configuração em subprojeto impedem paralelizar arquivos dependentes', t=>{
+ const p=projeto(t)
+ writeFileSync(join(p.raiz,'src/tsconfig.json'),JSON.stringify({compilerOptions:{paths:{'@app/*':['./*']}}}))
+ const r=p.decidir(); assert.equal(r.independente,false); assert.match(r.motivo,/importa/)
+})
+test('configuração inválida em subprojeto impede provar independência', t=>{
+ const p=projeto(t)
+ writeFileSync(join(p.raiz,'src/tsconfig.json'),'{ inválido')
+ const r=p.decidir(); assert.equal(r.independente,false); assert.match(r.motivo,/inconclusiva.*src/)
+})
+
+test('grafo registra destinos alternativos e avisa quando há configuração inválida', t=>{
+ const p=projeto(t); mkdirSync(join(p.raiz,'outro')); writeFileSync(join(p.raiz,'outro/b.ts'),'export const b=2')
+ writeFileSync(join(p.raiz,'tsconfig.json'),JSON.stringify({compilerOptions:{paths:{'@app/*':['outro/*','src/*']}}}))
+ const arquivos=['src/a.ts','src/b.ts','outro/b.ts']; const completo=grafoDoDiff(p.raiz,arquivos)
+ assert.deepEqual(completo.avisos,[]); assert.ok(completo.arestas.some(([a,b])=>a==='src/a.ts' && b==='src/b.ts'))
+ assert.ok(completo.arestas.some(([a,b])=>a==='src/a.ts' && b==='outro/b.ts'))
+ writeFileSync(join(p.raiz,'tsconfig.json'),'{ inválido')
+ assert.match(grafoDoDiff(p.raiz,arquivos).avisos.join(' '),/interpretado/)
 })

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { aliasDoRepo, especificadoresDe, legivel, resolverEspecificador } from './independencia.mjs';
+import { lerAliasesDoRepo, especificadoresDe, legivel, resolverTodosEspecificadores } from './independencia.mjs';
 function tsconfigMaisPerto(raiz, arquivo) {
     let dir = posix.dirname(arquivo);
     for (;;) {
@@ -16,11 +16,14 @@ function tsconfigMaisPerto(raiz, arquivo) {
 export function grafoDoDiff(raiz, arquivos) {
     const conjunto = new Set(arquivos);
     const aliasPorDir = new Map();
+    const avisos = new Set();
     const aliasDe = dirTs => {
         if (dirTs === null)
             return [];
         if (!aliasPorDir.has(dirTs)) {
-            const pares = aliasDoRepo(join(raiz, dirTs)).map(([padrao, destinos]) => [padrao, destinos.map(d => (dirTs ? posix.join(dirTs, d) : d))]);
+            const resultado = lerAliasesDoRepo(join(raiz, dirTs));
+            for (const problema of resultado.problemas) avisos.add(`${dirTs || "."}: ${problema}`);
+            const pares = resultado.pares.map(([padrao, destinos]) => [padrao, destinos.map(d => (dirTs ? posix.join(dirTs, d) : d))]);
             aliasPorDir.set(dirTs, pares);
         }
         return aliasPorDir.get(dirTs);
@@ -31,21 +34,22 @@ export function grafoDoDiff(raiz, arquivos) {
         if (!legivel(a))
             continue;
         const especificadores = especificadoresDe(raiz, a);
-        if (!especificadores)
+        if (!especificadores) {
+            avisos.add(`${a}: não foi possível ler imports`);
             continue;
+        }
         const ctx = { raiz, alias: aliasDe(tsconfigMaisPerto(raiz, a)), previstos: conjunto };
         for (const e of especificadores) {
-            const alvo = resolverEspecificador(ctx, a, e);
-            if (!alvo || alvo === a || !conjunto.has(alvo))
-                continue;
-            const chave = `${a}\n${alvo}`;
-            if (vistas.has(chave))
-                continue;
-            vistas.add(chave);
-            arestas.push([a, alvo]);
+            for (const alvo of resolverTodosEspecificadores(ctx, a, e)) {
+                if (alvo === a || !conjunto.has(alvo)) continue;
+                const chave = `${a}\n${alvo}`;
+                if (vistas.has(chave)) continue;
+                vistas.add(chave);
+                arestas.push([a, alvo]);
+            }
         }
     }
-    return { arestas };
+    return { arestas, avisos: [...avisos] };
 }
 export function vizinhosDe(arestas) {
     const v = new Map();

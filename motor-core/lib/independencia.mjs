@@ -45,7 +45,7 @@ export function especificadoresDe(raiz, arquivo) {
     }
     return achados;
 }
-function lerAliasesDoRepo(raiz) {
+export function lerAliasesDoRepo(raiz) {
     const pares = [];
     const problemas = [];
     for (const nome of ['tsconfig.json', 'tsconfig.app.json', 'jsconfig.json']) {
@@ -74,7 +74,7 @@ function lerAliasesDoRepo(raiz) {
 export function aliasDoRepo(raiz) {
     return lerAliasesDoRepo(raiz).pares;
 }
-function resolverTodosEspecificadores(ctx, deArquivo, especificador) {
+export function resolverTodosEspecificadores(ctx, deArquivo, especificador) {
     const candidatos = [];
     if (especificador.startsWith('.')) {
         candidatos.push(posixar(normalize(posix.join(posixar(dirname(deArquivo)), especificador))));
@@ -130,7 +130,25 @@ export function contextoDeIndependencia(raiz, microtasks) {
         for (const a of m.arquivos ?? [])
             previstos.add(posixar(a));
     }
-    const { pares: alias, problemas: problemasAlias } = lerAliasesDoRepo(raiz);
+    // Inclui configurações das pastas ancestrais dos arquivos declarados. A união
+    // é conservadora: uma dependência possível não deve virar paralelismo.
+    const diretorios = new Set(['.']);
+    for (const arquivo of previstos) {
+        let dir = posix.dirname(arquivo);
+        while (dir !== '.' && dir !== '/' && !dir.startsWith('..')) {
+            diretorios.add(dir);
+            const anterior = posix.dirname(dir);
+            if (anterior === dir) break;
+            dir = anterior;
+        }
+    }
+    const alias = [], problemasAlias = [];
+    for (const dir of diretorios) {
+        const resultado = lerAliasesDoRepo(join(raiz, dir));
+        alias.push(...resultado.pares.map(([padrao, destinos]) =>
+            [padrao, destinos.map(destino => posix.normalize(posix.join(dir, destino)))]));
+        problemasAlias.push(...resultado.problemas.map(problema => `${dir}: ${problema}`));
+    }
     return { raiz: resolve(raiz), alias, problemasAlias, previstos, porId };
 }
 function alcancaPor(id, porId, vistos = new Set()) {

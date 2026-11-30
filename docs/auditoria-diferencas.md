@@ -4,7 +4,8 @@ Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Foram comparados os módulos
 
 | Módulo | Diferença analisada | Evidência e pendência |
 | --- | --- | --- |
-| `independencia.mjs` | Reúne aliases das configurações reconhecidas, considera destinos alternativos e recusa prova de independência quando há configuração inválida, herança ou referências não resolvidas. | `test/independencia-alias.test.mjs`; HC-124. Configurações de ferramentas adicionais, herança e integração ao ciclo permanecem pendentes. |
+| `independencia.mjs` | Reúne aliases das configurações reconhecidas na raiz e nas pastas ancestrais dos arquivos, considera destinos alternativos e recusa prova de independência quando há configuração inválida, herança ou referências não resolvidas. | `test/independencia-alias.test.mjs`; HC-124 e HC-125. Configurações de ferramentas adicionais, herança e integração ao ciclo permanecem pendentes. |
+| `grafo-do-diff.mjs` | Inclui destinos alternativos dos aliases e informa configurações ou arquivos ilegíveis. | `test/independencia-alias.test.mjs`; HC-125. Os avisos precisam ser consumidos pelo gate integrado; resolução de herança permanece pendente. |
 | `texto.mjs` | Preserva fronteira entre tokens ao remover comentários JSONC e rejeita comentário de bloco incompleto. | `test/review-pilha.test.mjs`; HC-120. A resolução de aliases consumidora continua parcial. |
 | `achados.mjs` | Normaliza gravidade e classe de achados legados para não perder a classificação em rodadas anteriores. | `test/revisao-core.test.mjs`; HC-108. A interpretação integrada pelo gate permanece pendente. |
 | `aprendizados.mjs` | Recusa documento de aprendizados cuja identidade do repositório diverge. | `test/aprendizados-core.test.mjs`; HC-049. Integrar promoção e leitura ao ciclo. |
