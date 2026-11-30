@@ -730,3 +730,7 @@ O verificador sincronizava apenas as linhas de módulos e testes e poderia aceit
 ## HC-179 — classificações históricas e de configuração podiam ficar incompletas ou obsoletas
 
 O verificador agora exige exatamente uma linha de situação para cada entrada E da origem, normalizando números com zeros à esquerda. Uma comparação reproduzível identifica diferenças de campos nas quatro configurações JSON correspondentes sem copiar valores. Os testes cobrem linhas ausentes e duplicadas; classificação textual e igualdade estrutural não certificam equivalência ou uso no ciclo.
+
+## HC-180 — rascunho novo omitiria tabela de requisitos implícitos
+
+O validador herdado permitia plano antigo sem tabela, mas o rascunho Codex não diferenciava essa compatibilidade de plano novo e não apresentava o aviso. Agora a ausência da tabela em rascunho novo para tipos reconhecidos gera pendência que impede assinatura; uma tabela presente continua sujeita à validação das linhas implícitas. O teste usa um job CSV e confere a pendência de cancelamento. A execução e comprovação final dos requisitos permanecem pendentes.

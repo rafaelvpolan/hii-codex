@@ -52,6 +52,8 @@ A modalidade `gate --execucao` registra a revisão em uma execução existente; 
 
 A assinatura opcional exige chave fixada na abertura, rascunho sem pendências e terminal interativo; comprova posse da chave, não identidade humana. Não autoriza o despacho automático nem substitui aval da árvore. Execuções abertas antes da definição da chave não a recebem retroativamente.
 
+O rascunho novo exige uma tabela de requisitos para tipos detectados, como trabalho assíncrono, listagem paginada e endpoint; sem ela, não pode ser assinado. A detecção usa palavras e não substitui a análise dos requisitos.
+
 `proxima` prepara e mostra o pedido da próxima microtask, com contrato e base, mas ainda não despacha o especialista nem altera o checkout.
 
 `despachar` executa uma microtask em worktree temporário; quando for de leitura, rejeita alterações rastreáveis, registra o resultado redigido no checkpoint e o fornece como dado não confiável às tarefas dependentes. O resultado não é uma revisão nem aprovação da entrega. Para uma microtask escritora, executa o especialista em worktree temporário e salva uma proposta de patch fora do checkout. Ele rejeita alterações fora dos arquivos previstos e registra pré-checagens alcançáveis, `integrar` aplica somente proposta íntegra com pré-checagem executada e aprovada, após conferir plano, ramo e árvore. A microtask ainda não é concluída nem tem evidência completa. O worktree é isolamento de arquivos, não prova de contenção completa das ferramentas ou da rede.

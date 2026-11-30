@@ -40,6 +40,12 @@ test('rascunho é vinculado à execução e não aprova plano nem esconde garant
   const fonteExterna=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,decisoesDoDono:[decisao]}});
   assert.ok(fonteExterna.pendencias.some(p=>p.includes('não existe') || p.includes('nao existe')));
   assert.ok(fonteExterna.pendencias.some(p=>p.includes('autoria')));
+  const exportacao=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,microtasks:[{...plano.microtasks[0],titulo:'export CSV por job'}]}});
+  assert.ok(exportacao.pendencias.some(p=>p.includes('requisitos') && p.includes('cancelar')));
+  const requisitos=['criar','consultar','cancelar','abandono','expirar','falha','idempotente'].map(chave=>({chave,requisito:chave,naoSeAplica:'justificativa documentada'}));
+  const exportacaoCompleta=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,garantias:[],semGarantias:'não toca garantias anteriores',microtasks:[{...plano.microtasks[0],titulo:'export CSV por job'}],requisitos}});
+  assert.equal(exportacaoCompleta.pendencias.some(p=>p.includes('requisitos')),false);
+  await assert.rejects(()=>registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,microtasks:[{...plano.microtasks[0],titulo:'export CSV por job'}],requisitos:requisitos.filter(r=>r.chave!=='cancelar')}}),/cancelar/);
   const desconhecido=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,microtasks:[{...plano.microtasks[0],agente:'inexistente'}]}});
   assert.ok(desconhecido.pendencias.some(p=>p.includes('não existe no elenco')));
   const leitura=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,microtasks:[{...plano.microtasks[0],agente:'martins',arquivos:[]}]}});

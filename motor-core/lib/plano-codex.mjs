@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { validarPlano } from './contrato.mjs';
 import { faltasDasTabelas, garantiasDaBase, temTesteChamado } from './risco.mjs';
 import { lerCadeia } from './cadeia.mjs';
+import { avisosDosRequisitos } from './requisitos.mjs';
 import { provadorDaCadeia, provadoresAncestrais } from './vermelho.mjs';
 import { lerElenco } from './despacho.mjs';
 import { conferirFontesDasDecisoes } from './decisoes-do-dono.mjs';
@@ -38,7 +39,8 @@ export async function avaliarRascunho(estado, plano, raiz) {
     if (plano.id !== estado.id || plano.sessaoId !== estado.id || plano.repo !== estado.repo || plano.objetivo.trim() !== estado.objetivo.trim())
         throw new Error('rascunho pertence a outra execução, repositório ou objetivo');
     const tabelas = faltasDasTabelas(plano, { raiz, fasesAnteriores: !!estado.fasesAnteriores?.tem, garantiasObrigatorias: true });
-    const pendencias = [...tabelas.faltas, ...await conferirGarantiasNaBase(raiz, estado, plano)];
+    // Todo rascunho aqui é novo; a tolerância histórica para planos antigos não se aplica.
+    const pendencias = [...tabelas.faltas, ...await conferirGarantiasNaBase(raiz, estado, plano), ...avisosDosRequisitos(plano)];
     const fontes = conferirFontesDasDecisoes(plano, { falas: null, lerArquivo: caminho => lerFonteSegura(raiz, caminho) });
     pendencias.push(...fontes.recusadas.map(r => `decisão ${r.indice + 1}: ${r.motivo}`));
     if (Array.isArray(plano.decisoesDoDono) && plano.decisoesDoDono.length) pendencias.push('fontes das decisões do dono ainda exigem conferência de autoria');
