@@ -1,5 +1,5 @@
-import { basename, dirname, join, relative, resolve } from 'node:path';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, lstatSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, lstatSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -133,7 +133,13 @@ function valoresDaChave(texto, chave) {
         valores.push(v);
     }
 }
-function lerConfigDoJest(cwd, declarada) {
+function dentroDaRaizReal(raiz, alvo) {
+    try {
+        const rel = relative(realpathSync(raiz), realpathSync(alvo));
+        return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+    } catch { return false; }
+}
+function lerConfigDoJest(cwd, declarada, raiz) {
     if (declarada.trim().startsWith('{')) {
         try {
             return { fonte: 'config inline', json: JSON.parse(declarada) };
@@ -145,7 +151,9 @@ function lerConfigDoJest(cwd, declarada) {
     const caminho = declarada ? resolve(cwd, declarada) : CONFIGS_PADRAO_DO_JEST.map(n => join(cwd, n)).find(c => existsSync(c));
     if (!caminho) {
         try {
-            const jest = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'))?.jest;
+            const pacote = join(cwd, 'package.json');
+            if (!dentroDaRaizReal(raiz, pacote)) return null;
+            const jest = JSON.parse(readFileSync(pacote, 'utf8'))?.jest;
             return jest && typeof jest === 'object' ? { fonte: 'package.json (jest)', json: jest } : null;
         }
         catch {
@@ -154,6 +162,7 @@ function lerConfigDoJest(cwd, declarada) {
     }
     let texto = '';
     try {
+        if (!dentroDaRaizReal(raiz, caminho)) return null;
         texto = readFileSync(caminho, 'utf8');
     }
     catch {
@@ -180,7 +189,8 @@ function valoresDaConfig(config, chave) {
     }
     return valoresDaChave(config.texto, chave);
 }
-export function filtroDaConfigDoJest(cwd, flags) {
+export function filtroDaConfigDoJest(cwd, flags, raiz = cwd) {
+    if (!dentroDaRaizReal(raiz, cwd)) return null;
     let declarada = '';
     for (let i = 0; i < flags.length; i++) {
         if (flags[i] === '-c' || flags[i] === '--config')
@@ -188,7 +198,7 @@ export function filtroDaConfigDoJest(cwd, flags) {
         else if (flags[i].startsWith('--config='))
             declarada = flags[i].slice('--config='.length);
     }
-    const config = lerConfigDoJest(cwd, declarada);
+    const config = lerConfigDoJest(cwd, declarada, raiz);
     if (!config || valoresDaConfig(config, 'projects') !== undefined)
         return null;
     const testRegex = valoresDaConfig(config, 'testRegex');
@@ -221,6 +231,8 @@ export function comandoDosTestes(comando, arquivos, raiz = '') {
     const locais = arquivos.filter(a => !dir || a.startsWith(`${dir}/`)).map(a => (dir ? a.slice(dir.length + 1) : a));
     if (!locais.length)
         return { comando: null, alcance: [], motivo: 'nenhum arquivo de teste debaixo do diretorio do criterio' };
+    if (raiz && !dentroDaRaizReal(raiz, resolve(raiz, dir || '.')))
+        return { comando: null, alcance: [], motivo: 'diretorio do criterio fora da arvore ou inacessivel' };
     const { runner, prefixo, resto } = desembrulhar(comando);
     if (!runner)
         return { comando: null, alcance: locais.map(a => (dir ? `${dir}/${a}` : a)), motivo: `o motor nao sabe restringir "${basename(comando.binario)} ${resto.join(' ')}" a arquivo: rodou o criterio inteiro` };
@@ -243,7 +255,10 @@ export function comandoDosTestes(comando, arquivos, raiz = '') {
     let alcance = posicionais.length ? locais.filter(a => posicionais.some(p => noAlcance(p, a, runner))) : locais;
     if (!alcance.length)
         return { comando: null, alcance: [], motivo: `os testes novos nao casam o alcance do criterio (${posicionais.join(' ')})` };
-    const daConfig = runner === 'jest' && raiz ? filtroDaConfigDoJest(join(raiz, dir), flags) : null;
+    const daConfig = runner === 'jest' && raiz ? filtroDaConfigDoJest(join(raiz, dir), flags, raiz) : null;
+    const configExplicita = runner === 'jest' && flags.some(f => f === '-c' || f === '--config' || f.startsWith('--config='));
+    if (configExplicita && !daConfig)
+        return { comando: null, alcance: [], motivo: 'configuracao explicita do Jest nao pode ser interpretada: alcance inconclusivo' };
     if (daConfig) {
         alcance = alcance.filter(a => daConfig.reconhece(a));
         if (!alcance.length)
@@ -302,8 +317,10 @@ export function comandosDaProva(criterios, arquivos, ids = [], raiz = '') {
             restrito = false;
             avisos.push(`${c.id}: ${montado.motivo}`);
         }
-        if (!cmd)
+        if (!cmd) {
+            if (montado.motivo) avisos.push(`${c.id}: ${montado.motivo}`);
             continue;
+        }
         for (const a of montado.alcance)
             alcancados.add(a);
         const chave = JSON.stringify([cmd.binario, cmd.argumentos, cmd.diretorio]);

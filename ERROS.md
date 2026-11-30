@@ -407,3 +407,7 @@
 ## HC-102 — caminho externo ocultado por sufixo de contrato
 
 **Corrigido no diagnóstico isolado.** Um caminho absoluto fora da árvore podia deixar de ser avisado porque terminava com o mesmo nome de arquivo declarado no contrato. Agora a dispensa exige correspondência exata. `test/contrato-historico.test.mjs` cobre o caso e controles de rotas HTTP. A distinção textual entre rota e arquivo é heurística e o aviso ainda precisa ser integrado ao planejamento.
+
+## HC-103 — configuração Jest ilegível podia parecer cobertura de testes
+
+**Corrigido para configuração explícita e caminhos observados.** O seletor agora marca como inconclusiva uma configuração explícita que não pode interpretar e recusa diretório do critério ou configuração resolvidos fora da árvore. O motivo acompanha a lista de testes não alcançados. `test/vermelho-core.test.mjs` cobre regex posicional, configuração válida, ausente, caminho externo e link simbólico. Sem configuração explícita ainda há fallback heurístico, e trocas concorrentes de links e execução integrada permanecem pendentes.
