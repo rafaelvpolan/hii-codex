@@ -60,7 +60,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `lote7.test.mjs` | 14 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `lote8.test.mjs` | 11 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `lote9.test.mjs` | 6 | `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
-| `motor.test.mjs` | 130 | `comandos.mjs` | — | 15 casos de independência e base executados por extração literal controlada; demais casos pendentes |
+| `motor.test.mjs` | 130 | `comandos.mjs` | — | 19 casos de independência, base, lentes e seleção de fases executados por extração literal controlada; demais casos pendentes |
 | `pacote-qi-revisao.test.mjs` | 28 | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | 1 caso executado por extração literal controlada; demais casos pendentes |
 | `pacote-qi.test.mjs` | 35 | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | 2 casos E-100 executados por extração literal controlada; demais casos pendentes |
 | `propagacao-skills.test.mjs` | 8 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |

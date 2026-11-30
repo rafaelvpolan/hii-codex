@@ -928,3 +928,5 @@ Os componentes tinham testes separados, sem uma verificação do encadeamento co
 ## HC-227 — Diagnóstico de fases perdia nomes especiais e falhas da contagem
 
 A leitura de `git diff --name-only` separava por quebra de linha e aceitava nomes escapados pelo Git; uma alteração de código podia deixar de acionar fases. A falha de `--numstat` também resultava em zero linhas. O contexto agora usa registros terminados em NUL, preserva nomes e recusa contagem inválida, truncada ou divergente. Teste com Git real e caminho contendo acento e quebra de linha verifica nome, número de linhas e gatilhos. O diagnóstico continua sem fechar fases ou certificar a execução.
+
+HC-227 — verificação complementar: dois casos literais de `motor.test.mjs` da origem sobre condições e seleção de fases passaram no núcleo Codex. O seletor também executou todos os outros casos selecionados; isso não prova o fechamento das fases.
