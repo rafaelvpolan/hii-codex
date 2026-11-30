@@ -59,6 +59,16 @@ export async function conferirSabotagem(raiz, ref, opcoes = {}) {
     }
     return { achados, regua: [...regua], lido: true };
 }
+// Aceites cobrem somente arquivos de régua nomeados; padrões suspeitos continuam bloqueando.
+export function avaliarGuardaComAceites(resultado, plano) {
+    if (!resultado?.lido || !Array.isArray(resultado.regua) || !Array.isArray(resultado.achados)) throw new Error('guarda anti-sabotagem não conseguiu ler o diff');
+    const declarados = Array.isArray(plano?.aceitesDeRegua) ? plano.aceitesDeRegua : [];
+    const aceitos = resultado.regua.flatMap(arquivo => {
+        const item = declarados.find(x => x?.arquivo === arquivo);
+        return item ? [{arquivo, motivo:item.motivo}] : [];
+    });
+    return { achados:resultado.achados, reguaPendente:resultado.regua.filter(a => !aceitos.some(x => x.arquivo === a)), aceitos };
+}
 export function relatarSabotagem(r) {
     if (!r.lido)
         return '  guarda anti-sabotagem: NAO RODOU (nao consegui ler o diff contra a base)';

@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { arquivosDeRegua, conferirSabotagem } from '../motor-core/lib/sabotagem.mjs'
+import { arquivosDeRegua, conferirSabotagem, avaliarGuardaComAceites } from '../motor-core/lib/sabotagem.mjs'
 import { politicaDoDesenhar, maxAbsolutoDoDesenhar, blocoDaVarreduraDoDesenhar } from '../motor-core/lib/desenhar.mjs'
 
 test('detecta tentativa de desativar teste e mudança de arquivo de verificação', async () => {
@@ -37,4 +37,12 @@ test('guarda identifica régua em caminho com quebra de linha',async()=>{
   writeFileSync(join(d,arquivo),'{"scripts":{}}\n');
   const r=await conferirSabotagem(d,'HEAD');assert.equal(r.lido,true);assert.deepEqual(r.regua,[arquivo]);
  } finally {rmSync(d,{recursive:true,force:true});}
+});
+
+
+test('aceite de régua é específico e não elimina achados de supressão',()=>{
+ const plano={aceitesDeRegua:[{arquivo:'package.json',motivo:'alteração assumida explicitamente'}]};
+ const r=avaliarGuardaComAceites({lido:true,regua:['package.json','tsconfig.json'],achados:[{padrao:'teste-pulado',arquivo:'package.json'}]},plano);
+ assert.deepEqual(r.aceitos,plano.aceitesDeRegua);assert.deepEqual(r.reguaPendente,['tsconfig.json']);assert.equal(r.achados[0].padrao,'teste-pulado');
+ assert.throws(()=>avaliarGuardaComAceites({lido:false,regua:[],achados:[]},plano),/não conseguiu ler/);
 });

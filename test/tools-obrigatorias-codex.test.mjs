@@ -137,7 +137,7 @@ test('mudança de configuração exige declaração assinável e cobertura das d
  assert.equal(avaliarMudancasConfiguracao(tools,{...plano,microtasks:[{escopo:'read-only',arquivos:['package.json']}]}).ok,false);
 });
 
-test('coleta aprova preliminarmente configuração declarada com comandos preservados',async()=>{
+for (const aceitarRegua of [false,true]) test(`configuração declarada: aceite de régua ${aceitarRegua?'presente':'ausente'}`,async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-config-fluxo-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
  const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim();const frase='frase longa apenas para teste';
  try {
@@ -147,11 +147,23 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
   writeFileSync(join(repo,'package.json'),JSON.stringify({name:'anterior'}));git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
   const aberta=await abrirExecucaoCodex(repo,'Atualizar configuração',git('rev-parse','HEAD')),estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'verifica',descricao:'verifica',obrigatorio:true,comando:{binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'m1',titulo:'ajustar',instrucao:'editar',agente:'dumont',dependeDe:[],arquivos:['package.json'],criterios:['verifica']}],alteracoesConfiguracao:[{arquivo:'package.json',motivo:'atualizar nome do pacote'}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
-  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  if(aceitarRegua) {
+   const invalido={...plano,aceitesDeRegua:[{arquivo:'outro.json',motivo:'aceito revisar alteração declarada na régua'}]};
+   await assert.rejects(()=>registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:invalido}),/alteracoesConfiguracao/);
+   await assert.rejects(()=>registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,aceitesDeRegua:[{arquivo:'package.json',motivo:'curto'}]}}),/20 a 500/);
+   plano.aceitesDeRegua=[{arquivo:'package.json',motivo:'aceito revisar alteração declarada na régua'}];
+  }
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);
+  if(aceitarRegua)assert.match(draft.avisos.join(' '),/risco de alteração da régua assumido/);
+  await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
   writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('package.json',JSON.stringify({name:JSON.parse(fs.readFileSync('package.json','utf8')).name==='novo'?'reauditado':'novo'}));console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
   const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
   await assert.rejects(()=>executarGateDaExecucao({...req,spec:{id:'lattes'}}),/evidência aprovada e vigente/);
   const evid=await coletarEvidenciaCodex(req);assert.equal(evid.aprovado,true);assert.equal(evid.configuracao.ok,true);assert.equal(evid.certificada,false);assert.equal(await evidenciaCodexVigente(req),true);
+  if(aceitarRegua) {
+   const fecho=await concluirExecucaoCodex(req);assert.deepEqual(fecho.aceitesDeRegua,plano.aceitesDeRegua);assert.equal(await fechoExecucaoVigente(req),true);
+   const adulterado=lerExecucao(repo,aberta.id);adulterado.estado.fechoExecucao.aceitesDeRegua[0].motivo='adulterado';salvarExecucao(adulterado.dir,adulterado.estado);assert.equal(await fechoExecucaoVigente(req),false);return;
+  }
   await assert.rejects(()=>concluirExecucaoCodex(req),/anti-sabotagem/);assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING');
   const reqGate={...req,spec:{id:'lattes'}};
   await assert.rejects(()=>assinarAvalDaExecucao(req,{tty:true,lerFrase:async()=>frase}),/gate preliminar/);

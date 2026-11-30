@@ -1070,3 +1070,7 @@ O gate final aprovado e vigente promove a execução de `EXECUTED` para `REVIEWE
 ## HC-260 — Fecho ignorava a guarda anti-sabotagem
 
 O fecho agora reconfere o diff entre base e árvore final e recusa achados ou alterações de arquivos que definem a régua, mesmo quando a evidência preliminar passou. O hash do resultado integra o fecho e é revalidado pelo gate final. A enumeração de nomes usa NUL para preservar caminhos especiais. Testes cobrem supressão de lint, alteração de configuração e caminho com quebra de linha. A guarda usa padrões conhecidos e não prova ausência de sabotagem; fechos anteriores precisam ser refeitos.
+
+## HC-261 — Guarda bloqueava alterações legítimas de régua
+
+O plano assinado pode declarar aceite específico por arquivo em `aceitesDeRegua`, com motivo e correspondência em `alteracoesConfiguracao`. A aprovação exibe aviso e o fecho registra e revalida os aceites efetivamente usados. Padrões suspeitos continuam bloqueando, assim como arquivos sem aceite. Testes cobrem esses casos, validação do plano e adulteração do registro. O aceite comprova posse da chave, não autoria humana; fechos anteriores precisam ser refeitos.

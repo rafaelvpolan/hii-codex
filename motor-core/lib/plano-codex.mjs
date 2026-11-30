@@ -156,6 +156,7 @@ export async function avaliarRascunho(estado, plano, raiz) {
     try { toolsPrevistas = toolsParaArquivos(raiz, previstos, plano.criterios); }
     catch (e) { pendencias.push(`não foi possível derivar verificadores previstos: ${e.message}`); }
     const toolsHash = toolsPrevistas ? createHash('sha256').update(JSON.stringify(toolsPrevistas)).digest('hex') : null;
+    const avisosDeRegua = (plano.aceitesDeRegua ?? []).map(x => `risco de alteração da régua assumido no plano para ${x.arquivo}: ${x.motivo}`);
     const avisosTools = toolsPrevistas?.faltando.length ? [`verificadores obrigatórios previstos fora do plano: ${toolsPrevistas.faltando.map(c => c.id).join(', ')}`] : [];
     let avisosFases = [];
     try {
@@ -170,7 +171,7 @@ export async function avaliarRascunho(estado, plano, raiz) {
     } catch (e) { avisosFases = [`não foi possível avaliar fases previstas: ${e.message}`]; }
     const elencoHash = createHash('sha256').update(JSON.stringify(elenco.especialistas)).digest('hex');
     const cadeiaHash = createHash('sha256').update(JSON.stringify(lerCadeia(raiz).fases)).digest('hex');
-    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools, ...avisosFases, ...avisosContratos], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash, referenciasFixadas };
+    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools, ...avisosFases, ...avisosContratos, ...avisosDeRegua], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash, referenciasFixadas };
 }
 
 export async function registrarRascunhoCodex({ raiz, id, plano, rascunhoAnterior = null }) {

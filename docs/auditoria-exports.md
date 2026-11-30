@@ -56,7 +56,7 @@ Compara declarações exportadas pela árvore sintática, sem comentários, posi
 | `revisao-humana.mjs` | `blocoDeNaoRastreados`, `cortarDiff`, `linhasDoArquivo` | — | — | — |
 | `revisao.mjs` | `MAX_LENTES`, `TODAS_AS_LENTES`, `lentesPara` | `despacharLentes`, `juntarLentes`, `promptDaLente` | — | `criteriosHistoricosDaLente`, `marcarLentesAusentes`, `podePromoverAprendizado` |
 | `risco.mjs` | `ARQUIVOS_DE_RISCO`, `CAMPOS_DA_CORRIDA`, `CAMPOS_DA_GARANTIA`, `COORDENACAO_AMBIGUA`, `COORDENACAO_INEQUIVOCA`, `PALAVRAS_AMBIGUAS`, `PALAVRAS_DE_RISCO`, `PALAVRAS_INEQUIVOCAS`, `arquivoDeBackend`, `arquivoDeFront`, `blocoDasTabelas`, `dicaDaGarantiaDaBase`, `faltasDasTabelas`, `garantiasDaBase`, `gatilhoDaMicrotask`, `gatilhoDeRisco`, `gatilhoDoPlano`, `linhasSemTeste`, `problemaDasGarantiasDaBase`, `problemaDasTabelas`, `riscoDoTrabalho`, `semArquivosCitados`, `temTabelas`, `temTesteChamado`, `textosDoMotor`, `textosDoPlanejador`, `titulosDeTeste`, `tokensDoCaminho` | — | — | — |
-| `sabotagem.mjs` | `arquivosDeRegua`, `relatarSabotagem` | `conferirSabotagem` | — | — |
+| `sabotagem.mjs` | `arquivosDeRegua`, `relatarSabotagem` | `conferirSabotagem` | — | `avaliarGuardaComAceites` |
 | `saida-curta.mjs` | `COMANDOS_CURTOS`, `CURTA_O_BASTANTE`, `MAX_LINHAS_DO_RESUMO`, `linhasQueImportam`, `querResumo` | `linhasDosAchados`, `resumirSaida` | — | — |
 | `texto.mjs` | `contemTrecho`, `normalizarTexto` | `jsoncParaJson` | — | — |
 | `valvulas.mjs` | `registrarValvulas`, `valvulasDoCertificado`, `variaveisDoAval` | `AMBIENTE`, `VALVULAS`, `VARIAVEIS_DO_AVAL`, `registrarVariaveisDoAval`, `separarAmbiente` | — | — |
@@ -67,4 +67,4 @@ Compara declarações exportadas pela árvore sintática, sem comentários, posi
 | `workflow-zambot.mjs` | — | — | `AGENTE_DO_ZAMBOT`, `PREFIXO_DO_ROTULO`, `conferirResultadoDoZambot`, `impressaoDoPedido`, `lerResultadoDoZambot`, `planoDoZambot`, `respostaDoAgente`, `rotuloDoLote` | — |
 | `zambot.mjs` | `CORRECAO_PADRAO`, `FONTE_DA_BIBLIOTECA`, `LIMITE_DO_DIFF`, `MAX_REAJUSTE`, `REGRA_DO_APRENDIZADO`, `VEREDITOS`, `arquivoDeCriterios`, `assinaturaDeVeredicto`, `classesDeCorrecao`, `conferirVeredito`, `idsDeCorrecao`, `idsDeCriterio`, `lerCriterios`, `maxDeReparo`, `normalizarId`, `normalizarVeredito`, `schemaDasLentes` | `REGRA_DA_CORRECAO`, `decidirPeloVeredito`, `promptDoZambot`, `renderizarCriterios`, `schemaDoVeredito`, `validarVeredito` | — | — |
 
-Total: 367 declarações iguais, 142 diferentes, 239 exports ausentes (185 em módulos ausentes e 54 em módulos presentes) e 15 adicionais. Impressão dos módulos do destino: `286182e44fcfb89ef0982b208c073ed52e75d6bf5b2ad661bcf0f4da85569cc0`.
+Total: 367 declarações iguais, 142 diferentes, 239 exports ausentes (185 em módulos ausentes e 54 em módulos presentes) e 16 adicionais. Impressão dos módulos do destino: `c185869be98057590367948b2e93487a69fbee6200761928887c0bcb15384f6a`.

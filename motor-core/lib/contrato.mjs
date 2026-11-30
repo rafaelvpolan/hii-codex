@@ -119,6 +119,16 @@ export function validarPlano(plano) {
             arquivos.add(item.arquivo);
         }
     }
+    if (plano.aceitesDeRegua !== undefined) {
+        exigir(Array.isArray(plano.aceitesDeRegua), 'aceitesDeRegua', 'use lista de arquivos e motivos');
+        const vistos = new Set();
+        for (const item of plano.aceitesDeRegua) {
+            exigir(!!item && relativo(item.arquivo) && !vistos.has(item.arquivo) && texto(item.motivo) && item.motivo.trim().length >= 20 && item.motivo.length <= 500,
+                'aceitesDeRegua', 'arquivo relativo único e motivo com 20 a 500 caracteres');
+            exigir(plano.alteracoesConfiguracao?.some(c => c.arquivo === item.arquivo), 'aceitesDeRegua', 'cada arquivo precisa estar declarado em alteracoesConfiguracao');
+            vistos.add(item.arquivo);
+        }
+    }
     ondasEstritas(plano.microtasks);
     const tabela = problemaDasTabelas(plano);
     exigir(!tabela, tabela?.campo ?? 'corridas', tabela?.mensagem ?? '');
