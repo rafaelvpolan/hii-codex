@@ -5,8 +5,8 @@ A [comparação sintática](auditoria-exports.md) identifica 239 nomes exportado
 | Grupo | Quantidade | Interpretação e pendência |
 | --- | ---: | --- |
 | `comandos.mjs` e `comandos-cadeia.mjs` | 137 | Orquestração de estado, fases, despacho, gate, evidência e fecho não está publicada. Componentes isolados não substituem os comandos; consultar [auditoria do ciclo](auditoria-ciclo.md). |
-| `laco.mjs` | 12 | Executor ausente; `politica-laco.mjs` oferece quatro políticas isoladas, com diferenças de validação. Foto de progresso, persistência, orçamento e execução ainda não foram integrados. |
-| `aval-humano.mjs` | 21 | Leitor e comprovação da origem dependem do transcript anterior. Autoria, vínculo e frescor de autorização Codex precisam de implementação e prova própria. |
+| `laco.mjs` | 12 | Executor ausente; `politica-laco.mjs` oferece quatro políticas isoladas, com diferenças de validação. Foto de progresso, persistência, orçamento e execução ainda não foram integrados; ver [classificação individual](auditoria-laco-aval-interfaces.md). |
+| `aval-humano.mjs` | 21 | Leitor e comprovação da origem dependem do transcript anterior. Autoria, vínculo e frescor de autorização Codex precisam de implementação e prova própria; ver [classificação individual](auditoria-laco-aval-interfaces.md). |
 | `workflow-despacho.mjs` e `workflow-zambot.mjs` | 15 | Transporte da origem não está presente. A [classificação individual](auditoria-workflow-interfaces.md) identifica correspondências parciais e garantias que ainda exigem validação, sem Nexus. |
 | `decisao.mjs` | 3 | As três interfaces específicas e sua substituição parcial estão detalhadas em [auditoria de decisão](auditoria-decisao.md); validar falhas e integração. |
 | `harness.mjs` | 23 | Classificação dos 23 nomes em [auditoria do harness](auditoria-harness.md); autorização, progresso e isolamento ainda exigem prova integrada. |
