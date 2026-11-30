@@ -874,3 +874,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-215 — medição exigia transcript que o despacho efêmero não grava
 
 **Corrigido para uso registrado.** O adaptador chama `codex exec --ephemeral`; a ajuda da CLI instalada informa que esse modo não persiste arquivos de sessão. A medição agora usa por padrão os eventos de uso já guardados no checkpoint e aceita `--sessoes` para consultar explicitamente transcripts disponíveis. Valores ausentes, inclusive modelo padrão e gravação de cache, permanecem nulos; modelo solicitado não comprova o modelo efetivo, e custo sem dados é desconhecido. Testes cobrem resposta típica efêmera e CLI com processo simulado. A condutora, filhos, gate e interrupções antes do registro continuam fora do agregado.
+
+## HC-216 — interrupção abrupta podia apagar intenção de despacho
+
+**Mitigado com intenção durável.** Antes de enviar o prompt, o motor grava tentativa `executando`, plano, fingerprint, posto e PID do motor; o adaptador registra o PID do processo antes de enviar a entrada. Resultado ou falha atualiza a mesma tentativa. `recuperar` recusa processo ativo ou não identificável e, se motor, processo e grupo não estiverem vivos, marca a tentativa como `interrompida`, sem inventar uso. O teste `test/plano-codex.test.mjs` confirma o estado visível ao processo simulado e verifica os casos de recuperação. A trava órfã continua exigindo inspeção; PID pode ser reutilizado, descendentes que abandonaram o grupo não são detectados e worktrees órfãos não são removidos automaticamente.

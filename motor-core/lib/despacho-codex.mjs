@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 import { dentroDoWriteSet, normalizarCaminho } from './operacoes-de-arquivo.mjs';
-import { ARQUIVO_DA_TRAVA, lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco } from './estado.mjs';
+import { ARQUIVO_DA_TRAVA, lerExecucao, lerPlano, pidVivo, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco } from './estado.mjs';
 import { assinaturaDoPlanoVigente, avaliarRascunho } from './plano-codex.mjs';
 import { lerElenco, perfilDePapel } from './despacho.mjs';
 import { contratoParaOsArquivos } from './contrato-do-repo.mjs';
@@ -137,7 +137,8 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
     tomarTravaDoLaco(dir, 'despachar');
     let isolamento, log, falhaEmAndamento;
     try {
-        const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
+        const { estado } = lerExecucao(raiz, id);
+        let antes = JSON.stringify(estado);
         const preparado = await prepararProximaMicrotask({ raiz, id, reparo });
         if (preparado.concluido) throw new Error('nenhuma microtask pendente');
         const ancora = await ancorarOnda(raiz);
@@ -147,9 +148,21 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
         isolamento = await abrirIsolamento(raiz, id, [preparado.microtask.id], ancora);
         const posto = isolamento.postos[0];
         const checkoutDespacho = realpathSync(posto.dir);
-        falhaEmAndamento = { antes, preparado, ancora, checkoutDespacho, resultado: null };
+        if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('estado, árvore ou plano mudou antes do despacho');
+        const intencao = { id:randomUUID(), microtask:preparado.microtask.id, estado:'executando', planoHash:preparado.planoHash,
+            fingerprint:preparado.fingerprint, ancora, checkoutDespacho, reparoDe:preparado.reparoDe,
+            processoMotor:process.pid, processoCodex:null, iniciadaEm:new Date().toISOString(), usage:null, sessionId:null };
+        estado.checkpoint.tentativas.push(intencao); salvarExecucao(dir, estado);
+        antes = JSON.stringify(estado);
+        if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes) throw new Error('intenção de despacho não foi persistida');
+        falhaEmAndamento = { antes, preparado, ancora, checkoutDespacho, tentativaId:intencao.id, resultado:null };
         const r = await despacharEspecialista({ raiz: posto.dir, cwd: posto.dir, dirLog, spec: preparado.spec, prompt: preparado.prompt,
-            rotulo: `microtask-${preparado.microtask.id}` });
+            rotulo: `microtask-${preparado.microtask.id}`, aoIniciar: pid => {
+                if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes) throw new Error('estado mudou antes de registrar processo');
+                intencao.processoCodex = pid; salvarExecucao(dir, estado); antes = JSON.stringify(estado);
+                if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes) throw new Error('processo não foi persistido');
+                falhaEmAndamento.antes = antes;
+            } });
         falhaEmAndamento.resultado = r;
         log = r.log;
         if (!r.ok) throw new Error(`despacho falhou: ${r.motivo || 'sem resultado'}`);
@@ -161,10 +174,10 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
             if (typeof texto !== 'string' || !texto.trim() || texto.length > 32000) throw new Error('resultado de leitura vazio ou excede o limite');
             if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
                 throw new Error('estado, árvore, ramo ou plano mudou durante a leitura');
-            const tentativa = { id: randomUUID(), tipo: 'leitura', microtask: preparado.microtask.id, estado: 'concluida', planoHash: preparado.planoHash,
+            const tentativa = { ...intencao, tipo: 'leitura', microtask: preparado.microtask.id, estado: 'concluida', planoHash: preparado.planoHash,
                 fingerprint: preparado.fingerprint, ancora, checkoutDespacho, texto, textoHash: createHash('sha256').update(texto).digest('hex'), log: r.log,
                 usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
-            estado.checkpoint.tentativas.push(tentativa); estado.checkpoint.feitas.push(preparado.microtask.id);
+            estado.checkpoint.tentativas[estado.checkpoint.tentativas.findIndex(t => t.id === intencao.id)] = tentativa; estado.checkpoint.feitas.push(preparado.microtask.id);
             estado.checkpoint.fingerprint = preparado.fingerprint; estado.checkpoint.arvore = arvore.stdout.trim(); estado.status = 'EXECUTING';
             salvarExecucao(dir, estado);
             if (!lerExecucao(raiz, id).estado.checkpoint.feitas.includes(preparado.microtask.id)) throw new Error('leitura não foi persistida');
@@ -212,10 +225,10 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
         const patchHash = createHash('sha256').update(pedaco.patch).digest('hex');
         const patchArquivo = join(dirLog, `proposta-${randomUUID()}.patch`);
         escreverAtomico(patchArquivo, pedaco.patch);
-        const tentativa = { id: randomUUID(), microtask: preparado.microtask.id, estado: 'proposta', planoHash: preparado.planoHash,
+        const tentativa = { ...intencao, microtask: preparado.microtask.id, estado: 'proposta', planoHash: preparado.planoHash,
             fingerprint: preparado.fingerprint, ancora, checkoutDespacho, ancoraDaMicrotask: preparado.ancoraDaMicrotask ?? ancora, reparoDe: preparado.reparoDe, arvoreProposta: arvoreProposta.stdout.trim(), arquivos: tocados, patchArquivo, patchHash, log: r.log, exigeVermelho, provaVermelho, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
             usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
-        estado.checkpoint.tentativas.push(tentativa);
+        estado.checkpoint.tentativas[estado.checkpoint.tentativas.findIndex(t => t.id === intencao.id)] = tentativa;
         salvarExecucao(dir, estado);
         if (!lerExecucao(raiz, id).estado.checkpoint.tentativas.some(t => t.id === tentativa.id)) throw new Error('proposta não foi persistida');
         return tentativa;
@@ -223,14 +236,13 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
         if (log && !e.log) e.log = log;
         if (falhaEmAndamento) {
             try {
-                const { antes, preparado, ancora, checkoutDespacho, resultado: r } = falhaEmAndamento;
+                const { antes, preparado, tentativaId, resultado: r } = falhaEmAndamento;
                 const atual = lerExecucao(raiz, id).estado;
                 if (JSON.stringify(atual) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('estado ou árvore mudou');
-                const tentativa = { id: randomUUID(), microtask: preparado.microtask.id, estado: 'falhou', planoHash: preparado.planoHash,
-                    fingerprint: preparado.fingerprint, ancora, checkoutDespacho, reparoDe: preparado.reparoDe, log: r?.log ?? null,
-                    usage: r?.usage ?? null, sessionId: r?.sessionId ?? null, modeloSolicitado: r?.modeloSolicitado ?? null,
-                    ms: r?.ms ?? null, custoEquivalenteApi: r?.custoEquivalenteApi ?? null, motivo: 'despacho ou validação posterior falhou' };
-                atual.checkpoint.tentativas.push(tentativa);
+                const tentativa = atual.checkpoint.tentativas.find(t => t.id === tentativaId && t.estado === 'executando');
+                if (!tentativa) throw new Error('intenção de despacho ausente');
+                Object.assign(tentativa, { estado:'falhou', log:r?.log ?? null, usage:r?.usage ?? null, sessionId:r?.sessionId ?? null,
+                    modeloSolicitado:r?.modeloSolicitado ?? null, ms:r?.ms ?? null, custoEquivalenteApi:r?.custoEquivalenteApi ?? null, motivo:'despacho ou validação posterior falhou' });
                 salvarExecucao(dir, atual);
                 if (!lerExecucao(raiz, id).estado.checkpoint.tentativas.some(t => t.id === tentativa.id)) throw new Error('falha não persistida');
                 e.tentativaFalha = tentativa.id;
@@ -321,7 +333,22 @@ export async function recuperarIntegracaoCodex({ raiz, id }) {
     if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
     tomarTravaDoLaco(dir, 'recuperar');
     try {
-        const { estado } = lerExecucao(raiz, id), t = tentativaUnica(estado, ['integrando']);
+        const { estado } = lerExecucao(raiz, id);
+        const execucoes = (estado.checkpoint?.tentativas ?? []).filter(t => t?.estado === 'executando');
+        if (execucoes.length) {
+            if (execucoes.length !== 1) throw new Error('tentativas em execução ambíguas');
+            const t = execucoes[0];
+            if (!assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado) || await fingerprintDoTrabalho(raiz) !== t.fingerprint) throw new Error('plano, ramo ou árvore mudou durante o despacho');
+            if (!Number.isSafeInteger(t.processoMotor) || !Number.isSafeInteger(t.processoCodex) || t.processoMotor <= 0 || t.processoCodex <= 0) throw new Error('processo do despacho não identificável; inspeção necessária');
+            if (pidVivo(t.processoMotor) || pidVivo(t.processoCodex)) throw new Error('processo do despacho ainda está ativo');
+            try { process.kill(-t.processoCodex, 0); throw new Error('grupo do despacho ainda está ativo'); }
+            catch (e) { if (e.code !== 'ESRCH') throw e; }
+            t.estado = 'interrompida'; t.encerradaEm = new Date().toISOString(); t.motivo = 'interrupção sem resultado recuperável';
+            salvarExecucao(dir, estado);
+            if (lerExecucao(raiz, id).estado.checkpoint.tentativas.find(x => x.id === t.id)?.estado !== 'interrompida') throw new Error('interrupção não foi persistida');
+            return { id:t.id, microtask:t.microtask, estado:t.estado, concluida:false, aviso:'Uso desconhecido; processos que abandonaram o grupo não são detectáveis.' };
+        }
+        const t = tentativaUnica(estado, ['integrando']);
         const anterior = anteriorDoReparo(estado, t);
         if (!assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado) ||
             !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(t.arvoreProposta ?? '')) throw new Error('plano, ramo ou proposta inválido para recuperação');
