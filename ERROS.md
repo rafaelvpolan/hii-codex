@@ -582,3 +582,7 @@ O componente do gate aceitava uma lista vazia de produção não vista mesmo qua
 ## HC-142 — gate ainda não capturava uma árvore Git verificável
 
 O preparo de lotes dependia de diff fornecido pelo chamador, sem método próprio para obter nomes e patch da mesma árvore. `capturarDiffGate` exige base por objeto imutável, inclui arquivos novos em árvore temporária, lê os dois diffs da mesma árvore e recusa mudança durante a captura. Teste usa Git real, preserva o índice e verifica invalidação após edição. Despacho, recaptura obrigatória no fecho e persistência seguem pendentes.
+
+## HC-143 — gate não despachava nem recapturava antes de aceitar resultado
+
+O gate tinha captura e validação isoladas, sem executar o adaptador nem conferir novamente a árvore após o despacho. `executarGateCodex` usa o harness em modo de leitura, exige logs fora do checkout, executa os lotes e a passada do conjunto quando necessária, e recusa alteração de árvore. `test/gate-codex.test.mjs` usa Git real e processo Codex simulado. Falta integrar à CLI, persistir o resultado e validar execução real e contenção das ferramentas.

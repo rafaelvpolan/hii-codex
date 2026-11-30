@@ -1,7 +1,10 @@
 // Vínculo de resultados ao pedido completo de revisão. Não autentica quem executou
 // o Codex; o chamador deve conservar o plano confiável e obter o diff atual do Git.
 import { createHash } from 'node:crypto';
-import { validarVeredito } from './zambot.mjs';
+import { idsDeCriterio, promptDoZambot, schemaDoVeredito, validarVeredito } from './zambot.mjs';
+import { despacharEspecialista } from './harness.mjs';
+import { realpathSync } from 'node:fs';
+import { isAbsolute, relative } from 'node:path';
 import { blocosDoPatch, consolidarLotes, lotesDoDiff } from './lotes.mjs';
 import { arvoreDoTrabalho, diffContraArvore } from './evidencias.mjs';
 import { runGit } from './git.mjs';
@@ -80,4 +83,37 @@ export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
     const coberturaSegura = { ...cobertura, producaoNaoVista: [...fora] };
     const veredito = consolidarLotes([...lotes.map(l => l.veredito), ...(conjunto ? [conjunto] : [])], coberturaSegura);
     return { lotes, conjunto, veredito, impressao: plano.impressao };
+}
+
+// Executa revisão somente de leitura; não persiste nem transforma este resultado
+// em aprovação humana. Logs fora do checkout não entram na árvore examinada.
+export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, rotulo, limite, maxLotes }) {
+    if (typeof objetivo !== 'string' || !objetivo.trim() || !spec?.id || !dirLog) throw new Error('dados do gate ausentes');
+    const relLog = relative(realpathSync(raiz), realpathSync(dirLog));
+    if (!relLog || (!isAbsolute(relLog) && relLog !== '..' && !relLog.startsWith('../') && !relLog.startsWith('..\\')))
+        throw new Error('logs do gate devem ficar fora do checkout');
+    const diff = await capturarDiffGate(raiz, base);
+    const { plano, cobertura } = prepararGateCodex(diff, { rotulo, limite, maxLotes });
+    const ids = idsDeCriterio();
+    const schema = schemaDoVeredito(ids);
+    const resultados = [];
+    const despachar = async (sufixo, prompt) => {
+        const r = await despacharEspecialista({ raiz, dirLog, spec: { ...spec, escopo: 'read-only' }, rotulo: `${rotulo}-${sufixo}`, prompt, schema });
+        if (!r.ok) throw new Error(`despacho ${sufixo} falhou: ${r.motivo || 'sem resultado'}`);
+        return { veredito: validarVeredito(r.estruturado, ids), log: r.log, usage: r.usage, custoEquivalenteApi: r.custoEquivalenteApi };
+    };
+    for (const lote of plano.lotes) {
+        const pedido = promptDoZambot(objetivo, { nomes: lote.arquivos.join('\n'), patch: lote.patch });
+        resultados.push({ indice: lote.indice, ...(await despachar(`lote-${lote.indice}`, pedido)) });
+    }
+    let conjunto = null;
+    if (plano.conjunto) {
+        const relatorios = resultados.map(r => ({ indice: r.indice, veredito: r.veredito }));
+        const pedido = promptDoZambot(objetivo, { nomes: diff.nomes, patch: '' }, { tabelas: `PASSADA DO CONJUNTO: examine a costura entre os lotes, consulte os arquivos necessários em leitura e considere todos os relatórios, sem ignorar qualquer reprovação:\n${JSON.stringify(relatorios)}` });
+        conjunto = await despachar('conjunto', pedido);
+    }
+    const atual = await capturarDiffGate(raiz, base);
+    if (atual.arvore !== diff.arvore || atual.baseArvore !== diff.baseArvore) throw new Error('árvore mudou durante o gate');
+    const cru = { rotulo, impressao: plano.impressao, lotes: resultados.map(r => ({ ...r, ok: true })), conjunto: conjunto ? { ...conjunto, ok: true } : null };
+    return { ...conferirGateCodex(plano, cru, atual, ids, cobertura), arvore: atual.arvore, fingerprint: atual.fingerprint, baseArvore: atual.baseArvore, cobertura, despachos: resultados, despachoConjunto: conjunto };
 }
