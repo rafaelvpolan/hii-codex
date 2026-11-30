@@ -1,6 +1,6 @@
 # Casos de teste históricos por título literal
 
-Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `23faf2c54d78d3b3e3b9e1b197bdc9551336593129b58f9abbb8da1f8cbf0821`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
+Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `0775b2362ec9fce14f97ccd6415883150d8c4647d134b7728bc71409feb7ca5f`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
 
 Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no início da linha; ignora nomes dinâmicos, chamadas em outras posições e métodos como `test.skip`. É uma busca textual que pode reconhecer exemplos em comentários de bloco; não inspeciona o corpo nem detecta opções de skip, cobertura, execução ou equivalência. IDs ausentes no título não provam falta de teste. Consulte os arquivos e a matriz funcional antes de qualquer conclusão.
 

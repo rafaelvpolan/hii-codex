@@ -31,6 +31,12 @@ test('gate recusa falha ou resposta inválida e não perde reprovação ou cober
  const { plano, resultado } = exemplo();
  assert.throws(() => conferirGateCodex(plano, { ...resultado, lotes: [{ indice: 1, ok: false, veredito: aprovado }, resultado.lotes[1]] }, diff, ids, cobertura), /resultado válido/);
  assert.throws(() => conferirGateCodex(plano, { ...resultado, conjunto: { ok: true, veredito: {} } }, diff, ids, cobertura), /veredito ausente/);
+ for (const ruim of [{ ...aprovado, reason: {} }, { ...aprovado, questions: 'nada' }, { ...aprovado, questions: [{ q: 'x', opcoes: [1] }] }, { ...aprovado, extra: true }])
+  assert.throws(() => conferirGateCodex(plano, { ...resultado, lotes: [{ indice: 1, ok: true, veredito: ruim }, resultado.lotes[1]] }, diff, ids, cobertura), /formato/);
+ const longo = { ...aprovado, reason: 'texto '.repeat(50) + '[c-erro] permite perda de dados' };
+ assert.throws(() => conferirGateCodex(plano, { ...resultado, lotes: [{ indice: 1, ok: true, veredito: longo }, resultado.lotes[1]] }, diff, ids, cobertura), /aprovação contradiz/);
+ const condicional = { ...longo, verdict: 'CONDITIONAL' };
+ assert.match(conferirGateCodex(plano, { ...resultado, lotes: [{ indice: 1, ok: true, veredito: condicional }, resultado.lotes[1]] }, diff, ids, cobertura).veredito.reason, /\[c-erro\]/);
  const contraditorio = { ...aprovado, reason: '[c-erro] permite perda de dados' };
  assert.throws(() => conferirGateCodex(plano, { ...resultado, lotes: [{ indice: 1, ok: true, veredito: contraditorio }, resultado.lotes[1]] }, diff, ids, cobertura), /aprovação contradiz/);
  const benigno = { ...aprovado, reason: '[c-erro] sem achado' };

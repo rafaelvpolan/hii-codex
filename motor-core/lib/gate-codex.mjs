@@ -49,7 +49,17 @@ export function prepararGateCodex(diff, { rotulo, limite, maxLotes }) {
 }
 
 function validarVereditoDoGate(veredito, ids) {
+    if (!veredito || typeof veredito !== 'object' || Array.isArray(veredito) ||
+        !['APPROVED', 'CONDITIONAL', 'BLOCKED'].includes(veredito.verdict) ||
+        typeof veredito.reason !== 'string' || typeof veredito.criterio !== 'string' ||
+        !Array.isArray(veredito.questions) || Object.keys(veredito).some(k => !['verdict', 'reason', 'criterio', 'questions'].includes(k)) ||
+        veredito.questions.some(q => !q || typeof q !== 'object' || Array.isArray(q) || typeof q.q !== 'string' ||
+            !Array.isArray(q.opcoes) || q.opcoes.some(o => typeof o !== 'string') || Object.keys(q).some(k => !['q', 'opcoes'].includes(k))))
+        throw new Error('veredito ausente ou inválido: formato não corresponde ao esquema');
     const valido = validarVeredito(veredito, ids);
+    // A validação genérica resume a justificativa; o gate precisa examinar e
+    // preservar também achados que aparecem depois do limite de apresentação.
+    valido.reason = veredito.reason.replace(/\s+/g, ' ').trim();
     if (valido.criteriosIgnorados?.length) throw new Error('veredito cita critério desconhecido');
     // A consolidação remove colchetes de aprovações; inspecione antes para não
     // apagar um achado contraditório. Menções benignas continuam reconhecidas.

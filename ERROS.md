@@ -602,3 +602,7 @@ A validação genérica descartava critérios desconhecidos sem impedir o gate; 
 ## HC-147 — aprovação podia ocultar achado marcado no motivo
 
 A consolidação removia colchetes de classes de uma resposta `APPROVED`, inclusive quando o motivo descrevia defeito. Antes de consolidar, o gate recusa uma aprovação que contenha marcador de achado reconhecido; menção explicitamente benigna continua aceita. `test/gate-codex.test.mjs` cobre ambos os casos. A detecção é lexical e não substitui revisão semântica.
+
+## HC-148 — resposta malformada ou achado após o resumo podia passar
+
+A validação genérica convertia valores para texto e cortava o motivo antes da inspeção do gate. Isso podia aceitar JSON fora do esquema ou ocultar marcador de correção após 240 caracteres. O gate agora confere tipos e campos do esquema e preserva o motivo completo para inspeção e consolidação. Casos de formato inválido, aprovação contraditória e resposta condicional longa estão em `test/gate-codex.test.mjs`.
