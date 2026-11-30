@@ -654,3 +654,7 @@ A execução aberta não tinha caminho para validar ou registrar plano. `rascunh
 ## HC-160 — rascunho não verificava garantias na árvore-base
 
 O rascunho aceitava como preenchida uma garantia com arquivo de teste sem verificar sua presença na base. A análise agora lê blobs regulares da árvore Git fixada e confirma o título do teste; alterações apenas no trabalho não servem como prova da base. Fontes de arquivo das decisões são examinadas apenas dentro do checkout, e autoria não comprovada permanece pendente. `test/plano-codex.test.mjs` cobre teste apenas no trabalho e symlink externo. A aprovação e o fluxo de execução ainda faltam.
+
+## HC-161 — rascunho não conferia especialista ou escopo efetivo
+
+O rascunho aceitava especialista inexistente e tratava uma microtask sem `escopo` como escritora mesmo quando seu especialista era somente leitura. A análise agora consulta o elenco efetivo, sinaliza IDs desconhecidos ou duplicados, escopo inválido e tentativa de escrita com especialista read-only, e registra impressão do elenco. `test/plano-codex.test.mjs` cobre os casos. O elenco precisa ser revalidado ao aprovar e despachar; as permissões do processo Codex ainda exigem integração.

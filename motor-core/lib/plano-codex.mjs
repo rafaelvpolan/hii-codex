@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { validarPlano } from './contrato.mjs';
 import { faltasDasTabelas, garantiasDaBase, temTesteChamado } from './risco.mjs';
+import { lerElenco } from './despacho.mjs';
 import { conferirFontesDasDecisoes } from './decisoes-do-dono.mjs';
 import { runGit } from './git.mjs';
 import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
@@ -38,8 +39,19 @@ export async function avaliarRascunho(estado, plano, raiz) {
     const fontes = conferirFontesDasDecisoes(plano, { falas: null, lerArquivo: caminho => lerFonteSegura(raiz, caminho) });
     pendencias.push(...fontes.recusadas.map(r => `decisão ${r.indice + 1}: ${r.motivo}`));
     if (Array.isArray(plano.decisoesDoDono) && plano.decisoesDoDono.length) pendencias.push('fontes das decisões do dono ainda exigem conferência de autoria');
-    if (plano.microtasks.some(m => m.escopo !== 'read-only' && !m.arquivos.length)) pendencias.push('microtask escritora sem arquivos previstos');
-    return { pendencias, avisos: tabelas.avisos, risco: tabelas.gatilho };
+    const elenco = lerElenco(raiz);
+    const nomes = elenco.especialistas.map(e => e.id);
+    if (new Set(nomes).size !== nomes.length) pendencias.push('elenco contém IDs de especialistas duplicados');
+    for (const m of plano.microtasks) {
+        const especialista = elenco.especialistas.find(e => e.id === m.agente);
+        if (!especialista) { pendencias.push(`microtask ${m.id}: especialista ${m.agente} não existe no elenco`); continue; }
+        if (!['read-only', 'escreve'].includes(especialista.escopo)) { pendencias.push(`microtask ${m.id}: escopo do especialista não é verificável`); continue; }
+        if (m.escopo === 'escreve' && especialista.escopo === 'read-only') pendencias.push(`microtask ${m.id}: especialista não tem permissão de escrita`);
+        const somenteLeitura = m.escopo === 'read-only' || especialista.escopo === 'read-only';
+        if (!somenteLeitura && !m.arquivos.length) pendencias.push(`microtask ${m.id}: escritora sem arquivos previstos`);
+    }
+    const elencoHash = createHash('sha256').update(JSON.stringify(elenco.especialistas)).digest('hex');
+    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos], risco: tabelas.gatilho, elencoHash };
 }
 
 export async function registrarRascunhoCodex({ raiz, id, plano }) {

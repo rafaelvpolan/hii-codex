@@ -37,6 +37,12 @@ test('rascunho é vinculado à execução e não aprova plano nem esconde garant
   const fonteExterna=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,decisoesDoDono:[decisao]}});
   assert.ok(fonteExterna.pendencias.some(p=>p.includes('não existe') || p.includes('nao existe')));
   assert.ok(fonteExterna.pendencias.some(p=>p.includes('autoria')));
+  const desconhecido=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,microtasks:[{...plano.microtasks[0],agente:'inexistente'}]}});
+  assert.ok(desconhecido.pendencias.some(p=>p.includes('não existe no elenco')));
+  const leitura=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,microtasks:[{...plano.microtasks[0],agente:'martins',arquivos:[]}]}});
+  assert.equal(leitura.pendencias.some(p=>p.includes('escritora sem arquivos')),false);
+  const conflito=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,microtasks:[{...plano.microtasks[0],agente:'martins',escopo:'escreve'}]}});
+  assert.ok(conflito.pendencias.some(p=>p.includes('não tem permissão de escrita')));
   const arquivo=join(d,'plano.json'); writeFileSync(arquivo,JSON.stringify(plano));
   const saida=JSON.parse(execFileSync(process.execPath,[resolve('bin/hii.mjs'),'rascunho','--execucao',aberta.id,'--arquivo',arquivo],{cwd:repo,encoding:'utf8'}));
   assert.equal(saida.aprovado,false); assert.equal(saida.status,'READY');
