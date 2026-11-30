@@ -1,0 +1,40 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { contextoDeIndependencia, independentes } from '../motor-core/lib/independencia.mjs'
+
+function projeto(t) {
+ const raiz=mkdtempSync(join(tmpdir(),'hii-alias-'))
+ t.after(()=>rmSync(raiz,{recursive:true,force:true}))
+ mkdirSync(join(raiz,'src'))
+ writeFileSync(join(raiz,'src/a.ts'),"import {b} from '@app/b'\n")
+ writeFileSync(join(raiz,'src/b.ts'),'export const b=1\n')
+ const a={id:'a',arquivos:['src/a.ts']}, b={id:'b',arquivos:['src/b.ts']}
+ return {raiz,a,b,decidir:()=>independentes(a,b,contextoDeIndependencia(raiz,[a,b]))}
+}
+test('aliases de configurações reconhecidas são reunidos antes de decidir a independência', t=>{
+ const p=projeto(t)
+ writeFileSync(join(p.raiz,'tsconfig.json'),JSON.stringify({compilerOptions:{paths:{'@outro/*':['outro/*']}}}))
+ writeFileSync(join(p.raiz,'tsconfig.app.json'),JSON.stringify({compilerOptions:{paths:{'@app/*':['src/*']}}}))
+ const r=p.decidir(); assert.equal(r.independente,false); assert.match(r.motivo,/importa/)
+})
+test('configuração de alias inválida impede concluir que tarefas são independentes', t=>{
+ const p=projeto(t)
+ writeFileSync(join(p.raiz,'tsconfig.json'),'{"compilerOptions": /* não terminou')
+ const r=p.decidir(); assert.equal(r.independente,false); assert.match(r.motivo,/inconclusiva/)
+})
+test('herança e referências de configuração não resolvidas impedem prova de independência', t=>{
+ for(const config of [{extends:'./base.json'},{references:[{path:'./outro'}]}]){
+  const p=projeto(t); writeFileSync(join(p.raiz,'tsconfig.json'),JSON.stringify(config))
+  const r=p.decidir(); assert.equal(r.independente,false); assert.match(r.motivo,/não resolvidas/)
+ }
+})
+
+test('destinos alternativos de alias são todos considerados na prova de independência', t=>{
+ const p=projeto(t)
+ mkdirSync(join(p.raiz,'outro')); writeFileSync(join(p.raiz,'outro/b.ts'),'export const b=2')
+ writeFileSync(join(p.raiz,'tsconfig.json'),JSON.stringify({compilerOptions:{paths:{'@app/*':['outro/*','src/*']}}}))
+ const r=p.decidir(); assert.equal(r.independente,false); assert.match(r.motivo,/importa/)
+})

@@ -45,33 +45,36 @@ export function especificadoresDe(raiz, arquivo) {
     }
     return achados;
 }
-export function aliasDoRepo(raiz) {
+function lerAliasesDoRepo(raiz) {
+    const pares = [];
+    const problemas = [];
     for (const nome of ['tsconfig.json', 'tsconfig.app.json', 'jsconfig.json']) {
         const arquivo = join(raiz, nome);
-        if (!existsSync(arquivo))
-            continue;
+        if (!existsSync(arquivo)) continue;
         try {
             const cfg = JSON.parse(jsoncParaJson(readFileSync(arquivo, 'utf8')));
-            const base = cfg?.compilerOptions?.baseUrl ?? '.';
-            const paths = cfg?.compilerOptions?.paths;
-            if (!paths || typeof paths !== 'object')
-                continue;
-            const pares = [];
-            for (const [padrao, destinos] of Object.entries(paths)) {
-                if (!Array.isArray(destinos))
-                    continue;
-                pares.push([padrao, destinos.map(d => posixar(normalize(join(base, String(d)))))]);
+            if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('configuração inválida');
+            if (cfg.extends !== undefined || cfg.references !== undefined)
+                problemas.push(`${nome} usa herança ou referências ainda não resolvidas`);
+            const base = cfg.compilerOptions?.baseUrl ?? '.';
+            const paths = cfg.compilerOptions?.paths;
+            if (typeof base !== 'string' || (paths !== undefined && (!paths || typeof paths !== 'object' || Array.isArray(paths))))
+                throw new Error('baseUrl ou paths inválido');
+            for (const [padrao, destinos] of Object.entries(paths ?? {})) {
+                if (!Array.isArray(destinos) || !destinos.every(d => typeof d === 'string'))
+                    throw new Error('destinos de alias inválidos');
+                pares.push([padrao, destinos.map(d => posixar(normalize(join(base, d))))]);
             }
-            if (pares.length)
-                return pares;
-        }
-        catch {
-            continue;
+        } catch {
+            problemas.push(`${nome} não pôde ser interpretado`);
         }
     }
-    return [];
+    return { pares, problemas };
 }
-export function resolverEspecificador(ctx, deArquivo, especificador) {
+export function aliasDoRepo(raiz) {
+    return lerAliasesDoRepo(raiz).pares;
+}
+function resolverTodosEspecificadores(ctx, deArquivo, especificador) {
     const candidatos = [];
     if (especificador.startsWith('.')) {
         candidatos.push(posixar(normalize(posix.join(posixar(dirname(deArquivo)), especificador))));
@@ -93,20 +96,20 @@ export function resolverEspecificador(ctx, deArquivo, especificador) {
                 candidatos.push(posixar(normalize(destino.replace('*', miolo))));
         }
     }
-    if (!candidatos.length)
-        return null;
+    const encontrados = new Set();
     for (const base of candidatos) {
         for (const sufixo of [...EXTENSOES, ...INDICES]) {
             const alvo = posixar(base + sufixo);
             if (alvo.startsWith('..'))
                 continue;
-            if (ctx.previstos?.has(alvo))
-                return alvo;
-            if (existsSync(join(ctx.raiz, alvo)))
-                return alvo;
+            if (ctx.previstos?.has(alvo) || existsSync(join(ctx.raiz, alvo)))
+                encontrados.add(alvo);
         }
     }
-    return null;
+    return [...encontrados];
+}
+export function resolverEspecificador(ctx, deArquivo, especificador) {
+    return resolverTodosEspecificadores(ctx, deArquivo, especificador)[0] ?? null;
 }
 export function importaDe(ctx, arquivo) {
     const especificadores = especificadoresDe(ctx.raiz, arquivo);
@@ -114,8 +117,7 @@ export function importaDe(ctx, arquivo) {
         return null;
     const alvos = new Set();
     for (const e of especificadores) {
-        const alvo = resolverEspecificador(ctx, arquivo, e);
-        if (alvo)
+        for (const alvo of resolverTodosEspecificadores(ctx, arquivo, e))
             alvos.add(alvo);
     }
     return alvos;
@@ -128,7 +130,8 @@ export function contextoDeIndependencia(raiz, microtasks) {
         for (const a of m.arquivos ?? [])
             previstos.add(posixar(a));
     }
-    return { raiz: resolve(raiz), alias: aliasDoRepo(raiz), previstos, porId };
+    const { pares: alias, problemas: problemasAlias } = lerAliasesDoRepo(raiz);
+    return { raiz: resolve(raiz), alias, problemasAlias, previstos, porId };
 }
 function alcancaPor(id, porId, vistos = new Set()) {
     const m = porId.get(id);
@@ -152,6 +155,9 @@ export function independentes(a, b, ctx) {
     const comuns = arqA.filter(x => arqB.includes(x));
     if (comuns.length) {
         return { independente: false, motivo: `${a.id} e ${b.id} tocam o mesmo arquivo: ${comuns.join(', ')}` };
+    }
+    if (ctx.problemasAlias?.length) {
+        return { independente: false, motivo: `configuração de aliases inconclusiva: ${ctx.problemasAlias.join('; ')}` };
     }
     const porId = ctx.porId ?? new Map();
     if (alcancaPor(a.id, porId).has(b.id))

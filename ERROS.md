@@ -491,3 +491,8 @@
 ## HC-123 — lente de microtask não propagava tempo nem contenção solicitados
 
 **Corrigido no despacho isolado.** A lente descartava `timeoutMs` e `conterDescendentes` antes de chamar o adaptador, usando o limite padrão mesmo quando o chamador solicitava outro. O despacho agora encaminha ambos; `test/lente-core.test.mjs` verifica com processo simulado que o timeout solicitado interrompe a lente. A contenção específica e a integração ao laço continuam exigindo verificação no fluxo completo.
+
+
+## HC-124 — aliases incompletos podiam liberar tarefas dependentes em paralelo
+
+**Corrigido na análise isolada.** A leitura descartava erros de configuração, parava no primeiro arquivo com aliases e considerava apenas o primeiro destino encontrado. Isso podia ocultar um import entre microtasks. Agora reúne as configurações reconhecidas, considera todos os destinos existentes ou previstos e impede declarar independência quando a configuração é inválida ou usa herança ou referências ainda não resolvidas. `test/independencia-alias.test.mjs` cobre esses casos. A resolução de configurações herdadas, arquivos de configuração adicionais e a integração ao ciclo permanecem pendentes; a ausência de configuração reconhecida não comprova ausência de aliases definidos por outras ferramentas.
