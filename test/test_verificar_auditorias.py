@@ -54,15 +54,20 @@ class HistoricoTest(unittest.TestCase):
             origem.mkdir()
             destino.mkdir()
             fonte, alvo = origem / 'fonte.test.mjs', destino / 'alvo.test.mjs'
-            fonte.write_text('// E-008 e E-80', encoding='utf8')
-            alvo.write_text('// teste', encoding='utf8')
+            fonte.write_text("// E-008 e E-80\nimport '../lib/modulo.mjs'", encoding='utf8')
+            alvo.write_text("import '../motor-core/lib/modulo.mjs'", encoding='utf8')
             linha = '| E-8 | `fonte.test.mjs` | `alvo.test.mjs` | parcial |\n'
             (origem / 'nao-versionado.test.mjs').write_text('// E-008', encoding='utf8')
             self.assertEqual(mod.verificar_referencias_melhorias(destino, linha, [fonte]), 1)
+            alvo.write_text("import '../motor-core/lib/outro.mjs'", encoding='utf8')
+            with self.assertRaisesRegex(ValueError, 'sem import comum'):
+                mod.verificar_referencias_melhorias(destino, linha, [fonte])
+            self.assertEqual(mod.verificar_referencias_melhorias(destino, linha.replace('`alvo.test.mjs`', '`alvo.test.mjs` (manual)'), [fonte]), 1)
+            alvo.write_text("import '../motor-core/lib/modulo.mjs'", encoding='utf8')
             fonte.write_text('// E-80', encoding='utf8')
             with self.assertRaisesRegex(ValueError, 'origem divergentes'):
                 mod.verificar_referencias_melhorias(destino, linha, [fonte])
-            fonte.write_text('// E-008', encoding='utf8')
+            fonte.write_text("// E-008\nimport '../lib/modulo.mjs'", encoding='utf8')
             alvo.unlink()
             with self.assertRaisesRegex(ValueError, 'destino ausente'):
                 mod.verificar_referencias_melhorias(destino, linha, [fonte])

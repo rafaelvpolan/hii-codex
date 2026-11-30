@@ -1,6 +1,6 @@
 # Evidências das melhorias históricas
 
-Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A coluna de origem identifica arquivos de teste que mencionam o identificador; a do destino indica testes que importam algum módulo também importado pelo teste de origem. **Isso é associação por texto, não comprova equivalência ou cobertura do caso.** As [referências por entrada](referencias-historico.md) apontam às seções originais, e a [classificação reproduzível de dependências](dependencias-historico.md) detalha os módulos ausentes; os [casos com ID literal](casos-historicos.md) apontam a títulos específicos; o verificador confere a lista de testes da origem que mencionam cada ID e a existência dos testes do destino citados; associações do destino afetadas pela correção aguardam reavaliação; a classificação funcional individual continua pendente.
+Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A coluna de origem identifica arquivos de teste que mencionam o identificador; a do destino indica testes que importam algum módulo também importado pelo teste de origem; itens marcados como `(manual)` foram associados por análise e não por imports comuns. **Isso é associação por texto, não comprova equivalência ou cobertura do caso.** As [referências por entrada](referencias-historico.md) apontam às seções originais, e a [classificação reproduzível de dependências](dependencias-historico.md) detalha os módulos ausentes; os [casos com ID literal](casos-historicos.md) apontam a títulos específicos; o verificador confere a lista de testes da origem que mencionam cada ID e a existência dos testes do destino citados e o import comum nas associações não manuais; a classificação funcional individual continua pendente.
 
 | Melhoria | Testes de origem que mencionam o ID | Testes do destino a examinar | Situação |
 | --- | --- | --- | --- |
@@ -229,12 +229,12 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-223 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | tratamento de cabeçalhos e comentários do template tem teste isolado; rodada de PR pendente. |
 | E-224 | `review-pr-apoio.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | ciclo de criação e limpeza segura de refs de revisão não foi portado. |
 | E-225 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Fallback Git e triagem testados em `review-diff-git.test.mjs`; rodada de PR pendente (HC-112) |
-| E-226 | `review-pr-rodada.test.mjs` | `review-pilha.test.mjs` | Casamento por nome e teste removido; demais cenários e rodada pendentes (HC-115) |
-| E-227 | `review-pr-rodada.test.mjs` | `review-pilha.test.mjs` | Análise parcial, leitura em head fixo e CI conservador; parser e integração pendentes (HC-113) |
+| E-226 | `review-pr-rodada.test.mjs` | `review-pilha.test.mjs` (manual) | Casamento por nome e teste removido; demais cenários e rodada pendentes (HC-115) |
+| E-227 | `review-pr-rodada.test.mjs` | `review-pilha.test.mjs` (manual) | Análise parcial, leitura em head fixo e CI conservador; parser e integração pendentes (HC-113) |
 | E-228 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | alias antigo não existe na skill Codex; apoio equivalente pendente. |
-| E-229 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `codex.test.mjs` | Pedido grande via stdin e interrupção testados; rodada de PR pendente (HC-111) |
+| E-229 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `codex.test.mjs` (manual) | Pedido grande via stdin e interrupção testados; rodada de PR pendente (HC-111) |
 | E-230 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | leitura de commit com Git real testada; busca remota e integração da rodada pendentes. |
-| E-231 | `review-pr-rodada.test.mjs` | `ancoras-pr.test.mjs` | Verificação local de âncora e head recebido; integração e confirmação remota pendentes (HC-109) |
+| E-231 | `review-pr-rodada.test.mjs` | `ancoras-pr.test.mjs` (manual) | Verificação local de âncora e head recebido; integração e confirmação remota pendentes (HC-109) |
 | E-232 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | `revisao-core.test.mjs`: regra nos prompts, extração e normalização de entradas antigas; revisão integrada pendente (HC-108) |
 | E-233 | `arena2-r1.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | Depende de comandos e laço ausentes; não comprovada |
 | E-234 | Nenhum identificado por ID | Nenhum identificado por imports | Desenho e classificação têm testes isolados; fluxo integrado pendente |

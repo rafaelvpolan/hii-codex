@@ -61,17 +61,26 @@ def verificar_melhorias(historico: str, evidencias: str) -> int:
 def verificar_referencias_melhorias(destino_testes: Path, evidencias: str, arquivos_origem: list[Path]) -> int:
     """Confere associações literais; não atesta execução ou cobertura dos testes."""
     mencoes = {}
+    fontes = {}
+    padrao_import = re.compile(r'''[\"'](?:\.\./)+(?:motor-core/)?lib/([A-Za-z0-9_-]+\.mjs)[\"']''')
     for arquivo in arquivos_origem:
-        for numero in set(re.findall(r'\bE-(\d+)\b', arquivo.read_text(encoding='utf8'))):
+        if arquivo.name in fontes: raise ValueError(f'nome de teste da origem duplicado: {arquivo.name}')
+        conteudo = arquivo.read_text(encoding='utf8')
+        fontes[arquivo.name] = set(padrao_import.findall(conteudo))
+        for numero in set(re.findall(r'\bE-(\d+)\b', conteudo)):
             mencoes.setdefault(int(numero), set()).add(arquivo.name)
     linhas = re.findall(r'^\| E-(\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$', evidencias, re.M)
     for numero, origem, destino, _ in linhas:
         citados = re.findall(r'`([^`]+\.mjs)`', origem)
         if len(citados) != len(set(citados)) or set(citados) != mencoes.get(int(numero), set()):
             raise ValueError(f'referências de origem divergentes para E-{numero}')
-        for nome in re.findall(r'`([^`]+\.mjs)`', destino):
-            if Path(nome).name != nome or not (destino_testes / nome).is_file():
+        imports_origem = set().union(*(fontes[nome] for nome in citados))
+        for nome, manual in re.findall(r'`([^`]+\.mjs)`( \(manual\))?', destino):
+            arquivo = destino_testes / nome
+            if Path(nome).name != nome or not arquivo.is_file():
                 raise ValueError(f'teste de destino ausente para E-{numero}: {nome}')
+            if not manual and not imports_origem.intersection(padrao_import.findall(arquivo.read_text(encoding='utf8'))):
+                raise ValueError(f'associação sem import comum para E-{numero}: {nome}')
     return len(linhas)
 
 
