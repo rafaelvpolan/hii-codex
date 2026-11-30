@@ -1,4 +1,5 @@
 import { despacharCodex } from '../../lib/codex.mjs';
+export { tempoLimiteDoAgente } from '../../lib/codex.mjs';
 import { existsSync, lstatSync, realpathSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';

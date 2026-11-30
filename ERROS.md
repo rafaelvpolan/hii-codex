@@ -479,3 +479,7 @@
 ## HC-120 — JSONC de revisão alterava strings e aceitava comentário incompleto
 
 **Corrigido nos leitores isolados.** O leitor da skill removia vírgulas dentro de strings, alterando caminhos; o leitor do núcleo podia aceitar comentário de bloco sem fechamento ou unir tokens ao remover comentários. Ambos preservam strings e recusam os exemplos inválidos. `test/review-pilha.test.mjs` cobre aliases, URLs, vírgulas, comentários incompletos e tokens separados. A integração da análise ao ciclo continua pendente.
+
+## HC-121 — limite de tempo fixo ignorava esforço do especialista
+
+**Corrigido no adaptador.** Todos os despachos usavam quinze minutos, mesmo com esforço alto. O limite agora segue os fatores históricos para `high` e `xhigh`; pedido explícito e configuração prevalecem, com validação para evitar estouro do temporizador. `test/codex.test.mjs` cobre prioridades e valores inválidos. Retomada de trabalho parcial após timeout e medições de desempenho Codex continuam pendentes.

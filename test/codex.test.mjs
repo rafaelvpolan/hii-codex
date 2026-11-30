@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, chmodSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { despacharCodex } from '../lib/codex.mjs'
+import { despacharCodex, tempoLimiteDoAgente } from '../lib/codex.mjs'
 const dir = () => mkdtempSync(join(tmpdir(), 'hii-test-'))
 test('recusa escopo e limite que não consegue comprovar', async () => {
   assert.equal((await despacharCodex({spec:{escopo:'desconhecido'}})).ok, false)
@@ -145,4 +145,14 @@ test('E-229: processo que encerra a entrada não aprova pedido incompleto', asyn
  writeFileSync(bin,`#!/bin/sh\nprintf '%s\\n' '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'\n`);chmodSync(bin,0o755)
  const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'interrompido',escopo:'read-only'},prompt:'x'.repeat(4000000)},{bin})
  assert.equal(r.ok,false);assert.match(r.motivo,/prompt|entrada/)
+})
+
+
+test('E-132: timeout acompanha esforço e recusa valores inválidos',async()=>{
+ assert.equal(tempoLimiteDoAgente('medium',{}),900000);assert.equal(tempoLimiteDoAgente('high',{}),2250000)
+ assert.equal(tempoLimiteDoAgente('xhigh',{}),2700000);assert.equal(tempoLimiteDoAgente('high',{MOTOR_AGENTE_TIMEOUT_MS:'1200'}),1200)
+ assert.equal(tempoLimiteDoAgente('high',{MOTOR_AGENTE_TIMEOUT_MS:'1200'},500),500)
+ for(const x of ['abc',0,-1,Infinity,2147483648]) assert.throws(()=>tempoLimiteDoAgente('high',{},x),/inválido/)
+ const d=dir();const r=await despacharCodex({raiz:d,dirLog:d,spec:{id:'x',escopo:'read-only'},prompt:'teste',timeoutMs:0},{bin:'/usr/bin/false'})
+ assert.equal(r.ok,false);assert.match(r.motivo,/tempo limite/)
 })

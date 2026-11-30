@@ -312,22 +312,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-126: cadeia de transcript e identificação de fala humana da origem não foram portadas; aval Codex integrado pendente.
 - E-127: teste original de referências benignas e achado real passou; fecho integrado pendente.
 - E-128: interpretação de negação e autorização humana da origem não foi portada; aval Codex integrado pendente.
-- E-129: análise funcional e teste correspondente pendentes.
-- E-130: análise funcional e teste correspondente pendentes.
-- E-131: análise funcional e teste correspondente pendentes.
-- E-132: análise funcional e teste correspondente pendentes.
-- E-133: análise funcional e teste correspondente pendentes.
-- E-134: análise funcional e teste correspondente pendentes.
-- E-135: análise funcional e teste correspondente pendentes.
-- E-136: análise funcional e teste correspondente pendentes.
-- E-137: análise funcional e teste correspondente pendentes.
-- E-138: análise funcional e teste correspondente pendentes.
-- E-139: análise funcional e teste correspondente pendentes.
-- E-140: análise funcional e teste correspondente pendentes.
-- E-141: análise funcional e teste correspondente pendentes.
-- E-142: análise funcional e teste correspondente pendentes.
-- E-143: análise funcional e teste correspondente pendentes.
-- E-144: análise funcional e teste correspondente pendentes.
+- E-129: regras de correção constam dos prompts e skills; equivalência e sincronização completas pendentes.
+- E-130: assinatura vinculada à execução e árvore tem teste; identidade da sessão condutora e prova de autoria não estão integradas.
+- E-131: destino individual dos achados no certificado depende de comandos e fecho ausentes.
+- E-132: timeout por esforço e precedência testados, inclusive pelo teste original; redespacho parcial e ciclo pendentes (HC-121).
+- E-133: funções de achados existem; persistência e reaplicação de decisão humana no ciclo pendentes.
+- E-134: componentes incrementais existem; política de convergência e gate integrados pendentes.
+- E-135: componentes de achados existem; decisão individual e preservação por família no ciclo pendentes.
+- E-136: lotes incrementais existem; reexecução seletiva das lentes integrada pendente.
+- E-137: perfis de lentes Codex configurados e selecionáveis; despacho de todas as lentes integrado pendente.
+- E-138: componente Desenhar e teto existem; número de passadas no fluxo integrado pendente.
+- E-139: sequência de aval, gate e reparo depende do laço ausente; autoria humana não comprovada.
+- E-140: custo por papel tem componente e testes; sessão condutora e certificado integrados pendentes.
+- E-141: reparo automático por especialista depende dos comandos e laço ausentes.
+- E-142: leitura de sessões Codex existe; sessão condutora e custo total da arena integrados pendentes.
+- E-143: resumo de saída tem componente e teste parcial; comandos e armazenamento integral integrados pendentes.
+- E-144: lentes por dimensão existem; preservação de revisão de segurança após microtask integrada pendente.
 - E-145: análise funcional e teste correspondente pendentes.
 - E-146: análise funcional e teste correspondente pendentes.
 - E-147: análise funcional e teste correspondente pendentes.
