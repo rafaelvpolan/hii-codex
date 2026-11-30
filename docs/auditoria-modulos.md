@@ -1,68 +1,72 @@
 # Comparação sintática dos módulos
 
-Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árvores sintáticas de JavaScript reimpressas pelo TypeScript sem comentários; importações, declarações e literais permanecem. A [análise das diferenças](auditoria-diferencas.md) registra os primeiros módulos examinados. Igualdade sintática não comprova equivalência de dependências, configuração nem execução do ciclo. Os testes listados importam o módulo e exigem análise de cobertura funcional.
+Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Gerado por `node tools/auditar-modulos.mjs --origem <checkout> --saida docs/auditoria-modulos.md`.
 
-| Módulo | Resultado da comparação | Testes públicos que importam o módulo |
+Compara árvores sintáticas Babel sem posições, comentários ou representação literal. Igualdade sintática não prova equivalência de dependências, configuração ou fluxo. Testes são apenas imports textuais, não comprovação de cobertura.
+
+| Módulo | Comparação sintática | Testes públicos com referência textual |
 | --- | --- | --- |
-| `achados.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `aprendizados.mjs` | Diferente; revisar | `aprendizados-core.test.mjs` |
-| `argv.mjs` | Igual sem comentários | `argv-core.test.mjs` |
-| `aval-humano.mjs` | Ausente | Nenhum import direto identificado |
-| `base.mjs` | Igual sem comentários | `nucleo-contratos.test.mjs` |
-| `cadeia.mjs` | Diferente; revisar | `cadeia-core.test.mjs` |
-| `chave-humana.mjs` | Diferente; revisar | `chave-humana-core.test.mjs` |
-| `comandos-cadeia.mjs` | Ausente | Nenhum import direto identificado |
-| `comandos.mjs` | Ausente | Nenhum import direto identificado |
-| `conjunto.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `contrato-do-repo.mjs` | Diferente; revisar | `perfil-core.test.mjs` |
-| `contrato.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `contratos.mjs` | Diferente; revisar | Nenhum import direto identificado |
-| `custo-por-papel.mjs` | Diferente; revisar | `custo-por-papel.test.mjs` |
-| `decisao.mjs` | Diferente; revisar | `decisao-core.test.mjs` |
-| `decisoes-do-dono.mjs` | Diferente; revisar | `decisoes-historico.test.mjs` |
-| `derivados.mjs` | Diferente; revisar | `derivados-core.test.mjs` |
-| `desenhar.mjs` | Diferente; revisar | `desenho-sabotagem.test.mjs` |
-| `despacho.mjs` | Diferente; revisar | Nenhum import direto identificado |
-| `dispensa-de-fase.mjs` | Diferente; revisar | `dispensa-historico.test.mjs` |
-| `escopo-da-entrega.mjs` | Diferente; revisar | `nucleo-contratos.test.mjs` |
-| `esqueleto.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `estado.mjs` | Diferente; revisar | `estado-core.test.mjs` |
-| `evidencias.mjs` | Diferente; revisar | `escrita-atomica.test.mjs`, `evidencia-core.test.mjs` |
-| `faltando.mjs` | Igual sem comentários | `faltando-core.test.mjs` |
-| `git.mjs` | Diferente; revisar | `ambiente-arena.test.mjs`, `processo-core.test.mjs` |
-| `grafo-do-diff.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `harness.mjs` | Diferente; revisar | `harness-core.test.mjs` |
-| `incremental.mjs` | Diferente; revisar | `incremental-core.test.mjs` |
-| `independencia.mjs` | Igual sem comentários | `nucleo-contratos.test.mjs` |
-| `isolamento.mjs` | Diferente; revisar | `isolamento-core.test.mjs` |
-| `laco.mjs` | Ausente | Nenhum import direto identificado |
-| `lente-microtask.mjs` | Diferente; revisar | `lente-core.test.mjs` |
-| `lotes.mjs` | Diferente; revisar | `lotes-core.test.mjs` |
-| `medicao-total.mjs` | Diferente; parcial | `estimativa-historica.test.mjs` |
-| `medicao.mjs` | Diferente; revisar | `medicao-core.test.mjs` |
-| `modo-de-trabalho.mjs` | Diferente; revisar | Nenhum import direto identificado |
-| `modo-execucao.mjs` | Diferente; revisar | `modo-execucao-core.test.mjs` |
-| `modo.mjs` | Diferente; revisar | `modo-core.test.mjs`, `modo.test.mjs` |
-| `operacoes-de-arquivo.mjs` | Diferente; revisar | `operacoes-core.test.mjs` |
-| `perfil.mjs` | Diferente; revisar | `ambiente-arena.test.mjs`, `executar-arena.test.mjs`, `perfil-arena.test.mjs`, `perfil-core.test.mjs` |
-| `pre-checagem.mjs` | Diferente; revisar | `pre-checagem-core.test.mjs` |
-| `preservacao.mjs` | Diferente; revisar | `preservacao-core.test.mjs`, `preservacao-historico.test.mjs` |
-| `progresso.mjs` | Diferente; revisar | `progresso-core.test.mjs` |
-| `refino.mjs` | Diferente; revisar | `refino-core.test.mjs` |
-| `requisitos.mjs` | Diferente; revisar | `requisitos-historico.test.mjs` |
-| `review-pr.mjs` | Diferente; revisar | `review-pr-core.test.mjs` |
-| `revisao-humana.mjs` | Igual sem comentários | `nucleo-contratos.test.mjs` |
-| `revisao.mjs` | Diferente; revisar | `revisao-core.test.mjs` |
-| `risco.mjs` | Diferente; revisar | `modo.test.mjs` |
-| `sabotagem.mjs` | Igual sem comentários | `desenho-sabotagem.test.mjs` |
-| `saida-curta.mjs` | Igual sem comentários | `review-pr-core.test.mjs` |
-| `texto.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `valvulas.mjs` | Diferente; revisar | `valvulas-core.test.mjs` |
-| `veredito.mjs` | Diferente; revisar | `veredito-core.test.mjs` |
-| `vermelho.mjs` | Diferente; revisar | `vermelho-core.test.mjs` |
-| `vizinhanca.mjs` | Igual sem comentários | Nenhum import direto identificado |
-| `workflow-despacho.mjs` | Ausente | Nenhum import direto identificado |
-| `workflow-zambot.mjs` | Ausente | Nenhum import direto identificado |
-| `zambot.mjs` | Diferente; revisar | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
+| `achados.mjs` | Diferente; analisar comportamento | `revisao-core.test.mjs` |
+| `aprendizados.mjs` | Diferente; analisar comportamento | `aprendizados-core.test.mjs` |
+| `argv.mjs` | Igual na sintaxe | `argv-core.test.mjs` |
+| `aval-humano.mjs` | Ausente | Nenhum identificado |
+| `base.mjs` | Igual na sintaxe | `nucleo-contratos.test.mjs` |
+| `cadeia.mjs` | Diferente; analisar comportamento | `cadeia-core.test.mjs` |
+| `chave-humana.mjs` | Diferente; analisar comportamento | `chave-humana-core.test.mjs` |
+| `comandos-cadeia.mjs` | Ausente | Nenhum identificado |
+| `comandos.mjs` | Ausente | Nenhum identificado |
+| `conjunto.mjs` | Igual na sintaxe | Nenhum identificado |
+| `contrato-do-repo.mjs` | Diferente; analisar comportamento | `perfil-core.test.mjs` |
+| `contrato.mjs` | Diferente; analisar comportamento | `contrato-historico.test.mjs`, `dispensa-historico.test.mjs`, `requisitos-historico.test.mjs` |
+| `contratos.mjs` | Diferente; analisar comportamento | `contrato-e261.test.mjs`, `contratos-core.test.mjs`, `preservacao-historico.test.mjs`, `seletores-historico.test.mjs` |
+| `custo-por-papel.mjs` | Diferente; analisar comportamento | `custo-por-papel.test.mjs` |
+| `decisao.mjs` | Diferente; analisar comportamento | `decisao-core.test.mjs` |
+| `decisoes-do-dono.mjs` | Diferente; analisar comportamento | `decisoes-historico.test.mjs` |
+| `derivados.mjs` | Diferente; analisar comportamento | `derivados-core.test.mjs` |
+| `desenhar.mjs` | Diferente; analisar comportamento | `desenho-sabotagem.test.mjs`, `historico-desenho.test.mjs` |
+| `despacho.mjs` | Diferente; analisar comportamento | `despacho-core.test.mjs`, `seletores-historico.test.mjs` |
+| `dispensa-de-fase.mjs` | Diferente; analisar comportamento | `dispensa-historico.test.mjs` |
+| `escopo-da-entrega.mjs` | Diferente; analisar comportamento | `escopo-historico.test.mjs`, `nucleo-contratos.test.mjs` |
+| `esqueleto.mjs` | Igual na sintaxe | `base-empilhada-historico.test.mjs` |
+| `estado.mjs` | Diferente; analisar comportamento | `estado-core.test.mjs` |
+| `evidencias.mjs` | Diferente; analisar comportamento | `escrita-atomica.test.mjs`, `evidencia-core.test.mjs` |
+| `faltando.mjs` | Igual na sintaxe | `faltando-core.test.mjs` |
+| `git.mjs` | Diferente; analisar comportamento | `ambiente-arena.test.mjs`, `base-empilhada-historico.test.mjs`, `processo-core.test.mjs` |
+| `grafo-do-diff.mjs` | Igual na sintaxe | Nenhum identificado |
+| `harness.mjs` | Diferente; analisar comportamento | `harness-core.test.mjs` |
+| `incremental.mjs` | Diferente; analisar comportamento | `incremental-core.test.mjs` |
+| `independencia.mjs` | Igual na sintaxe | `nucleo-contratos.test.mjs` |
+| `isolamento.mjs` | Diferente; analisar comportamento | `isolamento-core.test.mjs` |
+| `laco.mjs` | Ausente | Nenhum identificado |
+| `lente-microtask.mjs` | Diferente; analisar comportamento | `lente-core.test.mjs` |
+| `lotes.mjs` | Diferente; analisar comportamento | `lotes-core.test.mjs` |
+| `medicao-total.mjs` | Diferente; analisar comportamento | `estimativa-historica.test.mjs` |
+| `medicao.mjs` | Diferente; analisar comportamento | `estimativa-historica.test.mjs`, `medicao-core.test.mjs` |
+| `modo-de-trabalho.mjs` | Diferente; analisar comportamento | `historico-desenho.test.mjs` |
+| `modo-execucao.mjs` | Diferente; analisar comportamento | `modo-execucao-core.test.mjs` |
+| `modo.mjs` | Diferente; analisar comportamento | `modo-core.test.mjs` |
+| `operacoes-de-arquivo.mjs` | Diferente; analisar comportamento | `operacoes-core.test.mjs` |
+| `perfil.mjs` | Diferente; analisar comportamento | `escopo-historico.test.mjs`, `perfil-core.test.mjs` |
+| `pre-checagem.mjs` | Diferente; analisar comportamento | `historico-pre-checagem.test.mjs`, `pre-checagem-core.test.mjs` |
+| `preservacao.mjs` | Diferente; analisar comportamento | `preservacao-core.test.mjs`, `preservacao-historico.test.mjs` |
+| `progresso.mjs` | Diferente; analisar comportamento | `progresso-core.test.mjs` |
+| `refino.mjs` | Diferente; analisar comportamento | `refino-core.test.mjs` |
+| `requisitos.mjs` | Diferente; analisar comportamento | `requisitos-historico.test.mjs` |
+| `review-pr.mjs` | Diferente; analisar comportamento | `review-pr-core.test.mjs` |
+| `revisao-humana.mjs` | Igual na sintaxe | `nucleo-contratos.test.mjs` |
+| `revisao.mjs` | Diferente; analisar comportamento | `revisao-core.test.mjs` |
+| `risco.mjs` | Diferente; analisar comportamento | `contrato-e261.test.mjs`, `modo.test.mjs` |
+| `sabotagem.mjs` | Igual na sintaxe | `desenho-sabotagem.test.mjs` |
+| `saida-curta.mjs` | Diferente; analisar comportamento | `review-pr-core.test.mjs` |
+| `texto.mjs` | Diferente; analisar comportamento | `review-pilha.test.mjs` |
+| `valvulas.mjs` | Diferente; analisar comportamento | `valvulas-core.test.mjs` |
+| `veredito.mjs` | Diferente; analisar comportamento | `veredito-core.test.mjs` |
+| `vermelho.mjs` | Diferente; analisar comportamento | `vermelho-core.test.mjs` |
+| `vizinhanca.mjs` | Igual na sintaxe | Nenhum identificado |
+| `workflow-despacho.mjs` | Ausente | Nenhum identificado |
+| `workflow-zambot.mjs` | Ausente | Nenhum identificado |
+| `zambot.mjs` | Diferente; analisar comportamento | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Resultado: 14 iguais sem comentários, 38 diferentes e 8 ausentes, após as adaptações de contratos, requisitos, decisões, detecção de testes, teto, dispensa e preservação. Os resultados dizem respeito ao conteúdo, não à suficiência dos testes ou à integração.
+Total: 60 módulos; 10 iguais na sintaxe, 44 diferentes e 6 ausentes. Impressão dos módulos presentes: `0328719fcbce1fef4d4f831a3c68295fea941864507f6e58a7be0461a354eb10`.
+
+As diferenças funcionais examinadas estão em [auditoria-diferencas.md](auditoria-diferencas.md). A ligação dos módulos ao ciclo completo continua pendente.
