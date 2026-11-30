@@ -1058,3 +1058,7 @@ A fotografia abre o arquivo com `O_NOFOLLOW` e leitura limitada, verifica pelo d
 ## HC-257 — Gate aceitava estado EXECUTED sem plano ou evidência
 
 O gate vinculado a execução agora exige plano assinado e evidência aprovada e vigente também em `EXECUTED`, e o registro versão 4 sempre vincula o hash da evidência. A consulta revalida esse vínculo; relatórios de gate anteriores exigem nova execução. O teste recusa estado fabricado e percorre plano, microtask e evidência reais com Codex simulado antes de testar o gate. A mudança de status para EXECUTED no teste é simulada: a transição integral e a conclusão das fases ainda não existem.
+
+## HC-258 — Não havia transição verificável para EXECUTED
+
+`concluir-execucao` verifica o plano assinado, evidência vigente, checkpoint completo, registros das microtasks, correspondência das fases aplicáveis e revalidação exigida. A fase Provar exige prova vermelha registrada; dispensas do plano são preservadas. O gate final revalida o fecho e seu vínculo à evidência. Testes cobrem fase ausente, registro adulterado, prova vermelha ausente, estado fabricado e execução com Codex simulado. A correspondência segue a cobertura por microtasks da origem e não comprova qualidade semântica, autoria ou certificação; estado ainda não é autenticado contra reescrita integral.

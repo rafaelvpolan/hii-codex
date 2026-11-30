@@ -316,7 +316,7 @@ function anteriorDoReparo(estado, t) {
         t.ancoraDaMicrotask !== (anteriores[0].ancoraDaMicrotask ?? anteriores[0].ancora)) throw new Error('origem do reparo inválida');
     return anteriores[0];
 }
-function prechecagemApta(t) {
+export function prechecagemApta(t) {
     const p = t.prechecagem;
     const vermelhoSemOutrosComandos = t.exigeVermelho === true && t.provaVermelho?.ok === true && p?.estado === 'dispensada-vermelho';
     return (p?.estado === 'executada' && Array.isArray(p.rodados) && p.rodados.length > 0 || vermelhoSemOutrosComandos && Array.isArray(p.rodados) && !p.rodados.length) && p.rodados.every(r => r.ok === true) &&

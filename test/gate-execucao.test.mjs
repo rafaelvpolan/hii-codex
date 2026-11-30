@@ -9,6 +9,7 @@ import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado } from '../motor-core/lib/plano-codex.mjs';
 import { despacharMicrotaskIsolada, integrarPropostaCodex, revisarMicrotaskAplicada, concluirMicrotaskCodex } from '../motor-core/lib/despacho-codex.mjs';
+import { concluirExecucaoCodex, fechoExecucaoVigente } from '../motor-core/lib/fecho-execucao-codex.mjs';
 import { coletarEvidenciaCodex } from '../motor-core/lib/evidencia-codex.mjs';
 import { alertasDoVermelho } from '../motor-core/lib/alertas-vermelho.mjs';
 import { executarGateDaExecucao, gateDaExecucaoVigente, recuperarGateInterrompido } from '../motor-core/lib/gate-execucao.mjs';
@@ -36,6 +37,10 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   const req={raiz:repo,id,dirLog:logs,spec:{id:'lattes'},limite:140,maxLotes:4};
   await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);assert.equal((await coletarEvidenciaCodex(req)).aprovado,true);
   const executado=lerExecucao(repo,id).estado;executado.status='EXECUTED';salvarExecucao(dir,executado);
+  await assert.rejects(()=>executarGateDaExecucao(req),/fecho de fases e execução/);assert.equal(await fechoExecucaoVigente(req),false);
+  executado.status='EXECUTING';salvarExecucao(dir,executado);
+  const fecho=await concluirExecucaoCodex(req);assert.equal(fecho.status,'EXECUTED');assert.equal(fecho.certificada,false);assert.equal(await fechoExecucaoVigente(req),true);
+  const verificarFecho=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'concluir-execucao','--verificar',id],{cwd:repo,encoding:'utf8'});assert.equal(verificarFecho.status,0,verificarFecho.stderr);assert.equal(JSON.parse(verificarFecho.stdout).vigente,true);
   const r=await executarGateDaExecucao(req); assert.equal(r.veredito.verdict,'APPROVED');
   assert.deepEqual(r.lentes,['qualidade','arquitetura']); assert.ok(r.lotes.length > 1); assert.equal(r.despachos.length,r.lotes.length*2);
   const adulterado=lerExecucao(repo,id).estado; const despacho=adulterado.revisoesCodex.at(-1).despachos.pop(); salvarExecucao(dir,adulterado);
@@ -43,6 +48,9 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   adulterado.revisoesCodex.at(-1).despachos.push(despacho); salvarExecucao(dir,adulterado);
   assert.equal(lerExecucao(repo,id).estado.status,'EXECUTED');
   assert.equal(await gateDaExecucaoVigente(req),true);
+  const faseAlterada=lerExecucao(repo,id).estado;faseAlterada.fechoExecucao.fases[0].tentativa='adulterada';salvarExecucao(dir,faseAlterada);
+  assert.equal(await fechoExecucaoVigente(req),false);assert.equal(await gateDaExecucaoVigente(req),false);
+  faseAlterada.fechoExecucao.fases[0].tentativa=fecho.fases[0].tentativa;salvarExecucao(dir,faseAlterada);assert.equal(await gateDaExecucaoVigente(req),true);
   const evidAlterada=lerExecucao(repo,id).estado, hashEvid=evidAlterada.revisoesCodex.at(-1).evidenciaHash;
   evidAlterada.revisoesCodex.at(-1).evidenciaHash='adulterado';salvarExecucao(dir,evidAlterada);assert.equal(await gateDaExecucaoVigente(req),false);
   evidAlterada.revisoesCodex.at(-1).evidenciaHash=hashEvid;salvarExecucao(dir,evidAlterada);assert.equal(await gateDaExecucaoVigente(req),true);

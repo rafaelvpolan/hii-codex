@@ -4,7 +4,7 @@ Skills de desenvolvimento para Codex, baseadas nas lições práticas do HII e d
 
 ## Estado
 
-Protótipo inicial para avaliação. A CLI recomenda um modo, oferece base manual, executa microtasks isoladas e coleta evidências, com gate preliminar vinculado à execução. Ela **não** conclui o ciclo completo, as fases ou o certificado do hii-claude. Um [ensaio real simples](docs/gate-ensaio-real.md) verificou o gate isolado; não há medição que demonstre equivalência ou superioridade. Veja [histórico e limites](docs/historico.md).
+Protótipo inicial para avaliação. A CLI recomenda um modo, oferece base manual, executa microtasks isoladas e coleta evidências, com gate preliminar vinculado à execução. Ela registra cobertura de fases por microtasks e pode concluir a execução, mas **não** conclui o ciclo completo nem emite o certificado do hii-claude. Um [ensaio real simples](docs/gate-ensaio-real.md) verificou o gate isolado; não há medição que demonstre equivalência ou superioridade. Veja [histórico e limites](docs/historico.md).
 
 ## Usar
 
@@ -32,6 +32,10 @@ node bin/hii.mjs despachar --execucao '<id>' --reparo
 node bin/hii.mjs integrar --execucao '<id>'
 node bin/hii.mjs revisar-microtask --execucao '<id>'
 node bin/hii.mjs feito --execucao '<id>'
+# Após todas as microtasks e a reauditoria necessária:
+node bin/hii.mjs evidencias --execucao '<id>'
+node bin/hii.mjs concluir-execucao --execucao '<id>'
+node bin/hii.mjs concluir-execucao --verificar '<id>'
 # Após interrupção durante o despacho ou a aplicação:
 node bin/hii.mjs recuperar --execucao '<id>'
 node bin/hii.mjs base

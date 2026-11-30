@@ -11,6 +11,7 @@ import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs';
 import { despacharMicrotaskIsolada, integrarPropostaCodex, revisarMicrotaskAplicada, concluirMicrotaskCodex, prepararProximaMicrotask } from '../motor-core/lib/despacho-codex.mjs';
 import { medirSessaoDaTentativa } from '../motor-core/lib/medicao-sessao-codex.mjs';
+import { concluirExecucaoCodex, fechoExecucaoVigente } from '../motor-core/lib/fecho-execucao-codex.mjs';
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs';
 import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib/gate-execucao.mjs';
 import { assinarAvalDaExecucao, avalDaExecucaoVigente } from '../motor-core/lib/aval-execucao-codex.mjs';
@@ -247,6 +248,7 @@ for (const dispensada of [false,true]) test(`leitura após alteração real: fas
   if (dispensada) {
    assert.equal((await prepararProximaMicrotask(req)).concluido,true);
    assert.equal((await coletarEvidenciaCodex(req)).aprovado,true);assert.equal(await evidenciaCodexVigente(req),true);
+   const fecho=await concluirExecucaoCodex(req);assert.equal(fecho.fases[0].dispensa.fase,'blindar');assert.equal(await fechoExecucaoVigente(req),true);
    return;
   }
   await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
@@ -259,6 +261,7 @@ for (const dispensada of [false,true]) test(`leitura após alteração real: fas
   await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
   registro.parecer=parecer;salvarExecucao(consulta.dir,depois);
   const evidencias=await coletarEvidenciaCodex(req);assert.equal(evidencias.aprovado,true);assert.equal(await evidenciaCodexVigente(req),true);
+  const fecho=await concluirExecucaoCodex(req);assert.equal(fecho.fases[0].candidata,'ler');assert.equal(await fechoExecucaoVigente(req),true);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });
 

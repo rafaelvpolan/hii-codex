@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { registrarRascunhoCodex, mostrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs'
+import { concluirExecucaoCodex, fechoExecucaoVigente } from '../motor-core/lib/fecho-execucao-codex.mjs'
 import { proporContratosDoRascunho, recuperarDesenhoContratos } from '../motor-core/lib/desenho-contratos-codex.mjs'
 import { concluirMicrotaskCodex, despacharMicrotaskIsolada, integrarPropostaCodex, prepararProximaMicrotask, recuperarIntegracaoCodex, revisarMicrotaskAplicada } from '../motor-core/lib/despacho-codex.mjs'
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs'
@@ -22,10 +23,15 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | desenhar-contratos --execucao <id> | chave definir | aval --assinar <id> | aval --verificar <id> | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | recuperar --gate <id> | recuperar --desenho <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> [--tentativa <id>] [--sessoes <diretorio>]'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | desenhar-contratos --execucao <id> | chave definir | aval --assinar <id> | aval --verificar <id> | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | recuperar --gate <id> | recuperar --desenho <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | concluir-execucao --execucao <id> | concluir-execucao --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> [--tentativa <id>] [--sessoes <diretorio>]'
 try {
-  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'desenhar-contratos', 'chave', 'aval', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito', 'evidencias', 'fases', 'vermelho', 'medicao'].includes(comando)) throw new Error(uso)
-  if (comando === 'desenhar-contratos') {
+  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'desenhar-contratos', 'chave', 'aval', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito', 'evidencias', 'concluir-execucao', 'fases', 'vermelho', 'medicao'].includes(comando)) throw new Error(uso)
+  if (comando === 'concluir-execucao') {
+    if (args.length !== 2 || !['--execucao','--verificar'].includes(args[0]) || !args[1]) throw new Error('uso: concluir-execucao --execucao <id> | concluir-execucao --verificar <id>')
+    const raiz=await raizDoRepo(process.cwd())
+    if(args[0]==='--verificar'){const vigente=await fechoExecucaoVigente({raiz,id:args[1]});console.log(JSON.stringify({id:args[1],vigente,certificada:false},null,2));if(!vigente)process.exitCode=1}
+    else console.log(JSON.stringify(await concluirExecucaoCodex({raiz,id:args[1]}),null,2))
+  } else if (comando === 'desenhar-contratos') {
     if (args.length !== 2 || args[0] !== '--execucao' || !args[1]) throw new Error('uso: desenhar-contratos --execucao <id>')
     const raiz = await raizDoRepo(process.cwd()), dirLog = mkdtempSync(join(tmpdir(), 'hii-desenho-contratos-'))
     console.log(JSON.stringify(await proporContratosDoRascunho({raiz,id:args[1],dirLog}), null, 2))

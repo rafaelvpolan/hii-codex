@@ -9,6 +9,7 @@ import { decidirPeloVeredito, idsDeCorrecao, idsDeCriterio, lerCriterios } from 
 import { runGit } from './git.mjs';
 import { evidenciaCodexVigente } from './evidencia-codex.mjs';
 import { assinaturaDoPlanoVigente } from './plano-codex.mjs';
+import { fechoExecucaoVigente } from './fecho-execucao-codex.mjs';
 import { alertasDoVermelho } from './alertas-vermelho.mjs';
 import { consolidarLotes } from './lotes.mjs';
 
@@ -44,6 +45,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         const planoDaExecucao = conferirPlano(dir, estado).plano;
         if (!await headDaAberturaVigente(raiz, estado)) throw new Error('HEAD mudou desde a abertura sobre o índice');
         if (!assinaturaDoPlanoVigente({ raiz, id }) || !await evidenciaCodexVigente({ raiz, id })) throw new Error('gate exige evidência aprovada e vigente e plano assinado');
+        if (!preliminar && !await fechoExecucaoVigente({raiz,id})) throw new Error('gate final exige fecho de fases e execução vigente');
         const base = baseDaExecucao(estado), alertas = alertasDoVermelho(estado.vermelho);
         const rotulo = `gate-${randomUUID()}`, diario = `${rotulo}.jsonl`;
         diarioFd = openSync(join(dir, diario), 'wx', 0o600);
@@ -61,7 +63,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         if (JSON.stringify(atualizado) !== antes) throw new Error('estado mudou durante o gate');
         conferirPlano(dir, atualizado);
         if (!await headDaAberturaVigente(raiz, atualizado)) throw new Error('HEAD mudou durante o gate sobre o índice');
-        if (!await evidenciaCodexVigente({ raiz, id })) throw new Error('evidência mudou durante o gate');
+        if (!await evidenciaCodexVigente({ raiz, id }) || !preliminar && !await fechoExecucaoVigente({raiz,id})) throw new Error('evidência ou fecho mudou durante o gate');
         const atual = await capturarDiffGate(raiz, base);
         if (atual.arvore !== r.arvore || atual.baseArvore !== r.baseArvore) throw new Error('árvore mudou antes de registrar o gate');
         const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito,
@@ -150,7 +152,7 @@ export async function gateDaExecucaoVigente({ raiz, id }) {
     const { dir, estado } = lerExecucao(raiz, id);
     const preliminar = estado.status === 'EXECUTING';
     if (!['EXECUTED', 'REVIEWED', 'EXECUTING'].includes(estado.status) || !await headDaAberturaVigente(raiz, estado)) return false;
-    if (!assinaturaDoPlanoVigente({ raiz, id }) || !await evidenciaCodexVigente({ raiz, id })) return false;
+    if (!assinaturaDoPlanoVigente({ raiz, id }) || !await evidenciaCodexVigente({ raiz, id }) || !preliminar && !await fechoExecucaoVigente({raiz,id})) return false;
     const planoDaExecucao = conferirPlano(dir, estado).plano;
     const registro = Array.isArray(estado.revisoesCodex) ? estado.revisoesCodex.at(-1) : null;
     const alertas = alertasDoVermelho(estado.vermelho);
