@@ -56,7 +56,7 @@ export function prepararGateCodex(diff, { rotulo, limite, maxLotes }) {
     return { plano, cobertura: resumoCobertura };
 }
 
-function validarVereditoDoGate(veredito, ids) {
+export function validarVereditoDoGate(veredito, ids) {
     if (!veredito || typeof veredito !== 'object' || Array.isArray(veredito) ||
         !['APPROVED', 'CONDITIONAL', 'BLOCKED'].includes(veredito.verdict) ||
         typeof veredito.reason !== 'string' || typeof veredito.criterio !== 'string' ||

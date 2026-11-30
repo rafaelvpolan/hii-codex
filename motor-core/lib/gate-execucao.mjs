@@ -4,11 +4,12 @@ import { closeSync, existsSync, fsyncSync, openSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco, ARQUIVO_DA_TRAVA } from './estado.mjs';
-import { capturarDiffGate, executarGateCodex, impressaoDosCriterios, planoDeLentesCodex } from './gate-codex.mjs';
-import { decidirPeloVeredito, idsDeCorrecao, lerCriterios } from './zambot.mjs';
+import { capturarDiffGate, executarGateCodex, impressaoDosCriterios, planoDeLentesCodex, prepararGateCodex, conferirGateCodex, validarVereditoDoGate } from './gate-codex.mjs';
+import { decidirPeloVeredito, idsDeCorrecao, idsDeCriterio, lerCriterios } from './zambot.mjs';
 import { runGit } from './git.mjs';
 import { evidenciaCodexVigente } from './evidencia-codex.mjs';
 import { alertasDoVermelho } from './alertas-vermelho.mjs';
+import { consolidarLotes } from './lotes.mjs';
 
 const hashDoObjetivo = objetivo => createHash('sha256').update(String(objetivo ?? '')).digest('hex');
 function baseDaExecucao(estado) {
@@ -62,7 +63,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
             { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) });
         const registro = { versao: 2, preliminar, ...(preliminar ? { evidenciaHash: estado.evidenciasCodex.hash } : {}), instante: new Date().toISOString(), planoRevisao: estado.planoRevisao, planoHash: estado.planoHash,
             base, alertas, criteriosHash: r.criteriosHash, objetivoHash: hashDoObjetivo(estado.objetivo), baseArvore: r.baseArvore, arvore: r.arvore, fingerprint: r.fingerprint, veredito: r.veredito, decisao,
-            diario, cobertura: r.cobertura, lentes: r.lentes, politicaLentesHash: r.politicaLentesHash, lotes: r.lotes, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
+            diario, rotulo, limite, maxLotes, cobertura: r.cobertura, lentes: r.lentes, politicaLentesHash: r.politicaLentesHash, lotes: r.lotes, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
         atualizado.revisoesCodex = [...(atualizado.revisoesCodex ?? []), registro];
         atualizado.gateTentativaAtual.estado = 'concluida';
         salvarExecucao(dir, atualizado);
@@ -103,5 +104,21 @@ export async function gateDaExecucaoVigente({ raiz, id }) {
         !Array.isArray(registro.lotes) || !registro.lotes.length || !Array.isArray(registro.despachos) ||
         registro.despachos.length !== registro.lotes.length * esperadas.length ||
         registro.lotes.some(l => esperadas.some(id => registro.despachos.filter(d => d.indice === l.indice && d.lente === id && d.veredito).length !== 1))) return false;
-    return atual.arvore === registro.arvore && atual.baseArvore === registro.baseArvore && atual.fingerprint === registro.fingerprint;
+    if (atual.arvore !== registro.arvore || atual.baseArvore !== registro.baseArvore || atual.fingerprint !== registro.fingerprint ||
+        typeof registro.rotulo !== 'string' || `${registro.rotulo}.jsonl` !== registro.diario) return false;
+    try {
+        const { plano, cobertura } = prepararGateCodex(atual, { rotulo: registro.rotulo, limite: registro.limite, maxLotes: registro.maxLotes });
+        if (JSON.stringify(cobertura) !== JSON.stringify(registro.cobertura) ||
+            JSON.stringify(plano.lotes.map(l => l.indice)) !== JSON.stringify(registro.lotes.map(l => l.indice))) return false;
+        const ids = idsDeCriterio(lerCriterios());
+        const lotes = plano.lotes.map(l => ({ indice: l.indice, ok:true, veredito: consolidarLotes(esperadas.map(id => {
+            const d = registro.despachos.find(x => x.indice === l.indice && x.lente === id);
+            return { ...validarVereditoDoGate(d.veredito, ids), rotulo:id };
+        })) }));
+        const conjunto = registro.despachoConjunto ? { ok:true, veredito:registro.despachoConjunto.veredito } : null;
+        const refeito = conferirGateCodex(plano, { rotulo:plano.rotulo, impressao:plano.impressao, lotes, conjunto }, atual, ids, cobertura);
+        return JSON.stringify(refeito.lotes) === JSON.stringify(registro.lotes) &&
+            JSON.stringify(refeito.conjunto) === JSON.stringify(registro.despachoConjunto?.veredito ?? null) &&
+            JSON.stringify(refeito.veredito) === JSON.stringify(registro.veredito);
+    } catch { return false; }
 }

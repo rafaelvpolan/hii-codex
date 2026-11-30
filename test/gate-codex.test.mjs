@@ -125,6 +125,15 @@ test('gate despacha Codex read-only e recusa mudança do checkout durante a revi
   assert.equal(comLentes.despachos.length, comLentes.lotes.length * 3);
   assert.ok(comLentes.lotes.every(l => comLentes.lentes.every(id => comLentes.despachos.some(d => d.indice === l.indice && d.lente === id))));
   assert.equal(comLentes.veredito.verdict, 'APPROVED');
+  const binAprovador = readFileSync(bin, 'utf8');
+  const resposta = "JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})";
+  assert.ok(binAprovador.includes(resposta));
+  writeFileSync(bin, binAprovador.replace(resposta, "JSON.stringify(entrada.includes('LENTE de revisao read-only: seguranca') ? {verdict:'BLOCKED',reason:'[c-erro] acesso sem autorização',criterio:'c-erro',questions:[]} : {verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})"));
+  const bloqueadoPorLente = await executarGateCodex({ ...req, limite: 200, maxLotes: 4, multiplasLentes: true });
+  assert.equal(bloqueadoPorLente.veredito.verdict, 'BLOCKED');
+  assert.match(bloqueadoPorLente.veredito.reason, /acesso sem autorização/);
+  assert.ok(bloqueadoPorLente.despachos.some(d => d.lente === 'seguranca' && d.veredito.verdict === 'BLOCKED'));
+  writeFileSync(bin, binAprovador);
   rmSync(join(repo, 'auth.js'));
   // E-010: um lote mudo após outro válido nunca produz consolidação aprovada.
   const codigoOriginal = readFileSync(bin, 'utf8'), contador = join(d, 'chamadas');
