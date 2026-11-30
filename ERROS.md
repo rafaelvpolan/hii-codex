@@ -505,7 +505,7 @@
 
 ## HC-126 — arquivo previsto ausente era tratado como sem imports
 
-**Corrigido na prova isolada.** Um arquivo ainda não criado retornava lista vazia de imports e podia levar a declarar independência sem conhecer seu conteúdo. Agora a leitura retorna estado desconhecido e a decisão mantém as microtasks em série. `test/independencia-alias.test.mjs` cobre arquivo previsto ausente. A análise é estática, não prova imports que serão introduzidos depois da leitura, e o ciclo integrado precisa revalidar as condições antes de despachar.
+**Corrigido na prova isolada.** Um arquivo ainda não criado retornava lista vazia de imports e podia levar a declarar independência sem conhecer seu conteúdo. Agora a leitura retorna estado desconhecido e a decisão mantém as microtasks em série; quando outro arquivo comprova um import cruzado, esse motivo específico tem prioridade no diagnóstico. `test/independencia-alias.test.mjs` cobre arquivo previsto ausente. A análise é estática, não prova imports que serão introduzidos depois da leitura, e o ciclo integrado precisa revalidar as condições antes de despachar.
 
 
 ## HC-127 — leitor de imports podia ignorar dependência sintaticamente válida

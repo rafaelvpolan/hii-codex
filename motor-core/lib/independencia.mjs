@@ -216,11 +216,13 @@ export function independentes(a, b, ctx) {
         const porLingua = [...new Set(ilegiveis.map(linguagemDe))].join(' e ');
         return { independente: false, motivo: `o motor le import da familia JS/TS (e .vue/.svelte/.astro), nao de ${porLingua}: ${ilegiveis.join(', ')} — sem leitor a onda vira fila, que e o erro barato` };
     }
+    const importsDesconhecidos = [];
     for (const [de, alvos, ondeId, outroId] of [[arqA, arqB, a.id, b.id], [arqB, arqA, b.id, a.id]]) {
         for (const arquivo of de) {
             const importa = importaDe(ctx, arquivo);
             if (importa === null) {
-                return { independente: false, motivo: `nao consegui ler os imports de ${arquivo} — fail-closed` };
+                importsDesconhecidos.push(arquivo);
+                continue;
             }
             const tocado = alvos.filter(x => importa.has(x));
             if (tocado.length) {
@@ -228,6 +230,8 @@ export function independentes(a, b, ctx) {
             }
         }
     }
+    if (importsDesconhecidos.length)
+        return { independente: false, motivo: `nao consegui ler os imports de ${importsDesconhecidos.join(', ')} — fail-closed` };
     return { independente: true, motivo: `arquivos disjuntos, sem dependencia declarada, e nenhum import cruzando entre ${a.id} e ${b.id}` };
 }
 export function decidirEncadeamento(candidatos, ctx) {
