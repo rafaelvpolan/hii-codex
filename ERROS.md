@@ -487,3 +487,7 @@
 ## HC-122 — diff ausente lançava exceção na validação de âncora
 
 **Corrigido no auxiliar isolado.** `validarAncora` propagava uma exceção quando recebia diff ausente ou de tipo inválido. Agora retorna recusa explícita. `test/ancoras-pr.test.mjs` também verifica a leitura do arquivo diretamente do commit quando a árvore local diverge. A origem e a atualidade dos dados remotos ainda precisam ser confirmadas pela rodada integrada.
+
+## HC-123 — lente de microtask não propagava tempo nem contenção solicitados
+
+**Corrigido no despacho isolado.** A lente descartava `timeoutMs` e `conterDescendentes` antes de chamar o adaptador, usando o limite padrão mesmo quando o chamador solicitava outro. O despacho agora encaminha ambos; `test/lente-core.test.mjs` verifica com processo simulado que o timeout solicitado interrompe a lente. A contenção específica e a integração ao laço continuam exigindo verificação no fluxo completo.

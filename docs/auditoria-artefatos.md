@@ -436,8 +436,8 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-250: estimativa histórica parcial de despachos testada; condutor, verificações, gate e ciclo pendentes.
 - E-251: pedido consta como pendente na origem; pausa retomável em fronteiras ainda ausente no destino.
 - E-252: pedido consta como pendente na origem; sincronização autorizada de base de conhecimento e associação ao contrato ainda ausentes.
-- E-253: análise funcional e teste correspondente pendentes.
-- E-254: análise funcional e teste correspondente pendentes.
+- E-253: prompt distingue retorno anterior sem diff; aprovação sem despacho depende de comandos ausentes.
+- E-254: prompt com próximas microtasks e descarte de retorno sem diff testado; seleção e fluxo integrados pendentes (HC-123).
 - E-255: distinção entre produtor e consumidor e card de tarefa testada; validação do plano integrado pendente.
 - E-256: substituição identificada e justificativa não vazia testadas; plano e fecho integrados pendentes (HC-097).
 - E-257: caminhos citados, justificativa de corridas e declaração preexistente testados; plano integrado pendente.
@@ -446,8 +446,8 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-260: equivalência de comando e exceção registrada testadas no núcleo; integração ao plano e ao fecho pendente (HC-093).
 - E-261: casos de membro lido/escrito, literal e DTO de saída testados; integração do plano pendente (HC-092).
 - E-262: fixture verificada em teste original E-265; restante e ciclo pendentes.
-- E-263: análise funcional e teste correspondente pendentes.
-- E-264: análise funcional e teste correspondente pendentes.
+- E-263: timeout e contenção solicitados são propagados pela lente (HC-123); registro separado de autorização e laço pendentes.
+- E-264: funções de trava existem; recusa de tentativas interrompidas, reconciliação e uso integrado do laço pendentes.
 - E-265: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-266: teste original associado passou no núcleo público; integração do ciclo pendente.
 - E-267: teste original associado passou no núcleo público; integração do ciclo pendente.

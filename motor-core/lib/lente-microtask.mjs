@@ -45,7 +45,7 @@ function blocoDoQueVemDepois(depois, vermelho) {
 }
 export async function julgarMicrotask(req) {
     if (req.spec?.escopo !== 'read-only') throw new Error('lente exige escopo read-only')
-    const r = await despacharEspecialista({ raiz: req.raiz, spec: req.spec, prompt: req.prompt, dirLog: req.dirLog, rotulo: req.rotulo, schema: schemaDoVeredito(), tetoUsd: req.tetoUsd, dirsDeLeitura: req.dirsDeLeitura });
+    const r = await despacharEspecialista({ raiz: req.raiz, spec: req.spec, prompt: req.prompt, dirLog: req.dirLog, rotulo: req.rotulo, schema: schemaDoVeredito(), tetoUsd: req.tetoUsd, dirsDeLeitura: req.dirsDeLeitura, timeoutMs: req.timeoutMs, conterDescendentes: req.conterDescendentes });
     return lerVereditoDaLente(r);
 }
 export function lerVereditoDaLente(r) {
