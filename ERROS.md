@@ -1034,3 +1034,7 @@ O rascunho agora captura a fotografia limitada de um consumidor em outro checkou
 ## HC-251 — Planejamento não cobrava contratos acionados
 
 A avaliação agora alimenta `faltasDasTabelas` com o gatilho calculado a partir do objetivo, texto do planejador e arquivos previstos para escrita. Ela também verifica que consumidores declarados estão acessíveis ao gate, incluindo as referências fixadas. O teste recusa tabela ausente e consumidor inexistente e aceita justificativa textual quando o gatilho não identifica consumidor por busca. Diferentemente da origem, o Codex ainda exige a tabela antes da aprovação mesmo quando há projetista no plano, pois ainda não integra a produção e revisão posterior da tabela; o ciclo completo permanece pendente.
+
+## HC-252 — Projetista não podia propor tabela antes da aprovação
+
+O comando `desenhar-contratos` permite a um projetista de leitura produzir uma tabela para o rascunho que a exige. O despacho roda em worktree temporário, valida a estrutura e confere árvore, ramo e estado; o resultado gera novo rascunho e ainda requer assinatura. O teste usa Codex simulado, recusa resposta vazia e alteração indevida e exercita a CLI. A proposta não comprova correção semântica, não completa a fase Desenhar nem porta o laço original; interrupção abrupta ainda exige recuperação manual e a medição agregada do comando não está integrada.

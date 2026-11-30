@@ -147,13 +147,14 @@ export async function avaliarRascunho(estado, plano, raiz) {
     return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools, ...avisosFases, ...avisosContratos], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash, referenciasFixadas };
 }
 
-export async function registrarRascunhoCodex({ raiz, id, plano }) {
+export async function registrarRascunhoCodex({ raiz, id, plano, rascunhoAnterior = null }) {
     const { dir } = lerExecucao(raiz, id);
     if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
     tomarTravaDoLaco(dir, 'rascunho');
     try {
         const { estado } = lerExecucao(raiz, id);
         if (estado.status !== 'READY') throw new Error('rascunho exige execução em READY');
+        if (rascunhoAnterior !== null && estado.rascunho?.hash !== rascunhoAnterior) throw new Error('rascunho mudou antes da revisão');
         const antes = JSON.stringify(estado), fingerprint = await fingerprintDoTrabalho(raiz);
         const avaliacao = await avaliarRascunho(estado, plano, raiz);
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes) throw new Error('estado mudou durante avaliação do rascunho');

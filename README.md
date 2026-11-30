@@ -17,6 +17,9 @@ node bin/hii.mjs chave definir
 node bin/hii.mjs abrir 'objetivo' --sobre HEAD
 node bin/hii.mjs rascunho --execucao '<id>' --arquivo plano.json
 node bin/hii.mjs rascunho --mostrar '<id>'
+# Se faltar tabela de contratos e houver projetista de leitura no plano:
+node bin/hii.mjs desenhar-contratos --execucao '<id>'
+# Revise o novo rascunho e use seu hash na assinatura.
 # Opcional: assinar o hash retornado pelo rascunho em terminal interativo
 node bin/hii.mjs plano --assinar '<id>' --hash '<sha256-do-rascunho>'
 node bin/hii.mjs plano --verificar '<id>'
@@ -39,6 +42,8 @@ node bin/hii.mjs gate --execucao '<id>'
 node bin/hii.mjs gate --verificar '<id>'
 npm test
 ```
+
+O desenho de contratos despacha o Codex em leitura e consome uso. Ele produz um novo rascunho para revisão e assinatura; não aprova a proposta. Interrupções abruptas desse comando ainda exigem inspeção manual da trava e dos processos.
 
 O modo é uma sugestão conservadora, não um gate de segurança. A autorização para subagentes depende do ambiente e das instruções da sessão. Não executa publicação nem envia mensagens por conta própria.
 
