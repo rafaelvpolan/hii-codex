@@ -375,3 +375,7 @@
 ## HC-094 — lista de ferramentas faltantes não distinguia dispensa de comando planejado
 
 **Corrigido na interface de auditoria isolada.** `avaliarCoberturaDeTools` agora devolve separadamente critérios planejados, substituições com motivo e critérios faltantes. Nenhuma categoria comprova execução; o consumidor `toolsSemCobertura` mantém a lista de faltantes por compatibilidade e não deve ser usado sozinho como certificado. A integração ao ciclo continua pendente.
+
+## HC-095 — preservação ignorava tentativa posterior não concluída
+
+**Corrigido no componente isolado.** A preservação procurava a última tentativa concluída, mesmo quando outra tentativa mais recente estava interrompida, em execução ou havia falhado. Agora a tentativa mais recente precisa estar concluída antes de se considerar o fechamento. `test/preservacao-historico.test.mjs` cobre os estados e a mudança de escopo E-258. A sincronização e a reconciliação no ciclo ainda estão pendentes.

@@ -95,7 +95,11 @@ export async function decidirPreservacao(p) {
             refaz(`a entrega declarada mudou num caminho que ela escreve: ${alcancados.slice(0, 5).join(', ')}`);
             continue;
         }
-        const tentativa = [...(p.tentativas ?? [])].reverse().find(t => t.microtask === m.id && t.estado === 'concluida');
+        const tentativa = [...(p.tentativas ?? [])].reverse().find(t => t.microtask === m.id);
+        if (tentativa && tentativa.estado !== 'concluida') {
+            refaz('a tentativa mais recente nao esta concluida: ' + String(tentativa.estado ?? 'estado ausente'));
+            continue;
+        }
         if (!tentativa?.arvoreDoFecho || !tentativa.fingerprint) {
             refaz('sem o estado de quando fechou (arvore e fingerprint do fecho)');
             continue;

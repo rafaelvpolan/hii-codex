@@ -441,7 +441,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-255: distinção entre produtor e consumidor e card de tarefa testada; validação do plano integrado pendente.
 - E-256: análise funcional e teste correspondente pendentes.
 - E-257: caminhos citados, justificativa de corridas e declaração preexistente testados; plano integrado pendente.
-- E-258: análise funcional e teste correspondente pendentes.
+- E-258: preservação proporcional e tentativa posterior inconclusiva testadas no núcleo; revisão de plano integrada pendente (HC-095).
 - E-259: análise funcional e teste correspondente pendentes.
 - E-260: equivalência de comando e exceção registrada testadas no núcleo; integração ao plano e ao fecho pendente (HC-093).
 - E-261: casos de membro lido/escrito, literal e DTO de saída testados; integração do plano pendente (HC-092).
