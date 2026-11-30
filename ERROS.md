@@ -642,3 +642,7 @@ A abertura sobre o índice guardava o HEAD, mas o gate persistido não o verific
 ## HC-157 — abertura não avisava sobre ramo base ou pilha de commits
 
 A primeira abertura Codex fixava a base sem informar que o checkout estava no ramo base ou que o diff incluía commits de um ramo local intermediário. A abertura agora registra e apresenta esses avisos, com teste Git real em `test/abrir-codex.test.mjs`. A detecção é consultiva: o bloqueio da execução no ramo base e o ciclo de despacho ainda não estão integrados.
+
+## HC-158 — abertura não detectava fases anteriores na base
+
+A abertura não informava quando o índice já continha alterações ou quando uma base de pilha não estava integrada ao remoto. A detecção registra o motivo e sinaliza garantias anteriores; falta de remoto ou falha de verificação é tratada como indeterminada e conservadora. `test/abrir-codex.test.mjs` cobre índice alterado e ausência de remoto. A exigência das garantias no planejamento integrado ainda falta.
