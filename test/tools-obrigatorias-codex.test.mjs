@@ -206,3 +206,37 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
   await assert.rejects(()=>executarGateDaExecucao(reqGate),/evidência aprovada e vigente/);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });
+
+
+test('reauditoria de leitura ocorre após alteração real de uma dependente',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-reauditoria-real-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
+ const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));
+ const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim(),frase='frase longa apenas para teste';
+ try {
+  process.env.MOTOR_HOME=join(d,'estado');process.env.XDG_CONFIG_HOME=join(d,'config');process.env.HII_CODEX_BIN=bin;
+  const frases=[frase,frase];await definirChave({tty:true,lerFrase:async()=>frases.shift(),escrever:()=>{}});
+  git('init','-q');mkdirSync(join(repo,'.motor'));
+  writeFileSync(join(repo,'.motor','cadeia.json'),JSON.stringify({fases:[{id:'blindar',rotulo:'Blindar',quando:'sempre',especialista:'rondon',revalidarSe:'fingerprint-mudou'}]}));
+  writeFileSync(join(repo,'a.txt'),'antes\n');git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
+  const aberta=await abrirExecucaoCodex(repo,'Ajustar arquivo',git('rev-parse','HEAD')),estado=lerExecucao(repo,aberta.id).estado;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',
+   criterios:[{id:'check',descricao:'verifica arquivo',obrigatorio:true,comando:{binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.',timeoutMs:10000}}],
+   microtasks:[{id:'ler',titulo:'auditar',instrucao:'examinar arquivo',agente:'rondon',escopo:'read-only',dependeDe:[],arquivos:['a.txt'],criterios:['check']},
+   {id:'editar',titulo:'editar',instrucao:'ajustar arquivo',agente:'dumont',dependeDe:['ler'],arquivos:['a.txt'],criterios:['check']}],
+   rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);
+  await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'Árvore examinada sem achados',criterio:'',questions:[]})}}));else{fs.writeFileSync('a.txt','depois\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
+  const req={raiz:repo,id:aberta.id,dirLog:logs};
+  const leitura=await despacharMicrotaskIsolada(req);assert.equal(leitura.tipo,'leitura');
+  const proposta=await despacharMicrotaskIsolada(req);assert.equal(proposta.microtask,'editar');
+  await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
+  const anterior=lerExecucao(repo,aberta.id).estado;assert.deepEqual(anterior.checkpoint.feitas,['ler','editar']);assert.notEqual(anterior.checkpoint.fingerprint,leitura.fingerprint);
+  await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
+  const proxima=await prepararProximaMicrotask(req);assert.equal(proxima.reauditoria,true);assert.equal(proxima.microtask.id,'ler');
+  const reauditoria=await despacharMicrotaskIsolada(req);assert.equal(reauditoria.tipo,'leitura');assert.equal(reauditoria.parecer.verdict,'APPROVED');assert.equal(reauditoria.fingerprint,anterior.checkpoint.fingerprint);
+  const depois=lerExecucao(repo,aberta.id).estado;assert.deepEqual(depois.checkpoint.feitas,['ler','editar']);assert.equal(depois.checkpoint.tentativas.filter(t=>t.microtask==='ler' && t.estado==='concluida').length,2);
+  assert.equal((await prepararProximaMicrotask(req)).concluido,true);
+  const evidencias=await coletarEvidenciaCodex(req);assert.equal(evidencias.aprovado,true);assert.equal(await evidenciaCodexVigente(req),true);
+ } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
+});
