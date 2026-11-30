@@ -184,22 +184,22 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 
 Os identificadores abaixo foram encontrados nos títulos do histórico da origem. São índices de acompanhamento, não uma declaração de que cada melhoria foi portada. A [matriz de evidências](evidencias-historico.md) registra associações de testes e os casos verificados; a avaliação individual dos demais permanece pendente.
 
-- E-1: análise funcional e teste correspondente pendentes.
-- E-2: análise funcional e teste correspondente pendentes.
-- E-3: análise funcional e teste correspondente pendentes.
-- E-4: análise funcional e teste correspondente pendentes.
-- E-5: análise funcional e teste correspondente pendentes.
-- E-6: análise funcional e teste correspondente pendentes.
-- E-7: análise funcional e teste correspondente pendentes.
-- E-8: análise funcional e teste correspondente pendentes.
-- E-9: análise funcional e teste correspondente pendentes.
-- E-10: análise funcional e teste correspondente pendentes.
-- E-11: análise funcional e teste correspondente pendentes.
-- E-12: análise funcional e teste correspondente pendentes.
-- E-13: análise funcional e teste correspondente pendentes.
-- E-14: análise funcional e teste correspondente pendentes.
-- E-15: análise funcional e teste correspondente pendentes.
-- E-16: análise funcional e teste correspondente pendentes.
+- E-1: argumentos inválidos e ajuda testados em `argv-core.test.mjs`; comando integrado pendente.
+- E-2: encerramento de grupos e contenção por namespace testados em `processo-core.test.mjs`; interrupção do ciclo completo pendente.
+- E-3: despacho Codex existe; acompanhamento integrado de processos e TUI não comprovados.
+- E-4: ingestão e verificação do write set dependem dos comandos e ciclo ausentes.
+- E-5: casos originais de arquivos novos passaram em `revisao-humana.test.mjs`; revisão humana integrada pendente.
+- E-6: quatro casos originais de base empilhada passaram; abertura e gate integrados pendentes.
+- E-7: casos originais de corte do diff passaram; fingerprint e fluxo de revisão integrados pendentes.
+- E-8: dois casos originais de roteamento Itaipu passaram; despacho da cadeia integrado pendente.
+- E-9: seis casos originais de escopo, contrato e fingerprint passaram; escopo fixado no ciclo e fecho pendentes.
+- E-10: caso original de JSON ilegível passou; consolidação, painel e exceção para risco alto pendentes.
+- E-11: aviso de fase sem microtask depende de `comandos.mjs`, ainda ausente.
+- E-12: resolução de fase pelo rótulo depende de `comandos-cadeia.mjs`, ainda ausente.
+- E-13: criação e despacho de reparos dependem de comandos e ciclo ausentes.
+- E-14: quatro casos originais de escopo de comandos passaram; execução de pré-checagem e ingestão integradas pendentes.
+- E-15: detecção seletiva de microtasks afetadas depende de comandos e ciclo ausentes.
+- E-16: uso exclusivo do elenco Codex na autocorreção depende da integração da revisão e do ciclo.
 - E-17: análise funcional e teste correspondente pendentes.
 - E-18: análise funcional e teste correspondente pendentes.
 - E-19: análise funcional e teste correspondente pendentes.

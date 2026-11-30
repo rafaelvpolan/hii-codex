@@ -42,7 +42,9 @@ def gerar(origem: Path) -> str:
         if 'MOTOR_CLAUDE_BIN' in conteudo: marcadores.append('mock do provedor anterior')
         if re.search(r'\b(?:semSkills|SKILLS|DIR_DA_SKILL|skills)\b', conteudo, re.I): marcadores.append('referência a skills')
         if 'fixtures' in conteudo: marcadores.append('referência a fixtures')
-        if p.name in EXECUTADOS:
+        if p.name == 'erros-pendentes.test.mjs':
+            estado = '13 casos executados por extração literal controlada; demais casos pendentes'
+        elif p.name in EXECUTADOS:
             estado = 'Executado no subconjunto controlado; rever integração'
         elif p.name == '_skill.mjs':
             estado = 'Auxiliar; adaptar consumidores'

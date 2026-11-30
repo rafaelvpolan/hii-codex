@@ -33,7 +33,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `correcao4.test.mjs` | 17 | `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `despacho-workflow.test.mjs` | 12 | `workflow-despacho.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `eficiencia-lote5.test.mjs` | 15 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
-| `erros-pendentes.test.mjs` | 28 | `comandos-cadeia.mjs`, `comandos.mjs` | — | Não executado neste levantamento |
+| `erros-pendentes.test.mjs` | 28 | `comandos-cadeia.mjs`, `comandos.mjs` | — | 13 casos executados por extração literal controlada; demais casos pendentes |
 | `fatia02-e255-e260.test.mjs` | 5 | `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `fatia03-e261-e264.test.mjs` | 4 | `aval-humano.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a fixtures | Não executado neste levantamento |
 | `fatia04-e265.test.mjs` | 5 | — | referência a fixtures | Executado no subconjunto controlado; rever integração |

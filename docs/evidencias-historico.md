@@ -4,22 +4,22 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 
 | Melhoria | Testes de origem que mencionam o ID | Testes do destino a examinar | Situação |
 | --- | --- | --- | --- |
-| E-1 | `correcao-20261102-g2.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `nucleo-contratos.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-2 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-3 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-4 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-5 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-6 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-7 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-8 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
-| E-9 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
-| E-10 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
-| E-11 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
-| E-12 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
-| E-13 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
-| E-14 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
-| E-15 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
-| E-16 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | Validação funcional pendente |
+| E-1 | `correcao-20261102-g2.test.mjs` | `ambiente-arena.test.mjs`, `estado-core.test.mjs`, `nucleo-contratos.test.mjs`, `processo-core.test.mjs` | argumentos inválidos e ajuda testados em `argv-core.test.mjs`; comando integrado pendente. |
+| E-2 | Nenhum identificado por ID | Nenhum identificado por imports | encerramento de grupos e contenção por namespace testados em `processo-core.test.mjs`; interrupção do ciclo completo pendente. |
+| E-3 | Nenhum identificado por ID | Nenhum identificado por imports | despacho Codex existe; acompanhamento integrado de processos e TUI não comprovados. |
+| E-4 | Nenhum identificado por ID | Nenhum identificado por imports | ingestão e verificação do write set dependem dos comandos e ciclo ausentes. |
+| E-5 | Nenhum identificado por ID | Nenhum identificado por imports | casos originais de arquivos novos passaram em `revisao-humana.test.mjs`; revisão humana integrada pendente. |
+| E-6 | Nenhum identificado por ID | Nenhum identificado por imports | quatro casos originais de base empilhada passaram; abertura e gate integrados pendentes. |
+| E-7 | Nenhum identificado por ID | Nenhum identificado por imports | casos originais de corte do diff passaram; fingerprint e fluxo de revisão integrados pendentes. |
+| E-8 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | dois casos originais de roteamento Itaipu passaram; despacho da cadeia integrado pendente. |
+| E-9 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | seis casos originais de escopo, contrato e fingerprint passaram; escopo fixado no ciclo e fecho pendentes. |
+| E-10 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | caso original de JSON ilegível passou; consolidação, painel e exceção para risco alto pendentes. |
+| E-11 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | aviso de fase sem microtask depende de `comandos.mjs`, ainda ausente. |
+| E-12 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | resolução de fase pelo rótulo depende de `comandos-cadeia.mjs`, ainda ausente. |
+| E-13 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | criação e despacho de reparos dependem de comandos e ciclo ausentes. |
+| E-14 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | quatro casos originais de escopo de comandos passaram; execução de pré-checagem e ingestão integradas pendentes. |
+| E-15 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | detecção seletiva de microtasks afetadas depende de comandos e ciclo ausentes. |
+| E-16 | `erros-pendentes.test.mjs` | `ambiente-arena.test.mjs`, `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `pre-checagem-core.test.mjs`, `processo-core.test.mjs`, `veredito-core.test.mjs` | uso exclusivo do elenco Codex na autocorreção depende da integração da revisão e do ciclo. |
 | E-17 | `despacho-workflow.test.mjs` | `argv-core.test.mjs`, `harness-core.test.mjs` | Validação funcional pendente |
 | E-18 | `arena-sem-commit.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
 | E-19 | `arena-correcao1.test.mjs`, `arena-sem-commit.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `perfil-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |

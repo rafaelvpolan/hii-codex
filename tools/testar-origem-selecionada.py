@@ -14,6 +14,7 @@ TESTES = {
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
+    'erros-selecionados.test.mjs': 13,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -53,7 +54,32 @@ def executar(origem: Path) -> bool:
         env.update(HOME=str(tmp / 'home'), CODEX_HOME=str(tmp / 'codex'), MOTOR_HOME=str(tmp / 'motor'), TMPDIR=str(tmp / 'tmp'), TMP=str(tmp / 'tmp'), TEMP=str(tmp / 'tmp'))
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         for nome in TESTES:
-            shutil.copyfile(src / nome, tmp / 'test' / nome)
+            if nome != 'erros-selecionados.test.mjs':
+                shutil.copyfile(src / nome, tmp / 'test' / nome)
+        original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
+        def trecho(inicio, fim):
+            if original.count(inicio) != 1 or original.count(fim) != 1:
+                raise ValueError('marcadores dos testes de origem mudaram')
+            return original[original.index(inicio):original.index(fim)]
+        imports = """import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { decidirEspecs, lerElenco } from '../lib/despacho.mjs'
+import { motivoSemVeredito } from '../lib/veredito.mjs'
+import { escopoDaEntrega, fingerprintDoTrabalho } from '../lib/evidencias.mjs'
+import { comandoEscopado } from '../lib/pre-checagem.mjs'
+import { validarPlano } from '../lib/contrato.mjs'
+import { run } from '../lib/git.mjs'
+"""
+        secoes = [
+            trecho('async function repo() {', '// --- E-008 ---'),
+            trecho('// --- E-008 ---', "test('E-010: risco high"),
+            trecho('// --- E-009 ---', '// --- E-013 ---'),
+            trecho('// --- E-014 ---', "test('E-014: write set vermelho"),
+        ]
+        (tmp / 'test' / 'erros-selecionados.test.mjs').write_text(imports + '\n'.join(secoes), encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
         for nome in TESTES:
@@ -70,6 +96,8 @@ def executar(origem: Path) -> bool:
             print(f"{nome}: status={r.returncode}; " + ('; '.join(resumo) or 'sem resumo'))
             if r.returncode != 0 or not resultado_completo(r.stdout, TESTES[nome]):
                 print(f'{nome}: contagem incompleta, inesperada ou testes pulados')
+                print(r.stdout[-4000:])
+                print(r.stderr[-2000:])
                 sucesso = False
     return sucesso
 
