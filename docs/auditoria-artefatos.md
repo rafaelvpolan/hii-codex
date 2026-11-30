@@ -344,22 +344,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-158: reauditoria de Blindar depende de comandos e laço ausentes.
 - E-159: componente de vermelho entre revisões existe; reabertura e prova no ciclo integrado pendentes.
 - E-160: contratos e consumidores têm testes parciais; detecção completa e plano integrado pendentes.
-- E-161: análise funcional e teste correspondente pendentes.
-- E-162: análise funcional e teste correspondente pendentes.
-- E-163: análise funcional e teste correspondente pendentes.
-- E-164: análise funcional e teste correspondente pendentes.
-- E-165: análise funcional e teste correspondente pendentes.
-- E-166: análise funcional e teste correspondente pendentes.
-- E-167: análise funcional e teste correspondente pendentes.
-- E-168: análise funcional e teste correspondente pendentes.
-- E-169: análise funcional e teste correspondente pendentes.
-- E-170: análise funcional e teste correspondente pendentes.
-- E-171: análise funcional e teste correspondente pendentes.
-- E-172: análise funcional e teste correspondente pendentes.
-- E-173: análise funcional e teste correspondente pendentes.
-- E-174: análise funcional e teste correspondente pendentes.
-- E-175: análise funcional e teste correspondente pendentes.
-- E-176: análise funcional e teste correspondente pendentes.
+- E-161: contrato e consumidor local têm testes; leitura de checkout externo e integração da arena pendentes.
+- E-162: busca de valores e dependências existe; conferência integrada com árvore e base pendente.
+- E-163: estado e decisões de achados existem; cancelamento do reparo aceito depende do ciclo ausente.
+- E-164: política de banco é incluída no prompt; limite técnico de consulta não é imposto pelo adaptador (HC-087).
+- E-165: diagnóstico de caminho externo e correspondência exata testado isoladamente; planejamento integrado pendente (HC-102).
+- E-166: seleção de responsável pelo reparo de teste depende de comandos e laço ausentes.
+- E-167: adaptador recusa diretórios adicionais de leitura; equivalência para checkout irmão ainda não disponível.
+- E-168: detecção de consumidores e filtros de biblioteca têm testes parciais; integração de contrato pendente.
+- E-169: componentes de Desenhar existem; bloqueio e emenda de reparo dependem de comandos e laço ausentes.
+- E-170: checagens de escopo existem; bloqueio imediato e reparo fora do escopo integrados pendentes.
+- E-171: leitor de árvore e verificação de valores existem; arquivo novo e limites de literal precisam de teste integrado.
+- E-172: reversão e decisões por achado têm componentes; checkpoint e ciclo integrados pendentes.
+- E-173: leitores JSONC preservam aliases e strings em testes; resolução completa de tsconfig e ciclo pendentes (HC-120).
+- E-174: dois testes originais de nomes de biblioteca e gatilho textual passaram; integração de planejamento pendente.
+- E-175: sessões Codex têm componentes; descoberta em caminhos symlink e Windows/WSL não comprovada.
+- E-176: dois testes originais do conteúdo do pedido do Desenhar passaram; despacho integrado pendente.
 - E-177: análise funcional e teste correspondente pendentes.
 - E-178: análise funcional e teste correspondente pendentes.
 - E-179: análise funcional e teste correspondente pendentes.

@@ -55,7 +55,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `isolamento-da-suite.test.mjs` | 2 | — | — | Não executado neste levantamento |
 | `lab-1810.test.mjs` | 15 | `comandos.mjs` | — | Não executado neste levantamento |
 | `lab-1910.test.mjs` | 12 | `comandos.mjs`, `laco.mjs` | — | Não executado neste levantamento |
-| `lab-2010.test.mjs` | 17 | `aval-humano.mjs`, `workflow-zambot.mjs` | — | Não executado neste levantamento |
+| `lab-2010.test.mjs` | 17 | `aval-humano.mjs`, `workflow-zambot.mjs` | — | 4 casos executados por extração literal controlada; demais casos pendentes |
 | `lote6.test.mjs` | 23 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills, referência a fixtures | Não executado neste levantamento |
 | `lote7.test.mjs` | 14 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `lote8.test.mjs` | 11 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |

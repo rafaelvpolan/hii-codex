@@ -14,7 +14,7 @@ TESTES = {
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
-    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 23,
+    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 27,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -98,6 +98,9 @@ import * as zambot from '../lib/zambot.mjs'
 import * as harness from '../lib/harness.mjs'
 import * as despacho from '../lib/despacho.mjs'
 import * as risco from '../lib/risco.mjs'
+import * as contratos from '../lib/contratos.mjs'
+import * as desenhar from '../lib/desenhar.mjs'
+import { execFileSync } from 'node:child_process'
 import { run } from '../lib/git.mjs'
 import { conferirSabotagem } from '../lib/sabotagem.mjs'
 import * as sabotagem from '../lib/sabotagem.mjs'
@@ -157,6 +160,11 @@ import { lerElenco } from '../lib/despacho.mjs'
             raise ValueError('marcadores do teste de títulos mudaram')
         # A origem aceita describe e testes ignorados como evidência; o port recusa.
         secoes_arena.append(g2[g2.index(inicio_g2):g2.index(teste_amplo)] + g2[g2.index(teste_base):])
+        lab = (src / 'lab-2010.test.mjs').read_text(encoding='utf8')
+        for inicio_lab, fim_lab in [("test('E-174: nome de API", "test('E-175 (parte 2):"), ("test('E-176: o pedido do Desenhar", '// A6 (20/10)')]:
+            if lab.count(inicio_lab) != 1 or lab.count(fim_lab) != 1:
+                raise ValueError('marcadores dos testes de contratos mudaram')
+            secoes_arena.append(lab[lab.index(inicio_lab):lab.index(fim_lab)])
         (tmp / 'test' / 'arena-selecionada.test.mjs').write_text(imports_arena + '\n'.join(secoes_arena), encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
