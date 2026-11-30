@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { medirRegistrosCodex, medirSessaoCodexArquivo } from '../lib/sessoes-codex.mjs'
+import { medirRegistrosCodex, medirSessaoCodexArquivo, medirSessaoDescoberta } from '../lib/sessoes-codex.mjs'
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -66,5 +66,21 @@ test('seleciona arquivo por sessão e checkout exatos sem seguir links',()=>{
   symlinkSync(arquivo,link);assert.throws(()=>medirSessaoCodexArquivo({arquivo:link,sessao:'sessao',checkout:repo}),/link/);
   writeFileSync(arquivo,jsonl([metadados,metadados,ctx,registro('a')]));assert.throws(()=>medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:repo}),/repetida/);
   writeFileSync(arquivo,jsonl([metadados,ctx,registro('a')])+'\n{');assert.throws(()=>medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:repo}),/JSON inválido/);
+ } finally {rmSync(d,{recursive:true,force:true})}
+});
+
+
+test('descobre sessão por ID exato e recusa ambiguidade ou busca incompleta',()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-busca-sessao-')),repo=join(d,'repo'),sessoes=join(d,'sessions'),sub=join(sessoes,'2026','11','30'),id='00000000-0000-4000-8000-000000000001',outro='00000000-0000-4000-8000-000000000002';
+ try {
+  mkdirSync(repo);mkdirSync(sub,{recursive:true});const metadados=evento('session_meta',{id,cwd:repo});
+  const r=evento('token_usage_record',{session_id:id,root_turn_id:'turno',response_id:'resposta',usage:uso});
+  const arquivo=join(sub,`rollout-2026-11-30T00-00-00-${id}_${outro}.jsonl`);writeFileSync(arquivo,jsonl([metadados,ctx,r]));
+  assert.equal(medirSessaoDescoberta({diretorio:sessoes,sessao:id,checkout:repo}).usoPorModelo[0].input_tokens,'100');
+  assert.throws(()=>medirSessaoDescoberta({diretorio:sessoes,sessao:outro,checkout:repo}),/identidade/);
+  assert.throws(()=>medirSessaoDescoberta({diretorio:sessoes,sessao:id,checkout:repo,limiteEntradas:1}),/limite/);
+  const duplicado=join(sub,`rollout-2026-11-30T01-00-00-${id}.jsonl`);writeFileSync(duplicado,jsonl([metadados,ctx,r]));
+  assert.throws(()=>medirSessaoDescoberta({diretorio:sessoes,sessao:id,checkout:repo}),/mais de um/);
+  rmSync(duplicado);symlinkSync(repo,join(sessoes,'atalho'));assert.throws(()=>medirSessaoDescoberta({diretorio:sessoes,sessao:id,checkout:repo}),/link simbólico/);
  } finally {rmSync(d,{recursive:true,force:true})}
 });

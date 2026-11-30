@@ -834,3 +834,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-205 — medição aceitava arquivo sem conferir checkout
 
 **Mitigado por seleção explícita.** `medirSessaoCodexArquivo` exige arquivo regular, ID e checkout informados, verifica um único metadado correspondente e rejeita JSON inválido ou arquivo modificado durante a leitura. O link no próprio arquivo é recusado; caminhos ancestrais e metadados não autenticam o autor, e a checagem compara caminhos reais disponíveis no mesmo ambiente. `test/sessoes-codex.test.mjs` cobre identidade, checkout, link, duplicação e JSON truncado. Descoberta automática, associação ao estado e aos filhos, leitura de sessão ativa e compatibilidade entre caminhos Windows/WSL continuam pendentes.
+
+## HC-206 — seleção de sessão dependia de caminho conhecido
+
+**Mitigado para uma raiz informada.** `medirSessaoDescoberta` procura UUID exato nos nomes de arquivos `rollout-*.jsonl`, inclui o formato com dois identificadores observado nesta instalação e exige um único candidato, antes de conferir metadados e checkout pelo leitor HC-205. Busca com links, limite excedido ou candidatos duplicados falha sem escolher pelo arquivo mais recente. O teste usa árvores temporárias e não comprova integração com o ciclo. Uma tentativa de validação em 30 sessões locais antigas não encontrou checkout resolvível no ambiente atual; isso não prova compatibilidade Windows/WSL, que segue pendente. A busca é limitada à raiz fornecida, não autentica autoria nem associa sessões de filhos.
