@@ -63,3 +63,5 @@ Após integrar, `revisar-microtask` executa uma revisão separada em leitura e `
 O reparo usa o motivo da revisão reprovada, segue o mesmo conjunto de arquivos e respeita `MOTOR_REPARO_VOLTAS` (padrão 2). A nova revisão considera o diff completo desde o início da microtask. O laço automático e a reabertura da prova do vermelho ainda não estão integrados.
 
 A assinatura do plano também vincula a cadeia de fases. Assinaturas criadas antes dessa vinculação não são consideradas vigentes. Como a revisão do plano ainda não está integrada, é necessário abrir uma nova execução e assinar novamente.
+
+A suíte `npm test` requer Node.js e Python 3; ela executa os testes Node e os testes Python das ferramentas de auditoria em ambiente temporário.

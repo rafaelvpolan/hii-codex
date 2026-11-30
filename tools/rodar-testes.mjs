@@ -17,6 +17,12 @@ try {
   const resultado = spawnSync(process.execPath, ['--test', ...testes], { cwd: root, env, stdio: 'inherit' })
   if (resultado.error) throw resultado.error
   process.exitCode = resultado.status ?? 1
+  if (process.exitCode === 0) {
+    const python = spawnSync('python3', ['-m', 'unittest', 'discover', '-s', 'test', '-p', 'test_*.py'],
+      { cwd: root, env: { ...env, PYTHONDONTWRITEBYTECODE: '1' }, stdio: 'inherit' })
+    if (python.error) throw python.error
+    process.exitCode = python.status ?? 1
+  }
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

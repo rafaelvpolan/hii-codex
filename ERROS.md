@@ -718,3 +718,11 @@ O fechamento exigia todas as microtasks do provador, inclusive as que dependiam 
 ## HC-176 — microtask de leitura aceita no plano não podia ser despachada
 
 O despacho aceitava apenas escritores, bloqueando tarefas que dependiam de leitura. Leituras agora rodam em worktree temporário com perfil de leitura; alterações rastreáveis são recusadas e o resultado redigido é vinculado ao plano, checkpoint e tarefas dependentes. O teste usa Git real e processo Codex simulado, incluindo tentativa de escrita e adulteração do resultado. Isso não comprova contenção de rede ou ferramentas nem substitui a revisão da entrega.
+
+## HC-177 — auditoria não conferia inventário completo contra o Git
+
+O verificador sincronizava apenas as linhas de módulos e testes e poderia aceitar omissões de outros artefatos da origem. Agora confronta todos os caminhos da matriz com a árvore Git no commit fixado, rejeita duplicatas, caminhos ausentes ou extras e alterações versionadas na origem. Testes Python cobrem os casos; a verificação nominal não garante equivalência funcional nem valida decisões manuais de classificação.
+
+## HC-178 — suíte principal não executava testes das ferramentas Python
+
+`npm test` executava apenas arquivos Node, deixando fora os testes de inventário e das auditorias. O runner agora executa também os testes Python após os testes Node, em ambiente temporário e sem gerar bytecode, e propaga falhas ou ausência do Python 3.
