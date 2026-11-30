@@ -57,14 +57,15 @@ class HistoricoTest(unittest.TestCase):
             fonte.write_text('// E-008 e E-80', encoding='utf8')
             alvo.write_text('// teste', encoding='utf8')
             linha = '| E-8 | `fonte.test.mjs` | `alvo.test.mjs` | parcial |\n'
-            self.assertEqual(mod.verificar_referencias_melhorias(origem, destino, linha), 1)
+            (origem / 'nao-versionado.test.mjs').write_text('// E-008', encoding='utf8')
+            self.assertEqual(mod.verificar_referencias_melhorias(destino, linha, [fonte]), 1)
             fonte.write_text('// E-80', encoding='utf8')
             with self.assertRaisesRegex(ValueError, 'origem divergentes'):
-                mod.verificar_referencias_melhorias(origem, destino, linha)
+                mod.verificar_referencias_melhorias(destino, linha, [fonte])
             fonte.write_text('// E-008', encoding='utf8')
             alvo.unlink()
             with self.assertRaisesRegex(ValueError, 'destino ausente'):
-                mod.verificar_referencias_melhorias(origem, destino, linha)
+                mod.verificar_referencias_melhorias(destino, linha, [fonte])
 
     def test_todas_as_melhorias_precisam_de_classificacao(self):
         historico = '### E-001 · primeiro\n### E-3 · terceiro\n'

@@ -890,3 +890,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-219 — Referências históricas sem validação automática
 
 A tabela de evidências indicava associações por texto, mas o verificador só exigia campos preenchidos. Uma referência removida ou incorreta poderia permanecer sem aviso. O verificador agora compara as menções literais dos testes de origem, normalizando zeros à esquerda, e exige a existência dos testes do destino citados. A verificação não demonstra execução, cobertura ou equivalência funcional.
+
+## HC-220 — Auditoria histórica considerava testes não versionados
+
+A validação das referências consultava todos os arquivos `.mjs` da pasta local de testes da origem, inclusive arquivos não versionados. Um arquivo local podia alterar o resultado da auditoria do commit fixado. A verificação agora usa a lista de testes versionados pelo Git, coerente com o gerador das referências. Isso continua sendo uma conferência textual, não uma prova funcional.

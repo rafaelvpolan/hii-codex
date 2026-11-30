@@ -58,10 +58,10 @@ def verificar_melhorias(historico: str, evidencias: str) -> int:
     return len(ids_origem)
 
 
-def verificar_referencias_melhorias(origem_testes: Path, destino_testes: Path, evidencias: str) -> int:
+def verificar_referencias_melhorias(destino_testes: Path, evidencias: str, arquivos_origem: list[Path]) -> int:
     """Confere associações literais; não atesta execução ou cobertura dos testes."""
     mencoes = {}
-    for arquivo in origem_testes.glob('*.mjs'):
+    for arquivo in arquivos_origem:
         for numero in set(re.findall(r'\bE-(\d+)\b', arquivo.read_text(encoding='utf8'))):
             mencoes.setdefault(int(numero), set()).add(arquivo.name)
     linhas = re.findall(r'^\| E-(\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$', evidencias, re.M)
@@ -81,7 +81,9 @@ def verificar(origem: Path) -> bool:
     historico = (origem / 'hii/ERROS.md').read_text(encoding='utf8')
     evidencias = (ROOT / 'docs/evidencias-historico.md').read_text(encoding='utf8')
     print(f'Classificações históricas verificadas: {verificar_melhorias(historico, evidencias)} melhorias.')
-    print(f'Referências históricas conferidas: {verificar_referencias_melhorias(origem / "hii/test", ROOT / "test", evidencias)} melhorias.')
+    versionados = subprocess.check_output(['git', '-C', str(origem), 'ls-files', '-z', '--', 'hii/test']).decode('utf8').split('\0')
+    testes_origem = [origem / nome for nome in versionados if nome.endswith('.mjs')]
+    print(f'Referências históricas conferidas: {verificar_referencias_melhorias(ROOT / "test", evidencias, testes_origem)} melhorias.')
     diferentes = []
     with tempfile.TemporaryDirectory(prefix='hii-auditoria-') as tmp:
         subprocess.run(['node', str(ROOT / 'tools/verificar-mapeamento-medicao.mjs'), '--origem', str(origem.resolve()), '--saida', str(Path(tmp) / 'medicao.txt')], cwd=ROOT, check=True)
