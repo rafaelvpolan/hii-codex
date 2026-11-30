@@ -48,7 +48,7 @@ const linhas = ['# Comparação sintática de exports', '', `Origem: commit \`${
  'Compara declarações exportadas pela árvore sintática, sem comentários, posições ou representação literal. Igualdade da declaração não verifica funções privadas, imports, configuração, dados, efeitos ou execução. Reexports por lista são comparados como declarações, não resolvidos. Símbolo ausente não significa que sua função deva ser copiada sem adaptar o provedor.', '',
  '| Módulo de origem | Exports com declaração igual | Exports diferentes | Exports ausentes | Exports adicionais no destino |', '| --- | --- | --- | --- | --- |']
 const digest = createHash('sha256')
-let iguais = 0, diferentes = 0, ausentes = 0, adicionais = 0
+let iguais = 0, diferentes = 0, ausentes = 0, adicionais = 0, ausentesEmModulos = 0, ausentesEmPresentes = 0
 for (const arquivo of arquivos) {
  const nome = basename(arquivo), fonte = exportacoes(readFileSync(join(origem, arquivo),'utf8'))
  const caminho = join(raiz, 'motor-core', 'lib', nome)
@@ -64,8 +64,9 @@ for (const arquivo of arquivos) {
  for (const n of alvo.keys()) if (!fonte.has(n)) novo.push(n)
  for (const xs of [eq,dif,falta,novo]) xs.sort()
  iguais += eq.length; diferentes += dif.length; ausentes += falta.length; adicionais += novo.length
+ if (conteudo === null) ausentesEmModulos += falta.length; else ausentesEmPresentes += falta.length
  linhas.push(`| \`${nome}\` | ${fmt(eq)} | ${fmt(dif)} | ${fmt(falta)} | ${fmt(novo)} |`)
 }
-linhas.push('', `Total: ${iguais} declarações iguais, ${diferentes} diferentes, ${ausentes} exports ausentes e ${adicionais} adicionais. Impressão dos módulos do destino: \`${digest.digest('hex')}\`.`, '')
+linhas.push('', `Total: ${iguais} declarações iguais, ${diferentes} diferentes, ${ausentes} exports ausentes (${ausentesEmModulos} em módulos ausentes e ${ausentesEmPresentes} em módulos presentes) e ${adicionais} adicionais. Impressão dos módulos do destino: \`${digest.digest('hex')}\`.`, '')
 writeFileSync(saida, linhas.join('\n'))
 console.log(`Exports: ${iguais} iguais; ${diferentes} diferentes; ${ausentes} ausentes; ${adicionais} adicionais`)
