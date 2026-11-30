@@ -15,7 +15,7 @@ TESTES = {
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
     'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 30, 'contratos-selecionados.test.mjs': 7,
-    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 2, 'plano-selecionado.test.mjs': 6, 'contrato-risco-selecionado.test.mjs': 2,
+    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 2, 'plano-selecionado.test.mjs': 6, 'contrato-risco-selecionado.test.mjs': 2, 'base-selecionada.test.mjs': 7,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -55,7 +55,7 @@ def executar(origem: Path) -> bool:
         env.update(HOME=str(tmp / 'home'), CODEX_HOME=str(tmp / 'codex'), MOTOR_HOME=str(tmp / 'motor'), TMPDIR=str(tmp / 'tmp'), TMP=str(tmp / 'tmp'), TEMP=str(tmp / 'tmp'))
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         for nome in TESTES:
-            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs'):
+            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs'):
                 shutil.copyfile(src / nome, tmp / 'test' / nome)
         original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
         def trecho(inicio, fim):
@@ -281,6 +281,20 @@ import * as risco from '../lib/risco.mjs'
         casos_02 = fatia_02[fatia_02.index(pontos_02[0]):fatia_02.index(pontos_02[1])]
         casos_02 += fatia_02[fatia_02.index(pontos_02[2]):fatia_02.index(pontos_02[3])]
         (tmp / 'test' / 'contrato-risco-selecionado.test.mjs').write_text(imports_02 + casos_02, encoding='utf8')
+        inicio_helpers_base, fim_helpers_base = 'function repoComFontes(arquivos) {', 'const VALIDADORES ='
+        inicio_base, fim_base = 'const CONFIG_DE_REVIEW =', "import { pacoteDoArquivo } from '../lib/cadeia.mjs'"
+        if any(motor.count(ponto) != 1 for ponto in [inicio_helpers_base, fim_helpers_base, inicio_base, fim_base]):
+            raise ValueError('marcadores dos testes de base mudaram')
+        imports_base = """import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { achadosRecorrentes, baseParaOPayload, casaCaminho, ingerirVeredito, lerBase, regrasDeclaradas, regrasParaOsArquivos } from '../lib/base.mjs'
+"""
+        casos_base = motor[motor.index(inicio_helpers_base):motor.index(fim_helpers_base)]
+        casos_base += motor[motor.index(inicio_base):motor.index(fim_base)]
+        (tmp / 'test' / 'base-selecionada.test.mjs').write_text(imports_base + casos_base, encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
         for nome in TESTES:

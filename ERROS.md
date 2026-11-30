@@ -536,3 +536,8 @@
 ## HC-132 — base manual podia expor nota e prometer ingestão inexistente
 
 **Corrigido para novas bases e relatório.** O arquivo JSONL era criado com a permissão padrão do processo e o relatório dizia que o gate preencheria a base automaticamente, embora esse fluxo não esteja integrado ao Codex. Novos arquivos são criados com modo restrito e o relatório declara a ausência da integração. `test/base-cli.test.mjs` verifica isolamento entre repositórios e permissão de arquivo novo. Arquivos existentes não têm permissões alteradas automaticamente; ingestão de gate e montagem de payload continuam pendentes.
+
+
+## HC-133 — registro JSON válido malformado interrompia a base
+
+**Corrigido no leitor isolado e na CLI de base.** A leitura ignorava JSON inválido, mas aceitava `null`, listas ou achados com campos de tipo incorreto, que depois podiam lançar exceção no relatório. O leitor ignora esses registros e preserva os registros válidos. `test/base-cli.test.mjs` cobre linhas inválidas e registros malformados; sete casos originais da base também passaram no seletor. A detecção e o relato de corrupção, concorrência de escrita e ingestão integrada pelo gate ainda precisam de análise.

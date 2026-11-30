@@ -21,7 +21,13 @@ export function lerBase(raiz) {
         if (!linha.trim())
             continue;
         try {
-            registros.push(JSON.parse(linha));
+            const registro = JSON.parse(linha);
+            if (!registro || typeof registro !== 'object' || Array.isArray(registro)) continue;
+            if (registro.tipo === 'achado' && (typeof registro.criterio !== 'string' || typeof registro.reason !== 'string' ||
+                (registro.arquivos !== undefined && (!Array.isArray(registro.arquivos) || !registro.arquivos.every(a => typeof a === 'string'))) ||
+                (registro.origem !== undefined && typeof registro.origem !== 'string'))) continue;
+            if (registro.tipo === 'nota' && (typeof registro.chave !== 'string' || typeof registro.texto !== 'string')) continue;
+            registros.push(registro);
         }
         catch { }
     }

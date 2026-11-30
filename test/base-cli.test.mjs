@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { appendFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -18,4 +18,16 @@ test('base registra nota e a mantém isolada entre repositórios', t=>{
  assert.equal(executar(um,'--payload').status,2);assert.equal(executar(um,'nota','incompleta').status,2);assert.equal(executar(dir).status,2)
  const arquivo=escrita.stdout.trim().split('\n').at(-1);assert.match(readFileSync(arquivo,'utf8'),/validar compatibilidade/)
  if(process.platform!=='win32') assert.equal(statSync(arquivo).mode & 0o777,0o600)
+})
+
+
+test('base ignora linhas inválidas ou registros malformados sem perder notas válidas',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'hii-base-corrompida-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const repo=join(dir,'repo');mkdirSync(repo);assert.equal(spawnSync('git',['init','-q'],{cwd:repo}).status,0)
+ const env={...process.env,MOTOR_HOME:join(dir,'motor')}
+ const executar=(...args)=>spawnSync(process.execPath,[cli,'base',...args],{cwd:repo,env,encoding:'utf8'})
+ const nota=executar('nota','chave','valor');assert.equal(nota.status,0,nota.stderr)
+ const arquivo=nota.stdout.trim().split('\n').at(-1)
+ appendFileSync(arquivo,['null','[]',JSON.stringify({tipo:'achado',criterio:'c-erro',reason:42}),'{invalido',''].join('\n'))
+ const resultado=executar();assert.equal(resultado.status,0,resultado.stderr);assert.match(resultado.stdout,/valor/)
 })
