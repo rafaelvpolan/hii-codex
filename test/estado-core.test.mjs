@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { dirDaExecucao, fixarAtual, idAtual, novaExecucao, salvarExecucao, lerExecucao, salvarPlano, lerPlano } from '../motor-core/lib/estado.mjs'
+import { dirDaExecucao, fixarAtual, idAtual, novaExecucao, salvarExecucao, lerExecucao, salvarPlano, lerPlano, tomarTravaDoLaco, soltarTravaDoLaco, recusarComLacoVivo } from '../motor-core/lib/estado.mjs'
 
 test('estado e revisão persistem e recusam identificadores que saem da pasta', () => {
  const anterior=process.env.MOTOR_HOME, casa=mkdtempSync(join(tmpdir(),'hii-estado-')), raiz=join(casa,'repo')
@@ -16,4 +16,19 @@ test('estado e revisão persistem e recusam identificadores que saem da pasta', 
   const plano=salvarPlano(dir,{objetivo:'teste'},1); assert.equal(lerPlano(dir,1).hash,plano.hash)
   assert.throws(()=>salvarPlano(dir,{},'../../fora'),/inválida/)
  } finally { if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior }
+})
+
+
+test('trava incompleta ou órfã não é removida automaticamente',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'hii-trava-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const arquivo=join(dir,'laco.trava')
+ for(const conteudo of ['',JSON.stringify({pid:2147483647,comando:'rodar'})]){
+  writeFileSync(arquivo,conteudo)
+  assert.throws(()=>tomarTravaDoLaco(dir,'rodar'),/inválida ou sem processo vivo/)
+  assert.throws(()=>recusarComLacoVivo(dir,'feito'),/inválida ou sem processo vivo/)
+  assert.equal(readFileSync(arquivo,'utf8'),conteudo)
+ }
+ rmSync(arquivo);symlinkSync(join(dir,'ausente'),arquivo);assert.throws(()=>tomarTravaDoLaco(dir,'rodar'),/não é arquivo regular/);assert.throws(()=>recusarComLacoVivo(dir,'feito'),/não é arquivo regular/);rmSync(arquivo)
+ tomarTravaDoLaco(dir,'rodar');assert.equal(existsSync(arquivo),true)
+ recusarComLacoVivo(dir,'feito');soltarTravaDoLaco(dir);assert.equal(existsSync(arquivo),false)
 })

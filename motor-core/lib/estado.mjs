@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -161,35 +161,29 @@ export function travaViva(dir, eu = process.pid) {
     return t && t.pid !== eu && pidVivo(t.pid) ? t : null;
 }
 export function recusarComLacoVivo(dir, comando) {
-    const t = travaViva(dir);
-    if (!t)
-        return;
-    throw new Error(`"hii ${comando}" recusado: o laco desta execucao esta rodando (pid ${t.pid}, "hii ${t.comando || 'rodar'}" desde ${t.desde || 'hora desconhecida'}) com o estado em memoria — gravar agora poria dois escritores no mesmo estado (E-264). Espere o laco terminar, ou pare-o (kill ${t.pid}: ele marca a tentativa aberta como interrompida e solta a trava) e rode o comando de novo — nada foi gravado.`);
+    const arquivo = join(dir, ARQUIVO_DA_TRAVA);
+    const info = lstatSync(arquivo, { throwIfNoEntry: false });
+    if (!info) return;
+    if (!info.isFile()) throw new Error(`"hii ${comando}" recusado: trava não é arquivo regular em ${arquivo} — nada foi gravado.`);
+    const t = lerTravaDoLaco(dir);
+    if (t?.pid === process.pid) return;
+    if (t && pidVivo(t.pid))
+        throw new Error(`"hii ${comando}" recusado: o laco desta execucao esta rodando (pid ${t.pid}) — nada foi gravado.`);
+    throw new Error(`"hii ${comando}" recusado: trava de laço inválida ou sem processo vivo em ${arquivo}; inspecione antes de removê-la — nada foi gravado.`);
 }
 export function tomarTravaDoLaco(dir, comando) {
     mkdirSync(dir, { recursive: true });
     const arquivo = join(dir, ARQUIVO_DA_TRAVA);
     const conteudo = JSON.stringify({ pid: process.pid, desde: new Date().toISOString(), comando }) + '\n';
-    for (let tentativa = 0; tentativa < 2; tentativa++) {
-        try {
-            writeFileSync(arquivo, conteudo, { flag: 'wx' });
-            return;
-        }
-        catch (e) {
-            if (e?.code !== 'EEXIST')
-                throw e;
-        }
-        const atual = lerTravaDoLaco(dir);
-        if (atual?.pid === process.pid)
-            return;
+    try {
+        writeFileSync(arquivo, conteudo, { flag: 'wx', mode: 0o600 });
+    } catch (e) {
+        if (e?.code !== 'EEXIST') throw e;
         recusarComLacoVivo(dir, comando);
-        try {
-            unlinkSync(arquivo);
-        }
-        catch { }
+        const atual = lerTravaDoLaco(dir);
+        if (atual?.pid === process.pid) return;
+        throw new Error(`"hii ${comando}": a trava mudou durante a verificação; tente novamente — nada foi gravado.`);
     }
-    recusarComLacoVivo(dir, comando);
-    throw new Error(`"hii ${comando}": nao consegui tomar a trava do laco em ${arquivo} — nada foi executado`);
 }
 export function soltarTravaDoLaco(dir) {
     if (lerTravaDoLaco(dir)?.pid !== process.pid)

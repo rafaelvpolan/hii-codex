@@ -17,7 +17,7 @@ Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Foram comparados os módulos
 | `contratos.mjs` | Generaliza mensagens e recusa consumidor local resolvido fora da árvore. | `test/contratos-core.test.mjs`; HC-069 e HC-070. Troca concorrente e ciclo pendentes; HC-092 preserva alerta explícito de DTO de saída. |
 | `despacho.mjs` | Adapta perfil padrão ao Codex e limita leitura de manifestos à árvore real do repositório. | `test/despacho-core.test.mjs` e `test/seletores-historico.test.mjs`; HC-085. Corridas de links e integração pendentes. |
 | `valvulas.mjs` | Classifica configuração do Codex, retém válvulas entre etapas e trata escrita paralela como alteração da régua. | `test/valvulas-core.test.mjs`; E-059 e E-096 testados isoladamente. Aval e certificado no ciclo pendentes. |
-| `estado.mjs` | Valida IDs e números de revisão antes de compor caminhos. | `test/estado-core.test.mjs`; HC-030. Recuperação e concorrência do ciclo pendentes. |
+| `estado.mjs` | Valida IDs e revisões; preserva e recusa trava inválida, órfã ou não regular em vez de removê-la automaticamente. | `test/estado-core.test.mjs`; HC-030 e HC-137. Recuperação e concorrência do ciclo pendentes. |
 | `evidencias.mjs` | Escrita temporária exclusiva com nome aleatório e limpeza. | `test/escrita-atomica.test.mjs` e `test/evidencia-core.test.mjs`; HC-059. Persistência transacional integral pendente. |
 | `isolamento.mjs` | Diretório de onda único e limpeza restrita aos worktrees criados pelo processo. | `test/isolamento-core.test.mjs`; HC-017. Recuperação após interrupção e integração pendentes. |
 | `lotes.mjs` | Recusa veredito ausente ou inválido e impede aprovação de cobertura não vista. | `test/lotes-core.test.mjs`; HC-019. Integração das lentes pendente. |

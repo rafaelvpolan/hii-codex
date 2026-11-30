@@ -556,3 +556,8 @@
 ## HC-136 — nota podia ser perdida após linha incompleta na base
 
 **Corrigido na gravação isolada.** Se uma gravação anterior fosse interrompida sem quebra de linha, a próxima nota era concatenada à linha inválida e desaparecia da leitura. Cada append agora começa com um separador, mantendo o novo registro independente; linhas vazias são ignoradas na leitura. `test/base-cli.test.mjs` cobre recuperação após linha truncada. Atomicidade em todos os sistemas de arquivos e concorrência entre processos continuam sem garantia integrada.
+
+
+## HC-137 — aquisição removia trava incompleta ou trocada
+
+**Corrigido na trava isolada.** Ao encontrar trava vazia ou ilegível, a aquisição anterior podia removê-la enquanto outro processo ainda a criava; a remoção de trava supostamente órfã também tinha janela de troca. Agora trava inválida, sem processo vivo ou que não seja arquivo regular é preservada e recusa a operação para inspeção. `test/estado-core.test.mjs` cobre arquivo vazio, PID sem processo e symlink. A recuperação automática de trava órfã e a integração do laço ainda precisam de desenho e testes; PID reutilizado e alterações externas concorrentes não são resolvidos apenas por esta checagem.
