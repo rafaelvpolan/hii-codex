@@ -1042,3 +1042,7 @@ O comando `desenhar-contratos` permite a um projetista de leitura produzir uma t
 ## HC-253 — Desenho interrompido e uso não tinham caminho operacional
 
 `recuperar --desenho` recupera uma intenção identificável quando motor, filho e grupo terminaram e o rascunho, ramo e árvore continuam iguais. Arquiva a trava e marca uso desconhecido; não remove worktrees nem detecta descendentes fora do grupo. A medição apresenta tentativas de desenho separadamente, soma tokens conhecidos sem deduplicação e conserva total ou custo desconhecidos quando há sessões ou uso incompletos. O teste simula processo ativo e processo encerrado e verifica a medição; recuperação de processos não identificáveis continua exigindo inspeção.
+
+## HC-254 — Especialistas não recebiam consumidores aprovados
+
+A preparação das microtasks agora inclui a tabela e os consumidores fixados para projetista, provador e implementador, usando a árvore atual e as referências vinculadas à assinatura. O provador recebe orientação para testes e o implementador para saída compatível; antes ambos recebiam o bloco genérico de Construir. Testes verificam os três prompts e consumidores locais, por ref e por checkout. O contexto é dado não confiável e seu envio não prova que o modelo o compreendeu ou que os testes sejam suficientes.

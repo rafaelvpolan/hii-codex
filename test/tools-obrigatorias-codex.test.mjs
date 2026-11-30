@@ -263,7 +263,7 @@ for (const dispensada of [false,true]) test(`leitura após alteração real: fas
 });
 
 
-for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,'branch'],[true,'checkout']]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}${usaRef?' em referência '+usaRef:''}`,async()=>{
+for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,'branch'],[true,'checkout'],[true,'provador']]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}${usaRef?' em referência '+usaRef:''}`,async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-contrato-fluxo-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
  const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim(),frase='frase longa apenas para teste';
  try {
@@ -284,8 +284,8 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',baseDoConsumidor),estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',
    criterios:[{id:'teste',descricao:'testa arquivo',obrigatorio:true,comando:{binario:'node',argumentos:['--test','contrato.test.cjs'],diretorio:'.',timeoutMs:10000}}],
-   microtasks:[{id:'editar',titulo:'editar',instrucao:'ajustar saída',agente:'dumont',dependeDe:[],arquivos:['saida.js'],criterios:['teste']}],
-   contratos:[{consumidor:'tela',arquivos:[usaRef==='checkout' ? '../externo/consumidor.js' : usaRef ? `ref:${usaRef==='branch' ? 'contrato' : baseDoConsumidor}:consumidor.js` : 'consumidor.js'],campos:[{nome:'codigo',unidade:'nenhuma',formato:'string',significado:'idioma',valores:['pt','en']}],teste:'mantem contrato'}],
+   microtasks:[{id:'editar',titulo:'editar',instrucao:'ajustar saída',agente:usaRef==='provador'?'chagas':'dumont',dependeDe:[],arquivos:['saida.js'],criterios:['teste']}],
+   contratos:[{consumidor:'tela',arquivos:[usaRef==='checkout' ? '../externo/consumidor.js' : ['sha','branch'].includes(usaRef) ? `ref:${usaRef==='branch' ? 'contrato' : baseDoConsumidor}:consumidor.js` : 'consumidor.js'],campos:[{nome:'codigo',unidade:'nenhuma',formato:'string',significado:'idioma',valores:['pt','en']}],teste:'mantem contrato'}],
    rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
   if (!usaRef && !completo) {
    const inexistente={...plano,contratos:[{...plano.contratos[0],arquivos:['nao-existe.js']}]};
@@ -329,7 +329,11 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
   }
   const prompts=join(d,'prompts.jsonl');
   writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');let input='';process.stdin.on('data',x=>input+=x);process.stdin.on('end',()=>{fs.appendFileSync(${JSON.stringify(prompts)},JSON.stringify(input)+'\\n');if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('saida.js',${JSON.stringify(completo ? "module.exports = ['pt','en'];\n" : "module.exports = 'en';\n")});console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
-  const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
+  const req={raiz:repo,id:aberta.id,dirLog:logs};
+  const preparada=await prepararProximaMicrotask(req);assert.match(preparada.prompt,/CONTRATOS DO CONSUMIDOR E FONTES DA ÁRVORE/);assert.match(preparada.prompt,/codigos/);
+  assert.match(preparada.prompt,usaRef==='provador'?/Escreva testes que fixem/:/Implemente a saída de acordo/);
+  if(usaRef==='provador')return;
+  await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
   const evidencias=await coletarEvidenciaCodex(req);assert.equal(evidencias.criteriosAprovados,true);assert.equal(evidencias.valoresDosContratos.conferido,true);
   if (completo) {
    assert.deepEqual(evidencias.valoresDosContratos.divergencias,[]);assert.equal(evidencias.aprovado,true);assert.equal(await evidenciaCodexVigente(req),true);

@@ -8,6 +8,7 @@ import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { lerExecucao, salvarExecucao } from '../motor-core/lib/estado.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado, mostrarRascunhoCodex } from '../motor-core/lib/plano-codex.mjs';
+import { prepararProximaMicrotask } from '../motor-core/lib/despacho-codex.mjs';
 import { medirTentativasRegistradas } from '../motor-core/lib/medicao-sessao-codex.mjs';
 import { proporContratosDoRascunho } from '../motor-core/lib/desenho-contratos-codex.mjs';
 
@@ -46,6 +47,8 @@ test('E-160: projetista propõe tabela em isolamento e plano revisado ainda exig
   const recuperado=recuperar();assert.equal(recuperado.status,0,recuperado.stderr);assert.equal(JSON.parse(recuperado.stdout).estado,'interrompida');
   assert.equal(lerExecucao(repo,aberta.id).estado.desenhosContratos.at(-1).usage,null);
   await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:proposta.rascunho.hash},{tty:true,lerFrase:async()=>frase});assert.equal(lerExecucao(repo,aberta.id).estado.status,'PLAN_APPROVED');
+  const preparado=await prepararProximaMicrotask({raiz:repo,id:aberta.id});assert.equal(preparado.microtask.id,'desenhar');
+  assert.match(preparado.prompt,/Examine os consumidores/);assert.match(preparado.prompt,/consumidor.js/);
   const medicao=medirTentativasRegistradas({raiz:repo,id:aberta.id});assert.equal(medicao.desenhosContratos.tentativas,4);assert.equal(medicao.desenhosContratos.comUso,3);
   assert.equal(medicao.desenhosContratos.tokensConhecidos.input_tokens,'6');assert.equal(medicao.desenhosContratos.completo,false);assert.equal(medicao.desenhosContratos.equivalenteApi,null);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
