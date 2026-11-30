@@ -980,3 +980,7 @@ A origem considera qualquer microtask escritora candidata à fase Construir; o d
 ## HC-238 — Diagnóstico não mostrava candidatos de segurança defasados
 
 O diagnóstico agora compara a árvore atual aos fingerprints registrados nas microtasks candidatas concluídas para fases com revalidação. Ausência de registro produz estado indeterminado; uma árvore divergente indica necessidade de reauditoria. A indicação não demonstra que uma fase foi auditada nem reabre tarefas: integração ao laço e bloqueio do fechamento continuam pendentes.
+
+## HC-239 — Gate preliminar aceitava candidata de segurança desatualizada
+
+A coleta e verificação de evidências agora recusam candidatas concluídas de fases sujeitas a revalidação quando o fingerprint registrado é divergente ou ausente. O gate preliminar e o aval deixam de ser vigentes pelo mesmo caminho. O teste percorre coleta, gate e aval e altera o checkpoint para reproduzir registros antigos e incompletos. Isso ainda não comprova a conclusão das fases nem reabre automaticamente a microtask para reauditoria.

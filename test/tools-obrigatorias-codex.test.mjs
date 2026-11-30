@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync } from 'node:fs';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
-import { lerExecucao } from '../motor-core/lib/estado.mjs';
+import { lerExecucao, salvarExecucao } from '../motor-core/lib/estado.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado } from '../motor-core/lib/plano-codex.mjs';
 import { despacharMicrotaskIsolada, integrarPropostaCodex, revisarMicrotaskAplicada, concluirMicrotaskCodex } from '../motor-core/lib/despacho-codex.mjs';
@@ -142,6 +142,7 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
  try {
   process.env.MOTOR_HOME=join(d,'estado');process.env.XDG_CONFIG_HOME=join(d,'config');process.env.HII_CODEX_BIN=bin;const respostas=[frase,frase];await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
   git('init','-q');mkdirSync(join(repo,'.motor'));writeFileSync(join(repo,'.motor','perfil.json'),JSON.stringify({id:'local',criterios:{fonte:'comandos',comandos:[{id:'verifica',binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.'}]}}));
+  writeFileSync(join(repo,'.motor','cadeia.json'),JSON.stringify({fases:[{id:'blindar',rotulo:'Blindar',quando:'sempre',especialista:'dumont',revalidarSe:'fingerprint-mudou'}]}));
   writeFileSync(join(repo,'package.json'),JSON.stringify({name:'anterior'}));git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
   const aberta=await abrirExecucaoCodex(repo,'Atualizar configuração',git('rev-parse','HEAD')),estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'verifica',descricao:'verifica',obrigatorio:true,comando:{binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'m1',titulo:'ajustar',instrucao:'editar',agente:'dumont',dependeDe:[],arquivos:['package.json'],criterios:['verifica']}],alteracoesConfiguracao:[{arquivo:'package.json',motivo:'atualizar nome do pacote'}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
@@ -167,6 +168,15 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
   assert.equal(cliAval.status,0,cliAval.stderr);assert.equal(JSON.parse(cliAval.stdout).vigente,true);
   await executarGateDaExecucao(reqGate); assert.equal(await avalDaExecucaoVigente(req),false);
   await assinarAvalDaExecucao(req,{tty:true,lerFrase:async()=>frase}); assert.equal(await avalDaExecucaoVigente(req),true);
+  // O checkpoint permanece na árvore atual, mas a análise candidata é anterior.
+  const execucao=lerExecucao(repo,aberta.id), tentativa=execucao.estado.checkpoint.tentativas.find(t=>t.microtask==='m1' && t.estado==='concluida');
+  const fecho=tentativa.fingerprintDoFecho; tentativa.fingerprintDoFecho='arvore-anterior'; salvarExecucao(execucao.dir,execucao.estado);
+  assert.equal(await evidenciaCodexVigente(req),false); assert.equal(await gateDaExecucaoVigente(reqGate),false); assert.equal(await avalDaExecucaoVigente(req),false);
+  await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
+  delete tentativa.fingerprintDoFecho; salvarExecucao(execucao.dir,execucao.estado);
+  await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
+  tentativa.fingerprintDoFecho=fecho; salvarExecucao(execucao.dir,execucao.estado);
+  assert.equal(await evidenciaCodexVigente(req),true); assert.equal(await gateDaExecucaoVigente(reqGate),true); assert.equal(await avalDaExecucaoVigente(req),true);
   writeFileSync(join(repo,'package.json'),JSON.stringify({name:'modificado'}));
   assert.equal(await evidenciaCodexVigente(req),false); assert.equal(await gateDaExecucaoVigente(reqGate),false); assert.equal(await avalDaExecucaoVigente(req),false);
   await assert.rejects(()=>executarGateDaExecucao(reqGate),/evidência aprovada e vigente/);

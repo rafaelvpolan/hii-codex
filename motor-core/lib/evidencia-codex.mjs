@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ARQUIVO_DA_TRAVA, lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco } from './estado.mjs';
 import { assinaturaDoPlanoVigente } from './plano-codex.mjs';
+import { diagnosticarFasesCodex } from './fases-codex.mjs';
 import { arquivoDeEvidencias, coletarEvidencias, escreverAtomico, fingerprintDoTrabalho, relatorioConsistente } from './evidencias.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento } from './isolamento.mjs';
 import { runGit } from './git.mjs';
@@ -32,6 +33,11 @@ async function contexto(raiz, id) {
     }
     const fingerprint = await fingerprintDoTrabalho(raiz);
     if (fingerprint !== estado.checkpoint.fingerprint) throw new Error('árvore mudou desde o checkpoint');
+    const diagnostico = await diagnosticarFasesCodex({ raiz, id });
+    const defasadas = diagnostico.fases.filter(f => ['reauditoria-necessaria', 'indeterminada'].includes(f.vigencia?.estado));
+    if (defasadas.length) throw new Error(`revalidação de fase necessária ou indeterminada: ${defasadas.map(f => f.id).join(', ')}`);
+    if (JSON.stringify(lerExecucao(raiz, id).estado) !== JSON.stringify(estado) || diagnostico.fingerprint !== fingerprint)
+        throw new Error('estado ou árvore mudou durante verificação das fases');
     return { dir, estado, plano, fingerprint };
 }
 
