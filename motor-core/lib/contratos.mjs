@@ -505,6 +505,15 @@ export function soProduzOIdentificador(texto, id) {
     }
     return alguma;
 }
+// Só suprime opções com uso exclusivamente como chave literal; uma leitura,
+// destruturação ou declaração de tipo pode representar contrato da entrega.
+function soOpcoesLiterais(texto, id) {
+    const fonte = String(texto ?? '');
+    if (/\b(?:interface|type)\b|\b(?:const|let|var)\s*\{|\{[^{}]*\}\s*=/.test(fonte)) return false;
+    const rx = new RegExp(`(?<![A-Za-z0-9_$])${escapar(id)}(?![A-Za-z0-9_$])`, 'g');
+    const ocorrencias = [...fonte.matchAll(rx)];
+    return ocorrencias.length > 0 && ocorrencias.every(m => /^['"]?\s*:(?!:)/.test(fonte.slice(m.index + m[0].length)));
+}
 export function consumidoresDaSaida(raiz, ids, produtores, extras = [], bibliotecasDaEntrega = []) {
     if (!raiz || !ids.length)
         return [];
@@ -537,7 +546,7 @@ export function consumidoresDaSaida(raiz, ids, produtores, extras = [], bibliote
             const bibliotecas = [...bibliotecasDaEntrega, ...bibliotecasImportadas(texto)];
             const ondes = [join(onde.topo, pacote, 'node_modules'), join(onde.topo, 'node_modules'), ...nodeModulesDosProdutores];
             const daBiblioteca = declaradosPorBiblioteca(ids, bibliotecas, ondes, cacheDasBibliotecas);
-            usados = usados.filter(i => !daBiblioteca.has(i));
+            usados = usados.filter(i => !daBiblioteca.has(i) || !soOpcoesLiterais(texto, i));
             if (consome(usados.filter(i => !nomeGenerico(i)))) {
                 vistos.add(arquivo);
                 achados.push({ arquivo: onde.daqui ? arquivo : relative(raiz, join(onde.topo, arquivo)), pacote, identificadores: usados, noRepo: arquivo, ...(onde.daqui ? {} : { checkout: onde.topo }) });

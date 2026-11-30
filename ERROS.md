@@ -419,3 +419,7 @@
 ## HC-105 — comando sugerido para node_modules interpretava nomes pelo shell
 
 **Corrigido para shell POSIX.** O aviso da E-245 interpolava caminhos sem aspas e dependia do diretório corrente; nomes com caracteres especiais podiam alterar o comando. Agora o comando usa caminhos absolutos citados como argumentos literais e rejeita links fora da árvore ou alcançados por diretório simbólico observado. `test/harness-core.test.mjs` executa a sugestão num diretório temporário com instalador simulado. O acesso read-only a dependências externas, a troca concorrente de links e o suporte nativo Windows continuam sem comprovação.
+
+## HC-106 — opção de biblioteca ocultava leitura homônima da entrega
+
+**Corrigido parcialmente no detector isolado.** A presença do mesmo identificador em uma biblioteca fazia o detector descartá-lo mesmo quando o consumidor lia uma propriedade homônima da entrega. A supressão agora exige ocorrências com aparência de chaves literais e preserva leituras e desestruturações observadas. `test/contrato-e261.test.mjs` cobre opção isolada, leitura por propriedade e desestruturação. A análise continua heurística, pode ter falsos positivos ou negativos e não substitui análise de fluxo de dados nem integração ao plano.

@@ -83,3 +83,19 @@ test('E-257: nome de arquivo citado não produz risco e declaração preexistent
   assert.deepEqual(gatilhoDeContrato({ raiz, textos, previstos:[arq] }).consumidores, [])
   assert.equal(gatilhoDeContrato({ raiz, textos, previstos:[arq,logger] }).consumidores.length, 2)
 })
+
+test('E-241: opções da biblioteca não suprimem leituras reais de saída homônima',t=>{
+ const {raiz,escrever}=repositorio(t,{
+  'core/package.json':JSON.stringify({dependencies:{mysql:'1'}}),
+  'core/src/pool.ts':"import { createPool } from 'mysql'\nexport const pool = createPool({})\n",
+  'auth/package.json':'{}',
+  'auth/src/desestruturacao.ts':"import { createPool } from 'mysql'\nlet x, y; ({connectionLimit: x, waitForConnections: y} = resposta)\n",
+  'auth/src/somente.ts':"import { createPool } from 'mysql'\nexport const p = createPool({connectionLimit: 5, waitForConnections: true})\n",
+  'auth/src/consumer.ts':"import { createPool } from 'mysql'\nconst p = createPool({connectionLimit: 5, waitForConnections: 0})\nexport const total = resposta.connectionLimit + resposta.waitForConnections\n",
+ })
+ escrever('core/node_modules/mysql/lib/config.js','exports.fields = ["connectionLimit", "waitForConnections"]\n')
+ const ids=['connectionLimit','waitForConnections']
+ const consumidores=consumidoresDaSaida(raiz,ids,['core'],[],['mysql'])
+ assert.deepEqual(consumidores.map(x=>x.arquivo).sort(),['auth/src/consumer.ts','auth/src/desestruturacao.ts'])
+ assert.deepEqual(consumidores[0].identificadores.sort(),ids.sort())
+})

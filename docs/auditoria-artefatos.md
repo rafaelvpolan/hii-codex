@@ -423,8 +423,8 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-237: análise funcional e teste correspondente pendentes.
 - E-238: análise funcional e teste correspondente pendentes.
 - E-239: análise funcional e teste correspondente pendentes.
-- E-240: análise funcional e teste correspondente pendentes.
-- E-241: análise funcional e teste correspondente pendentes.
+- E-240: contornado na origem; autoria e registro de fala Codex ainda não implementados (HC-002).
+- E-241: opções literais e leituras homônimas testadas; detector continua heurístico e ciclo pendente (HC-106).
 - E-242: parser testado e exemplos bloqueados; autorização e ciclo pendentes (HC-100).
 - E-243: seleção por nome de teste de integração verificada na configuração; despacho integrado pendente.
 - E-244: contagem de tabelas e limite testados no núcleo; leitura e ciclo integrados pendentes.
