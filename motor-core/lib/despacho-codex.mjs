@@ -9,7 +9,7 @@ import { assinaturaDoPlanoVigente, avaliarRascunho } from './plano-codex.mjs';
 import { lerElenco, perfilDePapel } from './despacho.mjs';
 import { contratoParaOsArquivos } from './contrato-do-repo.mjs';
 import { baseParaOPayload } from './base.mjs';
-import { blocoDasTabelas } from './risco.mjs';
+import { blocoDasTabelas, garantiasDaBase } from './risco.mjs';
 import { despacharEspecialista, promptDoEspecialista } from './harness.mjs';
 import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
 import { runGit } from './git.mjs';
@@ -103,6 +103,27 @@ function exigirForaDoCheckout(raiz, diretorio) {
         throw new Error('logs e worktrees temporários devem ficar fora do checkout');
 }
 
+
+// E-151: teste existente da base deve passar antes de o código ser construído.
+async function verificarGarantiasDaBase(raiz, plano, microtask, arvore, testesAlterados) {
+    const arquivos = [...new Set(garantiasDaBase(plano).map(g => g.arquivo).filter(a => !testesAlterados.includes(a)))];
+    if (!arquivos.length) return { ok: true, registros: [] };
+    const prova = comandosDaProva(plano.criterios, arquivos, microtask.criterios, raiz);
+    if (prova.semCriterio || prova.foraDeAlcance.length || !prova.comandos.length)
+        return { ok: false, motivo: 'garantias da base sem critério de teste que alcance os arquivos', registros: [] };
+    // Não use o critério inteiro que também poderia incluir os testes vermelhos.
+    if (prova.comandos.some(c => !c.restrito)) return { ok: false, motivo: 'não é possível restringir o teste das garantias da base', registros: [] };
+    const blobs = await blobsNaArvore(raiz, arvore, arquivos);
+    if (arquivos.some(a => !blobs[a])) return { ok: false, motivo: 'garantia da base sem blob na árvore do Provar', registros: [] };
+    const registros = [];
+    for (const c of prova.comandos) {
+        const r = await rodarComando(raiz, c);
+        registros.push({ criterio: c.criterio, comando: [c.binario, ...c.argumentos], diretorio: c.diretorio, timeoutMs: c.timeoutMs, restrito: c.restrito, ...r });
+        if (r.estado !== 'verde') return { ok: false, motivo: `garantia da base não passou: ${c.criterio}: ${r.motivo || r.trecho}`, registros };
+    }
+    return { ok: true, arquivos: arquivos.map(caminho => ({ caminho, blob: blobs[caminho] })), registros };
+}
+
 // Produz uma proposta isolada, sem aplicar patch ou fechar a microtask.
 export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = false }) {
     exigirForaDoCheckout(raiz, dirLog); exigirForaDoCheckout(raiz, tmpdir());
@@ -167,6 +188,12 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
             provaVermelho = await provarOVermelhoDosTestes({ raiz: posto.dir, criterios: plano.criterios, testes,
                 ids: preparado.microtask.criterios, arvore: arvoreProposta.stdout.trim(), rotulo: preparado.microtask.id });
             if (provaVermelho.ok && provaVermelho.registro.arquivos.some(a => !a.blob)) throw new Error('prova do vermelho sem blobs verificáveis');
+            if (provaVermelho.ok) {
+                const garantias = await verificarGarantiasDaBase(posto.dir, plano, preparado.microtask, arvoreProposta.stdout.trim(), testes);
+                if (!garantias.ok) provaVermelho = { ok: false, motivo: garantias.motivo, avisos: [] };
+                else if (garantias.arquivos?.length) provaVermelho.registro.garantiasDaBase = garantias;
+            }
+
         }
         const depoisDaChecagem = await pedacoDaMicrotask(posto, ancora);
         if (depoisDaChecagem.patch !== pedaco.patch) throw new Error('pré-checagem alterou a proposta; execute-a novamente');
@@ -338,6 +365,19 @@ export async function concluirMicrotaskCodex({ raiz, id }) {
                 !Array.isArray(prova.comandos) || !prova.comandos.length || prova.comandos.some(c => !Number.isSafeInteger(c.exitCode) || c.exitCode === 0)) throw new Error('prova do vermelho inválida');
             const blobs = await blobsNaArvore(raiz, t.arvoreProposta, prova.arquivos.map(a => a.caminho));
             if (prova.arquivos.some(a => !a.blob || blobs[a.caminho] !== a.blob)) throw new Error('testes do vermelho não correspondem à árvore');
+            const garantias = [...new Set(garantiasDaBase(plano).map(g => g.arquivo).filter(a => !prova.arquivos.some(t => t.caminho === a)))];
+            if (garantias.length) {
+                const g = prova.garantiasDaBase;
+                if (!g?.ok || !Array.isArray(g.arquivos) || !Array.isArray(g.registros) || g.arquivos.length !== garantias.length ||
+                    garantias.some(a => !g.arquivos.some(x => x.caminho === a && x.blob))) throw new Error('prova das garantias da base ausente');
+                const blobsGarantias = await blobsNaArvore(raiz, t.arvoreProposta, garantias);
+                if (g.arquivos.some(x => blobsGarantias[x.caminho] !== x.blob)) throw new Error('garantias da base divergiram da árvore');
+                const previstos = comandosDaProva(plano.criterios, garantias, m.criterios, raiz);
+                const campos = c => ({ criterio: c.criterio, comando: c.comando ?? [c.binario, ...c.argumentos], diretorio: c.diretorio, timeoutMs: c.timeoutMs, restrito: c.restrito });
+                if (previstos.semCriterio || previstos.foraDeAlcance.length || !previstos.comandos.length || previstos.comandos.some(c => !c.restrito) ||
+                    JSON.stringify(previstos.comandos.map(campos)) !== JSON.stringify(g.registros.map(campos)) ||
+                    g.registros.some(x => x.estado !== 'verde' || x.exitCode !== 0 || x.timeout !== false)) throw new Error('prova das garantias da base inválida');
+            }
             estado.vermelho ??= [];
             estado.vermelho.push({ ...prova, planoHash: estado.planoHash, planoRevisao: estado.planoRevisao });
         } else if (String(m.agente).toLowerCase() !== provador) {

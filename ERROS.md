@@ -778,3 +778,7 @@ O runner Node termina com sucesso quando todos os casos estão em `skip` ou `tod
 ## HC-191 — gate persistido não podia ser chamado pelo ciclo Codex atual
 
 O gate exigia `EXECUTED`, mas o despacho Codex permanece em `EXECUTING` enquanto o fechamento das fases não é implementado. Agora pode registrar revisão preliminar após todas as microtasks e evidência aprovada, com vínculo ao hash do relatório; mudança de árvore, nova evidência ou alteração do plano invalida sua vigência. O teste integrado usa processo Codex simulado e verifica ausência de evidência, aprovação e invalidação. A revisão não muda o status, não substitui o gate final nem certifica a entrega.
+
+## HC-192 — garantias da base não rodavam antes da construção
+
+O Provar conferia o vermelho dos testes novos, mas não executava os testes existentes apontados nas garantias da base antes de o escritor atuar. A proposta agora executa esses testes separadamente, exige verde quando há comando restrito alcançável e registra arquivos, blobs e comandos; o fechamento revalida os registros. O teste integrado cobre garantia reprovada, aprovação e registro adulterado. Comandos sem restrição verificável são recusados nesta etapa; reabertura e equivalência de todos os cenários históricos continuam pendentes.

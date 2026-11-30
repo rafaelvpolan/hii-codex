@@ -200,13 +200,16 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
 test('prova vermelho real antes de fechar microtask de testes', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-fluxo-vermelho-')), repo=join(d,'repo'), logs=join(d,'logs'), bin=join(d,'codex-falso'); mkdirSync(repo); mkdirSync(logs);
  const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
- const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, verde=process.env.HII_TEST_VERDE, implementar=process.env.HII_TEST_IMPLEMENTAR, falharVerde=process.env.HII_TEST_VERDE_FALHAR, frase='frase longa apenas para teste';
+ const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, verde=process.env.HII_TEST_VERDE, implementar=process.env.HII_TEST_IMPLEMENTAR, falharVerde=process.env.HII_TEST_VERDE_FALHAR, falharGarantia=process.env.HII_TEST_GARANTIA_FALHAR, frase='frase longa apenas para teste';
  try {
   process.env.MOTOR_HOME=join(d,'estado'); process.env.XDG_CONFIG_HOME=join(d,'config'); process.env.HII_CODEX_BIN=bin;
   const respostas=[frase,frase]; await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
-  git('init','-q'); writeFileSync(join(repo,'a.js'),'module.exports = n => n;\n'); git('add','a.js'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); git('checkout','-qb','trabalho');
+  git('init','-q'); writeFileSync(join(repo,'a.js'),'module.exports = n => n;\n'); writeFileSync(join(repo,'base.test.cjs'),"const {test}=require('node:test');test('garantia de base',()=>{if(process.env.HII_TEST_GARANTIA_FALHAR)throw Error('falha da garantia')});\n"); git('add','a.js','base.test.cjs'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); git('checkout','-qb','trabalho');
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')); const estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'testes',descricao:'teste comprova o resultado',obrigatorio:true,comando:{binario:process.execPath,argumentos:['--test','a.test.cjs'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'testar',titulo:'teste',instrucao:'escrever teste',agente:'chagas',dependeDe:[],arquivos:['a.test.cjs'],criterios:['testes']},{id:'implementar',titulo:'código',instrucao:'ajustar saída',agente:'dumont',dependeDe:['testar'],arquivos:['a.js'],criterios:['testes']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  plano.criterios.push({id:'teste-base',descricao:'teste da garantia',obrigatorio:true,comando:{binario:process.execPath,argumentos:['--test','base.test.cjs'],diretorio:'.',timeoutMs:10000}});
+  for(const m of plano.microtasks)m.criterios.push('teste-base');
+  plano.garantias=[{garantia:'base preservada',onde:'base',teste:'garantia de base',arquivo:'base.test.cjs'}];delete plano.semGarantias;
   plano.microtasks.push({id:'teste-futuro',titulo:'teste futuro',instrucao:'outro teste',agente:'chagas',dependeDe:['implementar'],arquivos:['b.test.cjs'],criterios:['testes']});
   const invalido=structuredClone(plano); invalido.microtasks[1].dependeDe=[];
   const draftInvalido=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:invalido});
@@ -214,7 +217,7 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   const somenteLeitura=structuredClone(plano); somenteLeitura.microtasks[0].escopo='read-only';
   const draftLeitura=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:somenteLeitura});
   assert.match(draftLeitura.pendencias.join(' '),/provador ancestral escritor/);
-  const semComando=structuredClone(plano); delete semComando.criterios[0].comando;
+  const semComando=structuredClone(plano); for(const criterio of semComando.criterios)delete criterio.comando;
   const draftSemComando=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:semComando});
   assert.match(draftSemComando.pendencias.join(' '),/critério de teste compartilhado/);
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
@@ -228,9 +231,17 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   process.env.HII_TEST_VERDE='1'; const verdeNaoProva=await despacharMicrotaskIsolada(req); delete process.env.HII_TEST_VERDE;
   assert.equal(verdeNaoProva.provaVermelho.ok,false); await assert.rejects(()=>integrarPropostaCodex(req),/prova do vermelho/);
   const estadoTeste=lerExecucao(repo,aberta.id).estado; estadoTeste.checkpoint.tentativas=[]; salvarExecucao(dirDaExecucao(repo,aberta.id),estadoTeste);
+  process.env.HII_TEST_GARANTIA_FALHAR='1';const garantiaFalhou=await despacharMicrotaskIsolada(req);delete process.env.HII_TEST_GARANTIA_FALHAR;
+  assert.equal(garantiaFalhou.provaVermelho.ok,false);assert.match(garantiaFalhou.provaVermelho.motivo,/garantia da base não passou/);
+  await assert.rejects(()=>integrarPropostaCodex(req),/prova do vermelho/);
+  const reset=lerExecucao(repo,aberta.id).estado;reset.checkpoint.tentativas=[];salvarExecucao(dirDaExecucao(repo,aberta.id),reset);
   const t=await despacharMicrotaskIsolada(req);
-  assert.equal(t.exigeVermelho,true); assert.equal(t.provaVermelho.ok,true); assert.equal(t.prechecagem.estado,'dispensada-vermelho');
-  await integrarPropostaCodex(req); await revisarMicrotaskAplicada(req); await concluirMicrotaskCodex(req);
+  assert.equal(t.exigeVermelho,true); assert.equal(t.provaVermelho.ok,true); assert.equal(t.provaVermelho.registro.garantiasDaBase.registros[0].estado,'verde'); assert.equal(t.prechecagem.estado,'dispensada-vermelho');
+  await integrarPropostaCodex(req); await revisarMicrotaskAplicada(req);
+  const corrompida=lerExecucao(repo,aberta.id).estado;const garantia=corrompida.checkpoint.tentativas.at(-1).provaVermelho.registro.garantiasDaBase;
+  garantia.registros[0].exitCode=1;salvarExecucao(dirDaExecucao(repo,aberta.id),corrompida);
+  await assert.rejects(()=>concluirMicrotaskCodex(req),/prova das garantias da base inválida/);
+  garantia.registros[0].exitCode=0;salvarExecucao(dirDaExecucao(repo,aberta.id),corrompida);await concluirMicrotaskCodex(req);
   const salvo=lerExecucao(repo,aberta.id).estado; assert.deepEqual(salvo.checkpoint.feitas,['testar']);
   assert.equal(salvo.vermelho[0].microtask,'testar'); assert.ok(salvo.vermelho[0].arquivos[0].blob);
   assert.equal((await prepararProximaMicrotask(req)).microtask.id,'implementar');
@@ -252,6 +263,7 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   if(verde===undefined) delete process.env.HII_TEST_VERDE; else process.env.HII_TEST_VERDE=verde;
   if(implementar===undefined) delete process.env.HII_TEST_IMPLEMENTAR; else process.env.HII_TEST_IMPLEMENTAR=implementar;
   if(falharVerde===undefined) delete process.env.HII_TEST_VERDE_FALHAR; else process.env.HII_TEST_VERDE_FALHAR=falharVerde;
+  if(falharGarantia===undefined) delete process.env.HII_TEST_GARANTIA_FALHAR; else process.env.HII_TEST_GARANTIA_FALHAR=falharGarantia;
   rmSync(d,{recursive:true,force:true});
  }
 });
