@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { portoesDoPr, escopoDoPr, aprovacoesDoPr, linhaDasAprovacoes } from '../motor-core/lib/review-pr.mjs'
+import { portoesDoPr, escopoDoPr, aprovacoesDoPr, linhaDasAprovacoes, planoDeVerificacao } from '../motor-core/lib/review-pr.mjs'
 import { resumirSaida, querResumo } from '../motor-core/lib/saida-curta.mjs'
 
 test('portões recusam PR fechado, rascunho e mergeado', () => {
@@ -65,4 +65,14 @@ test('resumo concilia nome declarado e caminho completo sem perder localização
  const achados=[{classe:'c-erro',arquivos:['x.mjs'],trecho:'app/x.mjs:12 o catch engole o erro'}];
  const r=resumirSaida('revisar','ok',{achados});
  assert.match(r,/\[c-erro\] x\.mjs:12 — app\/x\.mjs:12/);
+});
+
+
+test('plano de revisão preserva custo desconhecido e identifica equivalente de API',()=>{
+ const d={pr:{number:1,title:'ajuste',author:{login:'teste'},headRefName:'a',baseRefName:'b',changedFiles:1,additions:1,deletions:0},criterios:[],portao:{motivo:'aberto',aprovaram:[]},passada:1,escopo:{pacotes:[],producao:1,teste:0,doc:0},links:[],contrato:{citadas:[]},lentes:[]};
+ for(const valor of [undefined,null,1.25,{equivalenteApiUsd:NaN},{equivalenteApiUsd:Infinity},{equivalenteApiUsd:-1}]){
+  const texto=planoDeVerificacao({...d,estimativa:valor});assert.match(texto,/API: desconhecido/);assert.doesNotMatch(texto,/US\$/);
+  assert.match(texto,/ainda nao integra/);assert.doesNotMatch(texto,/hii review-pr <alvo>/);
+ }
+ const texto=planoDeVerificacao({...d,estimativa:{equivalenteApiUsd:1.25}});assert.match(texto,/EQUIVALENTE ESTIMADO DE API: ~US\$ 1\.25/);assert.match(texto,/nao representa cobranca/);
 });

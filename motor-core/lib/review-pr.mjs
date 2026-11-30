@@ -99,9 +99,11 @@ export function planoDeVerificacao(d) {
         'LENTES QUE ESTE DIFF PEDE:',
         ...d.lentes.map(l => `  ${l.id.padEnd(14)} ${l.especialista}`),
         '',
-        `ESTIMATIVA: ~US$ ${d.estimativa.toFixed(2)} nas lentes. A verificacao deterministica nao custa modelo.`,
+        Number.isFinite(d.estimativa?.equivalenteApiUsd) && d.estimativa.equivalenteApiUsd >= 0
+            ? `EQUIVALENTE ESTIMADO DE API: ~US$ ${d.estimativa.equivalenteApiUsd.toFixed(2)} nas lentes; nao representa cobranca do Codex.`
+            : 'EQUIVALENTE ESTIMADO DE API: desconhecido; dados ou tarifa insuficientes.',
         '',
-        'para executar: hii review-pr <alvo> --executar',
+        'A CLI Codex ainda nao integra a rodada de revisao de PR.',
     ].filter(l => l !== '').join('\n');
 }
 export async function comentariosDoPr(executar, raiz, numero) {

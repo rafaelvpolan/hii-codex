@@ -1090,3 +1090,7 @@ A referência operacional da skill `hii` agora descreve o fecho por cobertura, r
 ## HC-265 — Guarda confundia conteúdo adicionado com cabeçalho do diff
 
 Uma linha adicionada que começava com dois sinais de mais e espaço era confundida com o cabeçalho de arquivo Git e não passava pela busca de padrões. A guarda agora distingue cabeçalhos de trechos efetivos do diff. O teste com Git real reproduz a omissão com uma supressão de lint e confirma a detecção; a guarda permanece limitada aos padrões conhecidos.
+
+## HC-266 — Plano herdado de PR apresentava custo e comando indisponíveis
+
+O gerador de plano de revisão de PR agora informa valor numérico válido explicitamente identificado como equivalente estimado de API, distinto de cobrança, e preserva desconhecido quando o valor é ausente ou inválido. A saída informa que a rodada de PR não está integrada à CLI Codex, em vez de recomendar um comando indisponível. O componente continua isolado; não comprova cálculo, custo faturado ou revisão integrada.
