@@ -678,3 +678,7 @@ A execução assinada não tinha seleção verificável da próxima microtask. `
 ## HC-166 — microtask preparada não tinha despacho isolado
 
 O motor só preparava o pedido. `despachar --execucao` agora executa especialista escritor em worktree temporário ancorado, confere arquivos alterados e salva patch como proposta sem aplicá-lo no checkout principal. O teste usa processo Codex simulado e recusa arquivo fora do conjunto. Integração, pré-checagens, microtasks read-only e recuperação de proposta ainda faltam; o worktree não comprova contenção completa de ferramentas ou rede.
+
+## HC-167 — proposta isolada não registrava pré-checagem
+
+O despacho gerava patch sem rodar os critérios alcançáveis do write set. Agora executa a pré-checagem no worktree temporário, registra comandos, resultados e estado, e recusa a proposta se a checagem alterar o patch. `test/plano-codex.test.mjs` cobre sucesso, falha e mutação. A pré-checagem não substitui evidência completa; uma proposta reprovada ou não executada ainda não pode ser considerada concluída.

@@ -45,4 +45,4 @@ A assinatura opcional exige chave fixada na abertura, rascunho sem pendências e
 
 `proxima` prepara e mostra o pedido da próxima microtask, com contrato e base, mas ainda não despacha o especialista nem altera o checkout.
 
-`despachar` executa uma microtask escritora em worktree temporário e salva uma proposta de patch fora do checkout. Ele rejeita alterações fora dos arquivos previstos, mas ainda não aplica a proposta, executa as verificações ou conclui a microtask. O worktree é isolamento de arquivos, não prova de contenção completa das ferramentas ou da rede.
+`despachar` executa uma microtask escritora em worktree temporário e salva uma proposta de patch fora do checkout. Ele rejeita alterações fora dos arquivos previstos e registra pré-checagens alcançáveis, mas ainda não aplica a proposta, coleta a evidência completa ou conclui a microtask. O worktree é isolamento de arquivos, não prova de contenção completa das ferramentas ou da rede.

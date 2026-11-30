@@ -14,6 +14,7 @@ import { despacharEspecialista, promptDoEspecialista } from './harness.mjs';
 import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
 import { runGit } from './git.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
+import { preChecarMicrotask } from './pre-checagem.mjs';
 
 export async function prepararProximaMicrotask({ raiz, id }) {
     const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
@@ -104,13 +105,19 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog }) {
             if (itens.err || itens.stdout.split('\0').filter(Boolean).some(l => !/^100(?:644|755) [a-f0-9]+ 0\t/.test(l)))
                 throw new Error('despacho produziu arquivo especial ou índice inválido');
         }
+        const plano = lerPlano(dir, estado.planoRevisao).plano;
+        const prechecagem = await preChecarMicrotask({ raiz: posto.dir, criterios: plano.criterios, microtask: { ...preparado.microtask, escopo: preparado.spec.escopo }, tocados });
+        const depoisDaChecagem = await pedacoDaMicrotask(posto, ancora);
+        if (depoisDaChecagem.patch !== pedaco.patch) throw new Error('pré-checagem alterou a proposta; execute-a novamente');
+        const estadoDaChecagem = prechecagem.rodados.some(x => !x.ok) || prechecagem.inconclusivos.length ? 'reprovada' :
+            !prechecagem.rodados.length ? 'não executada' : prechecagem.pulados.length ? 'incompleta' : 'executada';
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }))
             throw new Error('estado, árvore ou plano mudou durante o despacho');
         const patchHash = createHash('sha256').update(pedaco.patch).digest('hex');
         const patchArquivo = join(dirLog, `proposta-${randomUUID()}.patch`);
         escreverAtomico(patchArquivo, pedaco.patch);
         const tentativa = { id: randomUUID(), microtask: preparado.microtask.id, estado: 'proposta', planoHash: preparado.planoHash,
-            fingerprint: preparado.fingerprint, ancora, arquivos: tocados, patchArquivo, patchHash, log: r.log,
+            fingerprint: preparado.fingerprint, ancora, arquivos: tocados, patchArquivo, patchHash, log: r.log, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
             usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
         estado.checkpoint.tentativas.push(tentativa);
         salvarExecucao(dir, estado);

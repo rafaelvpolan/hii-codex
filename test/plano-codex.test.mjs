@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
-import { dirDaExecucao, lerExecucao } from '../motor-core/lib/estado.mjs';
+import { dirDaExecucao, lerExecucao, salvarExecucao } from '../motor-core/lib/estado.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs';
 import { despacharMicrotaskIsolada, prepararProximaMicrotask } from '../motor-core/lib/despacho-codex.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
@@ -64,14 +64,14 @@ test('rascunho é vinculado à execução e não aprova plano nem esconde garant
 test('assinatura promove apenas o rascunho exato e recusa mudança durante a confirmação', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-plano-assinado-')), repo=join(d,'repo'); mkdirSync(repo);
  const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
- const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, extra=process.env.HII_TEST_FORA, frase='frase longa apenas para teste';
+ const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, extra=process.env.HII_TEST_FORA, mutarPre=process.env.HII_TEST_PRE_MUTAR, falharPre=process.env.HII_TEST_PRE_FALHAR, frase='frase longa apenas para teste';
  try {
   process.env.MOTOR_HOME=join(d,'estado'); process.env.XDG_CONFIG_HOME=join(d,'config');
   const respostas=[frase,frase]; await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
   git('init','-q'); writeFileSync(join(repo,'a.txt'),'base\n'); git('add','a.txt'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');
   git('checkout','-qb','trabalho');
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')); const estado=lerExecucao(repo,aberta.id).estado;
-  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'verificação',obrigatorio:true}],microtasks:[{id:'m1',titulo:'ajuste',instrucao:'editar a saída',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'alteração não toca garantias anteriores'};
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'verificação',obrigatorio:true,comando:{binario:process.execPath,argumentos:['-e',"const fs=require('node:fs');if(process.env.HII_TEST_PRE_MUTAR)fs.writeFileSync('a.txt','mutado');if(process.env.HII_TEST_PRE_FALHAR)process.exit(7);process.exit(fs.readFileSync('a.txt','utf8').includes('proposta')?0:1)"],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'m1',titulo:'ajuste',instrucao:'editar a saída',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'alteração não toca garantias anteriores'};
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
   const pedido={raiz:repo,id:aberta.id,hash:draft.hash};
   await assert.rejects(()=>aprovarRascunhoAssinado({...pedido,hash:'0'.repeat(64)},{tty:true,lerFrase:async()=>frase}),/hash ou rascunho/);
@@ -96,7 +96,11 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   const pedidoDespacho={raiz:repo,id:aberta.id,dirLog:logs}; const original=readFileSync(join(repo,'a.txt'),'utf8');
   process.env.HII_TEST_FORA='1'; await assert.rejects(()=>despacharMicrotaskIsolada(pedidoDespacho),/fora do conjunto/); delete process.env.HII_TEST_FORA;
   assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),original);
-  const proposta=await despacharMicrotaskIsolada(pedidoDespacho); assert.equal(proposta.estado,'proposta'); assert.deepEqual(proposta.arquivos,['a.txt']);
+  process.env.HII_TEST_PRE_MUTAR='1'; await assert.rejects(()=>despacharMicrotaskIsolada(pedidoDespacho),/pré-checagem alterou/); delete process.env.HII_TEST_PRE_MUTAR;
+  process.env.HII_TEST_PRE_FALHAR='1'; const reprovada=await despacharMicrotaskIsolada(pedidoDespacho); delete process.env.HII_TEST_PRE_FALHAR;
+  assert.equal(reprovada.prechecagem.estado,'reprovada'); assert.equal(reprovada.prechecagem.rodados[0].ok,false);
+  const estadoParaTeste=lerExecucao(repo,aberta.id).estado; estadoParaTeste.checkpoint.tentativas=[]; salvarExecucao(dirDaExecucao(repo,aberta.id),estadoParaTeste);
+  const proposta=await despacharMicrotaskIsolada(pedidoDespacho); assert.equal(proposta.estado,'proposta'); assert.deepEqual(proposta.arquivos,['a.txt']); assert.equal(proposta.prechecagem.estado,'executada'); assert.equal(proposta.prechecagem.rodados[0].ok,true);
   assert.match(readFileSync(proposta.patchArquivo,'utf8'),/proposta/); assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),original);
   await assert.rejects(()=>despacharMicrotaskIsolada(pedidoDespacho),/proposta pendente/);
   const repetido=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'despachar','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
@@ -111,6 +115,8 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   if(xdg===undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME=xdg;
   if(codex===undefined) delete process.env.HII_CODEX_BIN; else process.env.HII_CODEX_BIN=codex;
   if(extra===undefined) delete process.env.HII_TEST_FORA; else process.env.HII_TEST_FORA=extra;
+  if(mutarPre===undefined) delete process.env.HII_TEST_PRE_MUTAR; else process.env.HII_TEST_PRE_MUTAR=mutarPre;
+  if(falharPre===undefined) delete process.env.HII_TEST_PRE_FALHAR; else process.env.HII_TEST_PRE_FALHAR=falharPre;
   rmSync(d,{recursive:true,force:true});
  }
 });
