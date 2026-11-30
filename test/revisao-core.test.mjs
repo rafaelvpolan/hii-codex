@@ -91,3 +91,15 @@ test('critérios históricos entram apenas na lente correspondente',()=>{
  assert.doesNotMatch(dados,/Borda de entrada/)
  assert.equal(criteriosHistoricosDaLente('../dados'),'')
 })
+
+
+test('E-285: revisão de paridade exige oráculo real e explicita limites da prova', async()=>{
+ const { readFile } = await import('node:fs/promises')
+ const ref = await readFile(new URL('../skills/hii/references.md',import.meta.url),'utf8')
+ const review = await readFile(new URL('../skills/hii-review/SKILL.md',import.meta.url),'utf8')
+ const criterios = await readFile(new URL('../skills/hii-review-pr/references/criterios-da-arena.md',import.meta.url),'utf8')
+ for(const texto of [ref,review,criterios]) { assert.match(texto,/oráculo real/i); assert.match(texto,/regimes/i) }
+ const lente=TODAS_AS_LENTES.find(l=>l.id==='dados')
+ const prompt=promptDaLente(lente,'paridade',{nomes:'a.sql',patch:'+x'})
+ assert.match(prompt,/ORACULO REAL/); assert.match(prompt,/dois oraculos independentes/); assert.match(prompt,/regimes que a base nao exercita/)
+})

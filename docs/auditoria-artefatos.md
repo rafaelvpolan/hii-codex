@@ -467,7 +467,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-282: escopo testado com regra mais estrita para arquivos e binário; ciclo pendente.
 - E-283: fontes e ausência de fala testadas; autoria Codex e ciclo pendentes.
 - E-284: sessão sem registros retorna custo desconhecido e não zero em teste; custo faturado, relógio total e atribuição da tarefa integrada pendentes.
-- E-285: orientação de oráculo real no pedido da lente de dados e na referência histórica; execução de oráculos e ciclo integrados pendentes (HC-110).
+- E-285: orientação de oráculo real verificada no checklist, revisão e pedido da lente de dados; execução de oráculos e ciclo integrados pendentes (HC-110).
 - E-286: casos de negação verificados; integração do ciclo pendente.
 - E-287: instalação e comando de modo verificados em caminho com espaços; demais comandos da origem ainda não estão disponíveis.
 - E-288: cenários de requisitos e evidência ausente testados; demais cenários e ciclo pendentes.
