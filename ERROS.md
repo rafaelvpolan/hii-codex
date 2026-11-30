@@ -383,3 +383,7 @@
 ## HC-096 — contrato assumido sem marcador de prova e comandos indisponíveis
 
 **Corrigido parcialmente no componente isolado.** Um registro que apenas dizia o número da passada era aceito como contrato assumido. Agora a passada precisa corresponder e conter `prova.verificada === true`; as mensagens não orientam executar comandos ausentes da CLI pública. O marcador sozinho não comprova autoria nem integridade do estado: a verificação de fala Codex, persistência confiável e o fluxo de decisão continuam pendentes (HC-002).
+
+## HC-097 — nome do critério sozinho era aceito como justificativa
+
+**Corrigido no componente isolado.** Uma substituição com texto composto apenas pelo identificador e pontuação era tratada como motivada. A conferência agora exige conteúdo adicional e, quando outro critério faz a substituição, referência explícita ao identificador original. `test/derivados-core.test.mjs` cobre a E-256 e a ausência de justificativa. A presença de texto não prova que a justificativa seja adequada nem que a ferramenta tenha sido executada; plano e certificado integrados permanecem pendentes.

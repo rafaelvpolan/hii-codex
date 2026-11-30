@@ -38,7 +38,7 @@ export function avaliarCoberturaDeTools(derivadas, doPlano) {
             continue;
         }
         const substituta = typeof derivada.id === 'string' && derivada.id && doPlano.find(c =>
-            typeof c?.substituiu === 'string' && c.substituiu.trim() &&
+            justificativaDeSubstituicao(c?.substituiu, derivada.id) &&
             (c.id === derivada.id || citaOId(c.substituiu, derivada.id)));
         if (substituta) {
             resultado.substituidas.push({ derivada, criterio: substituta, motivo: substituta.substituiu.trim() });
@@ -108,9 +108,9 @@ export function conferirDerivados(derivados, plano, opcoes = {}) {
         return { faltando: [{ id: 'referencia-de-criterios-ausente' }], trocados, substituidos, escopados };
     for (const d of derivados.obrigatorios) {
         const c = plano.criterios.find(x => x.id === d.id);
-        const motivo = typeof c?.substituiu === 'string' ? c.substituiu.trim() : '';
+        const motivo = justificativaDeSubstituicao(c?.substituiu, d.id) ? c.substituiu.trim() : '';
         if (!c) {
-            const quem = plano.criterios.find(x => typeof x.substituiu === 'string' && citaOId(x.substituiu, d.id));
+            const quem = plano.criterios.find(x => justificativaDeSubstituicao(x?.substituiu, d.id) && citaOId(x.substituiu, d.id));
             if (quem) {
                 substituidos.push({ id: d.id, motivo: quem.substituiu.trim(), de: d.comando, para: quem.comando ?? null, obrigatorio: quem.obrigatorio });
                 continue;
@@ -132,6 +132,12 @@ export function conferirDerivados(derivados, plano, opcoes = {}) {
         trocados.push({ id: d.id, de: d.comando, para: c.comando ?? null, obrigatorio: c.obrigatorio });
     }
     return { faltando, trocados, substituidos, escopados };
+}
+function justificativaDeSubstituicao(texto, id) {
+    if (typeof texto !== 'string' || typeof id !== 'string' || !id) return false;
+    const escapado = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const semId = texto.replace(new RegExp(`(^|[^\\w-])${escapado}(?=$|[^\\w-])`, 'g'), '$1');
+    return /[\p{L}\p{N}]/u.test(semId);
 }
 function citaOId(texto, id) {
     return new RegExp(`(^|[^\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\w-])`).test(texto);

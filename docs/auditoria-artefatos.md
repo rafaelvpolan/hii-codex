@@ -439,7 +439,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-253: análise funcional e teste correspondente pendentes.
 - E-254: análise funcional e teste correspondente pendentes.
 - E-255: distinção entre produtor e consumidor e card de tarefa testada; validação do plano integrado pendente.
-- E-256: análise funcional e teste correspondente pendentes.
+- E-256: substituição identificada e justificativa não vazia testadas; plano e fecho integrados pendentes (HC-097).
 - E-257: caminhos citados, justificativa de corridas e declaração preexistente testados; plano integrado pendente.
 - E-258: preservação proporcional e tentativa posterior inconclusiva testadas no núcleo; revisão de plano integrada pendente (HC-095).
 - E-259: teto e recusa de registro sem marcador verificados isoladamente; prova de autoria e integração do plano pendentes (HC-096).

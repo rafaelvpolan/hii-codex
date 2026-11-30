@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { documentoDeDerivados, conferirDerivados, toolsSemCobertura, avaliarCoberturaDeTools } from '../motor-core/lib/derivados.mjs'
+import { documentoDeDerivados, conferirDerivados, toolsSemCobertura, avaliarCoberturaDeTools, explicarDivergencia } from '../motor-core/lib/derivados.mjs'
 test('detecta ausência ou enfraquecimento de critério obrigatório',()=>{
  const criterio={id:'lint',obrigatorio:true,comando:{binario:'eslint',argumentos:['src'],diretorio:'.'}}
  const doc=documentoDeDerivados([criterio],['src'])
@@ -73,4 +73,23 @@ test('E-260: substituição fica distinta de comando planejado e nenhum deles pr
  r=avaliarCoberturaDeTools([obrig],[subst,plano])
  assert.equal(r.planejadas.length,1);assert.equal(r.substituidas.length,0)
  assert.throws(()=>avaliarCoberturaDeTools(null,[]),/listas de criterios/)
+})
+
+test('E-256: critério removido exige substituição identificada e com justificativa',()=>{
+ const derivados={obrigatorios:[{id:'validacao',assinatura:'x',comando:null}]}
+ const cmd={binario:'jest',argumentos:[],diretorio:'.'}
+ const plano=motivo=>({criterios:[{id:'teste',obrigatorio:true,comando:cmd,substituiu:motivo}]})
+ for(const motivo of ['', 'revalidacao-total nao conta', 'validacao', 'validacao: ...']) {
+  const r=conferirDerivados(derivados,plano(motivo))
+  assert.deepEqual(r.faltando.map(x=>x.id),['validacao']); assert.equal(r.substituidos.length,0)
+  assert.match(explicarDivergencia(r),/nomeando-o/)
+ }
+ const aceito=conferirDerivados(derivados,plano('validacao: a suite verifica as mesmas regras'))
+ assert.equal(aceito.faltando.length,0); assert.equal(aceito.substituidos[0].id,'validacao')
+ assert.deepEqual(aceito.substituidos[0].para,cmd)
+ const original={id:'validacao',obrigatorio:true,comando:cmd}
+ const vazio={...original,obrigatorio:false,substituiu:'validacao: ...'}
+ assert.deepEqual(avaliarCoberturaDeTools([original],[vazio]).faltando,[original])
+ const doc=documentoDeDerivados([original],[])
+ assert.equal(conferirDerivados(doc,{criterios:[vazio]}).trocados.length,1)
 })
