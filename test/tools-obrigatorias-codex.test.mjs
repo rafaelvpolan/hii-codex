@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -297,6 +297,12 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
    assert.doesNotMatch(justificado.pendencias.join(' '),/contratos do consumidor/);
   }
   if (usaRef==='checkout') {
+   writeFileSync(join(checkoutExterno,'consumidor.js'),'x'.repeat(65537));
+   const grande=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.match(grande.pendencias.join(' '),/até 65536 bytes/);
+   writeFileSync(join(checkoutExterno,'consumidor.js'),"const codigos = ['pt','en'];\n");
+   writeFileSync(join(d,'fora.js'),'não ler');symlinkSync(join(d,'fora.js'),join(checkoutExterno,'link.js'));
+   const comLink={...plano,contratos:[{...plano.contratos[0],arquivos:['../externo/link.js']}]};
+   const link=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:comLink});assert.match(link.pendencias.join(' '),/arquivo regular/);
    execFileSync('git',['-C',checkoutExterno,'remote','set-url','origin','https://example.invalid/outro.git']);
    const outro=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.match(outro.pendencias.join(' '),/outro repositorio/);
    execFileSync('git',['-C',checkoutExterno,'remote','set-url','origin','https://example.invalid/mesmo.git']);

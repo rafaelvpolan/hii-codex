@@ -53,3 +53,25 @@ test('E-160: projetista propõe tabela em isolamento e plano revisado ainda exig
   assert.equal(medicao.desenhosContratos.tokensConhecidos.input_tokens,'6');assert.equal(medicao.desenhosContratos.completo,false);assert.equal(medicao.desenhosContratos.equivalenteApi,null);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });
+
+
+test('E-160: consumidor encontrado por busca impede dispensa genérica no plano',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-contrato-consumidor-')),repo=join(d,'repo');mkdirSync(repo);
+ const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME'].map(k=>[k,process.env[k]]));
+ const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim();
+ try {
+  process.env.MOTOR_HOME=join(d,'estado');process.env.XDG_CONFIG_HOME=join(d,'config');git('init','-q');
+  mkdirSync(join(repo,'core','src','report'),{recursive:true});mkdirSync(join(repo,'front','src'),{recursive:true});
+  writeFileSync(join(repo,'core','package.json'),'{}');writeFileSync(join(repo,'front','package.json'),'{}');
+  writeFileSync(join(repo,'front','src','useInput.ts'),'export const f = (professionalId: string, customerId: string) => ({ professionalId, customerId })\n');
+  git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
+  const objetivo='O payload do job: { startDate, endDate, professionalId, customerId } do export do relatorio.';
+  const aberta=await abrirExecucaoCodex(repo,objetivo,git('rev-parse','HEAD')),estado=lerExecucao(repo,aberta.id).estado;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo,risco:'low',
+   criterios:[{id:'check',descricao:'verifica',obrigatorio:true}],microtasks:[{id:'editar',titulo:'gerar relatório',instrucao:'implementar saída',agente:'dumont',dependeDe:[],arquivos:['core/src/report/output.ts'],criterios:['check']}],
+   rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'nenhuma garantia afetada',semContratos:'nenhum consumidor externo esperado'};
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});
+  assert.match(draft.pendencias.join(' '),/contratos do consumidor/);assert.match(draft.pendencias.join(' '),/front\/src\/useInput.ts/);
+  await assert.rejects(()=>aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>''}),/contratos do consumidor/);
+ } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
+});

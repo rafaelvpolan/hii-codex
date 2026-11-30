@@ -55,6 +55,8 @@ async function fixarReferencias(raiz, plano) {
     const saida = [];
     for (const declarado of referenciasDeclaradas(plano)) {
         if (consumidorExterno(declarado)) {
+            const info = lstatSync(resolve(raiz, declarado));
+            if (!info.isFile() || info.isSymbolicLink() || info.size > 65536) throw new Error('consumidor externo deve ser arquivo regular de até 65536 bytes');
             const lido = lerConsumidor(raiz, declarado);
             if (!lido.ok || lido.origem?.tipo !== 'checkout') throw new Error(`consumidor externo inválido: ${lido.erro ?? declarado}`);
             const alvo = realpathSync(resolve(raiz, declarado)), topo = realpathSync(lido.origem.checkout), rel = relative(topo, alvo);

@@ -1046,3 +1046,7 @@ O comando `desenhar-contratos` permite a um projetista de leitura produzir uma t
 ## HC-254 — Especialistas não recebiam consumidores aprovados
 
 A preparação das microtasks agora inclui a tabela e os consumidores fixados para projetista, provador e implementador, usando a árvore atual e as referências vinculadas à assinatura. O provador recebe orientação para testes e o implementador para saída compatível; antes ambos recebiam o bloco genérico de Construir. Testes verificam os três prompts e consumidores locais, por ref e por checkout. O contexto é dado não confiável e seu envio não prova que o modelo o compreendeu ou que os testes sejam suficientes.
+
+## HC-255 — Fotografia externa lia arquivo antes de limitar tamanho e tipo
+
+A captura do consumidor externo verifica previamente se o caminho final é arquivo regular e tem até 65536 bytes, recusando links simbólicos antes da leitura. Testes cobrem arquivo grande e link, além da verificação de `origin`. A checagem reduz o risco de leitura acidental e excesso de memória; ainda não elimina trocas adversariais entre verificação e leitura. Outro teste integrado confirma que consumidor encontrado por busca impede justificativa genérica sem tabela.
