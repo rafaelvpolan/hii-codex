@@ -15,7 +15,7 @@ TESTES = {
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
     'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 30, 'contratos-selecionados.test.mjs': 7,
-    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 2, 'plano-selecionado.test.mjs': 4, 'contrato-risco-selecionado.test.mjs': 2,
+    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 2, 'plano-selecionado.test.mjs': 6, 'contrato-risco-selecionado.test.mjs': 2,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -248,6 +248,7 @@ import assert from 'node:assert/strict'
 import * as contratoLib from '../lib/contrato.mjs'
 import * as decisoesLib from '../lib/decisoes-do-dono.mjs'
 import * as derivadosLib from '../lib/derivados.mjs'
+import * as escopoLib from '../lib/escopo-da-entrega.mjs'
 """
         casos_b = fatia_b[fatia_b.index(pontos_b[0]):fatia_b.index(pontos_b[2])]
         casos_b += fatia_b[fatia_b.index(pontos_b[3]):fatia_b.index(pontos_b[4])]
@@ -259,6 +260,10 @@ import * as derivadosLib from '../lib/derivados.mjs'
             raise ValueError('marcadores de critérios derivados mudaram')
         casos_b += fatia_b[fatia_b.index(inicio_helper):fatia_b.index(fim_helper)]
         casos_b += fatia_b[fatia_b.index(inicio_282):fatia_b.index(fim_282)]
+        inicio_274 = "test('E-274: a conferencia do teto"
+        if fatia_b.count(inicio_274) != 1:
+            raise ValueError('marcador de teto e corte mudou')
+        casos_b += fatia_b[fatia_b.index(inicio_274):]
         (tmp / 'test' / 'plano-selecionado.test.mjs').write_text(imports_b + casos_b, encoding='utf8')
         fatia_02 = (src / 'fatia02-e255-e260.test.mjs').read_text(encoding='utf8')
         pontos_02 = ('const tmp = p =>', 'const estadoDe =', 'const OBJETIVO =', 'const MODULO =')
