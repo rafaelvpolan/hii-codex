@@ -415,3 +415,7 @@
 ## HC-104 — prova podia ser verde sem execução de testes
 
 **Corrigido no componente isolado.** Uma saída conhecida de zero testes era inconclusiva apenas com código diferente de zero; agora também é inconclusiva com código zero. A seleção do Jest também exige configuração interpretável, explícita ou implícita, antes de atribuir alcance aos arquivos. `test/vermelho-core.test.mjs` cobre esses casos. A regra é conservadora: configurações válidas que o parser não entende ficam inconclusivas; não prova que todos os testes declarados rodaram, e a integração ao ciclo permanece pendente.
+
+## HC-105 — comando sugerido para node_modules interpretava nomes pelo shell
+
+**Corrigido para shell POSIX.** O aviso da E-245 interpolava caminhos sem aspas e dependia do diretório corrente; nomes com caracteres especiais podiam alterar o comando. Agora o comando usa caminhos absolutos citados como argumentos literais e rejeita links fora da árvore ou alcançados por diretório simbólico observado. `test/harness-core.test.mjs` executa a sugestão num diretório temporário com instalador simulado. O acesso read-only a dependências externas, a troca concorrente de links e o suporte nativo Windows continuam sem comprovação.

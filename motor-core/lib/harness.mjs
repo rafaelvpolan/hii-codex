@@ -1,6 +1,6 @@
 import { despacharCodex } from '../../lib/codex.mjs';
 import { existsSync, lstatSync, realpathSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { pacoteDe } from './vizinhanca.mjs';
 import { FONTE_DA_BIBLIOTECA } from './zambot.mjs';
@@ -73,10 +73,23 @@ export function comandoDeInstalacao(raiz, pacote) {
         return 'bun install --frozen-lockfile --ignore-scripts';
     return 'npm ci --ignore-scripts';
 }
+const argumentoDoShell = valor => `'${String(valor).replace(/'/g, `'"'"'`)}'`;
 export function avisoDoNodeModulesFora(n, raiz) {
-    const pacote = dirname(n.link);
-    const onde = pacote === '.' ? raiz : join(raiz, pacote);
-    return `E-245: ${n.link} e symlink para ${n.alvo}, fora da worktree — o acesso ao alvo depende da politica de sandbox configurada. Para quem escreve ler: rm ${n.link} && (cd ${onde} && ${comandoDeInstalacao(raiz, pacote === '.' ? '' : pacote)})`;
+    if (!raiz || typeof n?.link !== 'string' || isAbsolute(n.link) || n.link.split(/[\\/]/).includes('..') || basename(n.link) !== 'node_modules')
+        throw new Error('link de node_modules invalido');
+    const base = realpathSync(resolve(raiz)), link = resolve(base, n.link), rel = relative(base, link);
+    if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) throw new Error('link fora da arvore');
+    let atual = base;
+    const partes = rel.split(sep);
+    for (let i = 0; i < partes.length; i++) {
+        atual = join(atual, partes[i]);
+        const st = lstatSync(atual);
+        if (i === partes.length - 1 ? !st.isSymbolicLink() : st.isSymbolicLink() || !st.isDirectory())
+            throw new Error('link de node_modules nao corresponde ao diagnostico');
+    }
+    const pacote = dirname(rel);
+    const onde = pacote === '.' ? base : join(base, pacote);
+    return `E-245: ${n.link} e symlink para ${n.alvo}, fora da worktree — o acesso ao alvo depende da politica de sandbox configurada. Para quem escreve ler: rm -- ${argumentoDoShell(link)} && (cd -- ${argumentoDoShell(onde)} && ${comandoDeInstalacao(base, pacote === '.' ? '' : pacote)})`;
 }
 export function dirsDoConsumidorFora(origens) {
     const dirs = new Set();

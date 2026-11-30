@@ -248,7 +248,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-242 | `construir-sem-saida-e249.test.mjs` | `derivados-core.test.mjs`, `lente-core.test.mjs`, `operacoes-core.test.mjs`, `pre-checagem-core.test.mjs` | `operacoes-core.test.mjs`: marca isolada, exemplos e JSON imediato; ciclo pendente (HC-100) |
 | E-243 | `construir-sem-saida-e249.test.mjs` | `derivados-core.test.mjs`, `lente-core.test.mjs`, `operacoes-core.test.mjs`, `pre-checagem-core.test.mjs` | `seletores-historico.test.mjs`: padrões de teste e controles; despacho pendente |
 | E-244 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | `contrato-historico.test.mjs`: contagem isolada; validação integrada pendente |
-| E-245 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | Validação funcional pendente |
+| E-245 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | `harness-core.test.mjs`: detecção e sugestão POSIX; acesso externo e ciclo pendentes (HC-105) |
 | E-246 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | `vermelho-core.test.mjs`: alcance por regex posicional; prova integrada pendente |
 | E-247 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | `vermelho-core.test.mjs`: config não interpretável e zero testes inconclusivos; prova por teste e ciclo pendentes (HC-103 e HC-104) |
 | E-248 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | `contrato-historico.test.mjs`: rotas e caminhos externos; integração pendente (HC-102) |
