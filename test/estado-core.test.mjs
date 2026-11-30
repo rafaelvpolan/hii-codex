@@ -2,7 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
+import { pathToFileURL } from 'node:url'
 import { dirDaExecucao, fixarAtual, idAtual, novaExecucao, salvarExecucao, lerExecucao, salvarPlano, lerPlano, tomarTravaDoLaco, soltarTravaDoLaco, recusarComLacoVivo } from '../motor-core/lib/estado.mjs'
 
 test('estado e revisão persistem e recusam identificadores que saem da pasta', () => {
@@ -34,4 +37,22 @@ test('trava incompleta ou órfã não é removida automaticamente',t=>{
  rmSync(arquivo);symlinkSync(join(dir,'ausente'),arquivo);assert.throws(()=>tomarTravaDoLaco(dir,'rodar'),/não é arquivo regular/);assert.throws(()=>recusarComLacoVivo(dir,'feito'),/não é arquivo regular/);rmSync(arquivo)
  tomarTravaDoLaco(dir,'rodar');assert.equal(existsSync(arquivo),true)
  recusarComLacoVivo(dir,'feito');soltarTravaDoLaco(dir);assert.equal(existsSync(arquivo),false)
+})
+
+
+test('trava exclui um segundo processo e permite aquisição após liberação',{timeout:10000},async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'hii-trava-processos-'))
+ const modulo=pathToFileURL(resolve('motor-core/lib/estado.mjs')).href
+ const programa=`import {tomarTravaDoLaco,soltarTravaDoLaco} from ${JSON.stringify(modulo)};
+ tomarTravaDoLaco(process.argv[1],'rodar');process.stdout.write('pronto\\n');
+ process.stdin.once('data',()=>{soltarTravaDoLaco(process.argv[1]);process.exit(0)});`
+ const primeiro=spawn(process.execPath,['--input-type=module','-e',programa,dir],{stdio:['pipe','pipe','pipe']})
+ t.after(()=>{if(primeiro.exitCode===null) primeiro.kill('SIGKILL');rmSync(dir,{recursive:true,force:true})})
+ const [saida]=await Promise.race([once(primeiro.stdout,'data'),once(primeiro,'exit').then(([codigo])=>{throw new Error(`primeiro processo terminou antes de adquirir: ${codigo}`)})]);assert.match(String(saida),/pronto/)
+ const tentar=`import {tomarTravaDoLaco,soltarTravaDoLaco} from ${JSON.stringify(modulo)}; tomarTravaDoLaco(process.argv[1],'rodar'); soltarTravaDoLaco(process.argv[1]);`
+ const bloqueado=spawnSync(process.execPath,['--input-type=module','-e',tentar,dir],{encoding:'utf8'})
+ assert.notEqual(bloqueado.status,0);assert.match(bloqueado.stderr,/laco desta execucao esta rodando/)
+ primeiro.stdin.write('solte');const [codigo]=await once(primeiro,'close');assert.equal(codigo,0)
+ const liberado=spawnSync(process.execPath,['--input-type=module','-e',tentar,dir],{encoding:'utf8'})
+ assert.equal(liberado.status,0,liberado.stderr)
 })
