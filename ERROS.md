@@ -814,3 +814,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-200 — descoberta de validadores podia ler configurações externas
 
 **Corrigido na leitura de perfil.** `.motor/perfil.json`, `package.json` e `.codefox.yaml` eram seguidos por links simbólicos para fora do repositório; um manifesto quebrado podia ainda ser tratado como ausente. A resolução agora recusa caminhos externos ou quebrados antes de ler as configurações, inclusive no limite de arquivos e no leitor direto Codefox. `test/perfil-core.test.mjs` cobre os casos de links externos e quebrados. A proteção não isola a execução dos comandos nem substitui a comparação dos perfis da base e da árvore final, que continua pendente (HC-199).
+
+## HC-201 — mudanças de configuração não mostravam validadores da base
+
+**Mitigado para diagnóstico.** Quando o diff altera configuração reconhecida, a derivação consulta também a base imutável em worktree temporário, registra o perfil e as ferramentas obrigatórias anteriores e remove o worktree mesmo em caso de erro. `test/tools-obrigatorias-codex.test.mjs` cobre mudança de perfil, falta de ferramenta e limpeza. A aprovação continua bloqueada para essas alterações: comandos iguais não provam que scripts ou dependências tenham a mesma semântica. Perfis com wrappers ou dependências não versionadas podem ser inconclusivos no worktree. Relatórios anteriores à versão 8 precisam ser coletados novamente.

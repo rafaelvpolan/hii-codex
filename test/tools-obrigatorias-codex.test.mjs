@@ -26,6 +26,10 @@ test('deriva verificadores obrigatórios do diff real e não aceita comando dife
   assert.deepEqual(toolsParaArquivos(d,['a.js'],completo).faltando,[]);
   writeFileSync(join(d,'package.json'),'{}');git('add','package.json');
   const comConfig=await toolsDoDiff(d,base,git('write-tree'),completo);assert.deepEqual(comConfig.configuracoesAlteradas,['package.json']);
+  assert.equal(comConfig.perfilBase.perfil,'local');assert.deepEqual(comConfig.perfilBase.faltando,[]);
+  writeFileSync(join(d,'.motor','perfil.json'),JSON.stringify({id:'novo',criterios:{fonte:'comandos',comandos:[{id:'outro',binario:'node',argumentos:['--test','outro.test.cjs'],diretorio:'.'}]}}));git('add','.motor/perfil.json');
+  const alterado=await toolsDoDiff(d,base,git('write-tree'),completo);assert.equal(alterado.perfil,'novo');assert.equal(alterado.perfilBase.perfil,'local');assert.deepEqual(alterado.faltando.map(x=>x.id),['outro']);assert.deepEqual(alterado.perfilBase.faltando,[]);
+  assert.deepEqual(git('worktree','list','--porcelain').split('\n').filter(x=>x.startsWith('worktree ')).length,1);
   writeFileSync(join(d,'.motor','perfil.json'),'{');assert.throws(()=>toolsParaArquivos(d,['a.js'],completo));
   await assert.rejects(()=>toolsDoDiff(d,'main',arvore,completo),/base ou árvore inválida/);
  } finally {rmSync(d,{recursive:true,force:true});}
@@ -46,4 +50,16 @@ test('evidência não aprova validador do perfil omitido do plano', async () => 
   const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
   const evid=await coletarEvidenciaCodex(req);assert.equal(evid.criteriosAprovados,true);assert.equal(evid.aprovado,false);assert.deepEqual(evid.tools.faltando.map(x=>x.id),['teste-repo']);assert.equal(await evidenciaCodexVigente(req),false);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
+});
+
+
+test('limpa worktrees quando o perfil da base é inválido', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-tools-base-invalida-'));const git=(...a)=>execFileSync('git',['-C',d,...a],{encoding:'utf8'}).trim();
+ try {
+  git('init','-q');mkdirSync(join(d,'.motor'));writeFileSync(join(d,'.motor','perfil.json'),'{');
+  git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');const base=git('rev-parse','HEAD');
+  writeFileSync(join(d,'.motor','perfil.json'),JSON.stringify({id:'ok',criterios:{fonte:'manual'}}));git('add','.');const arvore=git('write-tree');
+  await assert.rejects(()=>toolsDoDiff(d,base,arvore,[]));
+  assert.equal(git('worktree','list','--porcelain').split('\n').filter(x=>x.startsWith('worktree ')).length,1);
+ } finally {rmSync(d,{recursive:true,force:true})}
 });
