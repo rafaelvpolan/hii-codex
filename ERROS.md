@@ -1106,3 +1106,7 @@ O leitor de eventos do Codex rejeita valores JSON que não sejam objetos com tip
 ## HC-269 — Triagem aceitava contagem inválida ou falhava com lista malformada
 
 A triagem classifica como pesada e indica incerteza quando a entrada, a lista, um caminho ou a quantidade esperada são inválidos, quando há duplicatas ou quando a lista excede a quantidade esperada. Antes uma contagem textual inválida podia resultar em faixa leve e entradas malformadas podiam lançar exceção. Testes cobrem os casos; a rodada integrada de PR continua pendente.
+
+## HC-270 — Fecho de Provar examinava apenas a primeira candidata
+
+Quando havia várias microtasks candidatas concluídas, o fecho podia recusar Provar por escolher a primeira mesmo se outra possuísse prova vermelha registrada. Agora seleciona uma candidata com a prova exigida e continua recusando quando nenhuma a possui. Teste unitário cobre as duas situações; a cobertura por microtasks não comprova qualidade semântica nem certifica o ciclo.

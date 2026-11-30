@@ -38,12 +38,14 @@ export function avaliarCoberturaDasFases({estado,plano,diagnostico}) {
     return diagnostico.fases.map(f=>{
         if(f.dispensa) return {fase:f.id,dispensa:f.dispensa,candidata:null,tentativa:null};
         if(['reauditoria-necessaria','indeterminada','sem-candidata-concluida'].includes(f.vigencia?.estado)) throw new Error(`fase ${f.id} exige revalidação ou candidata concluída`);
-        const candidata=f.candidatas.find(c=>c.concluida && provas.has(c.id));
-        if(!candidata) throw new Error(`fase ${f.id} sem microtask concluída correspondente`);
-        const t=provas.get(candidata.id);
-        if(f.id==='provar' && (!t.exigeVermelho || !t.provaVermelho?.ok || !(estado.vermelho??[]).some(v=>v.microtask===candidata.id && v.planoHash===estado.planoHash)))
-            throw new Error('fase provar sem prova do vermelho registrada');
-        return {fase:f.id,dispensa:null,candidata:candidata.id,tentativa:t.id};
+        const candidatas=f.candidatas.filter(c=>c.concluida && provas.has(c.id));
+        if(!candidatas.length) throw new Error(`fase ${f.id} sem microtask concluída correspondente`);
+        const candidata=f.id==='provar' ? candidatas.find(c=>{
+            const t=provas.get(c.id);
+            return t.exigeVermelho && t.provaVermelho?.ok && (estado.vermelho??[]).some(v=>v.microtask===c.id && v.planoHash===estado.planoHash);
+        }) : candidatas[0];
+        if(!candidata) throw new Error('fase provar sem prova do vermelho registrada');
+        return {fase:f.id,dispensa:null,candidata:candidata.id,tentativa:provas.get(candidata.id).id};
     });
 }
 async function avaliar({raiz,id}) {

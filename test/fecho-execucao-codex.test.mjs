@@ -15,3 +15,14 @@ test('fecho exige registros de microtasks, candidatas aplicáveis e prova do ver
  assert.equal(avaliarCoberturaDasFases({estado,plano,diagnostico:dispensada})[0].candidata,null);
  estado.checkpoint.tentativas[0].texto='modificado';assert.throws(()=>avaliarCoberturaDasFases({estado,plano,diagnostico}),/sem registro verificável/);
 });
+
+
+test('fecho de Provar seleciona candidata com prova vermelha entre várias concluídas',()=>{
+ const texto='análise', hash=createHash('sha256').update(texto).digest('hex');
+ const t=id=>({id:'t-'+id,microtask:id,estado:'concluida',tipo:'leitura',planoHash:'plano',texto,textoHash:hash,fingerprint:'árvore'});
+ const plano={microtasks:[{id:'m1',dependeDe:[]},{id:'m2',dependeDe:[]}]};
+ const estado={planoHash:'plano',checkpoint:{feitas:['m1','m2'],tentativas:[t('m1'),{...t('m2'),exigeVermelho:true,provaVermelho:{ok:true}}]},vermelho:[{microtask:'m2',planoHash:'plano'}]};
+ const diagnostico={fases:[{id:'provar',dispensa:null,candidatas:[{id:'m1',concluida:true},{id:'m2',concluida:true}],vigencia:null}]};
+ assert.equal(avaliarCoberturaDasFases({estado,plano,diagnostico})[0].candidata,'m2');
+ estado.vermelho=[];assert.throws(()=>avaliarCoberturaDasFases({estado,plano,diagnostico}),/prova do vermelho/);
+});
