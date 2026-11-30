@@ -858,3 +858,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-211 — sessão de despacho não podia ser associada após remover worktree
 
 **Mitigado para novas tentativas.** O despacho registra no checkpoint o caminho real do posto temporário antes de removê-lo. `medirSessaoDaTentativa` exige plano vigente e tentativa única, busca a sessão pelo ID registrado e compara o checkout informado pelo transcript com o caminho capturado. Se o diretório já foi removido, a comparação é literal e o resultado indica `caminho-registrado`; não comprova autoria, identidade do diretório após a remoção ou sessões filhas. Tentativas antigas sem caminho não são recuperadas automaticamente; custo faturado e associação da sessão condutora permanecem desconhecidos. Testes usam Git real e Codex simulado (`test/tools-obrigatorias-codex.test.mjs` e `test/sessoes-codex.test.mjs`).
+
+## HC-212 — medição de tentativa não estava acessível pela CLI
+
+**Corrigido para consulta individual.** `medicao --execucao <id> --tentativa <id> --sessoes <diretorio>` chama o vínculo de HC-211, retorna tokens mesmo se faltar tarifa e informa que a condutora e filhos não estão incluídos. Falha de identidade ou tentativa retorna erro; uso estrutural incompleto retorna saída inconclusiva. `test/tools-obrigatorias-codex.test.mjs` exercita a CLI com plano assinado, Git real e sessão Codex simulada, inclusive tarifa desconhecida. Não é agregado da execução nem faturamento.

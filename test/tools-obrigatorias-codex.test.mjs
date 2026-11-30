@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { join, resolve } from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync } from 'node:fs';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { lerExecucao } from '../motor-core/lib/estado.mjs';
@@ -57,6 +57,10 @@ test('evidência não aprova validador do perfil omitido do plano', async () => 
   writeFileSync(join(sessoes,`rollout-2026-11-30T00-00-00-${sid}.jsonl`),eventos.map(JSON.stringify).join('\n'));
   const medicao=medirSessaoDaTentativa({raiz:repo,id:aberta.id,tentativaId:tentativa.id,diretorio:sessoes});assert.equal(medicao.verificacaoCheckout,'caminho-registrado');assert.equal(medicao.usoPorModelo[0].input_tokens,'2');assert.equal(medicao.incluiSessoesFilhas,false);
   assert.throws(()=>medirSessaoDaTentativa({raiz:repo,id:aberta.id,tentativaId:'inexistente',diretorio:sessoes}),/ausente/);
+  const cli=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'medicao','--execucao',aberta.id,'--tentativa',tentativa.id,'--sessoes',sessoes],{cwd:repo,encoding:'utf8'});assert.equal(cli.status,0,cli.stderr);assert.equal(JSON.parse(cli.stdout).usoPorModelo[0].input_tokens,'2');
+  eventos[1].payload.model='modelo-sem-tarifa';writeFileSync(join(sessoes,`rollout-2026-11-30T00-00-00-${sid}.jsonl`),eventos.map(JSON.stringify).join('\n'));
+  const semTarifa=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'medicao','--execucao',aberta.id,'--tentativa',tentativa.id,'--sessoes',sessoes],{cwd:repo,encoding:'utf8'});assert.equal(semTarifa.status,0,semTarifa.stderr);assert.equal(JSON.parse(semTarifa.stdout).custoEquivalenteApi,null);
+  const ruim=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'medicao','--execucao',aberta.id,'--tentativa','ausente','--sessoes',sessoes],{cwd:repo,encoding:'utf8'});assert.equal(ruim.status,2);
   await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
   const evid=await coletarEvidenciaCodex(req);assert.equal(evid.criteriosAprovados,true);assert.equal(evid.aprovado,false);assert.deepEqual(evid.tools.faltando.map(x=>x.id),['teste-repo']);assert.equal(await evidenciaCodexVigente(req),false);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
