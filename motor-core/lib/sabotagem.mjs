@@ -43,13 +43,15 @@ export async function conferirSabotagem(raiz, ref, opcoes = {}) {
     for (const caminho of nomes.stdout.split('\0').filter(Boolean)) {
         if (REGUA.test(caminho)) regua.add(caminho);
     }
-    let arquivo = '';
+    let arquivo = '', emTrecho = false;
     for (const linha of r.stdout.split('\n')) {
-        if (linha.startsWith('+++ ')) {
+        if (linha.startsWith('diff --git ')) { arquivo = ''; emTrecho = false; continue; }
+        if (linha.startsWith('@@ ')) { emTrecho = true; continue; }
+        if (!emTrecho && linha.startsWith('+++ ')) {
             arquivo = linha.startsWith('+++ b/') ? linha.slice(6) : '';
             continue;
         }
-        if (!linha.startsWith('+') || linha.startsWith('+++ '))
+        if (!emTrecho || !linha.startsWith('+'))
             continue;
         const conteudo = linha.slice(1);
         for (const p of PADROES) {

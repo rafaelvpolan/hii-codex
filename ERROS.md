@@ -1086,3 +1086,7 @@ O contexto da cadeia agora inclui arquivos versionados sob `node_modules` nas li
 ## HC-264 — Skill omitia fecho e gate final disponíveis
 
 A referência operacional da skill `hii` agora descreve o fecho por cobertura, reauditoria, gate final e aval por chave, bem como o aceite específico de régua no plano. A auditoria de skills foi reconciliada com esses comandos. A referência não afirma conclusão semântica, autoria humana ou certificação; o ciclo automático continua pendente.
+
+## HC-265 — Guarda confundia conteúdo adicionado com cabeçalho do diff
+
+Uma linha adicionada que começava com dois sinais de mais e espaço era confundida com o cabeçalho de arquivo Git e não passava pela busca de padrões. A guarda agora distingue cabeçalhos de trechos efetivos do diff. O teste com Git real reproduz a omissão com uma supressão de lint e confirma a detecção; a guarda permanece limitada aos padrões conhecidos.

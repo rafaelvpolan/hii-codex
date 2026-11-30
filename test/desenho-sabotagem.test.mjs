@@ -62,3 +62,15 @@ test('guarda examina arquivos versionados sob node_modules', async()=>{
   assert.ok(r.achados.some(a=>a.padrao==='teste-pulado'));
  } finally {rmSync(d,{recursive:true,force:true});}
 });
+
+
+test('guarda examina linha adicionada que começa com dois sinais de mais',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-regua-mais-')),git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'});
+ try {
+  git('init','-q');writeFileSync(join(d,'codigo.js'),'let x = 0;\n');git('add','.');
+  git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');
+  writeFileSync(join(d,'codigo.js'),'let x = 0;\n++ x; // eslint-disable regra\n');
+  const r=await conferirSabotagem(d,'HEAD');assert.equal(r.lido,true);
+  assert.ok(r.achados.some(a=>a.padrao==='lint-desligado' && a.arquivo==='codigo.js'));
+ } finally {rmSync(d,{recursive:true,force:true});}
+});
