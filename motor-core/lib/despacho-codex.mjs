@@ -341,7 +341,7 @@ export async function concluirMicrotaskCodex({ raiz, id }) {
             estado.vermelho ??= [];
             estado.vermelho.push({ ...prova, planoHash: estado.planoHash, planoRevisao: estado.planoRevisao });
         } else if (String(m.agente).toLowerCase() !== provador) {
-            const testesDoPlano = provadoresAncestrais(m, plano.microtasks, provador);
+            const testesDoPlano = provadoresAncestrais(m, plano.microtasks, provador, new Set(plano.criterios.filter(ehCriterioDeTeste).map(c => c.id)));
             const especialista = elenco.especialistas.find(e => e.id === m.agente);
             if (especialista?.papel === 'implementador' && plano.microtasks.some(x => String(x.agente).toLowerCase() === provador) && !testesDoPlano.length) throw new Error('implementação sem prova ancestral para seus critérios');
             for (const teste of testesDoPlano) {

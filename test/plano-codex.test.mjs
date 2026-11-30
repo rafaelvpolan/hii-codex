@@ -188,6 +188,12 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   const invalido=structuredClone(plano); invalido.microtasks[1].dependeDe=[];
   const draftInvalido=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:invalido});
   assert.match(draftInvalido.pendencias.join(' '),/provador ancestral/);
+  const somenteLeitura=structuredClone(plano); somenteLeitura.microtasks[0].escopo='read-only';
+  const draftLeitura=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:somenteLeitura});
+  assert.match(draftLeitura.pendencias.join(' '),/provador ancestral escritor/);
+  const semComando=structuredClone(plano); delete semComando.criterios[0].comando;
+  const draftSemComando=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:semComando});
+  assert.match(draftSemComando.pendencias.join(' '),/critério de teste compartilhado/);
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
   await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
   writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only')){console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}))}else if(process.env.HII_TEST_IMPLEMENTAR){fs.writeFileSync('a.js','module.exports = n => n * 2;\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'código escrito'}}))}else{fs.writeFileSync('a.test.cjs',"const {test}=require('node:test');const assert=require('node:assert/strict');test('novo comportamento',()=>{if(process.env.HII_TEST_VERDE_FALHAR)assert.fail('falha forçada');assert.equal(require('./a.js')(2),"+(process.env.HII_TEST_VERDE?'2':'4')+")});\\n");console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'teste escrito'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);

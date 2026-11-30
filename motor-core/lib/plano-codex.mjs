@@ -6,7 +6,7 @@ import { validarPlano } from './contrato.mjs';
 import { faltasDasTabelas, garantiasDaBase, temTesteChamado } from './risco.mjs';
 import { lerCadeia } from './cadeia.mjs';
 import { avisosDosRequisitos } from './requisitos.mjs';
-import { provadorDaCadeia, provadoresAncestrais } from './vermelho.mjs';
+import { provadorDaCadeia, provadoresAncestrais, ehCriterioDeTeste } from './vermelho.mjs';
 import { lerElenco } from './despacho.mjs';
 import { conferirFontesDasDecisoes } from './decisoes-do-dono.mjs';
 import { runGit } from './git.mjs';
@@ -49,14 +49,15 @@ export async function avaliarRascunho(estado, plano, raiz) {
     if (new Set(nomes).size !== nomes.length) pendencias.push('elenco contém IDs de especialistas duplicados');
     const provador = provadorDaCadeia(raiz);
     const temProvador = plano.microtasks.some(m => String(m.agente).toLowerCase() === provador);
+    const criteriosDeTeste = new Set(plano.criterios.filter(ehCriterioDeTeste).map(c => c.id));
     for (const m of plano.microtasks) {
         const especialista = elenco.especialistas.find(e => e.id === m.agente);
         if (!especialista) { pendencias.push(`microtask ${m.id}: especialista ${m.agente} não existe no elenco`); continue; }
         if (!['read-only', 'escreve'].includes(especialista.escopo)) { pendencias.push(`microtask ${m.id}: escopo do especialista não é verificável`); continue; }
         if (m.escopo === 'escreve' && especialista.escopo === 'read-only') pendencias.push(`microtask ${m.id}: especialista não tem permissão de escrita`);
         if (temProvador && especialista.papel === 'implementador' && m.escopo !== 'read-only' &&
-            !provadoresAncestrais(m, plano.microtasks, provador).length)
-            pendencias.push(`microtask ${m.id}: implementação exige provador ancestral com critério compartilhado`);
+            (elenco.especialistas.find(e => e.id === provador)?.escopo !== 'escreve' || !provadoresAncestrais(m, plano.microtasks, provador, criteriosDeTeste).length))
+            pendencias.push(`microtask ${m.id}: implementação exige provador ancestral escritor com critério de teste compartilhado`);
         const somenteLeitura = m.escopo === 'read-only' || especialista.escopo === 'read-only';
         if (!somenteLeitura && !m.arquivos.length) pendencias.push(`microtask ${m.id}: escritora sem arquivos previstos`);
     }

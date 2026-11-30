@@ -27,7 +27,7 @@ export function regexDeTeste(elenco, provador = 'chagas') {
 }
 // Seleciona provas pela dependência transitiva e pelo critério compartilhado.
 // Uma prova futura ou de outra entrega não autoriza este escritor.
-export function provadoresAncestrais(m, todas, provador = 'chagas') {
+export function provadoresAncestrais(m, todas, provador = 'chagas', criteriosDeTeste = null) {
     const porId = new Map(todas.map(x => [x.id, x])), visitados = new Set(), resultado = [];
     const visitar = id => {
         if (visitados.has(id)) return;
@@ -35,8 +35,8 @@ export function provadoresAncestrais(m, todas, provador = 'chagas') {
         const tarefa = porId.get(id);
         if (!tarefa) return;
         for (const dep of tarefa.dependeDe ?? []) visitar(dep);
-        if (String(tarefa.agente ?? '').toLowerCase() === provador &&
-            (tarefa.criterios ?? []).some(c => (m.criterios ?? []).includes(c))) resultado.push(tarefa);
+        if (String(tarefa.agente ?? '').toLowerCase() === provador && tarefa.escopo !== 'read-only' &&
+            (tarefa.criterios ?? []).some(c => (m.criterios ?? []).includes(c) && (!criteriosDeTeste || criteriosDeTeste.has(c)))) resultado.push(tarefa);
     };
     for (const dep of m.dependeDe ?? []) visitar(dep);
     return resultado;

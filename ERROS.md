@@ -734,3 +734,7 @@ O verificador agora exige exatamente uma linha de situação para cada entrada E
 ## HC-180 — rascunho novo omitiria tabela de requisitos implícitos
 
 O validador herdado permitia plano antigo sem tabela, mas o rascunho Codex não diferenciava essa compatibilidade de plano novo e não apresentava o aviso. Agora a ausência da tabela em rascunho novo para tipos reconhecidos gera pendência que impede assinatura; uma tabela presente continua sujeita à validação das linhas implícitas. O teste usa um job CSV e confere a pendência de cancelamento. A execução e comprovação final dos requisitos permanecem pendentes.
+
+## HC-181 — provador somente leitura ou critério sem teste autorizava plano impossível
+
+A checagem das dependências aceitava o provador em modo de leitura ou um critério compartilhado sem comando de teste, embora nenhum dos dois produza a prova vermelha exigida no fechamento. O rascunho e o fechamento agora selecionam apenas provador escritor com critério de teste compartilhado. O teste integrado rejeita os dois planos antes da assinatura; a execução e o alcance efetivo dos comandos continuam verificados durante a prova.
