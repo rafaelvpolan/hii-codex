@@ -106,7 +106,7 @@ function exigirForaDoCheckout(raiz, diretorio) {
 
 
 // E-151: teste existente da base deve passar antes de o código ser construído.
-async function verificarGarantiasDaBase(raiz, plano, microtask, arvore, testesAlterados) {
+export async function verificarGarantiasDaBase(raiz, plano, microtask, arvore, testesAlterados) {
     const arquivos = [...new Set(garantiasDaBase(plano).map(g => g.arquivo).filter(a => !testesAlterados.includes(a)))];
     if (!arquivos.length) return { ok: true, registros: [] };
     const prova = comandosDaProva(plano.criterios, arquivos, microtask.criterios, raiz);

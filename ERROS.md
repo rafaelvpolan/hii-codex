@@ -794,3 +794,7 @@ A implementação exigia blobs idênticos após o vermelho, diferindo da melhori
 ## HC-195 — evidência final não repetia os testes que provaram vermelho
 
 O fechamento do escritor rodava o verde, mas uma microtask posterior poderia quebrá-lo antes da coleta final. A evidência agora reconstrói e compara os comandos do vermelho, confere blobs ou formatação JS/TS equivalente e os executa novamente no worktree do checkpoint; falha ou teste alterado impede aprovação. O teste usa Node e Git reais e cobre regressão após verde, teste adulterado e prova ausente. Relatórios anteriores precisam ser recolhidos. Execução de comando e título continuam sem comprovar a qualidade semântica das asserções; fases e certificado seguem pendentes.
+
+## HC-196 — alteração semântica do teste não podia refazer o vermelho
+
+Uma proposta que alterava um teste após a prova vermelha ficava bloqueada sem caminho de revalidar a prova. A CLI agora refaz a prova em worktree descartável formado pela árvore anterior à implementação e os blobs atuais dos testes do provador, verifica as garantias não alteradas e exige nova revisão. O teste integrado demonstra que o código da proposta não entra na prova, recusa teste vazio que passa na base, rejeita árvore alterada e não elimina revisão reprovada. Dependências não versionadas podem estar ausentes e tornar a prova inconclusiva; não há isolamento de rede nem ferramentas. Revisão do plano e ciclo completo continuam pendentes.
