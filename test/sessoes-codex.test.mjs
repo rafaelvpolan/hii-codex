@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { medirRegistrosCodex } from '../lib/sessoes-codex.mjs'
+import { medirRegistrosCodex, medirSessaoCodexArquivo } from '../lib/sessoes-codex.mjs'
+import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 const uso={input_tokens:100,cached_input_tokens:50,cache_write_input_tokens:0,output_tokens:10}
 const evento=(type,payload)=>({type,payload})
 const meta=evento('session_meta',{id:'sessao'})
@@ -48,4 +51,20 @@ test('soma tokens sem perder precisão mesmo além do limite de inteiro seguro',
  const grande={...uso,input_tokens:Number.MAX_SAFE_INTEGER,cached_input_tokens:0};
  const r=medirRegistrosCodex(jsonl([meta,ctx,registro('a',grande),registro('b',grande)]));
  assert.equal(r.custoEquivalenteApi,null);assert.equal(r.usoPorModelo[0].input_tokens,'18014398509481982');
+});
+
+
+test('seleciona arquivo por sessão e checkout exatos sem seguir links',()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-medicao-sessao-')),repo=join(d,'repo'),outro=join(d,'outro'),arquivo=join(d,'sessao.jsonl'),link=join(d,'link');
+ try {
+  mkdirSync(repo);mkdirSync(outro);
+  const metadados=evento('session_meta',{id:'sessao',cwd:repo});
+  writeFileSync(arquivo,jsonl([metadados,ctx,registro('a')]));
+  assert.equal(medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:repo}).usoPorModelo[0].input_tokens,'100');
+  assert.throws(()=>medirSessaoCodexArquivo({arquivo,sessao:'outra',checkout:repo}),/identidade/);
+  assert.throws(()=>medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:outro}),/checkout/);
+  symlinkSync(arquivo,link);assert.throws(()=>medirSessaoCodexArquivo({arquivo:link,sessao:'sessao',checkout:repo}),/link/);
+  writeFileSync(arquivo,jsonl([metadados,metadados,ctx,registro('a')]));assert.throws(()=>medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:repo}),/repetida/);
+  writeFileSync(arquivo,jsonl([metadados,ctx,registro('a')])+'\n{');assert.throws(()=>medirSessaoCodexArquivo({arquivo,sessao:'sessao',checkout:repo}),/JSON inválido/);
+ } finally {rmSync(d,{recursive:true,force:true})}
 });

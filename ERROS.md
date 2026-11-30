@@ -830,3 +830,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-204 — tokens válidos desapareciam quando a tarifa era desconhecida
 
 **Corrigido no leitor estruturado.** A leitura não expunha totais de tokens quando a tarifa ou faixa de preço não era reconhecida, impedindo medir uso independentemente do custo. `usoPorModelo` agora agrega contagens em inteiros exatos serializados como strings, deduplica respostas e fica nulo se houver conflito ou dados incompletos. O custo continua desconhecido sem tarifa apropriada; `registrosValidos` mantém sua semântica anterior, que também exige preço. `test/sessoes-codex.test.mjs` cobre tarifa ausente, conflito e soma além do inteiro seguro. Isso não seleciona sessões nem contabiliza filhos automaticamente.
+
+## HC-205 — medição aceitava arquivo sem conferir checkout
+
+**Mitigado por seleção explícita.** `medirSessaoCodexArquivo` exige arquivo regular, ID e checkout informados, verifica um único metadado correspondente e rejeita JSON inválido ou arquivo modificado durante a leitura. O link no próprio arquivo é recusado; caminhos ancestrais e metadados não autenticam o autor, e a checagem compara caminhos reais disponíveis no mesmo ambiente. `test/sessoes-codex.test.mjs` cobre identidade, checkout, link, duplicação e JSON truncado. Descoberta automática, associação ao estado e aos filhos, leitura de sessão ativa e compatibilidade entre caminhos Windows/WSL continuam pendentes.
