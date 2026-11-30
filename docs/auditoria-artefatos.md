@@ -392,22 +392,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-206: suíte isola diretórios e variáveis em execução controlada; contenção de rede e execução direta exigem verificações próprias.
 - E-207: seleção de fase e risco têm testes parciais; cobertura de Blindar e plano integrados pendentes.
 - E-208: cobertura de fase por microtask e comportamento do comando passo dependem de comandos ausentes.
-- E-209: cenários adaptados de seleção e contrato verificados; ciclo pendente.
-- E-210: extração e histórico testados; persistência no ciclo pendente.
-- E-211: análise funcional e teste correspondente pendentes.
-- E-212: análise funcional e teste correspondente pendentes.
-- E-213: análise funcional e teste correspondente pendentes.
-- E-214: análise funcional e teste correspondente pendentes.
-- E-215: análise funcional e teste correspondente pendentes.
-- E-216: análise funcional e teste correspondente pendentes.
-- E-217: análise funcional e teste correspondente pendentes.
-- E-218: parte da triagem e seleção de lentes testada isoladamente; fluxo de revisão e demais casos permanecem pendentes.
-- E-219: análise funcional e teste correspondente pendentes.
-- E-220: casos de negação, ícones e opções de retry testados isoladamente; demais casos e fluxo real pendentes.
-- E-221: análise funcional e teste correspondente pendentes.
-- E-222: fallback Git com merge-base, head informado e triagem pesada em falha testado (`test/review-diff-git.test.mjs`); obtenção e confirmação remota e integração à rodada pendentes (HC-112).
-- E-223: tratamento de cabeçalhos e comentários testado isoladamente; fluxo real pendente.
-- E-224: análise funcional e teste correspondente pendentes.
+- E-209: cenários adaptados de texto visual e superfície de contrato verificados; planejamento integrado pendente.
+- E-210: extração de regras de lint e histórico testada; persistência e redespacho no ciclo pendentes.
+- E-211: sessões Codex têm leitor próprio; descoberta e custo da sessão condutora Windows/WSL não comprovados.
+- E-212: teto de autorização por revisão e contabilidade do ciclo dependem de comandos e laço ausentes.
+- E-213: validação local de head existe; obtenção remota e guarda durante revisão de PR não estão integradas (HC-109).
+- E-214: reconhecimento de autorização humana e comando assumir dependem de aval e comandos integrados ausentes.
+- E-215: cobertura de fases por microtasks no fecho depende dos comandos ausentes.
+- E-216: não há comparação de desenvolvimento executada na arena; ganhos de custo, velocidade e qualidade não foram demonstrados.
+- E-217: CLI de execução e autorização do plano ainda não estão integradas; não há despacho automático completo.
+- E-218: triagem proporcional e seleção de lentes têm testes isolados; guarda de rodada, pilhas e execução integradas pendentes.
+- E-219: extração de linhas do Desenhar existe; registro e apresentação completa pelo comando de despacho pendentes.
+- E-220: casos de negação, ícones e opções de retry testados isoladamente; demais cenários e rodada de PR pendentes.
+- E-221: análise compacta de pilhas paralelas, busca em lote e cache da rodada não foram portados.
+- E-222: fallback Git com merge-base e head informado tem teste; consulta remota e rodada de PR pendentes (HC-112).
+- E-223: tratamento de cabeçalhos e comentários do template tem teste isolado; rodada de PR pendente.
+- E-224: ciclo de criação e limpeza segura de refs de revisão não foi portado.
 - E-225: fallback com detecção de renomeação e numstat estrito testado em Git real; integração à API e rodada de PR pendentes (HC-112).
 - E-226: casamento por nome e exclusão de teste removido testados; demais cenários e integração da rodada pendentes (HC-115).
 - E-227: análise de imports, head fixo, ordem da pilha e CI conservador testados parcialmente; parser sintático, ordem e remoções testados; resolução, evidência suficiente e rodada integrada pendentes (HC-113 a HC-115).
