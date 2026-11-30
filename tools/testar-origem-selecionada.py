@@ -11,7 +11,7 @@ from pathlib import Path
 PIN = '672ac32d95e80ba474f52c12bad2ac536bf07c02'
 ROOT = Path(__file__).resolve().parent.parent
 TESTES = {
-    'review-pr-argv-selecionado.test.mjs': 1, 'review-pr-risco-selecionado.test.mjs': 4, 'review-pr-ancora-divergencia.test.mjs': 1,
+    'review-pr-argv-selecionado.test.mjs': 1, 'review-pr-risco-selecionado.test.mjs': 6, 'review-pr-ancora-divergencia.test.mjs': 1,
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
@@ -97,18 +97,24 @@ test('E-198: trecho histórico incompleto não é prova de âncora', () => {
         (tmp / 'test' / 'review-pr-ancora-divergencia.test.mjs').write_text(teste_ancora, encoding='utf8')
         rodada = (src / 'review-pr-rodada.test.mjs').read_text(encoding='utf8')
         ini_aux, fim_aux = '/** O gatilho de risco isolado:', "test('E-220 a: negador na mesma"
-        ini_risco, fim_risco = "test('E-220 a: o que nao e negacao", "test('E-220: a faixa dos PRs reais"
+        ini_risco, fim_risco = fim_aux, '// --- E-222: o diff'
         for marcador in (ini_aux, fim_aux, ini_risco, fim_risco):
             if rodada.count(marcador) != 1:
                 raise ValueError('marcadores dos testes de triagem da origem mudaram')
-        if not rodada.index(ini_aux) < rodada.index(fim_aux) < rodada.index(ini_risco) < rodada.index(fim_risco):
+        if not rodada.index(ini_aux) < rodada.index(fim_aux) == rodada.index(ini_risco) < rodada.index(fim_risco):
             raise ValueError('ordem dos testes de triagem da origem mudou')
         imports_risco = """import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as triagem from '../skills/hii-review-pr/triagem.mjs'
 const semSkills = false
 """
-        (tmp / 'test' / 'review-pr-risco-selecionado.test.mjs').write_text(imports_risco + rodada[rodada.index(ini_aux):rodada.index(fim_aux)] + rodada[rodada.index(ini_risco):rodada.index(fim_risco)], encoding='utf8')
+        auxiliares = []
+        for nome in ('diffDe', 'enche', 'ARQUIVO', 'classifica', 'CORPO_2166'):
+            achados = re.findall(r'^const ' + nome + r' = .+$', rodada, re.M)
+            if len(achados) != 1:
+                raise ValueError(f'auxiliar de triagem {nome} não identificado unicamente')
+            auxiliares.append(achados[0])
+        (tmp / 'test' / 'review-pr-risco-selecionado.test.mjs').write_text(imports_risco + '\n'.join(auxiliares) + '\n' + rodada[rodada.index(ini_aux):rodada.index(fim_aux)] + rodada[rodada.index(ini_risco):rodada.index(fim_risco)], encoding='utf8')
         original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
         def trecho(inicio, fim):
             if original.count(inicio) != 1 or original.count(fim) != 1:
