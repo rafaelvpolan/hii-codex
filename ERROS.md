@@ -750,3 +750,7 @@ A coleta de evidência considerava apenas o código de saída e aprovava um exec
 ## HC-184 — relatório inconsistente podia parecer evidência vigente
 
 A verificação de vigência confiava apenas em metadados e no campo `aprovado`, sem conferir os resultados ou o plano. Agora exige o plano, valida cada comando e resultado e rejeita divergência entre o campo agregado e os critérios obrigatórios; JSON inválido é recusado. Sem fornecer plano, a função retorna falso. Teste cobre relatório adulterado, critério reprovado, ausência de item e mudança da árvore. A verificação ainda não foi conectada ao fecho; o relatório local não é prova criptográfica contra alteração de estado por quem controla o processo.
+
+## HC-185 — coleta de evidências não estava conectada ao checkpoint Codex
+
+A execução concluía microtasks sem mecanismo integrado para rodar os critérios do plano. A CLI agora coleta critérios em worktree temporário após o último checkpoint e vincula o relatório ao plano assinado, à árvore e ao ramo. A consulta recusa relatório adulterado ou árvore alterada; o teste integrado usa comandos reais, inclusive mutação isolada. Não valida a tabela de requisitos, não isola rede nem ferramentas, não fecha fases nem emite certificado; dependências ignoradas podem não existir no worktree.

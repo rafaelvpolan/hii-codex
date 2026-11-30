@@ -153,6 +153,15 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   const feitoCli=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'feito','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
   assert.equal(feitoCli.status,0,feitoCli.stderr); const fechada=JSON.parse(feitoCli.stdout); assert.equal(fechada.concluida,true); assert.equal(fechada.evidenciaCompleta,false);
   assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING'); assert.deepEqual(lerExecucao(repo,aberta.id).estado.checkpoint.feitas,['m1']);
+  const cliEvidencias=(op='--execucao')=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'evidencias',op,aberta.id],{cwd:repo,encoding:'utf8'});
+  process.env.HII_TEST_PRE_MUTAR='1'; const mutada=cliEvidencias();delete process.env.HII_TEST_PRE_MUTAR;
+  assert.equal(mutada.status,1,mutada.stderr);assert.equal(JSON.parse(mutada.stdout).aprovado,false);
+  assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),'proposta corrigida\n');assert.equal(cliEvidencias('--verificar').status,1);
+  const evidencia=cliEvidencias();assert.equal(evidencia.status,0,evidencia.stderr);const rel=JSON.parse(evidencia.stdout);
+  assert.equal(rel.aprovado,true);assert.equal(rel.certificada,false);assert.equal(rel.requisitosVerificados,false);
+  assert.equal(cliEvidencias('--verificar').status,0);assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING');
+  const documentoEvidencia=readFileSync(rel.arquivo);writeFileSync(rel.arquivo,'{}');assert.equal(cliEvidencias('--verificar').status,1);writeFileSync(rel.arquivo,documentoEvidencia);
+  writeFileSync(join(repo,'a.txt'),'externo\n');assert.equal(cliEvidencias('--verificar').status,1);writeFileSync(join(repo,'a.txt'),'proposta corrigida\n');
   const verificar=()=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'plano','--verificar',aberta.id],{cwd:repo,encoding:'utf8'});
   const valido=verificar(); assert.equal(valido.status,0); assert.equal(JSON.parse(valido.stdout).vigente,true);
   writeFileSync(join(dirDaExecucao(repo,aberta.id),'planos','revisao-1.json'),'{}\n');
