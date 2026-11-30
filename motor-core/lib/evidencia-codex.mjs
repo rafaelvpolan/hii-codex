@@ -147,7 +147,7 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         escreverAtomico(arquivo, `${JSON.stringify(relatorio, null, 2)}\n`);
         const requisitosAptos = !relatorio.requisitos.conferido || (!relatorio.requisitos.semProva.length && !relatorio.requisitos.avisos.length);
         const tabelasAptas = !relatorio.tabelas.conferido || (!relatorio.tabelas.faltando.length && !relatorio.tabelas.avisos.length);
-        const registro = { versao: 9, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
+        const registro = { versao: 10, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
             fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && !relatorio.tools.faltando.length && !relatorio.tools.configuracoesAlteradas.length && relatorio.garantias.ok && requisitosAptos && tabelasAptas && (!relatorio.verde.conferido || relatorio.verde.aprovado) };
         ctx.estado.evidenciasCodex = registro; salvarExecucao(dir, ctx.estado);
         if (JSON.stringify(lerExecucao(raiz, id).estado.evidenciasCodex) !== JSON.stringify(registro)) throw new Error('evidência não foi persistida');
@@ -162,7 +162,7 @@ export async function evidenciaCodexVigente({ raiz, id }) {
     try {
         const ctx = await contexto(raiz, id), r = ctx.estado.evidenciasCodex;
         const arquivo = arquivoDeEvidencias(join(ctx.dir, 'evidencias-codex'), id, ctx.estado.planoRevisao);
-        if (!r || r.versao !== 9 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
+        if (!r || r.versao !== 10 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
             r.planoRevisao !== ctx.estado.planoRevisao || r.fingerprint !== ctx.fingerprint) return false;
         const documento = readFileSync(arquivo);
         if (createHash('sha256').update(documento).digest('hex') !== r.hash) return false;

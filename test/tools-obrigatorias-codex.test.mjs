@@ -76,3 +76,27 @@ test('deriva scripts obrigatórios de pacote aninhado tocado pelo diff', () => {
   assert.throws(()=>toolsParaArquivos(d,['../fora.js'],[]),/arquivo inválido/);
  } finally {rmSync(d,{recursive:true,force:true})}
 });
+
+
+test('deriva validadores de linguagens distintas nos projetos tocados', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-tools-poliglota-'));
+ try {
+  mkdirSync(join(d,'apps','api','src'),{recursive:true});mkdirSync(join(d,'apps','web','src'),{recursive:true});
+  writeFileSync(join(d,'package.json'),JSON.stringify({scripts:{test:'node --test'}}));
+  writeFileSync(join(d,'apps','web','package.json'),JSON.stringify({scripts:{test:'node --test'}}));
+  writeFileSync(join(d,'apps','api','go.mod'),'module example.invalid/api\n');
+  const r=toolsParaArquivos(d,['apps/web/src/a.js','apps/api/src/a.go'],[]);
+  assert.deepEqual(r.projetos,[{diretorio:'.',perfil:'node'},{diretorio:'apps/api',perfil:'go'},{diretorio:'apps/web',perfil:'node'}]);
+  assert.deepEqual(r.faltando.map(x=>x.id),['test--','test-apps-web','build','vet','test']);
+ } finally {rmSync(d,{recursive:true,force:true})}
+});
+
+
+test('substituição por ID repetido não dispensa validadores de dois projetos', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-tools-ambiguidade-'));
+ try {
+  for (const dir of ['a','b']) {mkdirSync(join(d,dir));writeFileSync(join(d,dir,'go.mod'),'module example.invalid/x\n')}
+  const r=toolsParaArquivos(d,['a/a.go','b/b.go'],[{id:'test',substituiu:'teste substituído por revisão',obrigatorio:false}]);
+  assert.equal(r.faltando.filter(x=>x.id==='test').length,2);assert.equal(r.substituidas.length,0);
+ } finally {rmSync(d,{recursive:true,force:true})}
+});

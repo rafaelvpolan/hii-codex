@@ -822,3 +822,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-202 — manifesto aninhado não entrava na derivação do diff
 
 **Corrigido para áreas ancestrais do perfil selecionado.** A derivação considerava só o primeiro segmento do arquivo e podia omitir scripts obrigatórios de `apps/web/package.json` quando o diff atingia `apps/web/src/a.js`. Agora todos os diretórios ancestrais são consultados e caminhos inválidos são recusados; `test/tools-obrigatorias-codex.test.mjs` cobre pacote raiz e pacote aninhado. A seleção ainda escolhe um único perfil e não garante cobertura de múltiplas linguagens no mesmo monorepositório. Relatórios anteriores à versão 9 exigem nova coleta.
+
+## HC-203 — seleção única podia omitir validadores em monorepositório poliglota
+
+**Corrigido para projetos reconhecidos do diff.** A derivação automática examina os diretórios ancestrais e agrega os critérios dos perfis reconhecidos em cada projeto; scripts Node continuam agrupados por pacote. Substituição por ID repetido não dispensa múltiplos validadores. Testes cobrem Node e Go e dois projetos com IDs iguais; não provam cobertura de linguagens ou convenções ausentes do catálogo. `.motor/perfil.json` explícito e Codefox continuam tratados como perfil global. Alterações em configurações reconhecidas seguem bloqueadas na coleta (HC-201). Relatórios anteriores à versão 10 exigem nova coleta.

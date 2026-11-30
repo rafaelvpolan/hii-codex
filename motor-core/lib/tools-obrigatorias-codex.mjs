@@ -1,8 +1,8 @@
 // Verificadores derivados dos arquivos previstos ou do diff real.
-import { detectarPerfil, criteriosDoPerfil } from './perfil.mjs';
+import { detectarPerfil, criteriosDoPerfil, lerPerfis } from './perfil.mjs';
 import { assinaturaDeCobertura, avaliarCoberturaDeTools } from './derivados.mjs';
 import { runGit } from './git.mjs';
-import { lstatSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { abrirIsolamento, limparIsolamento } from './isolamento.mjs';
@@ -27,10 +27,48 @@ export function toolsParaArquivos(raiz, arquivos, criterios) {
         catch (erro) { if (erro.code !== 'ENOENT') throw erro; }
     }
     const areas = areasDosArquivos(arquivos), { perfil } = detectarPerfil(raiz, areas);
-    const { criterios: derivadas } = criteriosDoPerfil(raiz, perfil, areas, arquivos);
+    let derivadas;
+    let projetos = [];
+    if (existsSync(join(raiz, '.motor', 'perfil.json')) || perfil.criterios?.fonte === 'codefox') {
+        // Configuração explícita e Codefox definem um perfil global.
+        derivadas = criteriosDoPerfil(raiz, perfil, areas, arquivos).criterios;
+        projetos = [{ diretorio: '.', perfil: perfil.id ?? 'sem-id' }];
+    } else {
+        const perfis = lerPerfis();
+        for (const dir of ['.', ...areas]) {
+            const caminho = join(raiz, dir);
+            if (!existsSync(caminho)) continue;
+            const nomes = readdirSync(caminho);
+            const escolhido = perfis.find(p => (p.quando ?? []).some(padrao => {
+                const rx = new RegExp(padrao);
+                return nomes.some(nome => rx.test(nome));
+            }));
+            if (escolhido) projetos.push({ diretorio: dir, perfil: escolhido.id, definicao: escolhido });
+        }
+        derivadas = [];
+        const gruposNpm = new Set();
+        for (const projeto of projetos) {
+            const p = projeto.definicao;
+            if (p.criterios?.fonte === 'npm-scripts') {
+                if (gruposNpm.has(p.id)) continue;
+                gruposNpm.add(p.id);
+                derivadas.push(...criteriosDoPerfil(raiz, p, areas, arquivos).criterios);
+            } else {
+                derivadas.push(...criteriosDoPerfil(raiz, p, projeto.diretorio === '.' ? [] : [projeto.diretorio], arquivos).criterios);
+            }
+        }
+        if (!projetos.length) derivadas = criteriosDoPerfil(raiz, perfil, areas, arquivos).criterios;
+        projetos = projetos.map(({ diretorio, perfil: id }) => ({ diretorio, perfil: id }));
+    }
     const cobertura = avaliarCoberturaDeTools(derivadas, criterios);
+    // O mesmo ID em dois projetos não identifica unicamente uma substituição.
+    const contagem = new Map();
+    for (const c of derivadas.filter(c => c.obrigatorio)) contagem.set(c.id, (contagem.get(c.id) ?? 0) + 1);
+    const ambiguas = cobertura.substituidas.filter(x => contagem.get(x.derivada.id) > 1);
+    cobertura.substituidas = cobertura.substituidas.filter(x => contagem.get(x.derivada.id) === 1);
+    cobertura.faltando.push(...ambiguas.map(x => x.derivada));
     const chave = c => ({ id: c.id, assinatura: assinaturaDeCobertura(c) });
-    return { perfil: perfil.id ?? 'sem-id', fontePerfil: perfil.criterios?.fonte ?? 'manual', derivadas: derivadas.filter(c => c.obrigatorio).map(chave),
+    return { perfil: perfil.id ?? 'sem-id', fontePerfil: perfil.criterios?.fonte ?? 'manual', projetos, derivadas: derivadas.filter(c => c.obrigatorio).map(chave),
         faltando: cobertura.faltando.map(chave), substituidas: cobertura.substituidas.map(x => ({ ...chave(x.derivada), criterio: x.criterio.id, motivo: x.motivo })) };
 }
 
