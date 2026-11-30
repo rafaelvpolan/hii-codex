@@ -570,3 +570,7 @@
 ## HC-139 — resumo confundia arquivos homônimos
 
 O resumo reduzia caminhos ao nome do arquivo e eliminava ocorrências com o mesmo nome, confundindo arquivos de pastas distintas. A referência extraída agora mantém o caminho informado; o cabeçalho deixa de prometer IDs que não eram exibidos. `test/review-pr-core.test.mjs` cobre dois arquivos homônimos. A ligação do resumo ao gate permanece pendente.
+
+## HC-140 — ausência de conferência integrada dos lotes do gate Codex
+
+Não havia componente Codex que vinculasse respostas de lotes ao pedido e ao diff atual. `gate-codex.mjs` recusa rodada ou diff divergente, lotes inválidos, resultado falho e falta da passada do conjunto; valida vereditos e aplica cobertura na consolidação. Testado em `test/gate-codex.test.mjs`. A integração do despacho, captura confiável do diff, coleta da cobertura e persistência segue aberta; o componente não autentica a origem das respostas.
