@@ -1,7 +1,7 @@
 // Vínculo de resultados ao pedido completo de revisão. Não autentica quem executou
 // o Codex; o chamador deve conservar o plano confiável e obter o diff atual do Git.
 import { createHash } from 'node:crypto';
-import { classesDeCorrecao, idsDeCriterio, lerCriterios, promptDoZambot, schemaDoVeredito, validarVeredito } from './zambot.mjs';
+import { classesDeCorrecao, idsDeCorrecao, idsDeCriterio, lerCriterios, promptDoZambot, schemaDoVeredito, validarVeredito } from './zambot.mjs';
 import { despacharEspecialista } from './harness.mjs';
 import { realpathSync } from 'node:fs';
 import { isAbsolute, relative } from 'node:path';
@@ -51,6 +51,10 @@ export function prepararGateCodex(diff, { rotulo, limite, maxLotes }) {
 function validarVereditoDoGate(veredito, ids) {
     const valido = validarVeredito(veredito, ids);
     if (valido.criteriosIgnorados?.length) throw new Error('veredito cita critério desconhecido');
+    // A consolidação remove colchetes de aprovações; inspecione antes para não
+    // apagar um achado contraditório. Menções benignas continuam reconhecidas.
+    if (valido.verdict === 'APPROVED' && idsDeCorrecao({ ...valido, verdict: 'CONDITIONAL', criterio: '' }, ids).length)
+        throw new Error('aprovação contradiz achado marcado no motivo');
     return valido;
 }
 

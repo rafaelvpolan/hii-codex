@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
 import { decidirPeloVeredito, idsDeCorrecao } from '../motor-core/lib/zambot.mjs'
+import { escreverAtomico } from '../motor-core/lib/evidencias.mjs'
 import { recomendar } from '../lib/modo.mjs'
 import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
@@ -19,7 +20,10 @@ try {
     const dirLog = mkdtempSync(join(tmpdir(), 'hii-gate-'))
     const r = await executarGateCodex({ raiz, base: args[1], objetivo: args[3], spec: { id: 'lattes' }, dirLog, rotulo: `gate-${randomUUID()}`, limite: 60000, maxLotes: 4 })
     const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito, { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) })
-    console.log(JSON.stringify({ decisao, aviso: 'Revisão isolada; não é aval humano, evidência ou certificado do ciclo.', arvore: r.arvore, fingerprint: r.fingerprint, baseArvore: r.baseArvore, veredito: r.veredito, cobertura: r.cobertura, logs: dirLog, despachos: r.despachos, despachoConjunto: r.despachoConjunto }, null, 2))
+    const registro = join(dirLog, 'resultado.json')
+    const relatorio = { versao: 1, instante: new Date().toISOString(), decisao, aviso: 'Revisão isolada; não é aval humano, evidência ou certificado do ciclo.', arvore: r.arvore, fingerprint: r.fingerprint, baseArvore: r.baseArvore, veredito: r.veredito, cobertura: r.cobertura, logs: dirLog, registro, despachos: r.despachos, despachoConjunto: r.despachoConjunto }
+    escreverAtomico(registro, `${JSON.stringify(relatorio, null, 2)}\n`)
+    console.log(JSON.stringify(relatorio, null, 2))
     if (r.veredito.verdict !== 'APPROVED' || decisao.acao !== 'seguir' || r.veredito.coberturaIncompleta) process.exitCode = 1
   } else if (validarArgumentos(comando, args).ajuda) console.log(uso)
   else if (comando === 'base') {

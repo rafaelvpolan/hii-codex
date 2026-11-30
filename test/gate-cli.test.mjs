@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -20,6 +20,7 @@ test('CLI executa revisão isolada e recusa argumentos inválidos', () => {
   assert.equal(resultado.status, 0, resultado.stderr);
   const saida = JSON.parse(resultado.stdout); assert.equal(saida.veredito.verdict, 'APPROVED'); assert.match(saida.aviso, /não é aval humano/);
   assert.equal(saida.despachos.length, 1); assert.match(saida.arvore, /^[a-f0-9]{40,64}$/);
+  assert.deepEqual(JSON.parse(readFileSync(saida.registro, 'utf8')), saida);
   rmSync(saida.logs, { recursive: true, force: true });
   const achado = spawnSync(process.execPath, [cli, 'gate', '--base', base, '--objetivo', 'avaliar'], { cwd: repo, env: { ...env, HII_TEST_ACHADO: 'c-erro' }, encoding: 'utf8' });
   assert.equal(achado.status, 1, achado.stderr); const saidaAchado = JSON.parse(achado.stdout);

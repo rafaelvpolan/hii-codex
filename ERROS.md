@@ -598,3 +598,7 @@ A execução do gate só estava disponível como função. `hii gate --base <sha
 ## HC-146 — gate aceitava critério desconhecido e podia trocar regras entre lotes
 
 A validação genérica descartava critérios desconhecidos sem impedir o gate; além disso, o prompt relia a configuração para cada despacho. O gate agora rejeita qualquer critério não reconhecido e fixa o conteúdo dos critérios para todas as passadas da rodada. `test/gate-codex.test.mjs` reproduz a aceitação indevida de critério desconhecido. A validação real e integração ao ciclo permanecem pendentes.
+
+## HC-147 — aprovação podia ocultar achado marcado no motivo
+
+A consolidação removia colchetes de classes de uma resposta `APPROVED`, inclusive quando o motivo descrevia defeito. Antes de consolidar, o gate recusa uma aprovação que contenha marcador de achado reconhecido; menção explicitamente benigna continua aceita. `test/gate-codex.test.mjs` cobre ambos os casos. A detecção é lexical e não substitui revisão semântica.
