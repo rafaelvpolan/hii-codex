@@ -25,7 +25,7 @@ try {
     const raiz = await raizDoRepo(process.cwd())
     if (args[0] === '--verificar') {
       const vigente = await evidenciaCodexVigente({ raiz, id: args[1] })
-      console.log(JSON.stringify({ execucao: args[1], vigente, certificada: false, requisitosVerificados: false }, null, 2))
+      console.log(JSON.stringify({ execucao: args[1], vigente, certificada: false, aviso: 'Vigência do relatório não comprova a qualidade dos testes nem certifica o ciclo.' }, null, 2))
       if (!vigente) process.exitCode = 1
     } else {
       const resultado = await coletarEvidenciaCodex({ raiz, id: args[1] })

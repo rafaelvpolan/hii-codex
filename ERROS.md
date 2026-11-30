@@ -754,3 +754,7 @@ A verificação de vigência confiava apenas em metadados e no campo `aprovado`,
 ## HC-185 — coleta de evidências não estava conectada ao checkpoint Codex
 
 A execução concluía microtasks sem mecanismo integrado para rodar os critérios do plano. A CLI agora coleta critérios em worktree temporário após o último checkpoint e vincula o relatório ao plano assinado, à árvore e ao ramo. A consulta recusa relatório adulterado ou árvore alterada; o teste integrado usa comandos reais, inclusive mutação isolada. Não valida a tabela de requisitos, não isola rede nem ferramentas, não fecha fases nem emite certificado; dependências ignoradas podem não existir no worktree.
+
+## HC-186 — coleta do checkpoint ignorava os requisitos do plano
+
+O relatório podia ficar vigente mesmo com uma linha da tabela de requisitos sem evidência. A coleta confere critérios aprovados e, para títulos, apenas arquivos regulares da árvore alcançados por critério de teste reconhecido, sem filtro de nome; linhas sem prova ou limites de leitura impedem aprovação. Testes cobrem critério reprovado, título fora do alcance e filtro. A análise é conservadora e não garante que um teste descoberto executou todas as asserções ou prove semanticamente o requisito; revisão e certificação seguem pendentes.

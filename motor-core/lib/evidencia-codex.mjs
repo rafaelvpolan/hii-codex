@@ -4,9 +4,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ARQUIVO_DA_TRAVA, lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco } from './estado.mjs';
 import { assinaturaDoPlanoVigente } from './plano-codex.mjs';
-import { arquivoDeEvidencias, coletarEvidencias, fingerprintDoTrabalho, relatorioConsistente } from './evidencias.mjs';
+import { arquivoDeEvidencias, coletarEvidencias, escreverAtomico, fingerprintDoTrabalho, relatorioConsistente } from './evidencias.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento } from './isolamento.mjs';
 import { runGit } from './git.mjs';
+import { coberturaDosRequisitos } from './requisitos.mjs';
+import { lerElenco } from './despacho.mjs';
+import { comandosDaProva, ehAuxiliarDeTeste, ehCriterioDeTeste, provadorDaCadeia, regexDeTeste } from './vermelho.mjs';
 
 async function contexto(raiz, id) {
     const { dir, estado } = lerExecucao(raiz, id);
@@ -28,6 +31,45 @@ async function contexto(raiz, id) {
     return { dir, estado, plano, fingerprint };
 }
 
+
+// Vínculo conservador: um título só conta se um critério aprovado reconhecido
+// alcança o arquivo sem filtro de nome; não prova a qualidade da asserção.
+export async function conferirRequisitosCodex(raiz, plano, evidencias) {
+    if (!Array.isArray(plano.requisitos)) return { conferido: false, semProva: [], dispensados: [], arquivos: [], avisos: [] };
+    const precisaTitulos = plano.requisitos.some(r => typeof r.teste === 'string');
+    let textoDosTestes = '', arquivos = [], avisos = [];
+    if (precisaTitulos) {
+        const elenco = lerElenco(raiz), rx = regexDeTeste(elenco, provadorDaCadeia(raiz));
+        const lista = await runGit(raiz, ['ls-files', '--stage', '-z']);
+        if (lista.err) throw new Error('não foi possível enumerar testes da árvore');
+        const criterios = plano.criterios.filter(c => ehCriterioDeTeste(c) && evidencias.some(e => e.criterio === c.id && e.estado === 'aprovado') &&
+            !c.comando.argumentos.some(a => /^(?:--(?:test-name-pattern|test-skip-pattern|test-only|test-shard|testNamePattern|testPathPattern|grep|match|filter|project|projects|shard|exclude|ignore)(?:=|$)|-[kmtg](?:=|$))/.test(a)));
+        const entradas = lista.stdout.split('\0').filter(Boolean);
+        for (const entrada of entradas) {
+            const m = entrada.match(/^(100644|100755) ([a-f0-9]{40}(?:[a-f0-9]{24})?) 0\t([\s\S]+)$/);
+            if (!m) continue;
+            const caminho = m[3]; rx.lastIndex = 0;
+            if (!rx.test(caminho) || ehAuxiliarDeTeste(caminho)) continue;
+            const coberto = criterios.some(c => {
+                const r = comandosDaProva([c], [caminho], [c.id], raiz);
+                return !r.semCriterio && !r.foraDeAlcance.length && r.comandos.some(cmd => cmd.restrito);
+            });
+            if (!coberto) continue;
+            if (arquivos.length >= 250) { avisos.push('limite de 250 arquivos de teste atingido'); break; }
+            const tamanho = await runGit(raiz, ['cat-file', '-s', m[2]]);
+            const bytes = Number(tamanho.stdout.trim());
+            if (tamanho.err || !Number.isSafeInteger(bytes) || bytes > 1024 * 1024 || bytes < 0 || textoDosTestes.length + bytes > 4 * 1024 * 1024) {
+                avisos.push(`teste não examinado por limite ou erro: ${caminho}`); continue;
+            }
+            const blob = await runGit(raiz, ['cat-file', 'blob', m[2]]);
+            if (blob.err || blob.bruto.length !== bytes) { avisos.push(`teste não pôde ser lido: ${caminho}`); continue; }
+            textoDosTestes += `\n${blob.stdout}\n`; arquivos.push(caminho);
+        }
+    }
+    const resultado = coberturaDosRequisitos(plano, { textoDosTestes, evidencias });
+    return { ...resultado, arquivos, avisos };
+}
+
 export async function coletarEvidenciaCodex({ raiz, id }) {
     const { dir } = lerExecucao(raiz, id);
     if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
@@ -43,15 +85,19 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         if (await fingerprintDoTrabalho(posto) !== ctx.fingerprint) throw new Error('worktree de evidência difere do checkpoint');
         const pasta = join(dir, 'evidencias-codex');
         const relatorio = await coletarEvidencias(ctx.plano, ctx.estado.planoRevisao, posto, pasta);
+        relatorio.requisitos = await conferirRequisitosCodex(posto, ctx.plano, relatorio.evidencias);
         const depois = await contexto(raiz, id);
+        if (await fingerprintDoTrabalho(posto) !== ctx.fingerprint && relatorio.aprovado) throw new Error('árvore isolada mudou após execução dos critérios');
         if (JSON.stringify(depois.estado) !== antes || depois.fingerprint !== ctx.fingerprint || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('estado, árvore ou plano mudou durante evidências');
         if (relatorio.fingerprint !== ctx.fingerprint || !relatorioConsistente(relatorio, { plano: ctx.plano, revisao: ctx.estado.planoRevisao })) throw new Error('relatório de evidências inconsistente');
         const arquivo = arquivoDeEvidencias(pasta, id, ctx.estado.planoRevisao);
+        escreverAtomico(arquivo, `${JSON.stringify(relatorio, null, 2)}\n`);
+        const requisitosAptos = !relatorio.requisitos.conferido || (!relatorio.requisitos.semProva.length && !relatorio.requisitos.avisos.length);
         const registro = { versao: 1, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
-            fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado };
+            fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && requisitosAptos };
         ctx.estado.evidenciasCodex = registro; salvarExecucao(dir, ctx.estado);
         if (JSON.stringify(lerExecucao(raiz, id).estado.evidenciasCodex) !== JSON.stringify(registro)) throw new Error('evidência não foi persistida');
-        return { ...registro, evidencias: relatorio.evidencias, requisitosVerificados: false, certificada: false };
+        return { ...registro, criteriosAprovados: relatorio.aprovado, evidencias: relatorio.evidencias, requisitos: relatorio.requisitos, requisitosVerificados: relatorio.requisitos.conferido, certificada: false };
     } finally {
         try { if (isolamento) await limparIsolamento(raiz, [...isolamento.postos, isolamento.consolidacao]); }
         finally { soltarTravaDoLaco(dir); }
@@ -67,6 +113,8 @@ export async function evidenciaCodexVigente({ raiz, id }) {
         const documento = readFileSync(arquivo);
         if (createHash('sha256').update(documento).digest('hex') !== r.hash) return false;
         const relatorio = JSON.parse(documento);
+        if (!relatorio.requisitos || !Array.isArray(relatorio.requisitos.semProva) || !Array.isArray(relatorio.requisitos.avisos) ||
+            (Array.isArray(ctx.plano.requisitos) !== relatorio.requisitos.conferido) || relatorio.requisitos.semProva.length || relatorio.requisitos.avisos.length) return false;
         if (relatorio.aprovado !== true || relatorio.fingerprint !== ctx.fingerprint || !relatorioConsistente(relatorio, { plano: ctx.plano, revisao: ctx.estado.planoRevisao })) return false;
         const depois = await contexto(raiz, id);
         return JSON.stringify(depois.estado) === JSON.stringify(ctx.estado) && depois.fingerprint === ctx.fingerprint && assinaturaDoPlanoVigente({ raiz, id });

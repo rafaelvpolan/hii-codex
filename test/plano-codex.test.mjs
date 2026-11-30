@@ -81,6 +81,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   git('checkout','-qb','trabalho');
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')); const estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'verificação',obrigatorio:true,comando:{binario:process.execPath,argumentos:['-e',"const fs=require('node:fs');if(process.env.HII_TEST_PRE_MUTAR)fs.writeFileSync('a.txt','mutado');if(process.env.HII_TEST_PRE_FALHAR)process.exit(7);process.exit(fs.readFileSync('a.txt','utf8').includes('proposta')?0:1)"],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'m1',titulo:'ajuste',instrucao:'editar a saída',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'alteração não toca garantias anteriores'};
+  plano.requisitos=[{requisito:'arquivo contém a proposta',criterio:'c1'}];
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
   const pedido={raiz:repo,id:aberta.id,hash:draft.hash};
   await assert.rejects(()=>aprovarRascunhoAssinado({...pedido,hash:'0'.repeat(64)},{tty:true,lerFrase:async()=>frase}),/hash ou rascunho/);
@@ -155,10 +156,10 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING'); assert.deepEqual(lerExecucao(repo,aberta.id).estado.checkpoint.feitas,['m1']);
   const cliEvidencias=(op='--execucao')=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'evidencias',op,aberta.id],{cwd:repo,encoding:'utf8'});
   process.env.HII_TEST_PRE_MUTAR='1'; const mutada=cliEvidencias();delete process.env.HII_TEST_PRE_MUTAR;
-  assert.equal(mutada.status,1,mutada.stderr);assert.equal(JSON.parse(mutada.stdout).aprovado,false);
+  assert.equal(mutada.status,1,mutada.stderr);assert.equal(JSON.parse(mutada.stdout).aprovado,false);assert.equal(JSON.parse(mutada.stdout).requisitos.semProva.length,1);
   assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),'proposta corrigida\n');assert.equal(cliEvidencias('--verificar').status,1);
   const evidencia=cliEvidencias();assert.equal(evidencia.status,0,evidencia.stderr);const rel=JSON.parse(evidencia.stdout);
-  assert.equal(rel.aprovado,true);assert.equal(rel.certificada,false);assert.equal(rel.requisitosVerificados,false);
+  assert.equal(rel.aprovado,true);assert.equal(rel.certificada,false);assert.equal(rel.requisitosVerificados,true);assert.deepEqual(rel.requisitos.semProva,[]);
   assert.equal(cliEvidencias('--verificar').status,0);assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING');
   const documentoEvidencia=readFileSync(rel.arquivo);writeFileSync(rel.arquivo,'{}');assert.equal(cliEvidencias('--verificar').status,1);writeFileSync(rel.arquivo,documentoEvidencia);
   writeFileSync(join(repo,'a.txt'),'externo\n');assert.equal(cliEvidencias('--verificar').status,1);writeFileSync(join(repo,'a.txt'),'proposta corrigida\n');
