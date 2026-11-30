@@ -34,6 +34,18 @@ def resultado_completo(texto: str, esperados: int) -> bool:
     return valores == {'tests': esperados, 'pass': esperados, 'fail': 0, 'cancelled': 0, 'skipped': 0, 'todo': 0}
 
 
+def ambiente_controlado(origem: dict, tmp: Path) -> dict:
+    """Não é sandbox: restringe a herança e usa homes temporários para os testes."""
+    permitidas = {'PATH', 'PATHEXT', 'SYSTEMROOT', 'WINDIR', 'SYSTEMDRIVE', 'COMSPEC', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'TERM'}
+    env = {k: v for k, v in origem.items() if k.upper() in permitidas}
+    home = tmp / 'home'
+    env.update(HOME=str(home), USERPROFILE=str(home), CODEX_HOME=str(tmp / 'codex'), MOTOR_HOME=str(tmp / 'motor'),
+        XDG_CONFIG_HOME=str(home / '.config'), XDG_CACHE_HOME=str(home / '.cache'), XDG_STATE_HOME=str(home / '.local/state'),
+        TMPDIR=str(tmp / 'tmp'), TMP=str(tmp / 'tmp'), TEMP=str(tmp / 'tmp'), HII_CODEX_BIN='/usr/bin/false',
+        GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
+    return env
+
+
 def executar(origem: Path) -> bool:
     origem = origem.resolve()
     commit = subprocess.check_output(['git', '-C', str(origem), 'rev-parse', 'HEAD'], text=True).strip()
@@ -42,17 +54,13 @@ def executar(origem: Path) -> bool:
     if subprocess.run(['git', '-C', str(origem), 'diff', '--quiet', 'HEAD', '--', 'hii/test']).returncode:
         raise ValueError('testes da origem possuem alterações locais')
     src = origem / 'hii' / 'test'
-    env = {k: v for k, v in os.environ.items() if not re.search(r'^(?:MOTOR_|HII_CODEX_|CODEX_|GIT_|XDG_|NODE_OPTIONS$|NODE_PATH$)|TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY', k, re.I)}
-    env['HII_CODEX_BIN'] = '/usr/bin/false'
-    env['GIT_CONFIG_NOSYSTEM'] = '1'
-    env['GIT_CONFIG_GLOBAL'] = os.devnull
     sucesso = True
     with tempfile.TemporaryDirectory(prefix='hii-testes-origem-') as temporario:
         tmp = Path(temporario)
         (tmp / 'test' / 'fixtures').mkdir(parents=True)
         for nome in ('tmp', 'home', 'motor', 'codex'):
             (tmp / nome).mkdir()
-        env.update(HOME=str(tmp / 'home'), CODEX_HOME=str(tmp / 'codex'), MOTOR_HOME=str(tmp / 'motor'), TMPDIR=str(tmp / 'tmp'), TMP=str(tmp / 'tmp'), TEMP=str(tmp / 'tmp'))
+        env = ambiente_controlado(dict(os.environ), tmp)
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         for nome in TESTES:
             if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs', 'requisitos-selecionados.test.mjs', 'lentes-selecionadas.test.mjs', 'cadeia-selecionada.test.mjs'):

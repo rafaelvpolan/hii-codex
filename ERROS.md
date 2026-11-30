@@ -968,3 +968,7 @@ O runtime HII abria a execução, mas a criação de worktrees falhava dentro do
 ## HC-235 — Saída ilimitada de despacho podia esgotar memória
 
 O adaptador acumulava stdout e stderr inteiros até o processo terminar. Um despacho com saída excessiva podia consumir memória sem limite. Agora há tetos de 8 MiB para stdout e 1 MiB para stderr; ao ultrapassá-los, o processo e seu grupo são encerrados, o despacho falha e o uso completo fica desconhecido. O log registra que houve corte. Testes usam processo simulado para os dois canais. A contenção continua limitada ao grupo de processos, sem garantia para descendentes que escapam dele.
+
+## HC-236 — Testes históricos herdavam variáveis não filtradas
+
+O executor de testes selecionados removia nomes comuns de segredos, mas ainda herdava capacidades como socket SSH, credenciais de nuvem e opções de carregamento. Ele agora usa lista explícita de variáveis de sistema e localidade e define homes e diretórios XDG temporários. Um teste verifica o ambiente, e o conjunto de casos selecionados é executado novamente. Isso não constitui sandbox de rede ou de arquivos.
