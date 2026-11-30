@@ -1,10 +1,11 @@
 import { run } from '../motor-core/lib/git.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { createServer } from 'node:net'
 import { criarAmbiente } from '../arena/codex/ambiente.mjs'
 import { perfilArena } from '../arena/codex/perfil.mjs'
 import { verificarPerfil, verificarRuntimeHii } from '../arena/codex/preflight.mjs'
@@ -39,6 +40,8 @@ test('perfil deixa ler skill e nega credencial separada', async t => {
   const r=spawnSync('codex',['sandbox','-P','arena',...flags,'-C',w,'--','sh','-c',script,'--',skill,a.credencial,a.motorHome,a.hiiHome],{encoding:'utf8',timeout:10000,env:a.env})
   assert.equal(r.status,0,r.stderr || r.error?.message)
   assert.equal(verificarRuntimeHii({ambiente:a,workspace:w}).ok,true)
+  const semCanal=await verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs')})
+  assert.equal(semCanal.ok,false);assert.match(semCanal.erro,/despacho interno sem canal/)
   const bloqueado={...a,perfil:{...a.perfil,motorHome:null}}
   assert.equal(verificarRuntimeHii({ambiente:bloqueado,workspace:w}).ok,false)
   const falha=await verificarPerfil({ambiente:bloqueado,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs')})
@@ -78,4 +81,18 @@ test('timeout do sandbox encerra descendente com sessão própria', async t => {
   assert.equal(r.timeout,true);assert.equal(existsSync(join(w,'pronto')),true)
   await new Promise(resolve=>setTimeout(resolve,3000));const escapou=existsSync(join(w,'escapou')); const preflight=await verificarPerfil({ambiente:a,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs')}); assert.equal(preflight.descendenteTimeoutContido,!escapou); assert.equal(preflight.ok,!escapou)
  } finally {a.limpar()}
+})
+
+
+test('sandbox HII bloqueia conexão direta que um despacho interno precisaria', async t => {
+ if (process.platform !== 'linux' || spawnSync('codex',['--version']).status !== 0) { t.skip('Codex CLI Linux indisponível'); return }
+ const d=mkdtempSync(join(tmpdir(),'arena-rede-interna-')), w=join(d,'w'), auth=join(d,'auth');mkdirSync(w);writeFileSync(auth,'fake')
+ const servidor=createServer(s=>s.end()); await new Promise((resolve,reject)=>{servidor.once('error',reject);servidor.listen(0,'127.0.0.1',resolve)})
+ const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'hii-codex'}), porta=String(servidor.address().port)
+ const script="const s=require('node:net').connect(Number(process.argv[1]),'127.0.0.1');s.setTimeout(1000);s.on('connect',()=>process.exit(0));s.on('error',()=>process.exit(17));s.on('timeout',()=>process.exit(18))"
+ try {
+  const controle=spawnSync(process.execPath,['-e',script,porta],{encoding:'utf8',timeout:4000});assert.equal(controle.status,0,controle.stderr)
+  const interno=spawnSync('codex',['sandbox','-P','arena',...perfilArena(a.perfil),'-C',w,'--',process.execPath,'-e',script,porta],{encoding:'utf8',timeout:5000,env:a.env})
+  assert.ok([17,18].includes(interno.status),interno.stderr || interno.error?.message)
+ } finally { a.limpar(); await new Promise(resolve=>servidor.close(resolve)); rmSync(d,{recursive:true,force:true}) }
 })

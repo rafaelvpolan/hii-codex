@@ -24,7 +24,7 @@ A ponte CONNECT em `ponte.mjs` aceita somente destinos explícitos. Os testes lo
 
 `executar.mjs <rodada> <hii-codex|codex-puro> <modelo>` valida a base e o pedido, usa home descartável e executa um preflight do perfil antes de chamar o Codex. Ele **recusa iniciar** enquanto `motor-core/capacidades.json` indicar que o ciclo completo não está pronto. O registro de isolamento permanece `parcial`; ainda não é uma rodada válida para o comparador. O executor não publica, não executa o gate nem avalia inteligência automaticamente.
 
-O preflight do executor verifica que o shell não lê o gate, a credencial, o clone rival, a base nem os registros de execução, e não abre conexão direta. A prova cobre essas operações e não substitui auditoria dos demais canais de ferramenta; o resultado continua marcado como isolamento parcial.
+O preflight contém sondas para verificar que o shell não lê o gate, a credencial, o clone rival, a base nem os registros de execução, e não abre conexão direta. Na variante HII, a ausência do canal interno faz a recusa ocorrer antes dessas sondas. A prova cobre essas operações e não substitui auditoria dos demais canais de ferramenta; o resultado continua marcado como isolamento parcial.
 
 As notas declaradas de inteligência e qualidade usam a escala de 0 a 10; o comparador rejeita valores fora dela. A escala, isoladamente, não substitui uma rubrica nem comprova que a avaliação foi cega.
 
@@ -39,3 +39,5 @@ A execução registra o fingerprint da árvore final. Para comparar, os registro
 A preparação do runtime HII exige dependências instaladas com `npm ci`. Testes locais executam a CLI copiada e a abertura com estado separado; isso não comprova o ciclo completo nem valida todos os canais de isolamento.
 
 O preflight da variante HII também executa a CLI copiada e testa escrita no diretório de estado dentro do sandbox. Uma falha nessa verificação interrompe a rodada antes do despacho; o teste não comprova que o ciclo completo funciona ou que todos os canais estão isolados.
+
+O preflight HII recusa a execução enquanto não houver canal autenticado e isolado comprovado para os subprocessos Codex do motor. Uma sonda local confirmou que a conexão TCP direta permitida fora do sandbox é bloqueada dentro dele; as credenciais também são negadas às ferramentas. A ponte experimental existente não foi integrada nem comprovada como solução.
