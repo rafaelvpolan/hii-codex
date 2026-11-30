@@ -55,7 +55,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         inicioPersistido = antes;
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes) throw new Error('intenção do gate não foi persistida');
         const aoDespacho = evento => { writeSync(diarioFd, `${JSON.stringify(evento)}\n`); fsyncSync(diarioFd); };
-        const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas, multiplasLentes: true, aoDespacho, planoDaExecucao });
+        const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas, multiplasLentes: true, aoDespacho, planoDaExecucao, referenciasFixadas:estado.aprovacaoDoPlano?.referenciasFixadas ?? [] });
         const atualizado = lerExecucao(raiz, id).estado;
         if (JSON.stringify(atualizado) !== antes) throw new Error('estado mudou durante o gate');
         conferirPlano(dir, atualizado);
@@ -161,7 +161,7 @@ export async function gateDaExecucaoVigente({ raiz, id }) {
         !Array.isArray(registro.cobertura?.parciais) || registro.cobertura.parciais.length) return false;
     const atual = await capturarDiffGate(raiz, registro.base);
     let contratos;
-    try { contratos = await contextoDosContratosGate(raiz, planoDaExecucao, atual.arvore); } catch { return false; }
+    try { contratos = await contextoDosContratosGate(raiz, planoDaExecucao, atual.arvore, estado.aprovacaoDoPlano?.referenciasFixadas ?? []); } catch { return false; }
     if (registro.contratosHash !== contratos.hash) return false;
     const politica = planoDeLentesCodex(raiz, atual);
     const esperadas = politica.alvos.map(a => a.lente.id);

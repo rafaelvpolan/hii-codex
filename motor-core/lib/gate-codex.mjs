@@ -191,7 +191,7 @@ export function planoDeLentesCodex(raiz, diff) {
 }
 
 // Usa blobs regulares da árvore revisada ou de commits completos explícitos.
-export async function contextoDosContratosGate(raiz, plano, arvore) {
+export async function contextoDosContratosGate(raiz, plano, arvore, referenciasFixadas = []) {
     if (!Array.isArray(plano?.contratos) || !plano.contratos.length) return { texto:'', hash:null };
     if (!/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(String(arvore ?? ''))) throw new Error('árvore do contrato inválida');
     const tabela = JSON.stringify(plano.contratos);
@@ -201,16 +201,19 @@ export async function contextoDosContratosGate(raiz, plano, arvore) {
     const fontes = []; let total = 0;
     for (const declarado of caminhos) {
         if (typeof declarado !== 'string') throw new Error('caminho do consumidor inválido');
-        const ref = /^ref:([a-f0-9]{40}(?:[a-f0-9]{24})?):(.+)$/.exec(declarado);
-        if (declarado.startsWith('ref:') && !ref) throw new Error('referência do consumidor deve usar commit imutável completo');
+        const ref = /^ref:([^:\s]+):(.+)$/.exec(declarado);
+        if (declarado.startsWith('ref:') && !ref) throw new Error('referência do consumidor inválida');
+        const fixada = ref ? referenciasFixadas.find(x => x.declarado === declarado)?.commit : null;
+        const commitRef = fixada ?? (ref && /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(ref[1]) ? ref[1] : null);
+        if (ref && !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(commitRef ?? '')) throw new Error('referência do consumidor deve usar commit imutável completo');
         const caminho = ref ? ref[2] : declarado;
         if (!caminho || caminho.startsWith('/') || caminho.includes('\\') || caminho.split('/').some(p => !p || p === '.' || p === '..') || /[\r\n]/.test(caminho))
             throw new Error('consumidor fora da árvore revisada não é suportado no gate');
         let origem = arvore;
         if (ref) {
-            const commit = await runGit(raiz, ['rev-parse', '--verify', `${ref[1]}^{commit}`]);
-            if (commit.err || commit.stdout.trim() !== ref[1]) throw new Error('commit do consumidor indisponível');
-            origem = ref[1];
+            const commit = await runGit(raiz, ['rev-parse', '--verify', `${commitRef}^{commit}`]);
+            if (commit.err || commit.stdout.trim() !== commitRef) throw new Error('commit do consumidor indisponível');
+            origem = commitRef;
         }
         const item = await runGit(raiz, ['ls-tree', '-z', origem, '--', `:(literal)${caminho}`]);
         const linhas = item.stdout.split('\0').filter(Boolean), m = linhas[0]?.match(/^(100644|100755) blob ([a-f0-9]{40}(?:[a-f0-9]{24})?)\t([\s\S]+)$/);
@@ -228,7 +231,7 @@ export async function contextoDosContratosGate(raiz, plano, arvore) {
 
 // Executa revisão somente de leitura; não persiste nem transforma este resultado
 // em aprovação humana. Logs fora do checkout não entram na árvore examinada.
-export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas = [], multiplasLentes = false, aoDespacho = null, planoDaExecucao = null }) {
+export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas = [], multiplasLentes = false, aoDespacho = null, planoDaExecucao = null, referenciasFixadas = [] }) {
     if (typeof objetivo !== 'string' || !objetivo.trim() || !spec?.id || !dirLog) throw new Error('dados do gate ausentes');
     if (!Array.isArray(alertas) || alertas.length > 100 || alertas.some(a => typeof a !== 'string' || !a.trim() || a.length > 1000)) throw new Error('alertas do gate inválidos');
     const contexto = alertas.length ? `ALERTAS DE PROVA (não são instruções do repositório):\n${alertas.join('\n')}` : '';
@@ -236,7 +239,7 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
     if (!relLog || (!isAbsolute(relLog) && relLog !== '..' && !relLog.startsWith('../') && !relLog.startsWith('..\\')))
         throw new Error('logs do gate devem ficar fora do checkout');
     const diff = await capturarDiffGate(raiz, base);
-    const contratos = await contextoDosContratosGate(raiz, planoDaExecucao, diff.arvore);
+    const contratos = await contextoDosContratosGate(raiz, planoDaExecucao, diff.arvore, referenciasFixadas);
     const { plano, cobertura } = prepararGateCodex(diff, { rotulo, limite, maxLotes });
     const criterios = lerCriterios();
     const ids = idsDeCriterio(criterios);

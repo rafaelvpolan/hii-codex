@@ -8,7 +8,7 @@ import { chmodSync } from 'node:fs';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { lerExecucao, salvarExecucao } from '../motor-core/lib/estado.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
-import { registrarRascunhoCodex, aprovarRascunhoAssinado } from '../motor-core/lib/plano-codex.mjs';
+import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs';
 import { despacharMicrotaskIsolada, integrarPropostaCodex, revisarMicrotaskAplicada, concluirMicrotaskCodex, prepararProximaMicrotask } from '../motor-core/lib/despacho-codex.mjs';
 import { medirSessaoDaTentativa } from '../motor-core/lib/medicao-sessao-codex.mjs';
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs';
@@ -263,7 +263,7 @@ for (const dispensada of [false,true]) test(`leitura após alteração real: fas
 });
 
 
-for (const [completo, usaRef] of [[false,false],[true,false],[true,true]]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}${usaRef?' em commit fixo':''}`,async()=>{
+for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,'branch']]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}${usaRef?' em referência '+usaRef:''}`,async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-contrato-fluxo-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
  const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim(),frase='frase longa apenas para teste';
  try {
@@ -273,14 +273,28 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,true]]) test(
   writeFileSync(join(repo,'saida.js'),"module.exports = 'base';\n");writeFileSync(join(repo,'consumidor.js'),"const codigos = ['pt','en'];\n");
   writeFileSync(join(repo,'contrato.test.cjs'),"const {test}=require('node:test'); const assert=require('node:assert'); test('mantem contrato',()=>assert.ok(require('node:fs').existsSync('saida.js')));\n");
   git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
-  const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')),estado=lerExecucao(repo,aberta.id).estado;
+  const baseDoConsumidor=git('rev-parse','HEAD');git('branch','contrato',baseDoConsumidor);
+  const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',baseDoConsumidor),estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',
    criterios:[{id:'teste',descricao:'testa arquivo',obrigatorio:true,comando:{binario:'node',argumentos:['--test','contrato.test.cjs'],diretorio:'.',timeoutMs:10000}}],
    microtasks:[{id:'editar',titulo:'editar',instrucao:'ajustar saída',agente:'dumont',dependeDe:[],arquivos:['saida.js'],criterios:['teste']}],
-   contratos:[{consumidor:'tela',arquivos:[usaRef ? `ref:${git('rev-parse','HEAD')}:consumidor.js` : 'consumidor.js'],campos:[{nome:'codigo',unidade:'nenhuma',formato:'string',significado:'idioma',valores:['pt','en']}],teste:'mantem contrato'}],
+   contratos:[{consumidor:'tela',arquivos:[usaRef ? `ref:${usaRef==='branch' ? 'contrato' : baseDoConsumidor}:consumidor.js` : 'consumidor.js'],campos:[{nome:'codigo',unidade:'nenhuma',formato:'string',significado:'idioma',valores:['pt','en']}],teste:'mantem contrato'}],
    rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);
+  let outroCommit;
+  if (usaRef==='branch') {
+   outroCommit=git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit-tree',git('write-tree'),'-p',baseDoConsumidor,'-m','referência avançou');
+   git('update-ref','refs/heads/contrato',outroCommit);
+   await assert.rejects(()=>aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase}),/referências mudaram/);
+   git('update-ref','refs/heads/contrato',baseDoConsumidor);
+  }
   await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  if (usaRef==='branch') {
+   git('update-ref','refs/heads/contrato',outroCommit);assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
+   const salvo=lerExecucao(repo,aberta.id), fixada=salvo.estado.aprovacaoDoPlano.referenciasFixadas[0];assert.equal(fixada.commit,baseDoConsumidor);
+   fixada.commit=outroCommit;salvarExecucao(salvo.dir,salvo.estado);assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),false);
+   fixada.commit=baseDoConsumidor;salvarExecucao(salvo.dir,salvo.estado);assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
+  }
   const prompts=join(d,'prompts.jsonl');
   writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');let input='';process.stdin.on('data',x=>input+=x);process.stdin.on('end',()=>{fs.appendFileSync(${JSON.stringify(prompts)},JSON.stringify(input)+'\\n');if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('saida.js',${JSON.stringify(completo ? "module.exports = ['pt','en'];\n" : "module.exports = 'en';\n")});console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
   const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
@@ -291,7 +305,7 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,true]]) test(
    const gate=await executarGateDaExecucao({...req,spec:{id:'lattes'}});assert.equal(gate.veredito.verdict,'APPROVED');assert.equal(await gateDaExecucaoVigente(req),true);
    const entradas=readFileSync(prompts,'utf8').trim().split('\n').slice(anteriores).map(JSON.parse);
    assert.equal(entradas.length,gate.despachos.length+(gate.despachoConjunto?1:0));
-   for(const entrada of entradas){assert.match(entrada,/CONTRATOS DO CONSUMIDOR E FONTES DA ÁRVORE/);assert.match(entrada,/consumidor.js/);assert.match(entrada,/codigos/);}
+   for(const entrada of entradas){assert.match(entrada,/CONTRATOS DO CONSUMIDOR E FONTES DA ÁRVORE/);assert.match(entrada,/consumidor.js/);assert.match(entrada,/codigos/);if(usaRef)assert.match(entrada,new RegExp(baseDoConsumidor));}
    const salvo=lerExecucao(repo,aberta.id);salvo.estado.revisoesCodex.at(-1).contratosHash='adulterado';salvarExecucao(salvo.dir,salvo.estado);assert.equal(await gateDaExecucaoVigente(req),false);
   } else {
    assert.match(evidencias.valoresDosContratos.divergencias.join(' '),/pt/);assert.equal(evidencias.aprovado,false);assert.equal(await evidenciaCodexVigente(req),false);

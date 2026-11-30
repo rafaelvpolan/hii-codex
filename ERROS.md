@@ -1022,3 +1022,7 @@ O gate vinculado a execução agora envia a cada lente e à revisão de conjunto
 ## HC-248 — Gate recusava consumidor em commit imutável
 
 Além dos consumidores da árvore revisada, o gate aceita `ref:<sha-completo>:<caminho>` quando o commit e o blob regular existem no mesmo repositório. O contexto registra commit e blob, mantém os limites de tamanho e não acompanha o movimento do branch. Testes cobrem a referência fixa e o fluxo de evidência e gate com Codex simulado. Referências por nome de branch e checkouts externos continuam recusados; falta fixá-los com segurança na aprovação do plano.
+
+## HC-249 — Referência móvel do consumidor não era fixada na assinatura
+
+O rascunho resolve referências `ref:<nome>:<caminho>` para commits completos e valida arquivo regular. A aprovação recusa movimento desde o rascunho ou durante a assinatura, inclui os commits no compromisso assinado e o gate lê a versão fixada mesmo se o branch avançar depois. O teste altera o branch antes e depois da assinatura e adultera o commit registrado; a assinatura deixa de valer no último caso. Planos assinados anteriormente com referências precisam ser aprovados novamente. Checkouts externos continuam sem suporte integrado no gate.

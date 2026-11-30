@@ -36,6 +36,36 @@ async function conferirGarantiasNaBase(raiz, estado, plano) {
     }
     return faltas;
 }
+function referenciasDeclaradas(plano) {
+    return [...new Set((plano.contratos ?? []).flatMap(c => c.arquivos ?? []).filter(a => typeof a === 'string' && a.startsWith('ref:')))];
+}
+function referenciasFixadasValidas(plano, fixadas) {
+    const declaradas = referenciasDeclaradas(plano);
+    return Array.isArray(fixadas) && fixadas.length === declaradas.length && fixadas.every((f,i) =>
+        f && f.declarado === declaradas[i] && typeof f.commit === 'string' && /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(f.commit));
+}
+async function fixarReferencias(raiz, plano) {
+    const saida = [];
+    for (const declarado of referenciasDeclaradas(plano)) {
+        const m = /^ref:([A-Za-z0-9][A-Za-z0-9._/-]*):(.+)$/.exec(declarado);
+        if (!m || m[1].includes('..') || m[1].includes('//') || m[2].startsWith('/') || m[2].includes('\\') || m[2].split('/').some(p => !p || p === '.' || p === '..') || /[\r\n]/.test(m[2]))
+            throw new Error(`referência de consumidor inválida: ${declarado}`);
+        const ref = await runGit(raiz, ['rev-parse', '--verify', '--end-of-options', `${m[1]}^{commit}`]);
+        const commit = ref.stdout.trim();
+        if (ref.err || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(commit)) throw new Error(`referência de consumidor indisponível: ${declarado}`);
+        const arquivo = await runGit(raiz, ['ls-tree', '-z', commit, '--', `:(literal)${m[2]}`]);
+        const linhas = arquivo.stdout.split('\0').filter(Boolean), item = linhas[0]?.match(/^(100644|100755) blob [a-f0-9]+\t([\s\S]+)$/);
+        if (arquivo.err || linhas.length !== 1 || !item || item[2] !== m[2]) throw new Error(`consumidor não é arquivo regular: ${declarado}`);
+        saida.push({ declarado, commit });
+    }
+    return saida;
+}
+function compromissoDoPlano({ id, raiz, base, hash, fingerprint, elencoHash, cadeiaHash, referenciasFixadas }) {
+    const partes = ['hii-codex/plano/v1', id, realpathSync(raiz), base, hash, fingerprint, elencoHash, cadeiaHash];
+    if (referenciasFixadas.length) { partes[0] = 'hii-codex/plano/v2'; partes.push(referenciasFixadas); }
+    return createHash('sha256').update(JSON.stringify(partes)).digest('hex');
+}
+
 export async function avaliarRascunho(estado, plano, raiz) {
     validarPlano(plano);
     if (plano.id !== estado.id || plano.sessaoId !== estado.id || plano.repo !== estado.repo || plano.objetivo.trim() !== estado.objetivo.trim())
@@ -46,6 +76,12 @@ export async function avaliarRascunho(estado, plano, raiz) {
     const fontes = conferirFontesDasDecisoes(plano, { falas: null, lerArquivo: caminho => lerFonteSegura(raiz, caminho) });
     pendencias.push(...fontes.recusadas.map(r => `decisão ${r.indice + 1}: ${r.motivo}`));
     if (Array.isArray(plano.decisoesDoDono) && plano.decisoesDoDono.length) pendencias.push('fontes das decisões do dono ainda exigem conferência de autoria');
+    let referenciasFixadas = [];
+    try {
+        referenciasFixadas = estado.status !== 'READY' && Array.isArray(estado.aprovacaoDoPlano?.referenciasFixadas)
+            ? estado.aprovacaoDoPlano.referenciasFixadas : await fixarReferencias(raiz, plano);
+        if (!referenciasFixadasValidas(plano, referenciasFixadas)) throw new Error('referências fixadas não correspondem ao plano');
+    } catch (e) { pendencias.push(e.message); }
     const elenco = lerElenco(raiz);
     const nomes = elenco.especialistas.map(e => e.id);
     if (new Set(nomes).size !== nomes.length) pendencias.push('elenco contém IDs de especialistas duplicados');
@@ -82,7 +118,7 @@ export async function avaliarRascunho(estado, plano, raiz) {
     } catch (e) { avisosFases = [`não foi possível avaliar fases previstas: ${e.message}`]; }
     const elencoHash = createHash('sha256').update(JSON.stringify(elenco.especialistas)).digest('hex');
     const cadeiaHash = createHash('sha256').update(JSON.stringify(lerCadeia(raiz).fases)).digest('hex');
-    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools, ...avisosFases], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash };
+    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools, ...avisosFases], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash, referenciasFixadas };
 }
 
 export async function registrarRascunhoCodex({ raiz, id, plano }) {
@@ -127,7 +163,7 @@ export async function mostrarRascunhoCodex({ raiz, id }) {
     const avaliacao = await avaliarRascunho(estado, plano, raiz);
     if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== fingerprint ||
         createHash('sha256').update(readFileSync(arquivo)).digest('hex') !== estado.rascunho.hash) throw new Error('estado, árvore ou rascunho mudou durante consulta');
-    return { id, hash: estado.rascunho.hash, plano, avaliacao, elencoMudou: avaliacao.elencoHash !== estado.rascunho.elencoHash, cadeiaMudou: avaliacao.cadeiaHash !== estado.rascunho.cadeiaHash, toolsMudaram: avaliacao.toolsHash !== estado.rascunho.toolsHash, aprovado: false };
+    return { id, hash: estado.rascunho.hash, plano, avaliacao, elencoMudou: avaliacao.elencoHash !== estado.rascunho.elencoHash, cadeiaMudou: avaliacao.cadeiaHash !== estado.rascunho.cadeiaHash, toolsMudaram: avaliacao.toolsHash !== estado.rascunho.toolsHash, referenciasMudaram:JSON.stringify(avaliacao.referenciasFixadas) !== JSON.stringify(estado.rascunho.referenciasFixadas ?? []), aprovado: false };
 }
 
 // Caminho opcional por chave fixada na abertura. A assinatura comprova posse da
@@ -146,10 +182,11 @@ export async function aprovarRascunhoAssinado({ raiz, id, hash }, opcoes = {}) {
         const avaliacao = await avaliarRascunho(estado, plano, raiz);
         if (avaliacao.pendencias.length) throw new Error(`rascunho tem pendências: ${avaliacao.pendencias.join('; ')}`);
         if (avaliacao.elencoHash !== rascunho.elencoHash || avaliacao.cadeiaHash !== rascunho.cadeiaHash || avaliacao.toolsHash !== rascunho.toolsHash) throw new Error('elenco, cadeia ou verificadores mudaram desde o rascunho');
+        if (JSON.stringify(avaliacao.referenciasFixadas) !== JSON.stringify(rascunho.referenciasFixadas ?? [])) throw new Error('referências mudaram desde o rascunho');
         const chave = lerChave(opcoes.env ?? process.env);
         if (!chave || !estado.chaveDoAval || chave.id !== estado.chaveDoAval.id || chave.publica !== estado.chaveDoAval.publica)
             throw new Error('chave confiável não corresponde à fixada na abertura');
-        const compromisso = createHash('sha256').update(JSON.stringify(['hii-codex/plano/v1', id, realpathSync(raiz), estado.baseRef, hash, fingerprint, avaliacao.elencoHash, avaliacao.cadeiaHash])).digest('hex');
+        const compromisso = compromissoDoPlano({ id, raiz, base:estado.baseRef, hash, fingerprint, elencoHash:avaliacao.elencoHash, cadeiaHash:avaliacao.cadeiaHash, referenciasFixadas:avaliacao.referenciasFixadas });
         const assinatura = await assinarAval({ chave, execucao: compromisso, fingerprint: hash }, opcoes);
         if (!assinaturaConfere(estado.chaveDoAval, assinatura, compromisso, hash)) throw new Error('assinatura do plano inválida');
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== fingerprint ||
@@ -161,11 +198,11 @@ export async function aprovarRascunhoAssinado({ raiz, id, hash }, opcoes = {}) {
         const revisao = proximaRevisao(dir), salvo = salvarPlano(dir, plano, revisao);
         if (salvo.hash !== hash) throw new Error('hash do plano salvo diverge');
         Object.assign(estado, { planoRevisao: revisao, planoHash: hash, status: 'PLAN_APPROVED',
-            aprovacaoDoPlano: { tipo: 'assinatura-chave', compromisso, assinatura, fingerprint, elencoHash: avaliacao.elencoHash, cadeiaHash: avaliacao.cadeiaHash, autoriaHumanaVerificada: false } });
+            aprovacaoDoPlano: { tipo: 'assinatura-chave', compromisso, assinatura, fingerprint, elencoHash: avaliacao.elencoHash, cadeiaHash: avaliacao.cadeiaHash, referenciasFixadas:avaliacao.referenciasFixadas, autoriaHumanaVerificada: false } });
         salvarExecucao(dir, estado);
         const gravado = lerExecucao(raiz, id).estado;
         if (gravado.planoHash !== hash || gravado.planoRevisao !== revisao || gravado.status !== 'PLAN_APPROVED') throw new Error('plano não foi persistido');
-        return { id, revisao, hash, status: gravado.status, tipo: 'assinatura-chave', avisos: avaliacao.avisos, autoriaHumanaVerificada: false };
+        return { id, revisao, hash, status: gravado.status, tipo: 'assinatura-chave', avisos: avaliacao.avisos, referenciasFixadas:avaliacao.referenciasFixadas, autoriaHumanaVerificada: false };
     } finally { soltarTravaDoLaco(dir); }
 }
 
@@ -177,11 +214,12 @@ export function assinaturaDoPlanoVigente({ raiz, id }) {
         if (!['PLAN_APPROVED', 'EXECUTING', 'EXECUTED', 'REVIEWED'].includes(estado.status) || a?.tipo !== 'assinatura-chave' ||
             typeof estado.planoHash !== 'string' || !/^[a-f0-9]{64}$/.test(estado.planoHash) ||
             typeof a.fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(a.fingerprint)) return false;
-        if (lerPlano(dir, estado.planoRevisao).hash !== estado.planoHash) return false;
+        const planoSalvo = lerPlano(dir, estado.planoRevisao);
+        if (planoSalvo.hash !== estado.planoHash || !referenciasFixadasValidas(planoSalvo.plano, a.referenciasFixadas ?? [])) return false;
         const elencoHash = createHash('sha256').update(JSON.stringify(lerElenco(raiz).especialistas)).digest('hex');
         const cadeiaHash = createHash('sha256').update(JSON.stringify(lerCadeia(raiz).fases)).digest('hex');
         if (a.elencoHash !== elencoHash || a.cadeiaHash !== cadeiaHash) return false;
-        const compromisso = createHash('sha256').update(JSON.stringify(['hii-codex/plano/v1', id, realpathSync(raiz), estado.baseRef, estado.planoHash, a.fingerprint, a.elencoHash, a.cadeiaHash])).digest('hex');
+        const compromisso = compromissoDoPlano({ id, raiz, base:estado.baseRef, hash:estado.planoHash, fingerprint:a.fingerprint, elencoHash:a.elencoHash, cadeiaHash:a.cadeiaHash, referenciasFixadas:a.referenciasFixadas ?? [] });
         return a.compromisso === compromisso && assinaturaConfere(estado.chaveDoAval, a.assinatura, compromisso, estado.planoHash);
     } catch { return false; }
 }
