@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GERADORES = (
     ('node', 'tools/auditar-modulos.mjs', 'docs/auditoria-modulos.md'),
+    ('node', 'tools/auditar-exports.mjs', 'docs/auditoria-exports.md'),
     (sys.executable, 'tools/auditar-testes.py', 'docs/auditoria-testes.md'),
     (sys.executable, 'tools/auditar-entradas.py', 'docs/referencias-historico.md'),
     (sys.executable, 'tools/auditar-casos-historicos.py', 'docs/casos-historicos.md'),
