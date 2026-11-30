@@ -11,6 +11,7 @@ from pathlib import Path
 PIN = '672ac32d95e80ba474f52c12bad2ac536bf07c02'
 ROOT = Path(__file__).resolve().parent.parent
 TESTES = {
+    'review-pr-argv-selecionado.test.mjs': 1,
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
@@ -63,8 +64,19 @@ def executar(origem: Path) -> bool:
         env = ambiente_controlado(dict(os.environ), tmp)
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         for nome in TESTES:
-            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs', 'requisitos-selecionados.test.mjs', 'lentes-selecionadas.test.mjs', 'cadeia-selecionada.test.mjs'):
+            if nome not in ('review-pr-argv-selecionado.test.mjs', 'erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs', 'requisitos-selecionados.test.mjs', 'lentes-selecionadas.test.mjs', 'cadeia-selecionada.test.mjs'):
                 shutil.copyfile(src / nome, tmp / 'test' / nome)
+        apoio = (src / 'review-pr-apoio.test.mjs').read_text(encoding='utf8')
+        inicio_argv = "test('portao: --min-aprovacoes e MOTOR_MIN_APROVACOES sairam do motor'"
+        fim_argv = '// E-193 e E-194'
+        if apoio.count(inicio_argv) != 1 or apoio.count(fim_argv) != 1 or apoio.index(inicio_argv) >= apoio.index(fim_argv):
+            raise ValueError('marcadores do teste de argv da origem mudaram')
+        imports_argv = """import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { FLAGS_COM_VALOR, validarArgumentos } from '../lib/argv.mjs'
+import { VALVULAS } from '../lib/valvulas.mjs'
+"""
+        (tmp / 'test' / 'review-pr-argv-selecionado.test.mjs').write_text(imports_argv + apoio[apoio.index(inicio_argv):apoio.index(fim_argv)], encoding='utf8')
         original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
         def trecho(inicio, fim):
             if original.count(inicio) != 1 or original.count(fim) != 1:
