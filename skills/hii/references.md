@@ -1,11 +1,15 @@
 # Checklist de entrega
 
-- Cubra cada requisito do pedido, incluindo cancelamento e falhas quando aplicáveis; não amplie o escopo.
-- Confira contrato e semântica dos consumidores, limites, ordenação e isolamento entre tenants.
-- Para estado compartilhado: duas execuções simultâneas, trava ocupada, mudança durante processamento, falha intermediária, esgotamento e repetição.
-- Testes devem falhar diante da regressão e cobrir o comportamento, não apenas a implementação.
-- Rode verificação real no estado final; indique comandos, falhas, custo e duração somente quando medidos.
-- Para cada situação descrita no pedido, identifique o comportamento esperado e como será verificado; inclua requisitos implícitos necessários para a entrega, como cancelamento e abandono quando aplicáveis.
-- Preserve contratos públicos existentes, a menos que a mudança seja solicitada; quando uma alteração for necessária, identifique consumidores e compatibilidade. Não apresente uma ação não executada como resposta de sucesso.
-- Em rotas e operações com dados, confira autorização, condição de erro e isolamento por usuário ou organização; evite dados sensíveis em logs, chaves de cache e identificadores de trabalho.
-- Quando a mudança afetar rota ou contrato público, inclua esses pontos na revisão e registre se ela teve independência ou foi feita pela própria sessão.
+Aplique os itens pertinentes ao pedido e à tecnologia; registre os que forem relevantes e não puderem ser verificados. Siga as instruções do repositório e a autorização da sessão.
+
+- **Pedido:** relacione cada obrigação e situação narrada ao comportamento e à verificação. Não acrescente funcionalidades sem necessidade nem descarte um cenário descrito como se fosse extra. Declare decisões que o pedido deixou abertas.
+- **Entrada e dados de origem:** valide parâmetros do chamador e trate explicitamente dados válidos que a fonte pode produzir, como valores negativos, repetição, lacunas ou datas fora da ordem. Documente e teste a decisão aplicável.
+- **Contrato do consumidor:** confira tipos, formato, unidade, fuso, período, mock e comportamento nas bordas; o intervalo lido deve cobrir o que a função realmente calcula. Preserve significado, status, erros e valores já publicados; prefira extensão compatível quando possível.
+- **Operações assíncronas:** conforme o recurso, examine criação, consulta, cancelamento, abandono, expiração, limpeza, falha, repetição e liberação de capacidade. Para cada cenário pertinente, associe teste ou registre por que não se aplica.
+- **Concorrência:** para cada estado compartilhado, avalie execuções simultâneas, exclusão atômica, trava ocupada, mudança durante o trabalho, falha intermediária, progresso e repetição idempotente, esgotamento e recuperação. Limite janelas e esperas; preserve o padrão de filas e workers do repositório quando apropriado.
+- **Persistência e cache:** avalie ordenação determinística, limites, tempo de consulta, leitura em lote e N+1. Quando truncar dados alterar o resultado, informe ou rejeite; valide dados externos, inclusive cache. Respeite as camadas e contratos existentes.
+- **Autorização e isolamento:** confira quem pode agir, o efeito de negação e a separação por usuário ou organização; uma operação negada não deve parecer sucesso. Evite segredos e dados sensíveis em logs, chaves de cache e identificadores de trabalho. Teste isolamento entre identidades quando aplicável.
+- **Testes:** cubra requisitos e fronteiras relevantes com verificações que falhariam diante da regressão, incluindo mudanças de configuração quando alterarem o resultado. Não trate teste tautológico ou não executado como prova.
+- **Dados e calibração:** quando a tarefa exigir medições, use fonte e permissões autorizadas, descreva filtros, distribuição temporal, amostra e limites. Estabeleça orçamento proporcional; não extrapole além do que foi medido. Se o pedido exigir relatório, entregue-o ou declare o que ficou inconclusivo.
+- **Oráculo e paridade:** quando uma conversão ou comportamento externo for o referencial, execute o oráculo real ou teste diferencial independente, incluindo bordas. Informe regimes não exercitados; reproduzir o mesmo algoritmo dos dois lados não prova paridade.
+- **Revisão e evidência:** confira diff e arquivos novos, contratos e consumidores; registre se a revisão foi independente ou feita pela própria sessão. Execute verificações reais na árvore final e informe resultados e limitações. Custo e duração só entram como medidos ou como estimativas identificadas.

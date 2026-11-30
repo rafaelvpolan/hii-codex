@@ -5,12 +5,12 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Esta comparação exa
 | Skill da origem | Destino | Comportamento observado e lacunas |
 | --- | --- | --- |
 | `hii` | `skills/hii/SKILL.md` | A origem orienta ciclo com abertura, plano, fases, despacho, revisão, aval, evidências e fecho, além de referências por etapa. O destino classifica risco e fornece orientações resumidas; `bin/hii.mjs` aceita apenas `modo`. Não há execução integrada do ciclo. |
-| `hii-plan` | `skills/hii-plan/SKILL.md` | O destino resume estudo, plano, riscos e revisão, mas não reproduz os comandos de plano, as tabelas, a reconciliação e a integração com execução presentes na origem. |
+| `hii-plan` | `skills/hii-plan/SKILL.md` | O destino descreve estudo e implementação na mesma sessão, cobertura de cenários, revisão e verificação; não reproduz os comandos de plano, as tabelas, a reconciliação e a integração com execução presentes na origem. |
 | `hii-review` | `skills/hii-review/SKILL.md` | O destino pede revisão do diff e comunicação de achados; não implementa o planejamento determinístico, seleção de lentes, execução e consolidação do fluxo da origem. |
 | `hii-review-pr` | `skills/hii-review-pr/SKILL.md` | O destino orienta verificar PR, head e CI e exige autorização para publicar. Os auxiliares `triagem.mjs`, `ancoras.mjs` e `diff-git.mjs` foram adaptados e testados isoladamente; `pilha.mjs` foi portado com validações parciais; `apoio.mjs` e `rodada.mjs` ainda não estão presentes; as referências foram adaptadas para orientação manual; critérios e arquitetura de dados entram no pedido das lentes do núcleo, mas não há rodada de PR integrada. Há funções parciais em `motor-core/lib/review-pr.mjs`, ainda não integradas. |
 | `hii-refinar` | `skills/hii-refinar/SKILL.md` | Adaptada ao Codex para refino e verificações explícitas; módulo de refino existe, mas despacho integrado, lente pós-refino, reparo e certificado do ciclo permanecem pendentes. |
 
-As referências individuais de `skills/hii/references/` e a referência de `hii-plan` não têm correspondência individual no destino: parte foi condensada em `skills/hii/references.md` e precisa ser comparada item a item. `instalar.sh` instala as cinco skills existentes e exige `HII_CODEX_HOME`; ele instala também refino, mas não torna disponível a CLI completa. A execução real do motor e sua integração com a arena seguem bloqueadas por HC-023 e HC-066.
+As referências individuais de `skills/hii/references/` e a referência de `hii-plan` não têm correspondência individual no destino: parte foi adaptada em `skills/hii/references.md`; persistem diferenças de fluxo e a comparação funcional item a item continua pendente. `instalar.sh` instala as cinco skills existentes e exige `HII_CODEX_HOME`; ele instala também refino, mas não torna disponível a CLI completa. A execução real do motor e sua integração com a arena seguem bloqueadas por HC-023 e HC-066.
 
 ## Referências da skill principal
 
@@ -21,7 +21,7 @@ A classificação abaixo compara o conteúdo e os comandos citados com o destino
 | `aprovacao.md` | Aprovação de plano, autoaprovação e aval humano. | Parcial: há módulo de assinatura; verificação de sessão Codex e comandos ausentes (HC-002). |
 | `cadeia.md` | Seleção e execução de fases. | Parcial: regras de cadeia extraídas; comandos de fases e ciclo ausentes. |
 | `diagnostico.md` | Diagnóstico de estados e próximos comandos. | Ausente como fluxo: a CLI publicada não oferece os comandos citados. |
-| `direto.md` | Modos proporcionais e checklist de entrega. | Parcial: classificação e checklist existem; especialização e revisão independente dependem de capacidades autorizadas pela sessão. |
+| `direto.md` | Modos proporcionais e checklist de entrega. | Parcial: classificação e checklist abrangem contratos, concorrência, dados e paridade; especialização e revisão independente dependem de capacidades autorizadas pela sessão. |
 | `elenco.md` | Seleção e papel dos especialistas. | Parcial: elenco e regras extraídos; despacho pelo ciclo não comprovado. |
 | `executar.md` | Microtasks, operações, reconciliação, limites de voltas e lente. | Parcial: componentes existem; comandos e recuperação ponta a ponta pendentes, inclusive HC-026. |
 | `fechar.md` | Revisão humana, evidências e fecho. | Parcial: componentes isolados existem; fecho e certificado não estão integrados. |
