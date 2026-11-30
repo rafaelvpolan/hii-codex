@@ -38,7 +38,7 @@ Comparação dos módulos versionados na origem `672ac32d95e80ba474f52c12bad2ac5
 | `laco.mjs` | Não publicado | Não analisados no destino |
 | `lente-microtask.mjs` | Publicado; validar integração | Nenhum identificado |
 | `lotes.mjs` | Publicado; validar integração | Nenhum identificado |
-| `medicao-total.mjs` | Não publicado | Não analisados no destino |
+| `medicao-total.mjs` | Parcial; validar integração | Nenhum identificado na implementação parcial |
 | `medicao.mjs` | Publicado; validar integração | Nenhum identificado |
 | `modo-de-trabalho.mjs` | Publicado; validar integração | Nenhum identificado |
 | `modo-execucao.mjs` | Publicado; validar integração | Nenhum identificado |

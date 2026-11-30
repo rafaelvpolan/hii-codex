@@ -13,6 +13,7 @@ export function registroDoAgente(base, resultado) {
     custoUsd: null,
     custoEquivalenteApi: estimarEquivalenteApi(uso, modelo),
     modeloSolicitado: modelo,
+    effortSolicitado: typeof r.effortSolicitado === 'string' && r.effortSolicitado.trim() ? r.effortSolicitado : null,
     turnos: Number.isSafeInteger(r.turnos) && r.turnos >= 0 ? r.turnos : 0,
     ferramentas: Number.isSafeInteger(r.ferramentas) && r.ferramentas >= 0 ? r.ferramentas : 0,
     timeout: !!r.timeout,

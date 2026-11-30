@@ -399,3 +399,7 @@
 ## HC-100 — exemplo de operações podia ser interpretado como solicitação
 
 **Corrigido no parser isolado.** Uma marca dentro de bloco de código ou citação e um JSON posterior não relacionado podiam ser lidos como pedido de mover ou apagar. Agora a marca deve estar fora de bloco ou citação, o JSON deve vir imediatamente após ela e terminar o pedido. `test/operacoes-core.test.mjs` cobre exemplos, JSON separado e conteúdo posterior. A validação de escopo continua necessária e a integração ao ciclo ainda está pendente; a regra não autentica a origem do texto.
+
+## HC-101 — estimativa histórica de despachos ausente e esforço não registrado
+
+**Corrigido parcialmente.** O núcleo calcula mediana de duração e equivalente de API para despachos com especialista, modelo, esforço e sessão identificáveis; sessões duplicadas são descartadas, dados desconhecidos não viram zero e custo faturado permanece desconhecido. O registro de agente passa a guardar o esforço solicitado. `test/estimativa-historica.test.mjs` cobre os casos. A sessão condutora, pré-checagem, gate, paralelismo e ciclo não estão modelados; a estimativa não representa gasto real nem tempo total da entrega.

@@ -9,7 +9,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `_skill.mjs` | 0 | — | — | Auxiliar; adaptar consumidores |
 | `a10-fatiaA.test.mjs` | 15 | `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `a10-fatiaB.test.mjs` | 17 | `aval-humano.mjs`, `comandos.mjs` | — | Não executado neste levantamento |
-| `a10-fatiaC.test.mjs` | 28 | `comandos.mjs`, `medicao-total.mjs` | referência a skills | Não executado neste levantamento |
+| `a10-fatiaC.test.mjs` | 28 | `comandos.mjs` | referência a skills | Não executado neste levantamento |
 | `a10-fatiaD.test.mjs` | 9 | — | referência a skills | Não executado neste levantamento |
 | `arena-correcao1.test.mjs` | 20 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `arena-sem-commit.test.mjs` | 23 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |

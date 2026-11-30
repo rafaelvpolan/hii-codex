@@ -215,8 +215,8 @@ A associação usa menção textual ao ID em cada arquivo de teste e imports dir
 | E-207 | Import ausente em teste associado | `a10-fatiaB.test.mjs` | `aval-humano.mjs`, `comandos.mjs` |
 | E-208 | Import ausente em teste associado | `causas-e216.test.mjs` | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
 | E-209 | Import ausente em teste associado | `a10-fatiaB.test.mjs` | `aval-humano.mjs`, `comandos.mjs` |
-| E-210 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs`, `medicao-total.mjs` |
-| E-211 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs`, `medicao-total.mjs` |
+| E-210 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs` |
+| E-211 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs` |
 | E-212 | Import ausente em teste associado | `sem-aprovacao-de-valor.test.mjs` | `comandos.mjs`, `laco.mjs` |
 | E-213 | Imports diretos identificados no destino | `review-pr-apoio.test.mjs` | — |
 | E-214 | Import ausente em teste associado | `causas-e216.test.mjs` | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` |
@@ -255,7 +255,7 @@ A associação usa menção textual ao ID em cada arquivo de teste e imports dir
 | E-247 | Import ausente em teste associado | `contornados-e241-e248.test.mjs` | `comandos.mjs` |
 | E-248 | Import ausente em teste associado | `contornados-e241-e248.test.mjs` | `comandos.mjs` |
 | E-249 | Import ausente em teste associado | `construir-sem-saida-e249.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs` |
-| E-250 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs`, `medicao-total.mjs` |
+| E-250 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs` |
 | E-251 | Sem teste com ID identificado | — | — |
 | E-252 | Sem teste com ID identificado | — | — |
 | E-253 | Import ausente em teste associado | `construir-sem-saida-e249.test.mjs` | `comandos-cadeia.mjs`, `comandos.mjs` |
@@ -288,11 +288,11 @@ A associação usa menção textual ao ID em cada arquivo de teste e imports dir
 | E-281 | Import ausente em teste associado | `a10-fatiaB.test.mjs` | `aval-humano.mjs`, `comandos.mjs` |
 | E-282 | Import ausente em teste associado | `a10-fatiaB.test.mjs` | `aval-humano.mjs`, `comandos.mjs` |
 | E-283 | Import ausente em teste associado | `a10-fatiaB.test.mjs` | `aval-humano.mjs`, `comandos.mjs` |
-| E-284 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs`, `medicao-total.mjs` |
-| E-285 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs`, `medicao-total.mjs` |
+| E-284 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs` |
+| E-285 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs` |
 | E-286 | Import ausente em teste associado | `a10-fatiaA.test.mjs` | `comandos.mjs` |
-| E-287 | Import ausente em teste associado | `a10-fatiaC.test.mjs`, `arena-sem-commit.test.mjs` | `comandos.mjs`, `laco.mjs`, `medicao-total.mjs` |
-| E-288 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs`, `medicao-total.mjs` |
+| E-287 | Import ausente em teste associado | `a10-fatiaC.test.mjs`, `arena-sem-commit.test.mjs` | `comandos.mjs`, `laco.mjs` |
+| E-288 | Import ausente em teste associado | `a10-fatiaC.test.mjs` | `comandos.mjs` |
 | E-289 | Sem teste com ID identificado | — | — |
 
 Total: 288 entradas. Import ausente em teste associado: 217; Imports diretos identificados no destino: 35; Sem teste com ID identificado: 36.

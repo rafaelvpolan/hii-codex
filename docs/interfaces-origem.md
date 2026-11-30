@@ -13,7 +13,7 @@ Análise textual de imports nomeados literais `./*.mjs` na origem e declaraçõe
 | `base.mjs` | — | — |
 | `cadeia.mjs` | — | — |
 | `chave-humana.mjs` | — | — |
-| `comandos-cadeia.mjs` | `comandos.mjs`, `medicao-total.mjs`, `workflow-despacho.mjs` | — |
+| `comandos-cadeia.mjs` | `comandos.mjs`, `workflow-despacho.mjs` | `medicao-total.mjs: estimarRodada`, `medicao-total.mjs: historicoDeExecucoes`, `medicao-total.mjs: linhasDaEstimativa`, `medicao-total.mjs: linhasDaMedicaoTotal`, `medicao-total.mjs: linhasDoCard`, `medicao-total.mjs: medirCard`, `medicao-total.mjs: medirExecucao` |
 | `comandos.mjs` | `aval-humano.mjs`, `workflow-zambot.mjs` | — |
 | `conjunto.mjs` | — | — |
 | `contrato-do-repo.mjs` | — | — |
@@ -67,7 +67,7 @@ Análise textual de imports nomeados literais `./*.mjs` na origem e declaraçõe
 | `workflow-zambot.mjs` | — | — |
 | `zambot.mjs` | — | — |
 
-Total: 60 módulos; módulos com imports ausentes: 3; módulos com símbolos não encontrados: 3.
+Total: 60 módulos; módulos com imports ausentes: 3; módulos com símbolos não encontrados: 4.
 
 ## Interpretação das principais lacunas
 

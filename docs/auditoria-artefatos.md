@@ -62,7 +62,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/lib/laco.mjs` | `motor-core/lib/laco.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
 | `hii/lib/lente-microtask.mjs` | `motor-core/lib/lente-microtask.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
 | `hii/lib/lotes.mjs` | `motor-core/lib/lotes.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
-| `hii/lib/medicao-total.mjs` | `motor-core/lib/medicao-total.mjs` | Não publicado | Portar ou justificar substituição antes da integração. |
+| `hii/lib/medicao-total.mjs` | `motor-core/lib/medicao-total.mjs` | Parcial | Estimativa Codex de despachos testada; medição total e comandos históricos pendentes. |
 | `hii/lib/medicao.mjs` | `motor-core/lib/medicao.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
 | `hii/lib/modo-de-trabalho.mjs` | `motor-core/lib/modo-de-trabalho.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
 | `hii/lib/modo-execucao.mjs` | `motor-core/lib/modo-execucao.mjs` | Extraído; equivalência pendente | Conferir contratos, diferenças e integração. |
@@ -433,7 +433,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-247: análise funcional e teste correspondente pendentes.
 - E-248: análise funcional e teste correspondente pendentes.
 - E-249: diagnóstico relativo e por alias testado; proteção de links observados corrigida; integração ao plano pendente (HC-098).
-- E-250: análise funcional e teste correspondente pendentes.
+- E-250: estimativa histórica parcial de despachos testada; condutor, verificações, gate e ciclo pendentes.
 - E-251: análise funcional e teste correspondente pendentes.
 - E-252: análise funcional e teste correspondente pendentes.
 - E-253: análise funcional e teste correspondente pendentes.

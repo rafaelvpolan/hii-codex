@@ -38,7 +38,7 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Comparação das árv
 | `laco.mjs` | Ausente | Nenhum import direto identificado |
 | `lente-microtask.mjs` | Diferente; revisar | `lente-core.test.mjs` |
 | `lotes.mjs` | Diferente; revisar | `lotes-core.test.mjs` |
-| `medicao-total.mjs` | Ausente | Nenhum import direto identificado |
+| `medicao-total.mjs` | Diferente; parcial | `estimativa-historica.test.mjs` |
 | `medicao.mjs` | Diferente; revisar | `medicao-core.test.mjs` |
 | `modo-de-trabalho.mjs` | Diferente; revisar | Nenhum import direto identificado |
 | `modo-execucao.mjs` | Diferente; revisar | `modo-execucao-core.test.mjs` |
