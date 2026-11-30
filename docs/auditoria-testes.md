@@ -12,7 +12,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `a10-fatiaC.test.mjs` | 28 | `comandos.mjs` | referência a skills | Não executado neste levantamento |
 | `a10-fatiaD.test.mjs` | 9 | — | referência a skills | Não executado neste levantamento |
 | `arena-correcao1.test.mjs` | 20 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior | Não executado neste levantamento |
-| `arena-sem-commit.test.mjs` | 23 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
+| `arena-sem-commit.test.mjs` | 23 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | 6 casos executados por extração literal controlada; demais casos pendentes |
 | `arena2-r1.test.mjs` | 30 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills, referência a fixtures | Não executado neste levantamento |
 | `autoaprovacao.test.mjs` | 11 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `banco-e-leitura-fora.test.mjs` | 10 | `comandos-cadeia.mjs`, `comandos.mjs`, `workflow-despacho.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |

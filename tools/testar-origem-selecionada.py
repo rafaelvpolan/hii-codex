@@ -14,7 +14,7 @@ TESTES = {
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
-    'erros-selecionados.test.mjs': 13,
+    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 6,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -54,7 +54,7 @@ def executar(origem: Path) -> bool:
         env.update(HOME=str(tmp / 'home'), CODEX_HOME=str(tmp / 'codex'), MOTOR_HOME=str(tmp / 'motor'), TMPDIR=str(tmp / 'tmp'), TMP=str(tmp / 'tmp'), TEMP=str(tmp / 'tmp'))
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         for nome in TESTES:
-            if nome != 'erros-selecionados.test.mjs':
+            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs'):
                 shutil.copyfile(src / nome, tmp / 'test' / nome)
         original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
         def trecho(inicio, fim):
@@ -80,6 +80,31 @@ import { run } from '../lib/git.mjs'
             trecho('// --- E-014 ---', "test('E-014: write set vermelho"),
         ]
         (tmp / 'test' / 'erros-selecionados.test.mjs').write_text(imports + '\n'.join(secoes), encoding='utf8')
+        arena = (src / 'arena-sem-commit.test.mjs').read_text(encoding='utf8')
+        def trecho_arena(inicio, fim):
+            if arena.count(inicio) != 1 or arena.count(fim) != 1:
+                raise ValueError('marcadores da arena de origem mudaram')
+            return arena[arena.index(inicio):arena.index(fim)]
+        imports_arena = """import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import * as ev from '../lib/evidencias.mjs'
+import * as cadeia from '../lib/cadeia.mjs'
+import { run } from '../lib/git.mjs'
+import { conferirSabotagem } from '../lib/sabotagem.mjs'
+import { lerElenco } from '../lib/despacho.mjs'
+"""
+        secoes_arena = [
+            trecho_arena('async function git(dir, ...args) {', 'const commits = async dir'),
+            "const head = dir => git(dir, 'rev-parse', 'HEAD')\n",
+            trecho_arena("test('E-018: a arvore do indice", "test('E-018: abrir --sobre"),
+            trecho_arena("test('E-019: a cadeia", "test('E-019: diffDaEntrega"),
+            trecho_arena('const elenco = lerElenco()', "test('E-022: plano do modo cadeia"),
+            trecho_arena("test('E-026: a arvore do trabalho", '// --- E-025'),
+        ]
+        (tmp / 'test' / 'arena-selecionada.test.mjs').write_text(imports_arena + '\n'.join(secoes_arena), encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
         for nome in TESTES:

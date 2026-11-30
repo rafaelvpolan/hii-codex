@@ -200,22 +200,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-14: quatro casos originais de escopo de comandos passaram; execução de pré-checagem e ingestão integradas pendentes.
 - E-15: detecção seletiva de microtasks afetadas depende de comandos e ciclo ausentes.
 - E-16: uso exclusivo do elenco Codex na autocorreção depende da integração da revisão e do ciclo.
-- E-17: análise funcional e teste correspondente pendentes.
-- E-18: análise funcional e teste correspondente pendentes.
-- E-19: análise funcional e teste correspondente pendentes.
-- E-20: análise funcional e teste correspondente pendentes.
-- E-21: análise funcional e teste correspondente pendentes.
-- E-22: análise funcional e teste correspondente pendentes.
-- E-23: análise funcional e teste correspondente pendentes.
-- E-24: análise funcional e teste correspondente pendentes.
-- E-25: análise funcional e teste correspondente pendentes.
-- E-26: análise funcional e teste correspondente pendentes.
-- E-27: análise funcional e teste correspondente pendentes.
-- E-28: análise funcional e teste correspondente pendentes.
-- E-29: análise funcional e teste correspondente pendentes.
-- E-30: análise funcional e teste correspondente pendentes.
-- E-31: análise funcional e teste correspondente pendentes.
-- E-32: análise funcional e teste correspondente pendentes.
+- E-17: adaptador despacha Codex diretamente, sem usar agentes externos; cadeia de despacho integrada pendente.
+- E-18: teste original da árvore do índice passou sem modificar o índice; abertura com base do índice integrada pendente.
+- E-19: dois testes originais passaram para contexto e sabotagem com arquivo novo; diff de entrega e gate integrados pendentes.
+- E-20: certificação e fecho sem commit dependem dos comandos ainda ausentes.
+- E-21: laço e política de reparo dependem de `laco.mjs`, ainda ausente.
+- E-22: dois testes originais de condição sem diff e fase Provar passaram; plano e fecho integrados pendentes.
+- E-23: derivação de critérios e ausência de binário têm componentes isolados; rederivação e aviso do diff no ciclo pendentes.
+- E-24: seleção da base de perfil e contrato depende de `comandos.mjs`, ainda ausente.
+- E-25: skill principal usa localização configurada para Codex; comandos históricos e integração de abertura pendentes.
+- E-26: teste original do índice racy passou para árvore de trabalho; uso integrado no fingerprint e certificação pendente.
+- E-27: adaptador usa sandbox e ignora configuração do usuário; isolamento completo de ferramentas e conectores não comprovado.
+- E-28: listas de ferramentas do provedor anterior não se traduzem diretamente; controle equivalente no Codex não comprovado.
+- E-29: Codex não fornece a lista de ferramentas inicial como na origem; verificação equivalente não comprovada.
+- E-30: adaptador recusa teto em dólares que não consegue impor; limitação e orçamento do ciclo pendentes.
+- E-31: prompt põe diff antes da dimensão, mas aquecimento compartilhado de cache não é garantido pelo adaptador Codex.
+- E-32: uso e turnos Codex têm testes; campos específicos do provedor anterior e registro integrado não comprovados.
 - E-33: análise funcional e teste correspondente pendentes.
 - E-34: análise funcional e teste correspondente pendentes.
 - E-35: análise funcional e teste correspondente pendentes.
