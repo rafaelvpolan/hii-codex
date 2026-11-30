@@ -258,9 +258,9 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-252 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
 | E-253 | `construir-sem-saida-e249.test.mjs` | `derivados-core.test.mjs`, `lente-core.test.mjs`, `operacoes-core.test.mjs`, `pre-checagem-core.test.mjs` | Validação funcional pendente |
 | E-254 | `construir-sem-saida-e249.test.mjs` | `derivados-core.test.mjs`, `lente-core.test.mjs`, `operacoes-core.test.mjs`, `pre-checagem-core.test.mjs` | Validação funcional pendente |
-| E-255 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
+| E-255 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | `contrato-e261.test.mjs`: produtores e leitores homônimos, card de tarefa; ciclo pendente |
 | E-256 | `construir-sem-saida-e249.test.mjs` | `derivados-core.test.mjs`, `lente-core.test.mjs`, `operacoes-core.test.mjs`, `pre-checagem-core.test.mjs` | Validação funcional pendente |
-| E-257 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
+| E-257 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | `contrato-e261.test.mjs`: caminhos citados, corridas e declaração prévia; ciclo pendente |
 | E-258 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-259 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-260 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | `derivados-core.test.mjs`: comandos planejados, substituições e faltas diferenciados; plano e fecho pendentes (HC-093 e HC-094) |
