@@ -1,6 +1,6 @@
 # Auditoria dos módulos ausentes do ciclo
 
-Comparação com `hii/lib` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Os caminhos da origem abaixo são referências verificáveis; os componentes do destino são parciais e não demonstram integração. Nenhum comando de ciclo completo deve ser declarado disponível com base nesta tabela.
+Comparação com `hii/lib` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. O [mapa por interface](auditoria-comandos-interfaces.md) relaciona os 137 exports de comandos; coincidência de nome não prova equivalência. Os caminhos da origem abaixo são referências verificáveis; os componentes do destino são parciais e não demonstram integração. Nenhum comando de ciclo completo deve ser declarado disponível com base nesta tabela.
 
 | Módulo de origem | Funções e responsabilidades identificadas | Estado no Codex e critérios de conclusão |
 | --- | --- | --- |

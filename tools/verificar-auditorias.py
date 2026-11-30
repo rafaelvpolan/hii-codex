@@ -12,6 +12,7 @@ PIN = '672ac32d95e80ba474f52c12bad2ac536bf07c02'
 GERADORES = (
     ('node', 'tools/auditar-modulos.mjs', 'docs/auditoria-modulos.md'),
     ('node', 'tools/auditar-exports.mjs', 'docs/auditoria-exports.md'),
+    ('node', 'tools/auditar-comandos-interfaces.mjs', 'docs/auditoria-comandos-interfaces.md'),
     (sys.executable, 'tools/auditar-configuracoes.py', 'docs/configuracoes-diff.md'),
     (sys.executable, 'tools/auditar-testes.py', 'docs/auditoria-testes.md'),
     (sys.executable, 'tools/auditar-entradas.py', 'docs/referencias-historico.md'),
