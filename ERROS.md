@@ -770,3 +770,7 @@ A conferência usava o índice do worktree temporário após executar critérios
 ## HC-189 — ciclo não mostrava fases e correspondências com microtasks
 
 A conclusão das microtasks não demonstrava quais fases da cadeia eram aplicáveis ou se havia candidatas no plano. A CLI oferece diagnóstico calculado com base imutável, plano assinado, checkout e árvore vigentes; mostra correspondências por especialista ou papel e dispensas. O diagnóstico é informativo, respeita o modo de execução do ambiente e não afirma conclusão das fases, que ainda exige implementação e evidência própria. Testes cobrem fases Provar e Construir e rejeitam árvore alterada.
+
+## HC-190 — suíte inteiramente ignorada podia aprovar evidência
+
+O runner Node termina com sucesso quando todos os casos estão em `skip` ou `todo`, e a coleta aceitava esse resultado. A detecção agora reconhece o resumo completo TAP ou spec sem casos executados, tanto na evidência quanto na prova vermelha. Um teste executa Node com caso ignorado; cenários com falha continuam classificados como falha. Outros formatos e saída silenciosa ainda não permitem concluir automaticamente quantos casos foram executados. Relatórios anteriores precisam ser coletados novamente.

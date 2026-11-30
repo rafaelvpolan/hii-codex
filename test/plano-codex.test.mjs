@@ -167,7 +167,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   assert.equal(rel.aprovado,true);assert.equal(rel.certificada,false);assert.equal(rel.requisitosVerificados,true);assert.deepEqual(rel.requisitos.semProva,[]);
   assert.equal(cliEvidencias('--verificar').status,0);assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING');
   const formatoAntigo=lerExecucao(repo,aberta.id).estado;formatoAntigo.evidenciasCodex.versao=1;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
-  assert.equal(cliEvidencias('--verificar').status,1);formatoAntigo.evidenciasCodex.versao=2;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
+  assert.equal(cliEvidencias('--verificar').status,1);formatoAntigo.evidenciasCodex.versao=3;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
   const documentoEvidencia=readFileSync(rel.arquivo);writeFileSync(rel.arquivo,'{}');assert.equal(cliEvidencias('--verificar').status,1);writeFileSync(rel.arquivo,documentoEvidencia);
   writeFileSync(join(repo,'a.txt'),'externo\n');assert.equal(cliEvidencias('--verificar').status,1);writeFileSync(join(repo,'a.txt'),'proposta corrigida\n');
   const verificar=()=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'plano','--verificar',aberta.id],{cwd:repo,encoding:'utf8'});

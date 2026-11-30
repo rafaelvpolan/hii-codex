@@ -17,4 +17,17 @@ export function ehCriterioDeTeste(c) {
 }
 
 const NENHUM_TESTE = /No tests found|No test files found|no tests ran|collected 0 items|must contain at least one test|ℹ tests 0\b|# tests 0\b/i;
-export const nenhumTesteRodou = saida => NENHUM_TESTE.test(String(saida ?? ''));
+export function nenhumTesteRodou(saida) {
+    const texto = String(saida ?? '');
+    if (NENHUM_TESTE.test(texto)) return true;
+    // O reporter nativo Node informa sucesso quando todos os testes são skip/todo.
+    // Só inferimos ausência de execução se o resumo inteiro for reconhecido.
+    const contagens = {};
+    for (const m of texto.matchAll(/^(?:ℹ|#)\s+(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$/gm)) {
+        if (m[1] in contagens) return false;
+        contagens[m[1]] = Number(m[2]);
+    }
+    return ['tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo'].every(k => Number.isSafeInteger(contagens[k])) &&
+        contagens.tests > 0 && contagens.pass === 0 && contagens.fail === 0 && contagens.cancelled === 0 &&
+        contagens.skipped + contagens.todo === contagens.tests;
+}

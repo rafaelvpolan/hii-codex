@@ -50,3 +50,13 @@ test('vigência exige plano e recusa relatório alterado ou inconsistente', asyn
  salvar(r);writeFileSync(join(d,'mudou.txt'),'mudou');assert.equal(await vigente(),false);
  writeFileSync(arquivo,'{');assert.equal(await vigente(),false);
 });
+
+
+test('critério com todos os testes ignorados não aprova evidência', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-ev-skip-')),saida=mkdtempSync(join(tmpdir(),'hii-rel-skip-'));
+ execFileSync('git',['init','-q',d]);const p=plano();
+ writeFileSync(join(d,'ignorado.test.cjs'),"const {test}=require('node:test'); test.skip('cancelamento',()=>{});\n");
+ p.criterios[0].comando={binario:process.execPath,argumentos:['--test','--test-reporter=tap','ignorado.test.cjs'],diretorio:'.',timeoutMs:10000};
+ const r=await coletarEvidencias(p,1,d,saida);
+ assert.equal(r.aprovado,false);assert.equal(r.evidencias[0].estado,'inconclusivo');assert.match(r.evidencias[0].saida,/nenhum teste rodou/);
+});

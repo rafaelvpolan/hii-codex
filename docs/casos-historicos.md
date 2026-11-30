@@ -1,6 +1,6 @@
 # Casos de teste históricos por título literal
 
-Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `ca6366a96206c3c0f481993364634a99108c168298a200adc9dd83433b2e92b5`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
+Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `5469233a3cd94c2574f6f17c119b7f45443fa510c51f52f034118ce16a981d4d`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
 
 Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no início da linha; ignora nomes dinâmicos, chamadas em outras posições e métodos como `test.skip`. É uma busca textual que pode reconhecer exemplos em comentários de bloco; não inspeciona o corpo nem detecta opções de skip, cobertura, execução ou equivalência. IDs ausentes no título não provam falta de teste. Consulte os arquivos e a matriz funcional antes de qualquer conclusão.
 
@@ -99,7 +99,7 @@ Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no iníc
 | E-91 | — | — | Sem caso com ID literal |
 | E-92 | — | — | Sem caso com ID literal |
 | E-93 | — | — | Sem caso com ID literal |
-| E-94 | — | [vermelho-core.test.mjs:66](../test/vermelho-core.test.mjs#L66) | Só caso local com ID |
+| E-94 | — | [vermelho-core.test.mjs:69](../test/vermelho-core.test.mjs#L69) | Só caso local com ID |
 | E-95 | [pacote-qi.test.mjs:245](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/pacote-qi.test.mjs#L245), [pacote-qi.test.mjs:261](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/pacote-qi.test.mjs#L261) | — | Só caso de origem com ID |
 | E-96 | [pacote-qi.test.mjs:279](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/pacote-qi.test.mjs#L279) | [valvulas-core.test.mjs:10](../test/valvulas-core.test.mjs#L10) | Casos com ID nos dois lados |
 | E-97 | [pacote-qi.test.mjs:305](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/pacote-qi.test.mjs#L305), [pacote-qi.test.mjs:334](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/pacote-qi.test.mjs#L334), [pacote-qi.test.mjs:355](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/pacote-qi.test.mjs#L355), [pacote-qi.test.mjs:368](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/pacote-qi.test.mjs#L368), [pacote-qi.test.mjs:382](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/pacote-qi.test.mjs#L382) | — | Só caso de origem com ID |

@@ -60,6 +60,9 @@ test('prova não fica verde quando o runner informa zero testes com saída zero'
   assert.equal(classificar({exitCode:0,saida}).estado,'inconclusivo',saida)
   assert.equal(classificar({exitCode:1,saida}).estado,'inconclusivo',saida)
  }
+ const pulados=['# tests 2','# pass 0','# fail 0','# cancelled 0','# skipped 1','# todo 1'].join('\n');
+ assert.equal(classificar({exitCode:0,saida:pulados}).estado,'inconclusivo');
+ assert.equal(classificar({exitCode:1,saida:pulados.replace('# fail 0','# fail 1')}).estado,'vermelho');
  assert.equal(classificar({exitCode:0,saida:'1 test passed'}).estado,'verde')
  assert.equal(classificar({exitCode:1,saida:'AssertionError'}).estado,'vermelho')
 })
