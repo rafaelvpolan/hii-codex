@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { escreverAtomico } from './evidencias.mjs';
 export const RAIZ_MOTOR = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -51,8 +51,13 @@ export function lerExecucao(raizDoRepo, id) {
     if (!existsSync(arquivo))
         throw new Error(`execucao ${alvo} nao existe em ${dir}`);
     const estado = JSON.parse(readFileSync(arquivo, 'utf8'));
+    if (!estado || typeof estado !== 'object' || Array.isArray(estado) || !Number.isSafeInteger(estado.versao) || estado.versao < 1)
+        throw new Error('estado de execução inválido: versão ausente ou inválida');
     if (estado.versao > VERSAO_DO_ESTADO)
         throw new Error(`estado gravado por um motor mais novo (versao ${estado.versao}); atualize a instalacao`);
+    if (estado.id !== alvo || typeof estado.repoRaiz !== 'string' || !estado.repoRaiz || resolve(estado.repoRaiz) !== resolve(raizDoRepo))
+        throw new Error('estado de execução inválido: identidade ou checkout divergente');
+    if (!STATUS.includes(estado.status)) throw new Error('estado de execução inválido: status desconhecido');
     return { dir, estado: estado.versao === VERSAO_DO_ESTADO ? estado : migrarEstado(estado) };
 }
 export function migrarEstado(estado) {

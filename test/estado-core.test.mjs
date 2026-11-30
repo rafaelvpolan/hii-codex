@@ -56,3 +56,17 @@ test('trava exclui um segundo processo e permite aquisição após liberação',
  const liberado=spawnSync(process.execPath,['--input-type=module','-e',tentar,dir],{encoding:'utf8'})
  assert.equal(liberado.status,0,liberado.stderr)
 })
+
+
+test('leitura de estado recusa versão, identidade e checkout incompatíveis',t=>{
+ const casa=mkdtempSync(join(tmpdir(),'hii-estado-invalido-'));t.after(()=>rmSync(casa,{recursive:true,force:true}))
+ const anterior=process.env.MOTOR_HOME;process.env.MOTOR_HOME=join(casa,'motor')
+ t.after(()=>{if(anterior===undefined)delete process.env.MOTOR_HOME;else process.env.MOTOR_HOME=anterior})
+ const raiz=join(casa,'repo'),dir=dirDaExecucao(raiz,'exec1'),valido=novaExecucao({id:'exec1',repoRaiz:raiz,objetivo:'teste'})
+ salvarExecucao(dir,valido)
+ for(const outro of [{...valido,versao:null},{...valido,versao:'3'},{...valido,id:'outra'},{...valido,repoRaiz:join(casa,'outro')},{...valido,status:'APROVADO'}]) {
+  writeFileSync(join(dir,'estado.json'),JSON.stringify(outro));assert.throws(()=>lerExecucao(raiz,'exec1'),/estado de execução inválido/)
+ }
+ writeFileSync(join(dir,'estado.json'),JSON.stringify({...valido,versao:4,status:'FUTURO'}));assert.throws(()=>lerExecucao(raiz,'exec1'),/motor mais novo/)
+ writeFileSync(join(dir,'estado.json'),JSON.stringify({...valido,versao:2}));assert.equal(lerExecucao(raiz,'exec1').estado.migradoDe,2)
+})

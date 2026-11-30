@@ -561,3 +561,8 @@
 ## HC-137 — aquisição removia trava incompleta ou trocada
 
 **Corrigido na trava isolada.** Ao encontrar trava vazia ou ilegível, a aquisição anterior podia removê-la enquanto outro processo ainda a criava; a remoção de trava supostamente órfã também tinha janela de troca. Agora trava inválida, sem processo vivo ou que não seja arquivo regular é preservada e recusa a operação para inspeção. `test/estado-core.test.mjs` cobre arquivo vazio, PID sem processo, symlink e exclusão entre processos com liberação posterior. A recuperação automática de trava órfã e a integração do laço ainda precisam de desenho e testes; A trava inclui identidade aleatória do processo, evitando reconhecer uma trava antiga apenas pelo PID reutilizado. A substituição externa entre leitura e remoção ainda não é resolvida por essa checagem.
+
+
+## HC-138 — leitura aceitava estado sem identidade ou versão válida
+
+**Corrigido no leitor isolado.** Um JSON válido com versão ausente ou de tipo incorreto podia ser migrado como estado antigo; também não havia conferência do identificador, checkout ou status antes de entregar o objeto. O leitor agora recusa essas divergências e mantém a recusa específica para versão futura. `test/estado-core.test.mjs` cobre dados inválidos e migração de versão anterior. A validação estrutural completa das transições e a recuperação de estado corrompido continuam pendentes no ciclo.
