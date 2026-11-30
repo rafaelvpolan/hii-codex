@@ -172,7 +172,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   assert.equal(gate.preliminar,true);assert.equal(gate.veredito.verdict,'APPROVED');assert.equal(cliGate('--verificar').status,0);
   assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING');
   const formatoAntigo=lerExecucao(repo,aberta.id).estado;formatoAntigo.evidenciasCodex.versao=1;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
-  assert.equal(cliEvidencias('--verificar').status,1);formatoAntigo.evidenciasCodex.versao=5;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
+  assert.equal(cliEvidencias('--verificar').status,1);formatoAntigo.evidenciasCodex.versao=6;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
   const documentoEvidencia=readFileSync(rel.arquivo);writeFileSync(rel.arquivo,'{}');assert.equal(cliEvidencias('--verificar').status,1);assert.equal(cliGate('--verificar').status,1);writeFileSync(rel.arquivo,documentoEvidencia);
   assert.equal(cliGate('--verificar').status,0);assert.equal(cliEvidencias().status,0);assert.equal(cliGate('--verificar').status,1);
   writeFileSync(join(repo,'a.txt'),'externo\n');assert.equal(cliEvidencias('--verificar').status,1);writeFileSync(join(repo,'a.txt'),'proposta corrigida\n');
@@ -200,13 +200,14 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
 test('prova vermelho real antes de fechar microtask de testes', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-fluxo-vermelho-')), repo=join(d,'repo'), logs=join(d,'logs'), bin=join(d,'codex-falso'); mkdirSync(repo); mkdirSync(logs);
  const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
- const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, verde=process.env.HII_TEST_VERDE, implementar=process.env.HII_TEST_IMPLEMENTAR, falharVerde=process.env.HII_TEST_VERDE_FALHAR, falharGarantia=process.env.HII_TEST_GARANTIA_FALHAR, formatar=process.env.HII_TEST_FORMATAR, frase='frase longa apenas para teste';
+ const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, verde=process.env.HII_TEST_VERDE, implementar=process.env.HII_TEST_IMPLEMENTAR, falharVerde=process.env.HII_TEST_VERDE_FALHAR, falharGarantia=process.env.HII_TEST_GARANTIA_FALHAR, mexerGarantia=process.env.HII_TEST_MEXER_GARANTIA, formatar=process.env.HII_TEST_FORMATAR, frase='frase longa apenas para teste';
  try {
   process.env.MOTOR_HOME=join(d,'estado'); process.env.XDG_CONFIG_HOME=join(d,'config'); process.env.HII_CODEX_BIN=bin;
   const respostas=[frase,frase]; await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
   git('init','-q'); writeFileSync(join(repo,'a.js'),'module.exports = n => n;\n'); writeFileSync(join(repo,'base.test.cjs'),"const {test}=require('node:test');test('garantia de base',()=>{if(process.env.HII_TEST_GARANTIA_FALHAR)throw Error('falha da garantia')});\n"); git('add','a.js','base.test.cjs'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); git('checkout','-qb','trabalho');
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')); const estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'testes',descricao:'teste comprova o resultado',obrigatorio:true,comando:{binario:process.execPath,argumentos:['--test','a.test.cjs'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'testar',titulo:'teste',instrucao:'escrever teste',agente:'chagas',dependeDe:[],arquivos:['a.test.cjs'],criterios:['testes']},{id:'implementar',titulo:'código',instrucao:'ajustar saída',agente:'dumont',dependeDe:['testar'],arquivos:['a.js'],criterios:['testes']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  plano.microtasks[0].arquivos.push('base.test.cjs');
   plano.microtasks[1].arquivos.push('a.test.cjs');
   plano.criterios.push({id:'teste-base',descricao:'teste da garantia',obrigatorio:true,comando:{binario:process.execPath,argumentos:['--test','base.test.cjs'],diretorio:'.',timeoutMs:10000}});
   for(const m of plano.microtasks)m.criterios.push('teste-base');
@@ -227,11 +228,15 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   assert.equal(diag.status,0,diag.stderr);const fases=JSON.parse(diag.stdout).fases;
   assert.ok(fases.some(f=>f.id==='provar' && f.candidatas.some(t=>t.id==='testar')));
   assert.ok(fases.some(f=>f.id==='construir' && f.candidatas.some(t=>t.id==='implementar')));
-  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only')){console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}))}else if(process.env.HII_TEST_IMPLEMENTAR){fs.writeFileSync('a.js','module.exports = n => n * 2;\\n');if(process.env.HII_TEST_FORMATAR)fs.writeFileSync('a.test.cjs',fs.readFileSync('a.test.cjs','utf8').replace('const {test}=','const { test } = '));console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'código escrito'}}))}else{fs.writeFileSync('a.test.cjs',"const {test}=require('node:test');const assert=require('node:assert/strict');test('novo comportamento',()=>{if(process.env.HII_TEST_VERDE_FALHAR)assert.fail('falha forçada');assert.equal(require('./a.js')(2),"+(process.env.HII_TEST_VERDE?'2':'4')+")});\\n");console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'teste escrito'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);
+  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only')){console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}))}else if(process.env.HII_TEST_IMPLEMENTAR){fs.writeFileSync('a.js','module.exports = n => n * 2;\\n');if(process.env.HII_TEST_FORMATAR)fs.writeFileSync('a.test.cjs',fs.readFileSync('a.test.cjs','utf8').replace('const {test}=','const { test } = '));console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'código escrito'}}))}else{if(process.env.HII_TEST_MEXER_GARANTIA)fs.writeFileSync('base.test.cjs',"const {test}=require('node:test');test('garantia de base',()=>{});test('nova falha',()=>{throw Error('falha')});\\n");fs.writeFileSync('a.test.cjs',"const {test}=require('node:test');const assert=require('node:assert/strict');test('novo comportamento',()=>{if(process.env.HII_TEST_VERDE_FALHAR)assert.fail('falha forçada');assert.equal(require('./a.js')(2),"+(process.env.HII_TEST_VERDE?'2':'4')+")});\\n");console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'teste escrito'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);
   const req={raiz:repo,id:aberta.id,dirLog:logs};
   process.env.HII_TEST_VERDE='1'; const verdeNaoProva=await despacharMicrotaskIsolada(req); delete process.env.HII_TEST_VERDE;
   assert.equal(verdeNaoProva.provaVermelho.ok,false); await assert.rejects(()=>integrarPropostaCodex(req),/prova do vermelho/);
   const estadoTeste=lerExecucao(repo,aberta.id).estado; estadoTeste.checkpoint.tentativas=[]; salvarExecucao(dirDaExecucao(repo,aberta.id),estadoTeste);
+  process.env.HII_TEST_MEXER_GARANTIA='1';const garantiaAdulterada=await despacharMicrotaskIsolada(req);delete process.env.HII_TEST_MEXER_GARANTIA;
+  assert.equal(garantiaAdulterada.provaVermelho.ok,false);assert.match(garantiaAdulterada.provaVermelho.motivo,/teste da garantia da base foi alterado/);
+  await assert.rejects(()=>integrarPropostaCodex(req),/prova do vermelho/);
+  const restaurar=lerExecucao(repo,aberta.id).estado;restaurar.checkpoint.tentativas=[];salvarExecucao(dirDaExecucao(repo,aberta.id),restaurar);
   process.env.HII_TEST_GARANTIA_FALHAR='1';const garantiaFalhou=await despacharMicrotaskIsolada(req);delete process.env.HII_TEST_GARANTIA_FALHAR;
   assert.equal(garantiaFalhou.provaVermelho.ok,false);assert.match(garantiaFalhou.provaVermelho.motivo,/garantia da base não passou/);
   await assert.rejects(()=>integrarPropostaCodex(req),/prova do vermelho/);
@@ -266,6 +271,7 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   if(implementar===undefined) delete process.env.HII_TEST_IMPLEMENTAR; else process.env.HII_TEST_IMPLEMENTAR=implementar;
   if(falharVerde===undefined) delete process.env.HII_TEST_VERDE_FALHAR; else process.env.HII_TEST_VERDE_FALHAR=falharVerde;
   if(falharGarantia===undefined) delete process.env.HII_TEST_GARANTIA_FALHAR; else process.env.HII_TEST_GARANTIA_FALHAR=falharGarantia;
+  if(mexerGarantia===undefined) delete process.env.HII_TEST_MEXER_GARANTIA; else process.env.HII_TEST_MEXER_GARANTIA=mexerGarantia;
   if(formatar===undefined) delete process.env.HII_TEST_FORMATAR; else process.env.HII_TEST_FORMATAR=formatar;
   rmSync(d,{recursive:true,force:true});
  }

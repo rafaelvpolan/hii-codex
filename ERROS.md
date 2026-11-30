@@ -802,3 +802,7 @@ Uma proposta que alterava um teste após a prova vermelha ficava bloqueada sem c
 ## HC-197 — teste ignorado em suíte parcialmente verde podia provar requisito
 
 Um runner podia passar outros casos, informar um teste ignorado e ter o título ignorado reconhecido como prova. A coleta e as provas vermelha/verde agora tratam saídas reconhecidas com qualquer `skip` ou `todo` como inconclusivas; a verificação por título também exclui esses critérios. Testes executam Node real com um caso ativo e outro ignorado. A detecção depende do formato informado pelo runner e não garante reconhecimento de todas as saídas; relatórios anteriores devem ser coletados novamente.
+
+## HC-198 — teste de garantia podia ser enfraquecido mantendo o título
+
+A garantia da base era identificada pelo título, permitindo alterar a asserção e conservar o nome. O Provar, o fechamento de cada microtask e a evidência final agora comparam o arquivo regular e o modo com a árvore base; mudança de conteúdo é recusada, exceto formatação JS/TS sintaticamente equivalente. O teste reproduz a remoção da asserção mantendo o título e cobre modo e arquivo ausente. Relatórios anteriores devem ser recolhidos. Essa guarda conservadora exige revisão do plano quando a própria garantia precisa mudar; autorização e revisão de plano seguem pendentes.

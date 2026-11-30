@@ -16,6 +16,7 @@ import { runGit } from './git.mjs';
 import { executarGateCodex, impressaoDosCriterios } from './gate-codex.mjs';
 import { decidirPeloVeredito, idsDeCorrecao, lerCriterios, maxDeReparo } from './zambot.mjs';
 import { alertasDoVermelho } from './alertas-vermelho.mjs';
+import { conferirGarantiasPreservadas } from './garantias-codex.mjs';
 import { blobsNaArvore, comandosDaProva, comoMudou, ehAuxiliarDeTeste, ehCriterioDeTeste, provarOVermelhoDosTestes, rodarComando, provadorDaCadeia, provaAntesDoCodigo, provadoresAncestrais, regexDeTeste } from './vermelho.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
 import { preChecarMicrotask } from './pre-checagem.mjs';
@@ -106,8 +107,11 @@ function exigirForaDoCheckout(raiz, diretorio) {
 
 
 // E-151: teste existente da base deve passar antes de o código ser construído.
-export async function verificarGarantiasDaBase(raiz, plano, microtask, arvore, testesAlterados) {
-    const arquivos = [...new Set(garantiasDaBase(plano).map(g => g.arquivo).filter(a => !testesAlterados.includes(a)))];
+export async function verificarGarantiasDaBase(raiz, plano, microtask, arvore, testesAlterados, base) {
+    const todos = [...new Set(garantiasDaBase(plano).map(g => g.arquivo))];
+    const preservadas = await conferirGarantiasPreservadas(raiz, plano, base, arvore);
+    if (!preservadas.ok) return { ok: false, motivo: preservadas.alterados.join('; '), registros: [] };
+    const arquivos = todos.filter(a => !testesAlterados.includes(a));
     if (!arquivos.length) return { ok: true, registros: [] };
     const prova = comandosDaProva(plano.criterios, arquivos, microtask.criterios, raiz);
     if (prova.semCriterio || prova.foraDeAlcance.length || !prova.comandos.length)
@@ -190,7 +194,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
                 ids: preparado.microtask.criterios, arvore: arvoreProposta.stdout.trim(), rotulo: preparado.microtask.id });
             if (provaVermelho.ok && provaVermelho.registro.arquivos.some(a => !a.blob)) throw new Error('prova do vermelho sem blobs verificáveis');
             if (provaVermelho.ok) {
-                const garantias = await verificarGarantiasDaBase(posto.dir, plano, preparado.microtask, arvoreProposta.stdout.trim(), testes);
+                const garantias = await verificarGarantiasDaBase(posto.dir, plano, preparado.microtask, arvoreProposta.stdout.trim(), testes, estado.baseRef);
                 if (!garantias.ok) provaVermelho = { ok: false, motivo: garantias.motivo, avisos: [] };
                 else if (garantias.arquivos?.length) provaVermelho.registro.garantiasDaBase = garantias;
             }
@@ -361,6 +365,8 @@ export async function concluirMicrotaskCodex({ raiz, id }) {
             !Array.isArray(revisao.cobertura?.parciais) || revisao.cobertura.parciais.length) throw new Error('revisão da microtask ausente, reprovada ou desatualizada');
         const plano = lerPlano(dir, estado.planoRevisao).plano, m = plano.microtasks.find(x => x.id === t.microtask);
         if (!m || estado.checkpoint.feitas.includes(m.id) || m.dependeDe.some(d => !estado.checkpoint.feitas.includes(d))) throw new Error('microtask ou dependências inválidas');
+        const garantiasPreservadas = await conferirGarantiasPreservadas(raiz, plano, estado.baseRef, t.arvoreProposta);
+        if (!garantiasPreservadas.ok) throw new Error(garantiasPreservadas.alterados.join('; '));
         const elenco = lerElenco(raiz), provador = provadorDaCadeia(raiz), verdes = [], formatados = [];
         const requer = provaAntesDoCodigo(m, plano.microtasks, estado.checkpoint.feitas, elenco, provador);
         if (requer) {

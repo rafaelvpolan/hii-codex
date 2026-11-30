@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { conferirGarantiasPreservadas } from '../motor-core/lib/garantias-codex.mjs';
 import { conferirRequisitosCodex, conferirRequisitosETabelasCodex } from '../motor-core/lib/evidencia-codex.mjs';
 
 test('requisito por título exige teste alcançado por critério aprovado sem filtro', async () => {
@@ -41,4 +42,19 @@ test('requisito por título exige teste alcançado por critério aprovado sem fi
   assert.equal((await conferirRequisitosCodex(d,filtrado,aprovado,arvore)).semProva.length,1);
   assert.equal((await conferirRequisitosCodex(d,{...plano,requisitos:[{requisito:'x',criterio:'teste'}]},[],arvore)).semProva.length,1);
  } finally { rmSync(d,{recursive:true,force:true}); }
+});
+
+
+test('garantia da base não pode ser enfraquecida mantendo o título', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-garantia-base-'));const git=(...a)=>execFileSync('git',['-C',d,...a],{encoding:'utf8'}).trim();
+ try {
+  git('init','-q');const arquivo=join(d,'base.test.cjs');const original="const {test}=require('node:test');test('garantia',()=>{if(2!==2)throw Error()});\n";
+  writeFileSync(arquivo,original);git('add','base.test.cjs');const base=git('write-tree');const plano={garantias:[{garantia:'garantia',onde:'base',teste:'garantia',arquivo:'base.test.cjs'}]};
+  assert.equal((await conferirGarantiasPreservadas(d,plano,base,base)).ok,true);
+  writeFileSync(arquivo,original.replace('if(2!==2)throw Error()',''));git('add','base.test.cjs');const enfraquecida=git('write-tree');
+  const r=await conferirGarantiasPreservadas(d,plano,base,enfraquecida);assert.equal(r.ok,false);assert.match(r.alterados[0],/teste da garantia da base foi alterado/);
+  writeFileSync(arquivo,original.replace('const {test}=','const { test } = '));git('add','base.test.cjs');assert.equal((await conferirGarantiasPreservadas(d,plano,base,git('write-tree'))).ok,true);
+  git('update-index','--chmod=+x','base.test.cjs');assert.equal((await conferirGarantiasPreservadas(d,plano,base,git('write-tree'))).ok,false);
+  git('rm','-q','-f','base.test.cjs');assert.equal((await conferirGarantiasPreservadas(d,plano,base,git('write-tree'))).ok,false);
+ } finally {rmSync(d,{recursive:true,force:true});}
 });

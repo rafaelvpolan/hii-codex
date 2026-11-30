@@ -61,7 +61,7 @@ export async function refazerVermelhoCodex({ raiz, id, microtask }) {
         const posto = isolamento.postos[0].dir;
         const resultado = await provarOVermelhoDosTestes({ raiz: posto, criterios: plano.criterios, testes: caminhos, ids: alvo.criterios, arvore: tree.stdout.trim(), rotulo: microtask });
         if (!resultado.ok) throw new Error(`refazer recusado: ${resultado.motivo}`);
-        const garantias = await verificarGarantiasDaBase(posto, plano, alvo, tree.stdout.trim(), caminhos);
+        const garantias = await verificarGarantiasDaBase(posto, plano, alvo, tree.stdout.trim(), caminhos, estado.baseRef);
         if (!garantias.ok) throw new Error(`refazer recusado: ${garantias.motivo}`);
         if (garantias.arquivos?.length) resultado.registro.garantiasDaBase = garantias;
         if (await fingerprintDoTrabalho(posto) !== createHash('sha256').update(tree.stdout.trim()).digest('hex')) throw new Error('comando alterou a árvore isolada do vermelho');
