@@ -2,11 +2,26 @@
 // o Codex; o chamador deve conservar o plano confiável e obter o diff atual do Git.
 import { createHash } from 'node:crypto';
 import { validarVeredito } from './zambot.mjs';
-import { consolidarLotes } from './lotes.mjs';
+import { blocosDoPatch, consolidarLotes, lotesDoDiff } from './lotes.mjs';
 
 export function impressaoDoDiff(diff) {
     if (typeof diff?.nomes !== 'string' || typeof diff?.patch !== 'string') throw new Error('diff completo inválido');
     return createHash('sha256').update(JSON.stringify([diff.nomes, diff.patch])).digest('hex');
+}
+
+// Um plano confiável é criado a partir do patch completo; qualquer bloco que o
+// leitor não saiba delimitar ou nomear interrompe a revisão antes do despacho.
+export function prepararGateCodex(diff, { rotulo, limite, maxLotes }) {
+    const impressao = impressaoDoDiff(diff);
+    if (typeof rotulo !== 'string' || !rotulo.trim() || !Number.isSafeInteger(limite) || limite < 1 || !Number.isSafeInteger(maxLotes) || maxLotes < 1)
+        throw new Error('parâmetros do gate inválidos');
+    const blocos = blocosDoPatch(diff.patch);
+    if (!blocos.length || blocos.map(b => b.texto).join('') !== diff.patch || blocos.some(b => b.caminho === '?' || !/^diff --git a\/[^\s]+ b\/[^\s]+$/m.test(b.texto)))
+        throw new Error('patch vazio ou não reconhecido integralmente');
+    const cobertura = lotesDoDiff(blocos, { limite, maxLotes, ehTeste: () => false });
+    const lotes = cobertura.lotes.map((l, i) => ({ ...l, indice: i + 1 }));
+    const plano = { rotulo, impressao, lotes, conjunto: lotes.length > 1 };
+    return { plano, cobertura: { naoVistos: cobertura.naoVistos, parciais: cobertura.parciais, producaoNaoVista: cobertura.producaoNaoVista } };
 }
 
 export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
@@ -40,6 +55,9 @@ export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
         if (resultado.conjunto?.ok !== true || !resultado.conjunto.veredito) throw new Error('resultado sem passada do conjunto');
         conjunto = validarVeredito(resultado.conjunto.veredito, ids);
     }
-    const veredito = consolidarLotes([...lotes.map(l => l.veredito), ...(conjunto ? [conjunto] : [])], cobertura);
+    // Até a classificação ser derivada de fonte confiável, qualquer arquivo não
+    // visto ou parcial impede aprovação; o chamador não pode declará-lo teste.
+    const coberturaSegura = { ...cobertura, producaoNaoVista: [...fora] };
+    const veredito = consolidarLotes([...lotes.map(l => l.veredito), ...(conjunto ? [conjunto] : [])], coberturaSegura);
     return { lotes, conjunto, veredito, impressao: plano.impressao };
 }

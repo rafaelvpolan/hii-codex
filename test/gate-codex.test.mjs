@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { impressaoDoDiff, conferirGateCodex } from '../motor-core/lib/gate-codex.mjs';
+import { impressaoDoDiff, prepararGateCodex, conferirGateCodex } from '../motor-core/lib/gate-codex.mjs';
 
 const diff = { nomes: 'M a.js', patch: '+um' };
 const ids = ['c-erro'];
@@ -30,4 +30,21 @@ test('gate recusa falha ou resposta inválida e não perde reprovação ou cober
  const r = conferirGateCodex(plano, { ...resultado, conjunto: { ok: true, veredito: bloqueado } }, diff, ids, cobertura);
  assert.equal(r.veredito.verdict, 'BLOCKED');
  assert.equal(conferirGateCodex(plano, resultado, diff, ids, { naoVistos: ['a.js'], parciais: [], producaoNaoVista: ['a.js'] }).veredito.verdict, 'CONDITIONAL');
+ const omitida = conferirGateCodex(plano, resultado, diff, ids, { naoVistos: ['src/a.js'], parciais: [], producaoNaoVista: [] });
+ assert.equal(omitida.veredito.verdict, 'CONDITIONAL');
+ assert.equal(omitida.veredito.coberturaIncompleta, true);
+});
+
+
+test('preparo gera lotes e cobertura a partir do patch inteiro e recusa conteúdo não reconhecido', () => {
+ const patch = 'diff --git a/a.js b/a.js\n--- a/a.js\n+++ b/a.js\n@@ -1 +1 @@\n-1\n+2\n' +
+  'diff --git a/b.js b/b.js\n--- a/b.js\n+++ b/b.js\n@@ -1 +1 @@\n-1\n+2\n';
+ const d = { nomes: 'M a.js\nM b.js', patch };
+ const { plano, cobertura: coberturaGerada } = prepararGateCodex(d, { rotulo: 'r', limite: 75, maxLotes: 1 });
+ assert.equal(plano.lotes.length, 1);
+ assert.deepEqual(coberturaGerada.naoVistos, ['b.js']);
+ const resultado = { rotulo: plano.rotulo, impressao: plano.impressao, lotes: [{ indice: 1, ok: true, veredito: aprovado }] };
+ assert.equal(conferirGateCodex(plano, resultado, d, ids, coberturaGerada).veredito.coberturaIncompleta, true);
+ assert.throws(() => prepararGateCodex({ ...d, patch: 'prefixo\n' + patch }, { rotulo: 'r', limite: 75, maxLotes: 1 }), /não reconhecido/);
+ assert.throws(() => prepararGateCodex(d, { rotulo: 'r', limite: 0, maxLotes: 1 }), /parâmetros/);
 });

@@ -574,3 +574,7 @@ O resumo reduzia caminhos ao nome do arquivo e eliminava ocorrências com o mesm
 ## HC-140 — ausência de conferência integrada dos lotes do gate Codex
 
 Não havia componente Codex que vinculasse respostas de lotes ao pedido e ao diff atual. `gate-codex.mjs` recusa rodada ou diff divergente, lotes inválidos, resultado falho e falta da passada do conjunto; valida vereditos e aplica cobertura na consolidação. Testado em `test/gate-codex.test.mjs`. A integração do despacho, captura confiável do diff, coleta da cobertura e persistência segue aberta; o componente não autentica a origem das respostas.
+
+## HC-141 — classificação externa podia ocultar cobertura incompleta
+
+O componente do gate aceitava uma lista vazia de produção não vista mesmo quando havia arquivo omitido, permitindo aprovação. O preparo de lotes deriva cobertura do patch reconhecido; qualquer arquivo não visto ou parcial impede aprovação, independentemente da classificação enviada. `test/gate-codex.test.mjs` reproduz a omissão; a coleta e a integração ao ciclo continuam pendentes.
