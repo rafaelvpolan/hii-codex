@@ -18,8 +18,14 @@ test('rejeita sintaxe inválida em vez de produzir inventário parcial',()=>{
  assert.throws(()=>exportacoes('export function {'))
 })
 
-test('export por lista não resolve a declaração local referenciada',()=>{
+test('export por lista inclui a declaração local referenciada',()=>{
  const a=exportacoes('function f(){return 1} export {f}')
  const b=exportacoes('function f(){return 2} export {f}')
- assert.equal(a.get('f'),b.get('f'))
+ assert.notEqual(a.get('f'),b.get('f'))
+})
+
+test('export por lista inclui a origem de imports locais',()=>{
+ const a=exportacoes("import {f} from './a.mjs'; export {f}")
+ const b=exportacoes("import {f} from './b.mjs'; export {f}")
+ assert.notEqual(a.get('f'),b.get('f'))
 })

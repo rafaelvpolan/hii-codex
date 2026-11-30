@@ -18,7 +18,7 @@ if (spawnSync('git', ['-C', origem, 'diff', '--quiet', 'HEAD', '--', 'hii/lib'])
 const arquivos = git('ls-files', '-z', '--', 'hii/lib').split('\0').filter(x => x.endsWith('.mjs')).sort()
 const fmt = xs => xs.length ? xs.map(x => `\`${x}\``).join(', ') : '—'
 const linhas = ['# Comparação sintática de exports', '', `Origem: commit \`${PIN}\`. Gerado por \`node tools/auditar-exports.mjs --origem <checkout> --saida docs/auditoria-exports.md\`.`, '',
- 'Compara declarações exportadas pela árvore sintática, sem comentários, posições ou representação literal. Igualdade da declaração não verifica funções privadas, imports, configuração, dados, efeitos ou execução. Exports por lista, locais ou reexportados, são comparados como especificadores, sem resolver a declaração referenciada. Símbolo ausente não significa que sua função deva ser copiada sem adaptar o provedor.', '',
+ 'Compara declarações exportadas pela árvore sintática, sem comentários, posições ou representação literal. Igualdade da declaração não verifica funções privadas, imports, configuração, dados, efeitos ou execução. Exports locais por lista incluem a declaração ou import local; reexports externos são comparados apenas pelo especificador e caminho, sem resolver o módulo. Símbolo ausente não significa que sua função deva ser copiada sem adaptar o provedor.', '',
  '| Módulo de origem | Exports com declaração igual | Exports diferentes | Exports ausentes | Exports adicionais no destino |', '| --- | --- | --- | --- | --- |']
 const digest = createHash('sha256')
 let iguais = 0, diferentes = 0, ausentes = 0, adicionais = 0, ausentesEmModulos = 0, ausentesEmPresentes = 0

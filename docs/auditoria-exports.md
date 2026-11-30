@@ -2,7 +2,7 @@
 
 Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Gerado por `node tools/auditar-exports.mjs --origem <checkout> --saida docs/auditoria-exports.md`.
 
-Compara declarações exportadas pela árvore sintática, sem comentários, posições ou representação literal. Igualdade da declaração não verifica funções privadas, imports, configuração, dados, efeitos ou execução. Exports por lista, locais ou reexportados, são comparados como especificadores, sem resolver a declaração referenciada. Símbolo ausente não significa que sua função deva ser copiada sem adaptar o provedor.
+Compara declarações exportadas pela árvore sintática, sem comentários, posições ou representação literal. Igualdade da declaração não verifica funções privadas, imports, configuração, dados, efeitos ou execução. Exports locais por lista incluem a declaração ou import local; reexports externos são comparados apenas pelo especificador e caminho, sem resolver o módulo. Símbolo ausente não significa que sua função deva ser copiada sem adaptar o provedor.
 
 | Módulo de origem | Exports com declaração igual | Exports diferentes | Exports ausentes | Exports adicionais no destino |
 | --- | --- | --- | --- | --- |
