@@ -104,7 +104,7 @@ try {
         : await executarGateCodex({ raiz, base: args[1], objetivo: args[3], spec: { id: 'lattes' }, dirLog, rotulo: `gate-${randomUUID()}`, limite: 60000, maxLotes: 4 })
       const decisao = execucao ? r.decisao : decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito, { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) })
       const registro = join(dirLog, 'resultado.json')
-      const relatorio = { versao: 1, instante: new Date().toISOString(), ...(execucao ? { execucao: args[1] } : {}), decisao, aviso: 'Revisão do gate; não é aval humano, evidência ou certificado do ciclo.', arvore: r.arvore, fingerprint: r.fingerprint, baseArvore: r.baseArvore, veredito: r.veredito, cobertura: r.cobertura, custoDosDespachos: r.custoDosDespachos, logs: dirLog, registro, despachos: r.despachos, despachoConjunto: r.despachoConjunto }
+      const relatorio = { versao: 1, instante: new Date().toISOString(), ...(execucao ? { execucao: args[1], preliminar: r.preliminar } : {}), decisao, aviso: 'Revisão do gate; não é aval humano, evidência ou certificado do ciclo.', arvore: r.arvore, fingerprint: r.fingerprint, baseArvore: r.baseArvore, veredito: r.veredito, cobertura: r.cobertura, custoDosDespachos: r.custoDosDespachos, logs: dirLog, registro, despachos: r.despachos, despachoConjunto: r.despachoConjunto }
       escreverAtomico(registro, `${JSON.stringify(relatorio, null, 2)}\n`)
       console.log(JSON.stringify(relatorio, null, 2))
       if (r.veredito.verdict !== 'APPROVED' || decisao.acao !== 'seguir' || r.veredito.coberturaIncompleta) process.exitCode = 1

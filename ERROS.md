@@ -774,3 +774,7 @@ A conclusão das microtasks não demonstrava quais fases da cadeia eram aplicáv
 ## HC-190 — suíte inteiramente ignorada podia aprovar evidência
 
 O runner Node termina com sucesso quando todos os casos estão em `skip` ou `todo`, e a coleta aceitava esse resultado. A detecção agora reconhece o resumo completo TAP ou spec sem casos executados, tanto na evidência quanto na prova vermelha. Um teste executa Node com caso ignorado; cenários com falha continuam classificados como falha. Outros formatos e saída silenciosa ainda não permitem concluir automaticamente quantos casos foram executados. Relatórios anteriores precisam ser coletados novamente.
+
+## HC-191 — gate persistido não podia ser chamado pelo ciclo Codex atual
+
+O gate exigia `EXECUTED`, mas o despacho Codex permanece em `EXECUTING` enquanto o fechamento das fases não é implementado. Agora pode registrar revisão preliminar após todas as microtasks e evidência aprovada, com vínculo ao hash do relatório; mudança de árvore, nova evidência ou alteração do plano invalida sua vigência. O teste integrado usa processo Codex simulado e verifica ausência de evidência, aprovação e invalidação. A revisão não muda o status, não substitui o gate final nem certifica a entrega.
