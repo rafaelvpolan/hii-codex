@@ -29,7 +29,7 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `escopo-da-entrega.mjs` | Diferente; analisar comportamento | `escopo-historico.test.mjs`, `nucleo-contratos.test.mjs` |
 | `esqueleto.mjs` | Diferente; analisar comportamento | `base-empilhada-historico.test.mjs`, `perfil-core.test.mjs` |
 | `estado.mjs` | Diferente; analisar comportamento | `abrir-codex.test.mjs`, `desenho-contratos-codex.test.mjs`, `estado-core.test.mjs`, `gate-cli.test.mjs`, `gate-execucao.test.mjs`, `gate-interrupcao-real.test.mjs`, `plano-codex.test.mjs`, `refazer-vermelho-codex.test.mjs`, `tools-obrigatorias-codex.test.mjs` |
-| `evidencias.mjs` | Diferente; analisar comportamento | `escrita-atomica.test.mjs`, `evidencia-core.test.mjs` |
+| `evidencias.mjs` | Diferente; analisar comportamento | `escrita-atomica.test.mjs`, `evidencia-core.test.mjs`, `tools-obrigatorias-codex.test.mjs` |
 | `faltando.mjs` | Igual na sintaxe | `faltando-core.test.mjs` |
 | `git.mjs` | Diferente; analisar comportamento | `ambiente-arena.test.mjs`, `base-empilhada-historico.test.mjs`, `processo-core.test.mjs` |
 | `grafo-do-diff.mjs` | Diferente; analisar comportamento | `independencia-alias.test.mjs` |

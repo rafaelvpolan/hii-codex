@@ -15,6 +15,8 @@ import { concluirExecucaoCodex, fechoExecucaoVigente } from '../motor-core/lib/f
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs';
 import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib/gate-execucao.mjs';
 import { assinarAvalDaExecucao, avalDaExecucaoVigente } from '../motor-core/lib/aval-execucao-codex.mjs';
+import { diagnosticarFasesCodex } from '../motor-core/lib/fases-codex.mjs';
+import { fingerprintDoTrabalho } from '../motor-core/lib/evidencias.mjs';
 import { toolsDoDiff, toolsParaArquivos, avaliarMudancasConfiguracao } from '../motor-core/lib/tools-obrigatorias-codex.mjs';
 
 test('deriva verificadores obrigatórios do diff real e não aceita comando diferente pelo mesmo ID', async () => {
@@ -370,5 +372,35 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
    assert.match(evidencias.valoresDosContratos.divergencias.join(' '),/pt/);assert.equal(evidencias.aprovado,false);assert.equal(await evidenciaCodexVigente(req),false);
    await assert.rejects(()=>executarGateDaExecucao({...req,spec:{id:'lattes'}}),/evidência aprovada e vigente/);
   }
+ } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
+});
+
+
+test('preparação reaudita candidata de Provar com prova, não a atual sem prova',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-provar-selecao-')),repo=join(d,'repo');mkdirSync(repo);
+ const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME'].map(k=>[k,process.env[k]]));
+ const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim(),frase='frase longa apenas para teste';
+ try {
+  process.env.MOTOR_HOME=join(d,'estado');process.env.XDG_CONFIG_HOME=join(d,'config');
+  const frases=[frase,frase];await definirChave({tty:true,lerFrase:async()=>frases.shift(),escrever:()=>{}});
+  git('init','-q');mkdirSync(join(repo,'.motor'));
+  writeFileSync(join(repo,'.motor','cadeia.json'),JSON.stringify({fases:[{id:'provar',rotulo:'Provar',quando:'sempre',especialista:'rondon',revalidarSe:'fingerprint-mudou'}]}));
+  writeFileSync(join(repo,'a.txt'),'base\n');git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
+  const aberta=await abrirExecucaoCodex(repo,'Ajustar arquivo',git('rev-parse','HEAD')),ab=lerExecucao(repo,aberta.id).estado;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:ab.repo,objetivo:ab.objetivo,risco:'low',
+   criterios:[{id:'check',descricao:'verifica arquivo',obrigatorio:true,comando:{binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.',timeoutMs:10000}}],
+   microtasks:['atual','provador'].map(id=>({id,titulo:id,instrucao:'examinar arquivo',agente:'rondon',escopo:'read-only',dependeDe:[],arquivos:['a.txt'],criterios:['check']})),
+   rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);
+  await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  const salvo=lerExecucao(repo,aberta.id),estado=salvo.estado,atual=await fingerprintDoTrabalho(repo);
+  estado.status='EXECUTING';estado.checkpoint.feitas=['atual','provador'];estado.checkpoint.fingerprint=atual;
+  estado.checkpoint.tentativas=[{id:'t1',microtask:'atual',estado:'concluida',tipo:'leitura',planoHash:estado.planoHash,fingerprint:atual},
+   {id:'t2',microtask:'provador',estado:'concluida',tipo:'leitura',planoHash:estado.planoHash,fingerprint:'0'.repeat(64),exigeVermelho:true,provaVermelho:{ok:true}}];
+  estado.vermelho=[{microtask:'provador',planoHash:estado.planoHash}];salvarExecucao(salvo.dir,estado);
+  const req={raiz:repo,id:aberta.id},fase=(await diagnosticarFasesCodex(req)).fases[0];
+  assert.equal(fase.vigencia.estado,'reauditoria-necessaria');
+  assert.equal(fase.candidatas.find(c=>c.id==='atual').provaVermelho,false);
+  const proxima=await prepararProximaMicrotask(req);assert.equal(proxima.reauditoria,true);assert.equal(proxima.microtask.id,'provador');
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });
