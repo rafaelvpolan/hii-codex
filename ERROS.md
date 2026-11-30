@@ -1082,3 +1082,7 @@ A guarda anti-sabotagem agora consulta toda a árvore capturada, inclusive arqui
 ## HC-263 — Seleção de fases omitia dependências versionadas
 
 O contexto da cadeia agora inclui arquivos versionados sob `node_modules` nas listas e contagens do diff, em consonância com a árvore revisada pelo gate. Um teste com Git real confirma que código alterado nesse caminho aciona a condição de código e não é tratado como ausência de diff. Arquivos ignorados não capturados na árvore continuam fora do diagnóstico.
+
+## HC-264 — Skill omitia fecho e gate final disponíveis
+
+A referência operacional da skill `hii` agora descreve o fecho por cobertura, reauditoria, gate final e aval por chave, bem como o aceite específico de régua no plano. A auditoria de skills foi reconciliada com esses comandos. A referência não afirma conclusão semântica, autoria humana ou certificação; o ciclo automático continua pendente.
