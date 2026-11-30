@@ -10,7 +10,8 @@ export function arquivoDaBase(raiz) {
 export function registrar(raiz, registro) {
     const arquivo = arquivoDaBase(raiz);
     mkdirSync(dirname(arquivo), { recursive: true });
-    appendFileSync(arquivo, JSON.stringify({ quando: new Date().toISOString(), ...registro }) + '\n', { mode: 0o600 });
+    // O separador inicial isola o novo registro de uma última linha interrompida.
+    appendFileSync(arquivo, '\n' + JSON.stringify({ quando: new Date().toISOString(), ...registro }) + '\n', { mode: 0o600 });
 }
 function lerBaseDetalhada(raiz) {
     const arquivo = arquivoDaBase(raiz);

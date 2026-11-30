@@ -49,3 +49,16 @@ test('payload informa regras não interpretadas e registros inválidos', t=>{
  const prompt=promptDoEspecialista({spec:{nome:'A',area:'codigo',instrucao:'edite',escopo:'escreve'},objetivo:'corrigir',microtask:{id:'m',titulo:'ajuste',instrucao:'faça',arquivos:['src/a.js']},criterios:[],base:resultado})
  assert.match(prompt,/AVISOS DA BASE/);assert.match(prompt,/global_rules/);assert.doesNotMatch(prompt,/\[object Object\]/)
 })
+
+
+test('nova nota sobrevive a última linha incompleta após interrupção',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'hii-base-interrompida-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const repo=join(dir,'repo');mkdirSync(repo);assert.equal(spawnSync('git',['init','-q'],{cwd:repo}).status,0)
+ const env={...process.env,MOTOR_HOME:join(dir,'motor')}
+ const executar=(...args)=>spawnSync(process.execPath,[cli,'base',...args],{cwd:repo,env,encoding:'utf8'})
+ const primeira=executar('nota','antes','nota anterior');assert.equal(primeira.status,0,primeira.stderr)
+ const arquivo=primeira.stdout.trim().split('\n').at(-1);appendFileSync(arquivo,'{interrompido')
+ const segunda=executar('nota','depois','nota posterior');assert.equal(segunda.status,0,segunda.stderr)
+ const relatorio=executar();assert.equal(relatorio.status,0,relatorio.stderr)
+ assert.match(relatorio.stdout,/nota anterior/);assert.match(relatorio.stdout,/nota posterior/);assert.match(relatorio.stdout,/1 registro\(s\) inválido/)
+})

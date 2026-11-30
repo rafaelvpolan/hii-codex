@@ -551,3 +551,8 @@
 ## HC-135 — objeto de base podia perder avisos no prompt do especialista
 
 **Corrigido na montagem isolada.** O montador aceitava `base` como texto; ao receber o objeto retornado por `baseParaOPayload`, interpolava `[object Object]` e perdia regras e avisos. Agora aceita o objeto estruturado, inclui texto e avisos, e recusa formatos inválidos. `test/base-cli.test.mjs` conecta o montador de base ao prompt; `test/harness-core.test.mjs` cobre validação. O fluxo de despacho ainda precisa chamar essa montagem e passar o resultado no ciclo integrado.
+
+
+## HC-136 — nota podia ser perdida após linha incompleta na base
+
+**Corrigido na gravação isolada.** Se uma gravação anterior fosse interrompida sem quebra de linha, a próxima nota era concatenada à linha inválida e desaparecia da leitura. Cada append agora começa com um separador, mantendo o novo registro independente; linhas vazias são ignoradas na leitura. `test/base-cli.test.mjs` cobre recuperação após linha truncada. Atomicidade em todos os sistemas de arquivos e concorrência entre processos continuam sem garantia integrada.
