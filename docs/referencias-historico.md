@@ -1,6 +1,6 @@
 # Referências explícitas das entradas históricas
 
-Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos módulos públicos: `6f57cadc3e21b5300afc9a18e6c30eee03916441b8bf6e2a59b8304a6c5709d9`. Geração: `python3 tools/auditar-entradas.py --origem <checkout> --saida docs/referencias-historico.md`.
+Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos módulos públicos: `2dc629679fa0fb31b772d1eb95333f7e5b047e1229a1812dc2e95222cb8c8eae`. Geração: `python3 tools/auditar-entradas.py --origem <checkout> --saida docs/referencias-historico.md`.
 
 Cada linha aponta ao registro original sem copiar seu conteúdo. Módulos são nomes literais mencionados na própria seção; testes são arquivos que mencionam o ID em qualquer lugar. Essas associações podem omitir dependências e conter referências indiretas ou históricas. Arquivo presente não comprova equivalência funcional. Consulte a origem e os testes antes de classificar uma melhoria como portada.
 

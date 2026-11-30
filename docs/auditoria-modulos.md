@@ -61,12 +61,12 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `texto.mjs` | Diferente; analisar comportamento | `review-pilha.test.mjs` |
 | `valvulas.mjs` | Diferente; analisar comportamento | `valvulas-core.test.mjs` |
 | `veredito.mjs` | Diferente; analisar comportamento | `veredito-core.test.mjs` |
-| `vermelho.mjs` | Diferente; analisar comportamento | `vermelho-core.test.mjs` |
+| `vermelho.mjs` | Diferente; analisar comportamento | `plano-codex.test.mjs`, `vermelho-core.test.mjs` |
 | `vizinhanca.mjs` | Igual na sintaxe | Nenhum identificado |
 | `workflow-despacho.mjs` | Ausente | Nenhum identificado |
 | `workflow-zambot.mjs` | Ausente | Nenhum identificado |
 | `zambot.mjs` | Diferente; analisar comportamento | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Total: 60 módulos; 7 iguais na sintaxe, 47 diferentes e 6 ausentes. Impressão dos módulos presentes: `adbee24b5824673e0fb9c76cfa50c3bb121b99ff58582589c769af0bc763ba19`.
+Total: 60 módulos; 7 iguais na sintaxe, 47 diferentes e 6 ausentes. Impressão dos módulos presentes: `a94fa4333a21cf26620314ce7053bef4fd2a8b196ad44bfce1df25174cd31c0d`.
 
 As diferenças funcionais examinadas estão em [auditoria-diferencas.md](auditoria-diferencas.md). A ligação dos módulos ao ciclo completo continua pendente.

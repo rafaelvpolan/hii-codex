@@ -710,3 +710,7 @@ O escritor podia avançar o checkpoint após revisão e pré-checagem sem repeti
 ## HC-174 — alteração da cadeia não invalidava assinatura do plano
 
 A assinatura vinculava o elenco, mas não a cadeia que define o provador. O plano passa a vincular a impressão das fases; a verificação recusa alteração. Assinaturas criadas antes dessa proteção não contêm a impressão e não são aceitas como vigentes; como a revisão do plano ainda não existe, exigem nova execução e nova assinatura. O teste altera a cadeia e verifica invalidação.
+
+## HC-175 — prova futura bloqueava implementação anterior
+
+O fechamento exigia todas as microtasks do provador, inclusive as que dependiam da própria implementação. O rascunho agora exige que cada implementador tenha provador ancestral com critério compartilhado quando houver provador no plano; o fechamento considera apenas essas provas ancestrais e verifica seus testes em verde. O teste integrado reproduz o encadeamento teste → implementação → teste futuro e a rejeição de dependência ausente. Isso não comprova que os critérios ou testes sejam semanticamente suficientes.

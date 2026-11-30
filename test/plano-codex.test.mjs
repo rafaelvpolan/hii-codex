@@ -9,6 +9,7 @@ import { dirDaExecucao, lerExecucao, salvarExecucao } from '../motor-core/lib/es
 import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs';
 import { concluirMicrotaskCodex, despacharMicrotaskIsolada, integrarPropostaCodex, prepararProximaMicrotask, recuperarIntegracaoCodex, revisarMicrotaskAplicada } from '../motor-core/lib/despacho-codex.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
+import { provadoresAncestrais } from '../motor-core/lib/vermelho.mjs';
 
 test('rascunho é vinculado à execução e não aprova plano nem esconde garantias', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-plano-')), repo=join(d,'repo'); mkdirSync(repo);
@@ -177,6 +178,10 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   git('init','-q'); writeFileSync(join(repo,'a.js'),'module.exports = n => n;\n'); git('add','a.js'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); git('checkout','-qb','trabalho');
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')); const estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'testes',descricao:'teste comprova o resultado',obrigatorio:true,comando:{binario:process.execPath,argumentos:['--test','a.test.cjs'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'testar',titulo:'teste',instrucao:'escrever teste',agente:'chagas',dependeDe:[],arquivos:['a.test.cjs'],criterios:['testes']},{id:'implementar',titulo:'código',instrucao:'ajustar saída',agente:'dumont',dependeDe:['testar'],arquivos:['a.js'],criterios:['testes']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  plano.microtasks.push({id:'teste-futuro',titulo:'teste futuro',instrucao:'outro teste',agente:'chagas',dependeDe:['implementar'],arquivos:['b.test.cjs'],criterios:['testes']});
+  const invalido=structuredClone(plano); invalido.microtasks[1].dependeDe=[];
+  const draftInvalido=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:invalido});
+  assert.match(draftInvalido.pendencias.join(' '),/provador ancestral/);
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
   await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
   writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only')){console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}))}else if(process.env.HII_TEST_IMPLEMENTAR){fs.writeFileSync('a.js','module.exports = n => n * 2;\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'código escrito'}}))}else{fs.writeFileSync('a.test.cjs',"const {test}=require('node:test');const assert=require('node:assert/strict');test('novo comportamento',()=>{if(process.env.HII_TEST_VERDE_FALHAR)assert.fail('falha forçada');assert.equal(require('./a.js')(2),"+(process.env.HII_TEST_VERDE?'2':'4')+")});\\n");console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'teste escrito'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);
@@ -199,8 +204,8 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   await concluirMicrotaskCodex(req); const final=lerExecucao(repo,aberta.id).estado;
   assert.deepEqual(final.checkpoint.feitas,['testar','implementar']);
   assert.equal(final.checkpoint.tentativas.at(-1).provaVerde.resultados[0].estado,'verde');
-  assert.equal((await prepararProximaMicrotask(req)).concluido,true);
-  writeFileSync(join(repo,'a.js'),'mudança externa\n'); await assert.rejects(()=>prepararProximaMicrotask(req),/árvore ou plano mudou/);
+  assert.equal((await prepararProximaMicrotask(req)).microtask.id,'teste-futuro');
+  writeFileSync(join(repo,'a.js'),'mudança externa\n'); await assert.rejects(()=>prepararProximaMicrotask(req),/último checkpoint/);
  } finally {
   if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
   if(xdg===undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME=xdg;
@@ -210,4 +215,16 @@ test('prova vermelho real antes de fechar microtask de testes', async () => {
   if(falharVerde===undefined) delete process.env.HII_TEST_VERDE_FALHAR; else process.env.HII_TEST_VERDE_FALHAR=falharVerde;
   rmSync(d,{recursive:true,force:true});
  }
+});
+
+test('provas ancestrais exigem dependência transitiva e critério compartilhado', () => {
+ const tarefas=[
+  {id:'teste',agente:'chagas',dependeDe:[],criterios:['c1']},
+  {id:'outro',agente:'chagas',dependeDe:[],criterios:['c2']},
+  {id:'ponte',agente:'explorador',dependeDe:['teste','outro'],criterios:[]},
+  {id:'codigo',agente:'dumont',dependeDe:['ponte'],criterios:['c1']},
+  {id:'futuro',agente:'chagas',dependeDe:['codigo'],criterios:['c1']},
+ ];
+ assert.deepEqual(provadoresAncestrais(tarefas[3],tarefas).map(t=>t.id),['teste']);
+ assert.deepEqual(provadoresAncestrais({...tarefas[3],criterios:['c3']},tarefas),[]);
 });

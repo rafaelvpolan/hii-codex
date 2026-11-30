@@ -15,7 +15,7 @@ import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
 import { runGit } from './git.mjs';
 import { executarGateCodex, impressaoDosCriterios } from './gate-codex.mjs';
 import { decidirPeloVeredito, idsDeCorrecao, lerCriterios, maxDeReparo } from './zambot.mjs';
-import { blobsNaArvore, comandosDaProva, ehAuxiliarDeTeste, ehCriterioDeTeste, provarOVermelhoDosTestes, rodarComando, provadorDaCadeia, provaAntesDoCodigo, regexDeTeste } from './vermelho.mjs';
+import { blobsNaArvore, comandosDaProva, ehAuxiliarDeTeste, ehCriterioDeTeste, provarOVermelhoDosTestes, rodarComando, provadorDaCadeia, provaAntesDoCodigo, provadoresAncestrais, regexDeTeste } from './vermelho.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
 import { preChecarMicrotask } from './pre-checagem.mjs';
 
@@ -314,7 +314,9 @@ export async function concluirMicrotaskCodex({ raiz, id }) {
             estado.vermelho ??= [];
             estado.vermelho.push({ ...prova, planoHash: estado.planoHash, planoRevisao: estado.planoRevisao });
         } else if (String(m.agente).toLowerCase() !== provador) {
-            const testesDoPlano = plano.microtasks.filter(x => String(x.agente).toLowerCase() === provador);
+            const testesDoPlano = provadoresAncestrais(m, plano.microtasks, provador);
+            const especialista = elenco.especialistas.find(e => e.id === m.agente);
+            if (especialista?.papel === 'implementador' && plano.microtasks.some(x => String(x.agente).toLowerCase() === provador) && !testesDoPlano.length) throw new Error('implementação sem prova ancestral para seus critérios');
             for (const teste of testesDoPlano) {
                 const prova = (estado.vermelho ?? []).find(v => v.microtask === teste.id && v.planoHash === estado.planoHash);
                 if (!estado.checkpoint.feitas.includes(teste.id) || !prova || !Array.isArray(prova.arquivos) || !prova.arquivos.length || !Array.isArray(prova.comandos) || !prova.comandos.length || prova.comandos.some(c => !Number.isSafeInteger(c.exitCode) || c.exitCode === 0)) throw new Error('prova do vermelho anterior ausente');

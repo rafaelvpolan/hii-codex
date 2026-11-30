@@ -25,6 +25,22 @@ export function regexDeTeste(elenco, provador = 'chagas') {
     }
     return /(?:(?:^|\/)(?:tests?|__tests__|specs?)\/|\.(?:test|spec)\.[a-z]+$|_test\.[a-z]+$|(?:^|\/)test_[^/]+\.py$)/;
 }
+// Seleciona provas pela dependência transitiva e pelo critério compartilhado.
+// Uma prova futura ou de outra entrega não autoriza este escritor.
+export function provadoresAncestrais(m, todas, provador = 'chagas') {
+    const porId = new Map(todas.map(x => [x.id, x])), visitados = new Set(), resultado = [];
+    const visitar = id => {
+        if (visitados.has(id)) return;
+        visitados.add(id);
+        const tarefa = porId.get(id);
+        if (!tarefa) return;
+        for (const dep of tarefa.dependeDe ?? []) visitar(dep);
+        if (String(tarefa.agente ?? '').toLowerCase() === provador &&
+            (tarefa.criterios ?? []).some(c => (m.criterios ?? []).includes(c))) resultado.push(tarefa);
+    };
+    for (const dep of m.dependeDe ?? []) visitar(dep);
+    return resultado;
+}
 export function provaAntesDoCodigo(m, todas, feitas, elenco, provador = 'chagas') {
     if (String(m?.agente ?? '').toLowerCase() !== provador)
         return false;
