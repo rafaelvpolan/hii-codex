@@ -23,3 +23,12 @@ test('recusa registro sem identidade da sessão ou anterior aos metadados',()=>{
   const r=medirRegistrosCodex(jsonl(es)); assert.equal(r.registrosValidos,false); assert.equal(r.custoEquivalenteApi,null)
  }
 })
+
+
+test('E-284: sessão sem registros não vira custo zero',()=>{
+ for (const dados of ['',jsonl([meta,ctx])]) {
+  const r=medirRegistrosCodex(dados)
+  assert.equal(r.respostas,0);assert.equal(r.registrosValidos,false);assert.equal(r.custoEquivalenteApi,null)
+  assert.ok(r.erros.some(e=>e.includes('nenhum registro de uso')))
+ }
+})
