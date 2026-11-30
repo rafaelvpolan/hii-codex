@@ -425,8 +425,8 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-239: análise funcional e teste correspondente pendentes.
 - E-240: análise funcional e teste correspondente pendentes.
 - E-241: análise funcional e teste correspondente pendentes.
-- E-242: análise funcional e teste correspondente pendentes.
-- E-243: análise funcional e teste correspondente pendentes.
+- E-242: parser testado e exemplos bloqueados; autorização e ciclo pendentes (HC-100).
+- E-243: seleção por nome de teste de integração verificada na configuração; despacho integrado pendente.
 - E-244: análise funcional e teste correspondente pendentes.
 - E-245: análise funcional e teste correspondente pendentes.
 - E-246: análise funcional e teste correspondente pendentes.

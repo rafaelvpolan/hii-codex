@@ -51,3 +51,10 @@ test('E-270: aviso de consumidor se limita aos campos declarados',()=>{
  const r=faltasDosContratos(plano,gatilho)
  assert.equal(r.avisos.length,1);assert.match(r.avisos[0],/useExport/);assert.doesNotMatch(r.avisos[0],/utils/)
 })
+
+test('E-243: especialista de testes reconhece integração sem confundir código auxiliar',()=>{
+ const chagas=elenco.especialistas.find(e=>e.id==='chagas')
+ const rx=new RegExp(chagas.arquivos)
+ for(const nome of ['core/mysql-pools.mysql-int-spec.ts','core/mysql-pools.spec.ts','src/a.test.js']) assert.equal(rx.test(nome),true,nome)
+ for(const nome of ['core/mysql-pools.ts','core/spec-helpers.ts']) assert.equal(rx.test(nome),false,nome)
+})

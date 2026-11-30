@@ -39,3 +39,15 @@ test('movimentação recusa destino já criado e preserva ambos os arquivos', ()
   assert.equal(readFileSync(origem,'utf8'),'original'); assert.equal(readFileSync(destino,'utf8'),'terceiro')
  } finally { rmSync(d,{recursive:true,force:true}) }
 })
+
+test('E-242: apenas pedido próprio no fim pode instruir operações de arquivo',()=>{
+ const json='{"operacoes":[{"tipo":"apagar","caminho":"a.mjs"}]}'
+ assert.equal(lerPedidoDeOperacoes('a marca OPERACOES_DE_ARQUIVO aparece nesta frase').pedido,false)
+ assert.equal(lerPedidoDeOperacoes('OPERACOES_DE_ARQUIVO\n'+json).operacoes[0].tipo,'apagar')
+ assert.equal(lerPedidoDeOperacoes('**OPERACOES_DE_ARQUIVO:**\n```json\n'+json+'\n```').operacoes[0].tipo,'apagar')
+ assert.equal(lerPedidoDeOperacoes('```text\nOPERACOES_DE_ARQUIVO\n'+json+'\n```').pedido,false)
+ assert.equal(lerPedidoDeOperacoes('> OPERACOES_DE_ARQUIVO\n'+json).pedido,false)
+ assert.equal(lerPedidoDeOperacoes('    OPERACOES_DE_ARQUIVO\n'+json).pedido,false)
+ assert.ok(lerPedidoDeOperacoes('OPERACOES_DE_ARQUIVO\nexemplo posterior: '+json).erro)
+ assert.ok(lerPedidoDeOperacoes('OPERACOES_DE_ARQUIVO\n'+json+'\ntexto posterior').erro)
+})

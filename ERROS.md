@@ -395,3 +395,7 @@
 ## HC-099 — executor dos testes de origem aceitava casos pulados
 
 **Corrigido no executor controlado.** O script antes aceitava saída com código zero mesmo com testes pulados ou contagem reduzida. Agora exige contadores completos, número esperado por arquivo e zero falhas, cancelamentos, pulos e TODOs; também isola HOME e estado e remove configurações e credenciais herdadas por nome. `test/test_testar_origem_selecionada.py` testa a validação dos contadores. Este resultado continua limitado aos oito arquivos selecionados e não comprova o ciclo completo.
+
+## HC-100 — exemplo de operações podia ser interpretado como solicitação
+
+**Corrigido no parser isolado.** Uma marca dentro de bloco de código ou citação e um JSON posterior não relacionado podiam ser lidos como pedido de mover ou apagar. Agora a marca deve estar fora de bloco ou citação, o JSON deve vir imediatamente após ela e terminar o pedido. `test/operacoes-core.test.mjs` cobre exemplos, JSON separado e conteúdo posterior. A validação de escopo continua necessária e a integração ao ciclo ainda está pendente; a regra não autentica a origem do texto.

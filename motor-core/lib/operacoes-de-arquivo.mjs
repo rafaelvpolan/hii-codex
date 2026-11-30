@@ -3,16 +3,27 @@ import { existsSync, linkSync, lstatSync, mkdirSync, realpathSync, unlinkSync } 
 import { dirname, join, posix, sep } from 'node:path';
 export const MARCA_DAS_OPERACOES = 'OPERACOES_DE_ARQUIVO';
 export const MAX_OPERACOES = 50;
-const MARCA_EM_LINHA_PROPRIA = new RegExp(`^[ \\t>*_\`#-]*${MARCA_DAS_OPERACOES}[ \\t*_\`:]*$`, 'gm');
+const MARCA_EM_LINHA_PROPRIA = new RegExp(`^[ \\t*_\`#-]*${MARCA_DAS_OPERACOES}[ \\t*_\`:]*$`, 'gm');
 export const INSTRUCAO_DAS_OPERACOES = `Para solicitar ao motor que MOVA ou APAGUE arquivo, peca no FIM do seu resumo, com a linha ${MARCA_DAS_OPERACOES} e o JSON na linha seguinte: {"operacoes":[{"tipo":"mover","de":"<caminho>","para":"<caminho>"},{"tipo":"apagar","caminho":"<caminho>"}]}. O motor so executa caminho dos ARQUIVOS PREVISTOS (no mover, origem e destino), so arquivo (nunca pasta, symlink, .git, .env* nem node_modules), e recusa tudo se uma operacao for recusada. Edicao de conteudo continua sendo sua, com Edit/Write.`;
+function foraDeBlocoDeCodigo(texto, indice) {
+    let cerca = null;
+    for (const linha of texto.slice(0, indice).split(/\r?\n/)) {
+        const m = linha.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+        if (!m) continue;
+        if (!cerca) cerca = m[1];
+        else if (m[1][0] === cerca[0] && m[1].length >= cerca.length && !m[2].trim()) cerca = null;
+    }
+    return !cerca;
+}
 export function lerPedidoDeOperacoes(texto) {
     const t = String(texto ?? '');
-    const linhas = [...t.matchAll(MARCA_EM_LINHA_PROPRIA)];
+    const linhas = [...t.matchAll(MARCA_EM_LINHA_PROPRIA)].filter(m => !/^(?: {4}|\t)/.test(m[0]) && foraDeBlocoDeCodigo(t, m.index));
     if (!linhas.length)
         return { pedido: false, operacoes: [], erro: '' };
     const ultima = linhas[linhas.length - 1];
     const resto = t.slice(ultima.index + ultima[0].length);
-    const inicio = resto.indexOf('{');
+    const cabecalho = resto.match(/^\s*(?:```(?:json)?[ \t]*\r?\n[ \t]*)?\{/i);
+    const inicio = cabecalho ? cabecalho[0].lastIndexOf('{') : -1;
     if (inicio < 0)
         return { pedido: true, operacoes: [], erro: `a marca ${MARCA_DAS_OPERACOES} veio sem o JSON {"operacoes":[...]}` };
     let fundo = 0;
@@ -41,6 +52,8 @@ export function lerPedidoDeOperacoes(texto) {
     }
     if (fim < 0)
         return { pedido: true, operacoes: [], erro: 'o JSON do pedido de operacoes de arquivo nao fecha' };
+    if (!/^\s*(?:```)?\s*$/.test(resto.slice(fim + 1)))
+        return { pedido: true, operacoes: [], erro: 'o pedido de operacoes precisa terminar no JSON' };
     let cru;
     try {
         cru = JSON.parse(resto.slice(inicio, fim + 1));
