@@ -414,7 +414,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-228: análise funcional e teste correspondente pendentes.
 - E-229: análise funcional e teste correspondente pendentes.
 - E-230: análise funcional e teste correspondente pendentes.
-- E-231: análise funcional e teste correspondente pendentes.
+- E-231: validação local de âncora no lado novo do diff, conteúdo e head recebido testada em `test/ancoras-pr.test.mjs`; obtenção autenticada, rechecagem remota e integração à rodada pendentes (HC-109).
 - E-232: regra adicionada aos prompts e à skill; extração de classe e gravidade testada, integração pendente (HC-108).
 - E-233: recusa sem despacho depende dos comandos e laço ainda ausentes; não comprovada.
 - E-234: componentes de desenho e classificação existem com testes isolados; política integrada e correção automática pendentes.

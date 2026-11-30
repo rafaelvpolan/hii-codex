@@ -431,3 +431,7 @@
 ## HC-108 — classe de correção construída como gravidade média
 
 **Corrigido na extração de achados.** Achados de classes de correção com veredito `CONDITIONAL` eram registrados com gravidade média, embora essas classes exijam tratamento de correção. As novas extrações usam gravidade alta e conservam o veredito original; prompts das lentes e do gate distinguem lacuna de teste de defeito de comportamento. `test/revisao-core.test.mjs` cobre os casos. Listas pré-existentes recebidas por `achadosDaRodada` também marcam inconsistências e não descartam classe de correção como observação. A procedência de decisões humanas, consumidores que ignorem essa função e a revisão de PR e o gate completos continuam pendentes.
+
+## HC-109 — âncora de revisão sem validação local
+
+**Corrigido parcialmente.** A skill não disponibilizava verificação local da posição de um achado. `ancoras.mjs` compara o head informado, o trecho do lado novo de um diff completo e o conteúdo informado para a linha; `test/ancoras-pr.test.mjs` usa commits Git reais e cobre divergências e truncamento. O auxiliar ainda não obtém nem autentica dados do PR, não confirma o head remoto e não está integrado à rodada ou publicação. Essas etapas continuam necessárias antes de considerar a revisão de PR completa.
