@@ -4,7 +4,7 @@ Skills de desenvolvimento para Codex, baseadas nas lições práticas do HII e d
 
 ## Estado
 
-Protótipo inicial para avaliação. A CLI recomenda um modo e oferece leitura e notas manuais da base por repositório; ela **não** executa o motor completo e não oferece os gates, certificado nem despacho automático do hii-claude. Não há medição que demonstre equivalência ou superioridade. Veja [histórico e limites](docs/historico.md).
+Protótipo inicial para avaliação. A CLI recomenda um modo, oferece leitura e notas manuais da base e executa uma revisão isolada por gate Codex; ela **não** executa o motor completo nem integra o gate ao ciclo, às evidências e ao certificado do hii-claude. Não há medição que demonstre equivalência ou superioridade. Veja [histórico e limites](docs/historico.md).
 
 ## Usar
 
@@ -14,9 +14,12 @@ Requer Node.js 20+, Codex e utilitários GNU (`mv -T`) para o instalador. Clone 
 node bin/hii.mjs modo 'criar job com concorrência'
 node bin/hii.mjs base
 node bin/hii.mjs base nota 'chave' 'aprendizado'
+node bin/hii.mjs gate --base '<sha-completo-da-base>' --objetivo 'descrever a mudança'
 npm test
 ```
 
 O modo é uma sugestão conservadora, não um gate de segurança. A autorização para subagentes depende do ambiente e das instruções da sessão. Não executa publicação nem envia mensagens por conta própria.
 
 A base é mantida fora do repositório em `MOTOR_HOME` ou no diretório de estado padrão. `base --payload` e ingestão automática de achados dependem do ciclo ainda não integrado.
+
+O comando `gate` revisa a árvore atual contra a base imutável informada, incluindo arquivos novos não ignorados, e executa o Codex em modo de leitura. Ele consome uso do Codex e grava logs em um diretório temporário indicado na saída; esses logs podem conter conteúdo da revisão. O veredito é uma revisão isolada, não aval humano nem certificado; cobertura incompleta impede aprovação.

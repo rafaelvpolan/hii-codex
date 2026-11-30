@@ -7,12 +7,12 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | Origem | Destino identificado | Classificação | Ação |
 | --- | --- | --- | --- |
 | `.gitignore` | `.gitignore` | Adaptado; parcial | Ignora dependências e arquivos `.env`; estado do motor deve permanecer fora do clone. Verificar dados gerados pelos fluxos integrados antes da publicação. |
-| `README.md` | `README.md` | Adaptado; parcial | Documenta CLI de modo e base manual e os limites atuais; teste indicado usa isolamento da suíte (HC-128). Atualizar quando o ciclo for integrado. |
+| `README.md` | `README.md` | Adaptado; parcial | Documenta CLI de modo, base manual, gate isolado e os limites atuais; teste indicado usa isolamento da suíte (HC-128). Atualizar quando o ciclo for integrado. |
 | `hii/DESENVOLVIMENTO.md` | `docs/evidencias-historico.md` | Histórico parcialmente examinado | DEC-01 a DEC-63 foram relacionadas ao porte em [decisões da origem](decisoes-arenas-origem.md), incluindo colisões de identificadores; as pendências DEC-P estão classificadas com suas limitações; validação funcional continua aberta. |
 | `hii/ERROS.md` | `ERROS.md` | Histórico classificado parcialmente | Consultar [evidências por entrada](evidencias-historico.md); associações textuais não comprovam cobertura e a validação funcional continua pendente. |
 | `hii/README.md` | `docs/auditoria-ciclo.md` | Histórico parcialmente reconciliado | Descreve o porte anterior, garantias e divergências do motor; componentes e ausências atuais estão na auditoria do ciclo, sem presumir que a documentação antiga reflita o Codex. |
 | `hii/VERSAO` | — | Metadado histórico | Registra promoção e hashes do laboratório da origem; não atesta versão, conteúdo ou promoção do porte Codex. A auditoria fixa o commit Git da origem. |
-| `hii/bin/motor.mjs` | `bin/hii.mjs` | Parcial | A origem integra ciclo e comandos; a CLI Codex oferece `modo` e base manual. Ver [auditoria do ciclo](auditoria-ciclo.md). |
+| `hii/bin/motor.mjs` | `bin/hii.mjs` | Parcial | A origem integra ciclo e comandos; a CLI Codex oferece `modo`, base manual e gate isolado. Ver [auditoria do ciclo](auditoria-ciclo.md). |
 | `hii/bin/statusline.mjs` | `motor-core/lib/progresso.mjs` | Interface não portada; dados parciais | A entrada e a renderização são da TUI da origem. Registro e leitura de progresso têm teste isolado; apresentação, contrato de integração com Codex e despacho completo permanecem pendentes. |
 | `hii/config/cadeia.json` | `motor-core/config/cadeia.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
 | `hii/config/contrato.json` | `motor-core/lib/contrato-do-repo.mjs` | Adaptado; validação pendente | Regras específicas de repositórios da origem não são padrão genérico; seletor usa AGENTS e regras locais. Herança e recusa de truncamento das instruções obrigatórias testadas (HC-116, HC-117); integração pendente. |

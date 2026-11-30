@@ -1,13 +1,27 @@
 #!/usr/bin/env node
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
+import { decidirPeloVeredito } from '../motor-core/lib/zambot.mjs'
 import { recomendar } from '../lib/modo.mjs'
 import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"]'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto"'
 try {
-  if (!['modo', 'base'].includes(comando)) throw new Error(uso)
-  if (validarArgumentos(comando, args).ajuda) console.log(uso)
+  if (!['modo', 'base', 'gate'].includes(comando)) throw new Error(uso)
+  if (comando === 'gate') {
+    if (args.length !== 4 || args[0] !== '--base' || args[2] !== '--objetivo' || !args[3]?.trim()) throw new Error('uso: gate --base <sha> --objetivo "texto"')
+    const raiz = await raizDoRepo(process.cwd())
+    const dirLog = mkdtempSync(join(tmpdir(), 'hii-gate-'))
+    const r = await executarGateCodex({ raiz, base: args[1], objetivo: args[3], spec: { id: 'lattes' }, dirLog, rotulo: `gate-${randomUUID()}`, limite: 60000, maxLotes: 4 })
+    const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito, { aceitaAberto: false })
+    console.log(JSON.stringify({ decisao, aviso: 'Revisão isolada; não é aval humano, evidência ou certificado do ciclo.', arvore: r.arvore, fingerprint: r.fingerprint, baseArvore: r.baseArvore, veredito: r.veredito, cobertura: r.cobertura, logs: dirLog, despachos: r.despachos, despachoConjunto: r.despachoConjunto }, null, 2))
+    if (r.veredito.verdict !== 'APPROVED' || decisao.acao !== 'seguir' || r.veredito.coberturaIncompleta) process.exitCode = 1
+  } else if (validarArgumentos(comando, args).ajuda) console.log(uso)
   else if (comando === 'base') {
     if (args.includes('--payload')) throw new Error('base --payload exige contexto de execução ainda não integrado')
     const raiz = await raizDoRepo(process.cwd())

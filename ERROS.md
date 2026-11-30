@@ -590,3 +590,7 @@ O gate tinha captura e validação isoladas, sem executar o adaptador nem confer
 ## HC-144 — cobertura calculada podia ser trocada antes da conferência
 
 O preparo do gate retornava cobertura separada do plano, permitindo que uma lista vazia substituísse os arquivos omitidos. O plano gerado conserva uma cópia independente da cobertura e a conferência recusa divergência. O teste cobre troca e mutação da lista, além da execução com múltiplos lotes e conjunto. O plano deve ser protegido pelo futuro armazenamento do ciclo; a mudança não autentica dados controlados pelo chamador.
+
+## HC-145 — gate Codex não era acessível pela CLI pública
+
+A execução do gate só estava disponível como função. `hii gate --base <sha> --objetivo <texto>` executa revisão isolada com logs externos e informa árvore, cobertura, uso e veredito; retorna erro em veredito não aprovado, achado de correção ou cobertura incompleta, mesmo se o veredito vier marcado como aprovado. `test/gate-cli.test.mjs` usa Git real e Codex simulado. A saída não equivale a aval humano, evidência nem certificado; integração ao ciclo e validação real permanecem pendentes.
