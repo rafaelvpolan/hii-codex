@@ -15,18 +15,6 @@ for(const dir of ['motor-core/lib','lib'])for(const item of readdirSync(join(rai
  const path=join(dir,item), fonte=readFileSync(join(raiz,path),'utf8')
  for(const nome of exportacoes(fonte).keys())locais.push({nome,path})
 }
-// Mapeamentos inspecionados: a função indicada cobre apenas parte da responsabilidade.
-const conhecidos={
- 'comandos.mjs:abrir':['motor-core/lib/abrir-codex.mjs','abrirExecucaoCodex'],
- 'comandos.mjs:aprovarPlano':['motor-core/lib/plano-codex.mjs','aprovarRascunhoAssinado'],
- 'comandos.mjs:proxima':['motor-core/lib/despacho-codex.mjs','prepararProximaMicrotask'],
- 'comandos.mjs:encerrarMicrotask':['motor-core/lib/despacho-codex.mjs','concluirMicrotaskCodex'],
- 'comandos.mjs:evidencias':['motor-core/lib/evidencia-codex.mjs','coletarEvidenciaCodex'],
- 'comandos.mjs:refazerVermelho':['motor-core/lib/refazer-vermelho-codex.mjs','refazerVermelhoCodex'],
- 'comandos.mjs:zambot':['motor-core/lib/gate-execucao.mjs','executarGateDaExecucao'],
- 'comandos.mjs:descreverFasesPendentes':['motor-core/lib/fases-codex.mjs','diagnosticarFasesCodex'],
- 'comandos-cadeia.mjs:despachar':['motor-core/lib/despacho-codex.mjs','despacharMicrotaskIsolada'],
-}
 // Análise individual do módulo de orquestração de fases; não pressupõe paridade.
 const detalhesCadeia = {
  despacho:['Parcial','Seleção de especialistas em `decidirEspecs`; comando completo e contexto integrados não comprovados.', 'motor-core/lib/despacho.mjs','decidirEspecs'],
@@ -131,8 +119,52 @@ Object.assign(detalhesComandos, {
  toolsSemCobertura:['Adaptado parcialmente','`avaliarCoberturaDeTools` distingue planejados, substituições e faltas; fecho integral falta.', 'motor-core/lib/derivados.mjs','avaliarCoberturaDeTools'],
  toolsDoPlanoSemCobertura:['Parcial','`toolsParaArquivos` deriva verificadores previstos; seleção completa de perfis e fecho faltam.', 'motor-core/lib/tools-obrigatorias-codex.mjs','toolsParaArquivos'],
 });
-const saida=['# Interfaces dos comandos da origem','','Origem: commit `'+pin+'`. Gerado por `node tools/auditar-comandos-interfaces.mjs --origem <checkout> --saida docs/auditoria-comandos-interfaces.md`.','','Cada export é relacionado à declaração de origem. Correspondências por nome são apenas pistas textuais; adaptações inspecionadas cobrem somente parte da responsabilidade. Ausência de nome não comprova ausência funcional, e nenhuma linha certifica o ciclo. Consulte [auditoria do ciclo](auditoria-ciclo.md) e [comparação dos exports](auditoria-exports.md).','','| Interface na origem | Classificação | Evidência no destino |','| --- | --- | --- |']
-let total=0, associados=0, nomes=0, detalhados=0, principais=0
+Object.assign(detalhesComandos, {
+ abrirReparo:['Parcial','Reparo de microtask reaproveita proposta reprovada; abertura pelo gate final não está integrada.', 'motor-core/lib/despacho-codex.mjs','prepararProximaMicrotask'],
+ achadosDeCorrecaoAbertos:['Ausente','Consolidação de achados abertos entre rodadas e lentes não está integrada.'],
+ achadosPorDestino:['Ausente','Rastreamento histórico de achados por destino e árvore posterior não está integrado.'],
+ aprendizadosDoRepo:['Parcial','`listarAprendizados` e remoção existem no núcleo; comandos e promoção pelo gate faltam.', 'motor-core/lib/aprendizados.mjs','listarAprendizados'],
+ arquivosAindaForaDoPlano:['Ausente','Reavaliação histórica dos imports ausentes após revisão do plano não está integrada.'],
+ arquivosCitados:['Diferente','Há função homônima em `modo-de-trabalho.mjs`, para detecção no pedido; equivalência da extração de achados não foi comprovada.', 'motor-core/lib/modo-de-trabalho.mjs','arquivosCitados'],
+ arquivosDoPlano:['Parcial','Plano e microtasks são lidos no despacho; não há interface histórica equivalente para reparos.'],
+ base:['Parcial','CLI oferece leitura e notas manuais; payload e ingestão automática do gate faltam.'],
+ coberturaDasLentes:['Parcial','Gate Codex valida lotes e cobertura; consolidação histórica de múltiplas lentes não está integrada.', 'motor-core/lib/gate-codex.mjs','conferirGateCodex'],
+ comRazaoInteira:['Adaptado parcialmente','Gate preserva razão integral antes de consolidar; fluxos de reparo e revisão completa ainda diferem.', 'motor-core/lib/gate-codex.mjs','conferirGateCodex'],
+ conferirResultadoDoWorkflow:['Não transportado','O protocolo de resultado de workflow anterior não é ingerido pelo gate Codex.'],
+ contratoDoRepo:['Parcial','`contratoParaOsArquivos` seleciona instruções; comando histórico de contrato não está integrado.', 'motor-core/lib/contrato-do-repo.mjs','contratoParaOsArquivos'],
+ descreverFasesPendentes:['Parcial','Diagnóstico lista fases e candidatas; não produz decisão de fecho equivalente.', 'motor-core/lib/fases-codex.mjs','diagnosticarFasesCodex'],
+ dispensarReparosDoGateAceito:['Ausente','Dispensa de reparos por decisão humana e registro no certificado não existem no ciclo Codex.'],
+ fasesParaReauditar:['Ausente','Reauditoria de fases cobertas em fingerprint anterior não está integrada.'],
+ fasesPendentesNoFecho:['Ausente','Cálculo das fases ainda exigidas pelo fecho não foi portado.'],
+ fechar:['Ausente','Fechamento e certificado do ciclo não estão implementados na CLI Codex.'],
+ fechoRecusadoOuParado:['Ausente','Consulta de fecho recusado ou parado depende do executor e fecho ausentes.'],
+ lacoParouSemCertificado:['Ausente','Não há executor de laço nem registro equivalente de parada sem certificado.'],
+ linhaDoCustoDoRun:['Ausente','Apresentação do custo de run do workflow anterior não tem equivalente integrado.'],
+ listar:['Parcial','`execucoesDoRepo` enumera IDs; comando público de listagem histórica não foi portado.', 'motor-core/lib/estado.mjs','execucoesDoRepo'],
+ marcarParada:['Ausente','Parada histórica e seus achados não estão integrados ao ciclo Codex.'],
+ microtasksSemFecho:['Parcial','A coleta exige todas as microtasks feitas; diagnóstico histórico de fecho de fases não existe.', 'motor-core/lib/evidencia-codex.mjs','coletarEvidenciaCodex'],
+ painel:['Ausente','Painel consolidado da execução não está disponível na CLI.'],
+ paraExibir:['Ausente','Não há função equivalente de truncamento de exibição com referência ao motivo integral.'],
+ paradasPorTesteAlheio:['Ausente','Rastreamento de paradas repetidas por teste alheio e reparo posterior não está integrado.'],
+ perfilDoRepo:['Parcial','Derivação de perfis e verificadores existe; comando histórico e seleção de base equivalente faltam.', 'motor-core/lib/tools-obrigatorias-codex.mjs','toolsDoDiff'],
+ reabrirReauditoria:['Ausente','Reabertura de fases por fingerprint alterado não está integrada.'],
+ reabrirReauditoriaAnotando:['Ausente','Reabertura de fases e anotação no diário não estão integradas.'],
+ recomendacaoDoPr:['Ausente','Recomendação histórica para PR não é produzida pelo gate preliminar.'],
+ registrarVeredito:['Ausente','Ingestão manual de veredito do protocolo histórico não existe no ciclo Codex.'],
+ regras:['Parcial','Critérios de revisão são carregados pelo gate; comando de apresentação de regras não existe.', 'motor-core/lib/zambot.mjs','lerCriterios'],
+ reparar:['Parcial','Reparo limitado de microtask usa proposta anterior; reparos gerais de gate e evidência faltam.', 'motor-core/lib/despacho-codex.mjs','despacharMicrotaskIsolada'],
+ reparosPendentes:['Parcial','Tentativa aplicada e revisão reprovada condicionam reparo; fila histórica geral não está integrada.', 'motor-core/lib/despacho-codex.mjs','prepararProximaMicrotask'],
+ reviewPr:['Ausente','Fluxo público integrado de revisão de PR não está implementado.'],
+ revisar:['Parcial','Gate Codex revisa lotes; rodada histórica de múltiplas lentes e seu fecho não estão integrados.', 'motor-core/lib/gate-codex.mjs','executarGateCodex'],
+ revisarPullRequest:['Ausente','Leitura e revisão integrada de PR não estão disponíveis na CLI Codex.'],
+ rodadaConsolidada:['Ausente','Registro histórico de consolidação de lentes por rodada não está integrado.'],
+ usar:['Parcial','`fixarAtual` existe; comando público de seleção de execução não foi portado.', 'motor-core/lib/estado.mjs','fixarAtual'],
+ vereditoNoTexto:['Parcial','A origem reexporta parser homônimo; `vereditoNoTexto` existe no núcleo, mas o fluxo histórico de ingestão não foi portado.', 'motor-core/lib/veredito.mjs','vereditoNoTexto'],
+ zambot:['Parcial','`executarGateDaExecucao` registra gate preliminar; reparo geral, aval e certificado faltam.', 'motor-core/lib/gate-execucao.mjs','executarGateDaExecucao'],
+});
+const saida=['# Interfaces dos comandos da origem','','Origem: commit `'+pin+'`. Gerado por `node tools/auditar-comandos-interfaces.mjs --origem <checkout> --saida docs/auditoria-comandos-interfaces.md`.','','Cada export é relacionado à declaração de origem. Cada classificação descreve a correspondência ou lacuna identificada; adaptações cobrem somente parte da responsabilidade e nenhuma linha certifica o ciclo. Consulte [auditoria do ciclo](auditoria-ciclo.md) e [comparação dos exports](auditoria-exports.md).','','| Interface na origem | Classificação | Evidência no destino |','| --- | --- | --- |']
+let total=0, detalhados=0, principais=0
+const vistos = new Set()
 for(const arquivo of ['comandos.mjs','comandos-cadeia.mjs']) {
  const fonte=readFileSync(join(origem,'hii/lib',arquivo),'utf8'), ast=parse(fonte,{sourceType:'module'}).program.body
  const linhas=new Map()
@@ -144,16 +176,17 @@ for(const arquivo of ['comandos.mjs','comandos-cadeia.mjs']) {
  const exports=exportacoes(fonte)
  for(const nome of [...exports.keys()].sort()){
   const linha=linhas.get(nome);if(!linha)throw new Error(`sem localização ${arquivo}:${nome}`)
-  const chave=`${arquivo}:${nome}`, manual=conhecidos[chave], iguais=locais.filter(x=>x.nome===nome)
-  let tipo, evid
+  const chave=`${arquivo}:${nome}`
+  vistos.add(chave)
   const detalhe=arquivo==='comandos-cadeia.mjs' ? detalhesCadeia[nome] : detalhesComandos[nome]
-  if(detalhe){if(detalhe[2]&&!locais.some(x=>x.path===detalhe[2]&&x.nome===detalhe[3]))throw new Error(`evidência ausente: ${chave}`);tipo=detalhe[0];evid=detalhe[1];if(arquivo==='comandos-cadeia.mjs')detalhados++;else principais++}
-  else if(manual){if(!locais.some(x=>x.path===manual[0]&&x.nome===manual[1]))throw new Error(`adaptação ausente: ${chave}`);tipo='Adaptação parcial identificada';evid=`\`${manual[0]}:${manual[1]}\`; integração ou contrato completo não comprovados`;associados++}
-  else if(iguais.length){tipo='Mesmo nome em outro módulo';evid=iguais.map(x=>`\`${x.path}:${x.nome}\``).join(', ')+'; comportamento não comparado';nomes++}
-  else {tipo='Sem correspondência identificada';evid='Ausência de export de mesmo nome; busca de substituição funcional pendente'}
+  if(!detalhe)throw new Error(`interface sem análise individual: ${chave}`)
+  if(detalhe[2]&&!locais.some(x=>x.path===detalhe[2]&&x.nome===detalhe[3]))throw new Error(`evidência ausente: ${chave}`)
+  const [tipo,evid]=detalhe
+  if(arquivo==='comandos-cadeia.mjs')detalhados++;else principais++
   saida.push(`| [\`${chave}\`](https://github.com/rafaelvpolan/hii-claude/blob/${pin}/hii/lib/${arquivo}#L${linha}) | ${tipo} | ${evid} |`);total++
  }
 }
-saida.push('',`Total: ${total} interfaces; ${detalhados} de orquestração e ${principais} do módulo principal analisadas individualmente; ${associados} outras adaptações parciais inspecionadas; ${nomes} com mesmo nome em outro módulo. As demais não têm correspondência identificada.`, '')
+for (const [arquivo, mapa] of [['comandos.mjs',detalhesComandos],['comandos-cadeia.mjs',detalhesCadeia]]) for (const nome of Object.keys(mapa)) if (!vistos.has(`${arquivo}:${nome}`)) throw new Error(`análise sem interface na origem: ${arquivo}:${nome}`)
+saida.push('',`Total: ${total} interfaces; ${detalhados} de orquestração e ${principais} do módulo principal analisadas individualmente. As classificações identificam lacunas e não comprovam equivalência integral.`, '')
 writeFileSync(resolve(args[3]),saida.join('\n'))
-console.log(`Comandos: ${total} interfaces; ${detalhados} análises de cadeia; ${principais} do módulo principal; ${associados} outras adaptações parciais; ${nomes} nomes coincidentes`)
+console.log(`Comandos: ${total} interfaces; ${detalhados} análises de cadeia; ${principais} do módulo principal`)
