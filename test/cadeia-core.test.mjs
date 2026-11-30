@@ -72,3 +72,18 @@ test('E-041: diagnóstico identifica registros de candidatos defasados sem certi
  assert.equal(vigenciaDasCandidatas(fase,candidatas,checkpoint,atual).estado,'registro-na-arvore-atual')
  assert.equal(vigenciaDasCandidatas({fase:{}},candidatas,checkpoint,atual),null)
 })
+
+
+test('contexto inclui código versionado sob node_modules ao selecionar fases',async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-cadeia-deps-'));
+ const git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'}).trim();
+ try {
+  git('init','-q');mkdirSync(join(d,'node_modules','pacote'),{recursive:true});
+  const nome='node_modules/pacote/index.js';writeFileSync(join(d,nome),'um\n');git('add','.');
+  git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');const base=git('rev-parse','HEAD');
+  writeFileSync(join(d,nome),'dois\n');const contexto=await contextoDaCadeia(d,base,'ajuste');
+  assert.equal(contexto.erro,undefined);assert.deepEqual(contexto.arquivos,[nome]);assert.equal(contexto.linhas,2);
+  assert.equal(avaliarQuando('diff-toca-codigo',contexto,{}).vale,true);
+  assert.equal(avaliarQuando('sem-diff',contexto,{}).vale,false);
+ } finally {rmSync(d,{recursive:true,force:true});}
+});

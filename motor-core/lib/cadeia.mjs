@@ -129,8 +129,8 @@ export async function contextoDaCadeia(raiz, ref, titulo, opcoes = {}) {
         const erro = `nao consegui calcular a arvore do trabalho: ${e instanceof Error ? e.message : String(e)}`;
         return { arquivos: [], linhas: 0, deps: dependenciasDoProjeto(raiz, [], titulo), titulo, semDiff: true, erro, ...doPlano };
     }
-    const nomes = await diffContraArvore(raiz, ref, { extra: ['--name-only', '-z', '--no-renames'], arvore });
-    const numero = await diffContraArvore(raiz, ref, { extra: ['--numstat', '-z', '--no-renames'], arvore });
+    const nomes = await diffContraArvore(raiz, ref, { extra: ['--name-only', '-z', '--no-renames'], arvore, pathspec: ['.'] });
+    const numero = await diffContraArvore(raiz, ref, { extra: ['--numstat', '-z', '--no-renames'], arvore, pathspec: ['.'] });
     let arquivos = [], linhas = 0, erro = '';
     if (nomes.err || numero.err) {
         const falha = nomes.err ? nomes : numero;

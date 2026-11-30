@@ -1078,3 +1078,7 @@ O plano assinado pode declarar aceite específico por arquivo em `aceitesDeRegua
 ## HC-262 — Guarda omitia arquivos versionados sob node_modules
 
 A guarda anti-sabotagem agora consulta toda a árvore capturada, inclusive arquivos versionados em `node_modules`, tanto para padrões suspeitos quanto para arquivos de régua. Teste com repositório Git real cobre uma supressão de teste e alteração de manifesto nesse caminho. Arquivos ignorados que não entram na árvore continuam fora da análise; a guarda não prova ausência de sabotagem.
+
+## HC-263 — Seleção de fases omitia dependências versionadas
+
+O contexto da cadeia agora inclui arquivos versionados sob `node_modules` nas listas e contagens do diff, em consonância com a árvore revisada pelo gate. Um teste com Git real confirma que código alterado nesse caminho aciona a condição de código e não é tratado como ausência de diff. Arquivos ignorados não capturados na árvore continuam fora do diagnóstico.
