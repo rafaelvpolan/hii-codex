@@ -22,6 +22,12 @@ export function vigenciaDasCandidatas(aplicavel, candidatas, checkpoint, fingerp
     return { estado: 'reauditoria-necessaria' };
 }
 
+// Dispensas assinadas retiram a fase da cobrança, não apagam seu diagnóstico.
+export function fasesQueExigemReauditoria(fases) {
+    if (!Array.isArray(fases)) throw new Error('diagnóstico de fases inválido');
+    return fases.filter(f => !f.dispensa && ['reauditoria-necessaria', 'indeterminada'].includes(f.vigencia?.estado));
+}
+
 export async function diagnosticarFasesCodex({ raiz, id }) {
     const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
     if (!['PLAN_APPROVED', 'EXECUTING'].includes(estado.status) || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('diagnóstico exige plano assinado vigente');
@@ -42,7 +48,7 @@ export async function diagnosticarFasesCodex({ raiz, id }) {
     const elenco = lerElenco(raiz), dispensas = dispensasDoPlano(plano);
     const fases = fasesAplicaveis(ctx, raiz).map(aplicavel => {
         const { fase, motivo } = aplicavel;
-        const dispensa = dispensas.find(d => d.fase === fase.id) ?? null;
+        const dispensa = dispensas.find(d => d.fase === fase.id.trim().toLowerCase()) ?? null;
         const selecionadas = candidatasDaFase(aplicavel, plano.microtasks, elenco);
         const candidatas = selecionadas.map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true }));
         const vigencia = vigenciaDasCandidatas(aplicavel, selecionadas, estado.checkpoint, fingerprint);

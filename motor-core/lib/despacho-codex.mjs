@@ -20,7 +20,7 @@ import { conferirGarantiasPreservadas } from './garantias-codex.mjs';
 import { blobsNaArvore, comandosDaProva, comoMudou, ehAuxiliarDeTeste, ehCriterioDeTeste, provarOVermelhoDosTestes, rodarComando, provadorDaCadeia, provaAntesDoCodigo, provadoresAncestrais, regexDeTeste } from './vermelho.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
 import { preChecarMicrotask } from './pre-checagem.mjs';
-import { diagnosticarFasesCodex } from './fases-codex.mjs';
+import { diagnosticarFasesCodex, fasesQueExigemReauditoria } from './fases-codex.mjs';
 
 export async function prepararProximaMicrotask({ raiz, id, reparo = false }) {
     const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
@@ -54,7 +54,7 @@ export async function prepararProximaMicrotask({ raiz, id, reparo = false }) {
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({ raiz, id }) ||
             !feitas.length || await fingerprintDoTrabalho(raiz) !== estado.checkpoint.fingerprint) throw new Error('estado, árvore ou plano mudou durante preparação');
         const diagnostico = await diagnosticarFasesCodex({ raiz, id });
-        const fase = diagnostico.fases.find(f => ['reauditoria-necessaria', 'indeterminada'].includes(f.vigencia?.estado));
+        const fase = fasesQueExigemReauditoria(diagnostico.fases)[0];
         if (!fase) return { concluido: true, planoHash: estado.planoHash };
         const candidata = fase.candidatas.find(c => c.concluida);
         m = plano.microtasks.find(x => x.id === candidata?.id);

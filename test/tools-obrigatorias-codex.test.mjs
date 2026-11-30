@@ -208,7 +208,7 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
 });
 
 
-test('reauditoria de leitura ocorre após alteração real de uma dependente',async()=>{
+for (const dispensada of [false,true]) test(`leitura após alteração real: fase ${dispensada?'dispensada':'obrigatória'}`,async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-reauditoria-real-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
  const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));
  const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim(),frase='frase longa apenas para teste';
@@ -228,6 +228,7 @@ test('reauditoria de leitura ocorre após alteração real de uma dependente',as
   const semAuditor=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:incompleto});assert.match(semAuditor.avisos.join(' '),/Blindar \(blindar\)/);
   const dispensado=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...incompleto,dispensaDeFase:[{fase:'blindar',motivo:'fase dispensada neste teste'}]}});
   assert.doesNotMatch(dispensado.avisos.join(' '),/Blindar \(blindar\)/);
+  if (dispensada) plano.dispensaDeFase=[{fase:'BLINDAR',motivo:'fase dispensada neste teste'}];
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);assert.doesNotMatch(draft.avisos.join(' '),/Blindar \(blindar\)/);
   const aprovado=await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});assert.ok(Array.isArray(aprovado.avisos));
   writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'Árvore examinada sem achados',criterio:'',questions:[]})}}));else{fs.writeFileSync('a.txt','depois\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
@@ -236,6 +237,11 @@ test('reauditoria de leitura ocorre após alteração real de uma dependente',as
   const proposta=await despacharMicrotaskIsolada(req);assert.equal(proposta.microtask,'editar');
   await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
   const anterior=lerExecucao(repo,aberta.id).estado;assert.deepEqual(anterior.checkpoint.feitas,['ler','editar']);assert.notEqual(anterior.checkpoint.fingerprint,leitura.fingerprint);
+  if (dispensada) {
+   assert.equal((await prepararProximaMicrotask(req)).concluido,true);
+   assert.equal((await coletarEvidenciaCodex(req)).aprovado,true);assert.equal(await evidenciaCodexVigente(req),true);
+   return;
+  }
   await assert.rejects(()=>coletarEvidenciaCodex(req),/revalidação de fase/);
   const proxima=await prepararProximaMicrotask(req);assert.equal(proxima.reauditoria,true);assert.equal(proxima.microtask.id,'ler');
   const reauditoria=await despacharMicrotaskIsolada(req);assert.equal(reauditoria.tipo,'leitura');assert.equal(reauditoria.parecer.verdict,'APPROVED');assert.equal(reauditoria.fingerprint,anterior.checkpoint.fingerprint);

@@ -1002,3 +1002,7 @@ HC-242 — verificação complementar: um fluxo em repositório Git temporário 
 ## HC-243 — Plano não avisava fases aplicáveis sem candidata
 
 A avaliação do rascunho considera o diff atual, arquivos previstos para escrita e textos das microtasks para alertar sobre fases aplicáveis sem microtask candidata, respeitando dispensas explícitas. O aviso acompanha o resultado da aprovação assinada. O teste cobre fase ausente, dispensa e candidata presente; a correspondência continua sem comprovar a execução ou o fechamento da fase.
+
+## HC-244 — Dispensa de fase era ignorada na reauditoria
+
+Uma fase dispensada no plano assinado continuava sendo cobrada quando sua candidata estava desatualizada. O diagnóstico preserva a dispensa e a vigência, mas a seleção de reauditoria e a coleta preliminar deixam de cobrar essa fase. Um teste integrado compara a mesma sequência com e sem dispensa; a dispensa não aprova evidências por outros critérios nem comprova a conclusão do ciclo. A origem consultada filtra dispensas no fecho, enquanto sua reabertura antecipada não as filtra; este comportamento Codex corrige essa inconsistência.
