@@ -50,6 +50,8 @@ def gerar(origem: Path) -> str:
             estado = '10 casos executados; 1 diverge deliberadamente por recusar describe e testes ignorados; demais pendentes'
         elif p.name in ('correcao3.test.mjs', 'correcao4.test.mjs', 'rechecagem-lote3.test.mjs', 'pacote-qi-revisao.test.mjs', 'convergencia-f4.test.mjs'):
             estado = '1 caso executado por extração literal controlada; demais casos pendentes'
+        elif p.name == 'fatia02-e255-e260.test.mjs':
+            estado = '2 casos E-255 e E-257 executados por extração literal controlada; demais casos pendentes'
         elif p.name == 'a10-fatiaB.test.mjs':
             estado = '3 casos E-281 e E-283 executados por extração literal controlada; demais casos pendentes'
         elif p.name == 'causas-e216.test.mjs':
