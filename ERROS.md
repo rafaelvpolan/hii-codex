@@ -1010,3 +1010,7 @@ Uma fase dispensada no plano assinado continuava sendo cobrada quando sua candid
 ## HC-245 — Vigência de reauditoria não conferia parecer nem plano
 
 O diagnóstico usava apenas o fingerprint do registro concluído. Ele agora exige o plano vigente e, para reauditorias de leitura ou sem patch, confere o texto, seu hash e o parecer estruturado aprovado. O teste altera texto, parecer e vínculo ao plano e verifica a recusa da coleta. Registros antigos sem texto verificável ficam indeterminados e exigem nova reauditoria. Isso detecta divergências internas, mas não autentica o armazenamento contra alguém capaz de reescrever todos os campos.
+
+## HC-246 — Coleta ignorava valores declarados no contrato do consumidor
+
+A coleta preliminar agora executa a conferência literal de valores sobre o diff e a árvore imutável final, guarda as divergências e impede a aprovação quando existem; a consulta de vigência refaz a mesma verificação. O relatório avançou para a versão 12, de modo que relatórios anteriores exigem nova coleta. Testes integrados cobrem valores ausentes e presentes com Codex simulado. A detecção literal não comprova semântica, associação ao campo ou cobertura total; falta integrar o contrato e os achados às lentes do gate conforme a origem.
