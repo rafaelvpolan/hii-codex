@@ -8,7 +8,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | --- | --- | --- | --- |
 | `.gitignore` | `.gitignore` | Adaptado; parcial | Ignora dependências e arquivos `.env`; estado do motor deve permanecer fora do clone. Verificar dados gerados pelos fluxos integrados antes da publicação. |
 | `README.md` | `README.md` | Adaptado; parcial | Documenta CLI de modo e base manual e os limites atuais; teste indicado usa isolamento da suíte (HC-128). Atualizar quando o ciclo for integrado. |
-| `hii/DESENVOLVIMENTO.md` | `docs/evidencias-historico.md` | Histórico parcialmente examinado | DEC-50 a DEC-63 foram relacionadas ao porte em [decisões das arenas](decisoes-arenas-origem.md); decisões anteriores e validação funcional continuam pendentes. |
+| `hii/DESENVOLVIMENTO.md` | `docs/evidencias-historico.md` | Histórico parcialmente examinado | DEC-01 a DEC-63 foram relacionadas ao porte em [decisões da origem](decisoes-arenas-origem.md), incluindo colisões de identificadores; pendências DEC-P e validação funcional continuam abertas. |
 | `hii/ERROS.md` | `ERROS.md` | Histórico classificado parcialmente | Consultar [evidências por entrada](evidencias-historico.md); associações textuais não comprovam cobertura e a validação funcional continua pendente. |
 | `hii/README.md` | `docs/auditoria-ciclo.md` | Histórico parcialmente reconciliado | Descreve o porte anterior, garantias e divergências do motor; componentes e ausências atuais estão na auditoria do ciclo, sem presumir que a documentação antiga reflita o Codex. |
 | `hii/VERSAO` | — | Metadado histórico | Registra promoção e hashes do laboratório da origem; não atesta versão, conteúdo ou promoção do porte Codex. A auditoria fixa o commit Git da origem. |
