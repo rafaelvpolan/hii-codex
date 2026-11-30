@@ -27,7 +27,7 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `despacho.mjs` | Diferente; analisar comportamento | `despacho-core.test.mjs`, `seletores-historico.test.mjs` |
 | `dispensa-de-fase.mjs` | Diferente; analisar comportamento | `dispensa-historico.test.mjs` |
 | `escopo-da-entrega.mjs` | Diferente; analisar comportamento | `escopo-historico.test.mjs`, `nucleo-contratos.test.mjs` |
-| `esqueleto.mjs` | Igual na sintaxe | `base-empilhada-historico.test.mjs` |
+| `esqueleto.mjs` | Diferente; analisar comportamento | `base-empilhada-historico.test.mjs`, `perfil-core.test.mjs` |
 | `estado.mjs` | Diferente; analisar comportamento | `abrir-codex.test.mjs`, `estado-core.test.mjs`, `gate-cli.test.mjs`, `gate-execucao.test.mjs`, `plano-codex.test.mjs`, `refazer-vermelho-codex.test.mjs`, `tools-obrigatorias-codex.test.mjs` |
 | `evidencias.mjs` | Diferente; analisar comportamento | `escrita-atomica.test.mjs`, `evidencia-core.test.mjs` |
 | `faltando.mjs` | Igual na sintaxe | `faltando-core.test.mjs` |
@@ -67,6 +67,6 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `workflow-zambot.mjs` | Ausente | Nenhum identificado |
 | `zambot.mjs` | Diferente; analisar comportamento | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Total: 60 módulos; 7 iguais na sintaxe, 47 diferentes e 6 ausentes. Impressão dos módulos presentes: `01db48861bc27ad7d32ca31dcf84210444a70233712a3c7072e56aa0e6f2e674`.
+Total: 60 módulos; 6 iguais na sintaxe, 48 diferentes e 6 ausentes. Impressão dos módulos presentes: `f6e6dff635a65aa1607a44c31b8aa50b881992f4af4bc75db965dd1cde17a967`.
 
 As diferenças funcionais examinadas estão em [auditoria-diferencas.md](auditoria-diferencas.md). A ligação dos módulos ao ciclo completo continua pendente.

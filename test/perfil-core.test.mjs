@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { detectarPerfil, criteriosDoPerfil } from '../motor-core/lib/perfil.mjs'
+import { detectarPerfil, criteriosDoPerfil, tetoDeArquivosDaEntrega } from '../motor-core/lib/perfil.mjs'
+import { criteriosDoCodefox } from '../motor-core/lib/esqueleto.mjs'
 import { contratoParaOsArquivos } from '../motor-core/lib/contrato-do-repo.mjs'
 
 test('perfil detecta comando de teste declarado pelo repositório', () => {
@@ -128,3 +129,21 @@ test('perfil recusa áreas externas e symlinks para fora do repositório',()=>{
   manual.criterios.comandos[0].preferir=['externo/binario'];assert.throws(()=>criteriosDoPerfil(d,manual),/área do perfil/)
  } finally {rmSync(d,{recursive:true,force:true});rmSync(fora,{recursive:true,force:true})}
 })
+
+
+test('perfil recusa configurações que apontam para fora do repositório', () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-perfil-config-')), repo=join(d,'repo'), fora=join(d,'fora'); mkdirSync(repo);mkdirSync(fora);
+ try {
+  writeFileSync(join(fora,'perfil.json'),JSON.stringify({id:'externo',criterios:{fonte:'manual'}}));
+  mkdirSync(join(repo,'.motor'));symlinkSync(join(fora,'perfil.json'),join(repo,'.motor','perfil.json'));
+  assert.throws(()=>detectarPerfil(repo),/fora do repositório/);assert.throws(()=>tetoDeArquivosDaEntrega(repo),/fora do repositório/);
+  rmSync(join(repo,'.motor','perfil.json'));writeFileSync(join(fora,'package.json'),JSON.stringify({scripts:{test:'node --test'}}));
+  symlinkSync(join(fora,'package.json'),join(repo,'package.json'));
+  const {perfil}=detectarPerfil(repo);assert.throws(()=>criteriosDoPerfil(repo,perfil,[],['a.js']),/fora do repositório/);
+  rmSync(join(repo,'package.json'));writeFileSync(join(fora,'codefox.yaml'),'tools:\n');symlinkSync(join(fora,'codefox.yaml'),join(repo,'.codefox.yaml'));
+  const escolhido=detectarPerfil(repo).perfil;assert.throws(()=>criteriosDoPerfil(repo,escolhido,[],['a.js']),/fora do repositório/);assert.throws(()=>criteriosDoCodefox(repo),/fora do repositório/);
+  rmSync(join(repo,'.codefox.yaml'));symlinkSync(join(fora,'inexistente'),join(repo,'.codefox.yaml'));assert.throws(()=>criteriosDoCodefox(repo),/link quebrado/);
+  rmSync(join(repo,'.codefox.yaml'));symlinkSync(join(fora,'inexistente'),join(repo,'package.json'));
+  assert.throws(()=>criteriosDoPerfil(repo,{criterios:{fonte:'npm-scripts'}},[],['a.js']));
+ } finally {rmSync(d,{recursive:true,force:true})}
+});

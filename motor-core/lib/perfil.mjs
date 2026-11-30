@@ -39,6 +39,7 @@ function validarArea(raiz, area) {
 }
 export function detectarPerfil(raiz, areas = []) {
     for (const area of areas) validarArea(raiz, area);
+    validarArea(raiz, '.motor/perfil.json');
     const local = join(raiz, '.motor', 'perfil.json');
     if (existsSync(local)) {
         const cru = JSON.parse(readFileSync(local, 'utf8'));
@@ -68,6 +69,7 @@ export function detectarPerfil(raiz, areas = []) {
 export const TETO_PADRAO_DE_ARQUIVOS = 30;
 export function tetoDeArquivosDaEntrega(raiz) {
     const nada = { teto: TETO_PADRAO_DE_ARQUIVOS, declarado: false };
+    validarArea(raiz, '.motor/perfil.json');
     const arquivo = join(raiz, '.motor', 'perfil.json');
     let conteudo;
     try { conteudo = readFileSync(arquivo, 'utf8'); }
@@ -116,7 +118,9 @@ function gerenteDePacote(dir) {
 function criteriosDeScripts(raiz, perfil, areas) {
     const criterios = [];
     const avisos = [];
-    const dirs = [...new Set(['.', ...areas])].filter(d => existsSync(join(raiz, d, 'package.json')));
+    const candidatos = [...new Set(['.', ...areas])];
+    for (const dir of candidatos) validarArea(raiz, join(dir, 'package.json'));
+    const dirs = candidatos.filter(d => existsSync(join(raiz, d, 'package.json')));
     for (const dir of dirs) {
         const pkg = join(raiz, dir, 'package.json');
         if (!existsSync(pkg))
@@ -147,6 +151,7 @@ export function criteriosDoPerfil(raiz, perfil, areas = [], arquivos = []) {
     for (const area of areas) validarArea(raiz, area);
     const fonte = perfil.criterios?.fonte ?? 'manual';
     if (fonte === 'codefox') {
+        validarArea(raiz, '.codefox.yaml');
         const { criterios, shell, escopo, semBinario = [] } = criteriosDoCodefox(raiz, areas, arquivos);
         const avisos = [`escopo: ${escopo}`];
         if (shell.length)

@@ -1,5 +1,5 @@
-import { accessSync, constants, existsSync, readFileSync } from 'node:fs';
-import { delimiter, join } from 'node:path';
+import { accessSync, constants, existsSync, lstatSync, realpathSync, readFileSync } from 'node:fs';
+import { delimiter, isAbsolute, join, relative, sep } from 'node:path';
 const INFORMATIVAS = /security|secret|audit/i;
 const PRECISA_DE_SHELL = /(\|\||&&|[|;<>`]|\$\(|\{\s|\s\})/;
 export function tokenizar(linha) {
@@ -166,6 +166,15 @@ function criterioDaTool(t) {
 }
 export function criteriosDoCodefox(raizDoRepo, areas = [], arquivos = []) {
     const arquivo = join(raizDoRepo, '.codefox.yaml');
+    try {
+        lstatSync(arquivo);
+        const rel = relative(realpathSync(raizDoRepo), realpathSync(arquivo));
+        if (isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`)) throw new Error('.codefox.yaml aponta para fora do repositório');
+    } catch (erro) {
+        if (erro.code !== 'ENOENT' || existsSync(arquivo)) throw erro;
+        try { lstatSync(arquivo); } catch (ausente) { if (ausente.code === 'ENOENT') return { criterios: [], shell: [], escopo: 'sem .codefox.yaml', semBinario: [] }; throw ausente; }
+        throw new Error('.codefox.yaml é um link quebrado');
+    }
     if (!existsSync(arquivo))
         return { criterios: [], shell: [], escopo: 'sem .codefox.yaml', semBinario: [] };
     const tools = toolsDoCodefox(readFileSync(arquivo, 'utf8'));
