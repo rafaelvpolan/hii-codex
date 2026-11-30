@@ -614,3 +614,7 @@ O ensaio real mostrou tokens no resultado, mas o gate descartava identificação
 ## HC-150 — falha de despacho não informava o log de diagnóstico
 
 Em ensaio real com `HII_CODEX_MODEL=gpt-6.2-sol`, o Codex recusou o modelo para a conta ChatGPT. A CLI mostrou a falha, mas descartou o caminho do log já gravado. Agora a exceção preserva e informa esse caminho quando ele existe. A compatibilidade de um modelo depende da conta; não presumir que o modelo selecionado está disponível nem atribuir custo de uma chamada recusada.
+
+## HC-151 — assinatura não vinculava checkout e base do gate Codex
+
+A chave existente assinava execução e fingerprint, mas não havia componente Codex para vincular base e checkout nem recapturar a árvore depois da assinatura. `aval-codex.mjs` fornece esse vínculo e recusa mudança de árvore; `test/aval-codex.test.mjs` cobre assinatura e alteração. É mecanismo opcional isolado: depende de chave confiável, não prova identidade humana ou controle do terminal e ainda não integra o ciclo.

@@ -12,7 +12,7 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `aval-humano.mjs` | Ausente | Nenhum identificado |
 | `base.mjs` | Diferente; analisar comportamento | `base-cli.test.mjs`, `nucleo-contratos.test.mjs` |
 | `cadeia.mjs` | Diferente; analisar comportamento | `cadeia-core.test.mjs` |
-| `chave-humana.mjs` | Diferente; analisar comportamento | `chave-humana-core.test.mjs` |
+| `chave-humana.mjs` | Diferente; analisar comportamento | `aval-codex.test.mjs`, `chave-humana-core.test.mjs` |
 | `comandos-cadeia.mjs` | Ausente | Nenhum identificado |
 | `comandos.mjs` | Ausente | Nenhum identificado |
 | `conjunto.mjs` | Igual na sintaxe | Nenhum identificado |
