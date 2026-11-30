@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -42,4 +42,25 @@ test('instalação recusa origem incompleta antes de criar skills no destino', t
   assert.notEqual(resultado.status, 0)
   assert.match(resultado.stderr, /origem ausente ou ilegível/)
   assert.equal(existsSync(join(home, 'skills')), false)
+})
+
+
+test('erro de cópia na preparação não publica instalação parcial', t => {
+  const temp = mkdtempSync(join(tmpdir(), 'hii-instalacao-falha-'))
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  const home = join(temp, 'codex'), bin = join(temp, 'bin')
+  mkdirSync(bin); writeFileSync(join(bin, 'cp'), '#!/bin/sh\nexit 1\n'); chmodSync(join(bin, 'cp'), 0o755)
+  const resultado = spawnSync('bash', [join(repo, 'instalar.sh')], { env: { ...process.env, CODEX_HOME: home, PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8' })
+  assert.notEqual(resultado.status, 0)
+  assert.deepEqual(readdirSync(join(home, 'skills')), [])
+})
+
+test('trava de outra instalação é preservada e impede instalação concorrente', t => {
+  const temp = mkdtempSync(join(tmpdir(), 'hii-instalacao-trava-'))
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  const home = join(temp, 'codex'), lock = join(home, 'skills', '.hii-install.lock')
+  mkdirSync(lock, { recursive: true })
+  const resultado = spawnSync('bash', [join(repo, 'instalar.sh')], { env: { ...process.env, CODEX_HOME: home }, encoding: 'utf8' })
+  assert.notEqual(resultado.status, 0); assert.match(resultado.stderr, /trava pendente/)
+  assert.deepEqual(readdirSync(join(home, 'skills')), ['.hii-install.lock'])
 })

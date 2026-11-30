@@ -152,7 +152,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/test/revisao-20261102.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `aval-humano.mjs`, `comandos.mjs`; indicadores: mock do provedor anterior. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/revisao-humana.test.mjs` | — | Inventariado; cobertura pendente | Executado no subconjunto controlado; rever integração. Imports locais ausentes: —; indicadores: —. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/sem-aprovacao-de-valor.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
-| `instalar.sh` | `instalar.sh` | Adaptado; parcial | Testados caminho com espaços, colisão e origem incompleta (HC-128); falha de cópia e instalação concorrente não são transacionais. |
+| `instalar.sh` | `instalar.sh` | Adaptado; parcial | Testados caminho com espaços, colisão, origem incompleta, falha na preparação e trava de instalação (HC-128); publicação em múltiplos diretórios não é atômica. |
 | `skills/hii-plan/SKILL.md` | `skills/hii-plan/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
 | `skills/hii-plan/references/enxuto.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
 | `skills/hii-refinar/SKILL.md` | `skills/hii-refinar/SKILL.md` | Adaptado; ciclo pendente | Validar integração de refino, lente de regressão e certificado. |

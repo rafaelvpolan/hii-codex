@@ -8,7 +8,7 @@ Protótipo inicial para avaliação. A CLI hoje recomenda um modo; ela **não** 
 
 ## Usar
 
-Requer Node.js 20+ e Codex. Clone o repositório e execute `npm ci --ignore-scripts` na raiz. Execute `bash instalar.sh` para instalar as cinco skills no diretório de skills do Codex; o script recusa substituir skills existentes. Defina `HII_CODEX_HOME` com o caminho absoluto deste clone no ambiente em que o Codex inicia. Reinicie a sessão para carregar as skills. Invoque `$hii`, `$hii-plan`, `$hii-review`, `$hii-review-pr` ou `$hii-refinar`.
+Requer Node.js 20+, Codex e utilitários GNU (`mv -T`) para o instalador. Clone o repositório e execute `npm ci --ignore-scripts` na raiz. Execute `bash instalar.sh` para instalar as cinco skills no diretório de skills do Codex; o script recusa substituir skills existentes. Defina `HII_CODEX_HOME` com o caminho absoluto deste clone no ambiente em que o Codex inicia. Reinicie a sessão para carregar as skills. Invoque `$hii`, `$hii-plan`, `$hii-review`, `$hii-review-pr` ou `$hii-refinar`.
 
 ```sh
 node bin/hii.mjs modo 'criar job com concorrência'
