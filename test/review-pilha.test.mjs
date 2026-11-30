@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { analisarTestesDaPilha, coberturaEmConjunto, execucaoDaPilha, leitorDeGit, especificadoresDe } from '../skills/hii-review-pr/pilha.mjs'
-import { classificar } from '../skills/hii-review-pr/triagem.mjs'
+import { classificar, coberturaDeTestesNaPilha } from '../skills/hii-review-pr/triagem.mjs'
 
 function repo(t) {
  const d=mkdtempSync(join(tmpdir(),'hii-pilha-'));t.after(()=>rmSync(d,{recursive:true,force:true}))
@@ -75,4 +75,31 @@ test('skill copiada carrega o parser do clone configurado', t=>{
  const caminho=join(d,'skill','pilha.mjs'), script=`import { especificadoresDe } from ${JSON.stringify(pathToFileURL(caminho).href)}; console.log(JSON.stringify(especificadoresDe("import './a'")))`
  const r=spawnSync(process.execPath,['--input-type=module','-e',script],{encoding:'utf8',env:{...process.env,HII_CODEX_HOME:process.cwd()}})
  assert.equal(r.status,0,r.stderr);assert.equal(JSON.parse(r.stdout).importa[0].spec,'./a')
+})
+
+
+test('E-227: análise segue ordem da pilha, inclusive com números decrescentes',t=>{
+ const r=repo(t);r.git(['update-ref','refs/review/20',r.heads[1]]);r.git(['update-ref','refs/review/10',r.heads[2]])
+ const heads={20:r.heads[1],10:r.heads[2]}, leitor=leitorDeGit({git:r.git,ref:n=>`refs/review/${n}`,head:n=>heads[n]})
+ const pilha=[{pr:20,arquivos:[{path:'pkg/src/a.ts'}]},{pr:10,arquivos:[{path:'pkg/src/outro.test.ts'}]}]
+ const a=analisarTestesDaPilha(pilha,{leitor})
+ assert.deepEqual([a.arquivos[0].evidencia,a.arquivos[0].prDoTeste],['import',10]);assert.equal(a.precisaEmConjunto,true)
+ assert.throws(()=>analisarTestesDaPilha([pilha[0],pilha[0]],{leitor}),/únicos/)
+})
+
+test('E-227: teste removido não prova existência por nome ou pasta',t=>{
+ const r=repo(t), leitor=leitorDeGit({git:r.git,ref:n=>`refs/review/${n}`,head:n=>r.heads[n]})
+ const pilha=[{pr:1,arquivos:[{path:'pkg/src/a.ts'}]},{pr:2,arquivos:[{path:'pkg/src/a.test.ts',status:'removed'}]}]
+ const a=analisarTestesDaPilha(pilha,{leitor})
+ assert.equal(a.arquivos[0].evidencia,'nenhuma');assert.equal(a.precisaEmConjunto,false)
+})
+
+
+test('E-226: teste posterior removido não dispensa lente de testes',()=>{
+ const tri={faixa:'media',lentes:[{id:'testes'}],sinais:{teste:false,desconhecido:false}}
+ const pilha=[{pr:20,triagem:tri,arquivos:[{path:'pkg/a.ts'}]},{pr:10,triagem:tri,arquivos:[{path:'pkg/a.test.ts',status:'removed'}]}]
+ assert.equal(coberturaDeTestesNaPilha(pilha).size,0)
+ pilha[1].arquivos[0].status='added';assert.equal(coberturaDeTestesNaPilha(pilha).get(20)[0].pr,10)
+ assert.equal(coberturaDeTestesNaPilha(pilha,{cheio:true}).size,0)
+ pilha[0].arquivos[0].status='removed';assert.equal(coberturaDeTestesNaPilha(pilha).size,0)
 })

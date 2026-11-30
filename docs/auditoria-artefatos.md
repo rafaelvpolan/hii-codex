@@ -409,8 +409,8 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-223: tratamento de cabeçalhos e comentários testado isoladamente; fluxo real pendente.
 - E-224: análise funcional e teste correspondente pendentes.
 - E-225: fallback com detecção de renomeação e numstat estrito testado em Git real; integração à API e rodada de PR pendentes (HC-112).
-- E-226: análise funcional e teste correspondente pendentes.
-- E-227: análise de imports, head fixo, ordem da pilha e CI conservador testados parcialmente; parser sintático e head fixo testados; resolução, evidência suficiente e rodada integrada pendentes (HC-113, HC-114).
+- E-226: casamento por nome e exclusão de teste removido testados; demais cenários e integração da rodada pendentes (HC-115).
+- E-227: análise de imports, head fixo, ordem da pilha e CI conservador testados parcialmente; parser sintático, ordem e remoções testados; resolução, evidência suficiente e rodada integrada pendentes (HC-113 a HC-115).
 - E-228: análise funcional e teste correspondente pendentes.
 - E-229: adaptador Codex envia pedido completo via stdin, sem limite de argumentos; teste grande e interrupção cobertos (`test/codex.test.mjs`, HC-111). Montagem da rodada de PR ainda pendente.
 - E-230: análise funcional e teste correspondente pendentes.

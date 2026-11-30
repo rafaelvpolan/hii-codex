@@ -351,14 +351,14 @@ export function coberturaDeTestesNaPilha(pilha, { cheio = false } = {}) {
   pilha.forEach((alvo, i) => {
     const t = alvo.triagem
     if (!['media', 'pesada'].includes(t.faixa) || !temLenteDeTestes(alvo) || t.sinais.teste || t.sinais.desconhecido) return
-    const producao = alvo.arquivos.map(a => a.path).filter(c => categoriaDoArquivo(c) === 'producao')
+    const producao = alvo.arquivos.filter(a => a.status !== 'removed').map(a => a.path).filter(c => categoriaDoArquivo(c) === 'producao')
     if (!producao.length) return
     const posteriores = pilha.slice(i + 1).filter(temLenteDeTestes)
     const mapa = []
     for (const arquivo of producao) {
       let achado = null
       for (const p of posteriores) {
-        const teste = p.arquivos.map(a => a.path).find(c => categoriaDoArquivo(c) === 'teste' && testeCasaPorNome(arquivo, c))
+        const teste = p.arquivos.filter(a => a.status !== 'removed').map(a => a.path).find(c => categoriaDoArquivo(c) === 'teste' && testeCasaPorNome(arquivo, c))
         if (teste) { achado = { arquivo, teste, pr: p.pr }; break }
       }
       if (!achado) return

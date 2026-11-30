@@ -359,6 +359,8 @@ export function pastaDeFeature(caminho) {
 export function analisarTestesDaPilha(pilha, { leitor }) {
   const cache = { config: new Map() }
   const prs = pilha.map(p => p.pr)
+  if (prs.some(pr => !Number.isSafeInteger(pr) || pr < 1) || new Set(prs).size !== prs.length) throw new Error('pilha deve conter PRs únicos e válidos')
+  const ordem = new Map(prs.map((pr, i) => [pr, i]))
   const topo = prs.at(-1)
   const ehTeste = (n, caminho) => categoriaDoArquivo(caminho) === 'teste' && ehArquivoDeTeste(caminho, FONTE_JS.test(caminho) && !NOME_DE_TESTE.test(caminho) ? leitor.ler(n, caminho) : null)
   const testes = []
@@ -366,8 +368,8 @@ export function analisarTestesDaPilha(pilha, { leitor }) {
   for (const p of pilha) {
     for (const a of p.arquivos) {
       if (categoriaDoArquivo(a.path) !== 'teste') continue
-      arquivosDeTeste.push({ pr: p.pr, path: a.path })
       if (a.status === 'removed' || !ehTeste(p.pr, a.path)) continue
+      arquivosDeTeste.push({ pr: p.pr, path: a.path })
       testes.push(alvosDoTeste(a.path, p.pr, leitor, cache))
     }
   }
@@ -378,12 +380,12 @@ export function analisarTestesDaPilha(pilha, { leitor }) {
     for (const a of p.arquivos) {
       if (categoriaDoArquivo(a.path) !== 'producao') continue
       if (a.status === 'removed') { removidos.push({ pr: p.pr, arquivo: a.path }); continue }
-      const dePr = testes.filter(t => t.pr >= p.pr)
+      const dePr = testes.filter(t => ordem.get(t.pr) >= i)
       // o teste do proprio PR primeiro (nao depende de outro PR), depois o mais proximo acima, depois o nome
-      const preferido = lista => [...lista].sort((x, y) => (x.pr === p.pr ? 0 : 1) - (y.pr === p.pr ? 0 : 1) || x.pr - y.pr || x.teste.localeCompare(y.teste))[0]
+      const preferido = lista => [...lista].sort((x, y) => ordem.get(x.pr) - ordem.get(y.pr) || x.teste.localeCompare(y.teste))[0]
       const porImport = preferido(dePr.filter(t => t.alvos.has(a.path)))
       if (porImport) { entradas.push({ pr: p.pr, arquivo: a.path, evidencia: 'import', teste: porImport.teste, prDoTeste: porImport.pr, via: porImport.alvos.get(a.path), proprio: porImport.pr === p.pr }); continue }
-      const nomes = pilha.slice(i).flatMap(q => q.arquivos.filter(t => categoriaDoArquivo(t.path) === 'teste' && testeCasaPorNome(a.path, t.path)).map(t => ({ pr: q.pr, teste: t.path })))
+      const nomes = dePr.filter(t => t.lido && testeCasaPorNome(a.path, t.teste))
       const porNome = preferido(nomes)
       if (porNome) { entradas.push({ pr: p.pr, arquivo: a.path, evidencia: 'nome', teste: porNome.teste, prDoTeste: porNome.pr, proprio: porNome.pr === p.pr }); continue }
       if (!FONTE_JS.test(a.path)) { entradas.push({ pr: p.pr, arquivo: a.path, evidencia: 'indeterminado', motivo: `sem leitor de import para ${posix.extname(a.path) || 'este tipo de arquivo'}` }); continue }
@@ -394,7 +396,7 @@ export function analisarTestesDaPilha(pilha, { leitor }) {
         continue
       }
       const pasta = pastaDeFeature(a.path)
-      const daPasta = pasta ? arquivosDeTeste.filter(t => t.pr >= p.pr && pastaDeFeature(t.path) === pasta && testes.some(x => x.teste === t.path)) : []
+      const daPasta = pasta ? arquivosDeTeste.filter(t => ordem.get(t.pr) >= i && pastaDeFeature(t.path) === pasta && testes.some(x => x.pr === t.pr && x.teste === t.path && x.lido)) : []
       if (daPasta.length) { entradas.push({ pr: p.pr, arquivo: a.path, evidencia: 'pasta', teste: daPasta[0].path, prDoTeste: daPasta[0].pr, proprio: daPasta[0].pr === p.pr }); continue }
       entradas.push({ pr: p.pr, arquivo: a.path, evidencia: 'nenhuma' })
     }
@@ -408,7 +410,7 @@ export function analisarTestesDaPilha(pilha, { leitor }) {
     return { pr: p.pr, producao: dele.length, import: c('import'), nome: c('nome'), pasta: c('pasta'), nenhuma: c('nenhuma'), indeterminado: c('indeterminado'), testesProprios: testes.filter(t => t.pr === p.pr).length }
   })
   const prsComTestes = porPr.filter(p => p.testesProprios > 0).map(p => ({ pr: p.pr, testes: p.testesProprios }))
-  const prsQueCobremOutros = [...new Set(entrePrs.map(e => e.prDoTeste))].sort((a, b) => a - b)
+  const prsQueCobremOutros = [...new Set(entrePrs.map(e => e.prDoTeste))].sort((a, b) => ordem.get(a) - ordem.get(b))
   const resumo = { producao: entradas.length, import: conta('import'), nome: conta('nome'), pasta: conta('pasta'), nenhuma: conta('nenhuma'), indeterminado: conta('indeterminado'), removidos: removidos.length }
   const precisaEmConjunto = entrePrs.length > 0
   const motivo = precisaEmConjunto

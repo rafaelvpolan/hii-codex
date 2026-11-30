@@ -229,7 +229,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-223 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | `triagem-review-pr.test.mjs`: cabeçalhos e comentários testados isoladamente; fluxo de revisão pendente |
 | E-224 | `review-pr-apoio.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |
 | E-225 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Fallback Git e triagem testados em `review-diff-git.test.mjs`; rodada de PR pendente (HC-112) |
-| E-226 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
+| E-226 | `review-pr-rodada.test.mjs` | `review-pilha.test.mjs` | Casamento por nome e teste removido; demais cenários e rodada pendentes (HC-115) |
 | E-227 | `review-pr-rodada.test.mjs` | `review-pilha.test.mjs` | Análise parcial, leitura em head fixo e CI conservador; parser e integração pendentes (HC-113) |
 | E-228 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |
 | E-229 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `codex.test.mjs` | Pedido grande via stdin e interrupção testados; rodada de PR pendente (HC-111) |

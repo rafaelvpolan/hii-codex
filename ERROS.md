@@ -455,3 +455,7 @@
 ## HC-114 — import em texto literal pode simular cobertura
 
 **Corrigido para literais, comentários e imports de tipo.** A análise herdada identificava como import uma sequência dentro de uma string, por exemplo `const x = "import './a'"`. A extração agora usa árvore sintática Babel e trata código inválido como inconclusivo; `test/review-pilha.test.mjs` cobre literais, regex, tipos, mocks e a skill instalada. A resolução e a execução dos imports ainda não são comprovadas, inclusive por sombreamento de `require`; por isso import continua sem dispensar automaticamente a lente de testes.
+
+## HC-115 — ordem e remoção de testes distorciam cobertura da pilha
+
+**Corrigido nas análises isoladas.** A análise de imports comparava números de PR para decidir ordem e podia usar um teste removido como evidência por nome ou pasta. A triagem por nome também aceitava testes removidos. As funções usam a ordem recebida da pilha, rejeitam PRs repetidos e desconsideram remoções; a prova por nome na análise exige leitura do teste no head. `test/review-pilha.test.mjs` cobre ordem decrescente, remoção e modo cheio. A ancestralidade e a rodada de PR continuam exigindo integração.
