@@ -76,16 +76,12 @@ export function decidirModoDeExecucao(ctx) {
             `risco low, ${plano.microtasks.length} microtask(s), e ${comProva.length} criterio(s) obrigatorio(s) com comando que roda aqui`,
             'nenhuma superficie sensivel e nenhum arquivo de regua no diff',
         ],
-        comando: modo === 'manual'
-            ? 'hii proxima   (voce executa; o motor so guarda a prova)'
-            : modo === 'harness'
-                ? 'hii despachar (um agente por vez, voce decide entre eles)'
-                : 'hii rodar --confirmo   (o laco corre sozinho ate certificar ou parar)',
-        gate: lentes === 3 ? 'hii revisar   (tres lentes: qualidade, seguranca, arquitetura)' : 'hii zambot     (uma lente; "hii revisar" da as tres)',
+        comando: 'proxima --execucao <id> e despachar --execucao <id>; inspecione e integre cada proposta',
+        gate: 'gate --execucao <id> (com evidencia vigente; apos o fecho, executa o gate final)',
     };
 }
 export function explicarModo(d) {
-    const titulo = { laco: 'LACO — pode correr sozinho', harness: 'HARNESS — agente sim, laco nao', manual: 'MANUAL — sem agente' }[d.modo];
+    const titulo = { laco: 'LACO — indisponivel na CLI Codex', harness: 'HARNESS — despachos supervisionados', manual: 'MANUAL — sem laco automatico' }[d.modo];
     return [
         `EXECUCAO RECOMENDADA: ${titulo}`,
         ...d.porque.map(p => `  · ${p}`),

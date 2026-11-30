@@ -1094,3 +1094,7 @@ Uma linha adicionada que começava com dois sinais de mais e espaço era confund
 ## HC-266 — Plano herdado de PR apresentava custo e comando indisponíveis
 
 O gerador de plano de revisão de PR agora informa valor numérico válido explicitamente identificado como equivalente estimado de API, distinto de cobrança, e preserva desconhecido quando o valor é ausente ou inválido. A saída informa que a rodada de PR não está integrada à CLI Codex, em vez de recomendar um comando indisponível. O componente continua isolado; não comprova cálculo, custo faturado ou revisão integrada.
+
+## HC-267 — Recomendação herdada citava laço e comandos indisponíveis
+
+A recomendação isolada de modo agora aponta os comandos Codex de preparação, despacho e gate com execução identificada e não promete laço automático ou certificação. O modo manual não é descrito como ausência total de agentes. O componente segue sem integração com a CLI de modo; o teste cobre sua saída, não o ciclo completo.

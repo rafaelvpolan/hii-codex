@@ -27,3 +27,10 @@ test('estimativa identifica desenho sem inventar quantidade de passadas', () => 
  assert.equal(r.desenhos,2); assert.equal(r.despachos,1); assert.equal(r.passadasDoDesenhar,null); assert.equal(r.agentesEstimados,null)
  assert.equal(r.rodada.esperado,null)
 })
+
+
+test('recomendação de execução aponta comandos existentes sem prometer ciclo automático',()=>{
+ const resultado=decidirModoDeExecucao(contexto), texto=explicarModo(resultado);
+ assert.match(texto,/proxima --execucao <id>/);assert.match(texto,/gate --execucao <id>/);
+ assert.doesNotMatch(texto,/hii rodar|hii revisar|hii zambot|sem agente|certificar ou parar/);
+});
