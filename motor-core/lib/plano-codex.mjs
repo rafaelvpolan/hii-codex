@@ -1,14 +1,15 @@
 // Registro de rascunho: valida contrato, não aprova plano nem autoriza despacho.
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { validarPlano } from './contrato.mjs';
 import { faltasDasTabelas, garantiasDaBase, temTesteChamado } from './risco.mjs';
 import { lerElenco } from './despacho.mjs';
 import { conferirFontesDasDecisoes } from './decisoes-do-dono.mjs';
 import { runGit } from './git.mjs';
+import { assinarAval, assinaturaConfere, lerChave } from './chave-humana.mjs';
 import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
-import { ARQUIVO_DA_TRAVA, lerExecucao, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco } from './estado.mjs';
+import { ARQUIVO_DA_TRAVA, lerExecucao, lerPlano, proximaRevisao, salvarExecucao, salvarPlano, soltarTravaDoLaco, tomarTravaDoLaco } from './estado.mjs';
 
 function lerFonteSegura(raiz, caminho) {
     try {
@@ -75,4 +76,65 @@ export async function registrarRascunhoCodex({ raiz, id, plano }) {
         if (JSON.stringify(lerExecucao(raiz, id).estado.rascunho) !== JSON.stringify(estado.rascunho)) throw new Error('rascunho não foi persistido');
         return { id, ...estado.rascunho, status: estado.status, aprovado: false };
     } finally { soltarTravaDoLaco(dir); }
+}
+
+// Caminho opcional por chave fixada na abertura. A assinatura comprova posse da
+// chave, não identidade do operador. Não autoriza gastos ou despacho automático.
+export async function aprovarRascunhoAssinado({ raiz, id, hash }, opcoes = {}) {
+    const { dir } = lerExecucao(raiz, id);
+    if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
+    tomarTravaDoLaco(dir, 'plano');
+    try {
+        const { estado } = lerExecucao(raiz, id);
+        if (estado.status !== 'READY') throw new Error('aprovação exige execução em READY');
+        const rascunho = estado.rascunho;
+        if (!rascunho || typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash) || rascunho.hash !== hash ||
+            !/^rascunho-[a-f0-9-]{36}\.json$/.test(rascunho.arquivo ?? '')) throw new Error('hash ou rascunho inválido');
+        const arquivo = join(dir, 'rascunhos', rascunho.arquivo);
+        const stat = lstatSync(arquivo);
+        if (!stat.isFile() || stat.size > 2 * 1024 * 1024) throw new Error('arquivo de rascunho inválido');
+        const documento = readFileSync(arquivo, 'utf8');
+        if (createHash('sha256').update(documento).digest('hex') !== hash) throw new Error('rascunho foi alterado');
+        const plano = JSON.parse(documento), antes = JSON.stringify(estado);
+        const fingerprint = await fingerprintDoTrabalho(raiz);
+        const avaliacao = await avaliarRascunho(estado, plano, raiz);
+        if (avaliacao.pendencias.length) throw new Error(`rascunho tem pendências: ${avaliacao.pendencias.join('; ')}`);
+        if (avaliacao.elencoHash !== rascunho.elencoHash) throw new Error('elenco mudou desde o rascunho');
+        const chave = lerChave(opcoes.env ?? process.env);
+        if (!chave || !estado.chaveDoAval || chave.id !== estado.chaveDoAval.id || chave.publica !== estado.chaveDoAval.publica)
+            throw new Error('chave confiável não corresponde à fixada na abertura');
+        const compromisso = createHash('sha256').update(JSON.stringify(['hii-codex/plano/v1', id, realpathSync(raiz), estado.baseRef, hash, fingerprint, avaliacao.elencoHash])).digest('hex');
+        const assinatura = await assinarAval({ chave, execucao: compromisso, fingerprint: hash }, opcoes);
+        if (!assinaturaConfere(estado.chaveDoAval, assinatura, compromisso, hash)) throw new Error('assinatura do plano inválida');
+        if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== fingerprint ||
+            createHash('sha256').update(readFileSync(arquivo)).digest('hex') !== hash) throw new Error('estado, árvore ou rascunho mudou durante a assinatura');
+        const novaAvaliacao = await avaliarRascunho(estado, plano, raiz);
+        if (JSON.stringify(novaAvaliacao) !== JSON.stringify(avaliacao)) throw new Error('critérios do rascunho mudaram durante a assinatura');
+        if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== fingerprint ||
+            createHash('sha256').update(readFileSync(arquivo)).digest('hex') !== hash) throw new Error('estado, árvore ou rascunho mudou antes da gravação');
+        const revisao = proximaRevisao(dir), salvo = salvarPlano(dir, plano, revisao);
+        if (salvo.hash !== hash) throw new Error('hash do plano salvo diverge');
+        Object.assign(estado, { planoRevisao: revisao, planoHash: hash, status: 'PLAN_APPROVED',
+            aprovacaoDoPlano: { tipo: 'assinatura-chave', compromisso, assinatura, fingerprint, elencoHash: avaliacao.elencoHash, autoriaHumanaVerificada: false } });
+        salvarExecucao(dir, estado);
+        const gravado = lerExecucao(raiz, id).estado;
+        if (gravado.planoHash !== hash || gravado.planoRevisao !== revisao || gravado.status !== 'PLAN_APPROVED') throw new Error('plano não foi persistido');
+        return { id, revisao, hash, status: gravado.status, tipo: 'assinatura-chave', autoriaHumanaVerificada: false };
+    } finally { soltarTravaDoLaco(dir); }
+}
+
+// Verifica a assinatura e o elenco atual sem confundir a árvore inicial do plano
+// com a árvore em evolução durante a implementação.
+export function assinaturaDoPlanoVigente({ raiz, id }) {
+    try {
+        const { dir, estado } = lerExecucao(raiz, id), a = estado.aprovacaoDoPlano;
+        if (!['PLAN_APPROVED', 'EXECUTING', 'EXECUTED', 'REVIEWED'].includes(estado.status) || a?.tipo !== 'assinatura-chave' ||
+            typeof estado.planoHash !== 'string' || !/^[a-f0-9]{64}$/.test(estado.planoHash) ||
+            typeof a.fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(a.fingerprint)) return false;
+        if (lerPlano(dir, estado.planoRevisao).hash !== estado.planoHash) return false;
+        const elencoHash = createHash('sha256').update(JSON.stringify(lerElenco(raiz).especialistas)).digest('hex');
+        if (a.elencoHash !== elencoHash) return false;
+        const compromisso = createHash('sha256').update(JSON.stringify(['hii-codex/plano/v1', id, realpathSync(raiz), estado.baseRef, estado.planoHash, a.fingerprint, a.elencoHash])).digest('hex');
+        return a.compromisso === compromisso && assinaturaConfere(estado.chaveDoAval, a.assinatura, compromisso, estado.planoHash);
+    } catch { return false; }
 }

@@ -658,3 +658,7 @@ O rascunho aceitava como preenchida uma garantia com arquivo de teste sem verifi
 ## HC-161 — rascunho não conferia especialista ou escopo efetivo
 
 O rascunho aceitava especialista inexistente e tratava uma microtask sem `escopo` como escritora mesmo quando seu especialista era somente leitura. A análise agora consulta o elenco efetivo, sinaliza IDs desconhecidos ou duplicados, escopo inválido e tentativa de escrita com especialista read-only, e registra impressão do elenco. `test/plano-codex.test.mjs` cobre os casos. O elenco precisa ser revalidado ao aprovar e despachar; as permissões do processo Codex ainda exigem integração.
+
+## HC-162 — rascunho não podia ser promovido com assinatura vinculada
+
+Não havia caminho de promoção do rascunho ao estado do plano. A função opcional `aprovarRascunhoAssinado` exige hash, chave fixada na abertura e ausência de pendências; vincula assinatura à execução, base, árvore e elenco e recusa mudanças durante a operação. `test/plano-codex.test.mjs` cobre hash incorreto, ausência de TTY e alteração concorrente. Posse da chave não comprova identidade humana; autorização de gastos, despacho, revisão de plano e CLI continuam pendentes.

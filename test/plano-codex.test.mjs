@@ -6,7 +6,8 @@ import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { dirDaExecucao, lerExecucao } from '../motor-core/lib/estado.mjs';
-import { registrarRascunhoCodex } from '../motor-core/lib/plano-codex.mjs';
+import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs';
+import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 
 test('rascunho é vinculado à execução e não aprova plano nem esconde garantias', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-plano-')), repo=join(d,'repo'); mkdirSync(repo);
@@ -46,6 +47,36 @@ test('rascunho é vinculado à execução e não aprova plano nem esconde garant
   const arquivo=join(d,'plano.json'); writeFileSync(arquivo,JSON.stringify(plano));
   const saida=JSON.parse(execFileSync(process.execPath,[resolve('bin/hii.mjs'),'rascunho','--execucao',aberta.id,'--arquivo',arquivo],{cwd:repo,encoding:'utf8'}));
   assert.equal(saida.aprovado,false); assert.equal(saida.status,'READY');
+ } finally {
+  if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
+  if(xdg===undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME=xdg;
+  rmSync(d,{recursive:true,force:true});
+ }
+});
+
+
+test('assinatura promove apenas o rascunho exato e recusa mudança durante a confirmação', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-plano-assinado-')), repo=join(d,'repo'); mkdirSync(repo);
+ const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
+ const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, frase='frase longa apenas para teste';
+ try {
+  process.env.MOTOR_HOME=join(d,'estado'); process.env.XDG_CONFIG_HOME=join(d,'config');
+  const respostas=[frase,frase]; await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
+  git('init','-q'); writeFileSync(join(repo,'a.txt'),'base\n'); git('add','a.txt'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');
+  const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')); const estado=lerExecucao(repo,aberta.id).estado;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'verificação',obrigatorio:true}],microtasks:[{id:'m1',titulo:'ajuste',instrucao:'editar a saída',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'alteração não toca garantias anteriores'};
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
+  const pedido={raiz:repo,id:aberta.id,hash:draft.hash};
+  await assert.rejects(()=>aprovarRascunhoAssinado({...pedido,hash:'0'.repeat(64)},{tty:true,lerFrase:async()=>frase}),/hash ou rascunho/);
+  await assert.rejects(()=>aprovarRascunhoAssinado(pedido,{tty:false}),/terminal interativo/);
+  await assert.rejects(()=>aprovarRascunhoAssinado(pedido,{tty:true,lerFrase:async()=>{writeFileSync(join(repo,'a.txt'),'mudou\n');return frase}}),/mudou durante/);
+  assert.equal(lerExecucao(repo,aberta.id).estado.status,'READY');
+  const resultado=await aprovarRascunhoAssinado(pedido,{tty:true,lerFrase:async()=>frase});
+  assert.equal(resultado.status,'PLAN_APPROVED'); assert.equal(resultado.autoriaHumanaVerificada,false);
+  const salvo=lerExecucao(repo,aberta.id).estado; assert.equal(salvo.planoHash,draft.hash); assert.equal(salvo.planoRevisao,1);
+  assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
+  writeFileSync(join(dirDaExecucao(repo,aberta.id),'planos','revisao-1.json'),'{}\n');
+  assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),false);
  } finally {
   if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
   if(xdg===undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME=xdg;
