@@ -11,7 +11,7 @@ from pathlib import Path
 PIN = '672ac32d95e80ba474f52c12bad2ac536bf07c02'
 ROOT = Path(__file__).resolve().parent.parent
 TESTES = {
-    'review-pr-argv-selecionado.test.mjs': 1, 'review-pr-risco-selecionado.test.mjs': 6, 'review-pr-ancora-divergencia.test.mjs': 1,
+    'review-pr-argv-selecionado.test.mjs': 1, 'review-pr-risco-selecionado.test.mjs': 6, 'review-pr-faixa-selecionado.test.mjs': 2, 'review-pr-ancora-divergencia.test.mjs': 1,
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
@@ -65,7 +65,7 @@ def executar(origem: Path) -> bool:
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         (tmp / 'skills').symlink_to(ROOT / 'skills', target_is_directory=True)
         for nome in TESTES:
-            if nome not in ('review-pr-ancora-divergencia.test.mjs', 'review-pr-risco-selecionado.test.mjs', 'review-pr-argv-selecionado.test.mjs', 'erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs', 'requisitos-selecionados.test.mjs', 'lentes-selecionadas.test.mjs', 'cadeia-selecionada.test.mjs'):
+            if nome not in ('review-pr-faixa-selecionado.test.mjs', 'review-pr-ancora-divergencia.test.mjs', 'review-pr-risco-selecionado.test.mjs', 'review-pr-argv-selecionado.test.mjs', 'erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs', 'requisitos-selecionados.test.mjs', 'lentes-selecionadas.test.mjs', 'cadeia-selecionada.test.mjs'):
                 shutil.copyfile(src / nome, tmp / 'test' / nome)
         apoio = (src / 'review-pr-apoio.test.mjs').read_text(encoding='utf8')
         inicio_argv = "test('portao: --min-aprovacoes e MOTOR_MIN_APROVACOES sairam do motor'"
@@ -115,6 +115,12 @@ const semSkills = false
                 raise ValueError(f'auxiliar de triagem {nome} não identificado unicamente')
             auxiliares.append(achados[0])
         (tmp / 'test' / 'review-pr-risco-selecionado.test.mjs').write_text(imports_risco + '\n'.join(auxiliares) + '\n' + rodada[rodada.index(ini_aux):rodada.index(fim_aux)] + rodada[rodada.index(ini_risco):rodada.index(fim_risco)], encoding='utf8')
+        ini_faixa = "test('E-218 A: fail-closed"
+        fim_faixa = "test('E-218 A: `triagem <n>`"
+        ids_faixa = re.findall(r'^const ids = .+$', rodada, re.M)
+        if rodada.count(ini_faixa) != 1 or rodada.count(fim_faixa) != 1 or rodada.index(ini_faixa) >= rodada.index(fim_faixa) or len(ids_faixa) != 1:
+            raise ValueError('marcadores dos testes de faixa da origem mudaram')
+        (tmp / 'test' / 'review-pr-faixa-selecionado.test.mjs').write_text(imports_risco + '\n'.join(auxiliares) + '\n' + ids_faixa[0] + '\n' + rodada[rodada.index(ini_faixa):rodada.index(fim_faixa)], encoding='utf8')
         original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
         def trecho(inicio, fim):
             if original.count(inicio) != 1 or original.count(fim) != 1:

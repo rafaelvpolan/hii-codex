@@ -43,7 +43,7 @@ def gerar(origem: Path) -> str:
         if re.search(r'\b(?:semSkills|SKILLS|DIR_DA_SKILL|skills)\b', conteudo, re.I): marcadores.append('referência a skills')
         if 'fixtures' in conteudo: marcadores.append('referência a fixtures')
         if p.name == 'review-pr-rodada.test.mjs':
-            estado = '6 casos E-220 executados por extração literal controlada contra a triagem Codex; rodada e demais casos pendentes'
+            estado = '6 casos E-220 e 2 casos E-218 executados por extração literal controlada contra a triagem Codex; rodada e demais casos pendentes'
         elif p.name == 'review-pr-apoio.test.mjs':
             estado = '1 caso de argumentos e válvulas executado por extração literal; fixture E-198 confrontada em teste adaptado; CLI integrada e demais casos pendentes'
         elif p.name == 'correcao-20261102-g1.test.mjs':
