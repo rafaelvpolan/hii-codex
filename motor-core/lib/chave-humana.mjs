@@ -113,11 +113,11 @@ export async function definirChave(opcoes = {}) {
     const doc = {
         versao: 1, id, algoritmo: 'scrypt', ...PARAMETROS, sal, verificador: d.verificador, assinatura: 'ed25519', publica: d.publica,
         criadaEm: new Date().toISOString(),
-        sobre: 'Chave do aval humano do motor (E-121). Guarda so o sal, o verificador scrypt e a chave publica: a frase nunca vai para o disco. Com ela, evidencias e fechar exigem "hii humano --assinar".',
+        sobre: 'Chave opcional de assinatura do motor. Guarda sal, verificador scrypt e chave publica; a frase nao vai para o disco. A chave e fixada na abertura da execucao.',
     };
     escreverAtomico(arquivo, `${JSON.stringify(doc, null, 2)}\n`);
     chmodSync(arquivo, 0o600);
-    return `chave do aval definida (${id}) em ${arquivo} — so o hash e a chave publica, modo 0600.\nA partir da proxima abertura, "hii evidencias" e "hii fechar" exigem o aval ASSINADO: "hii humano --assinar", digitado pelo humano no terminal.`;
+    return `chave do aval definida (${id}) em ${arquivo} — so o hash e a chave publica, modo 0600.\nA proxima abertura fixa esta chave. A promocao assinada do plano e opcional e nao comprova identidade humana; evidencia e fecho ainda nao estao integrados.`;
 }
 export function mensagemDoAval(execucao, fingerprint) {
     if (typeof execucao !== 'string' || !execucao || /[\r\n]/.test(execucao) || typeof fingerprint !== 'string' || !fingerprint || /[\r\n]/.test(fingerprint))

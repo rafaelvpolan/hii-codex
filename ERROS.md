@@ -662,3 +662,7 @@ O rascunho aceitava especialista inexistente e tratava uma microtask sem `escopo
 ## HC-162 — rascunho não podia ser promovido com assinatura vinculada
 
 Não havia caminho de promoção do rascunho ao estado do plano. A função opcional `aprovarRascunhoAssinado` exige hash, chave fixada na abertura e ausência de pendências; vincula assinatura à execução, base, árvore e elenco e recusa mudanças durante a operação. `test/plano-codex.test.mjs` cobre hash incorreto, ausência de TTY e alteração concorrente. Posse da chave não comprova identidade humana; autorização de gastos, despacho, revisão de plano e CLI continuam pendentes.
+
+## HC-163 — promoção assinada não era acessível pela CLI
+
+A promoção opcional por chave fixada e sua verificação estavam disponíveis somente por função. A CLI agora oferece `chave definir`, `plano --assinar <id> --hash <sha256>` e `plano --verificar <id>`; a definição e assinatura exigem TTY. Os testes cobrem recusa sem TTY e verificação pela CLI. Posse da chave não prova identidade humana, e isso não autoriza despacho, gastos ou certificação.

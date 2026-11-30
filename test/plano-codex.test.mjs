@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { dirDaExecucao, lerExecucao } from '../motor-core/lib/estado.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs';
@@ -75,8 +75,11 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   assert.equal(resultado.status,'PLAN_APPROVED'); assert.equal(resultado.autoriaHumanaVerificada,false);
   const salvo=lerExecucao(repo,aberta.id).estado; assert.equal(salvo.planoHash,draft.hash); assert.equal(salvo.planoRevisao,1);
   assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
+  const verificar=()=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'plano','--verificar',aberta.id],{cwd:repo,encoding:'utf8'});
+  const valido=verificar(); assert.equal(valido.status,0); assert.equal(JSON.parse(valido.stdout).vigente,true);
   writeFileSync(join(dirDaExecucao(repo,aberta.id),'planos','revisao-1.json'),'{}\n');
   assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),false);
+  assert.equal(verificar().status,1);
  } finally {
   if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
   if(xdg===undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME=xdg;
