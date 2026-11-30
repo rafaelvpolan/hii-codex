@@ -51,3 +51,11 @@ test('resumo declara achados adicionais que não foram exibidos',()=>{
   assert.match(r,/erro 7/); assert.doesNotMatch(r,/erro 8/)
  }
 })
+
+
+test('resumo distingue arquivos homônimos em pastas diferentes', () => {
+ const achados = [{classe: 'c-erro', trecho: 'src/api/index.ts:12 e src/ui/index.ts:34 divergem'}]
+ const r = resumirSaida('revisar', 'ok', {achados})
+ assert.match(r, /\[c-erro\] src\/api\/index\.ts:12, src\/ui\/index\.ts:34/)
+ assert.match(r, /achados \(classe, onde\)/)
+})

@@ -27,7 +27,7 @@ function ondeNoTrecho(trecho) {
     const m = [...String(trecho ?? '').matchAll(/([\w@.\/-]+\.(?:tsx?|jsx?|mjs|cjs|php|py|go|rs|java|kt|rb|sql|vue))(?::(\d+))?/gi)];
     const por = new Map();
     for (const x of m) {
-        const nome = x[1].split('/').pop();
+        const nome = x[1];
         if (!por.has(nome) || (!por.get(nome) && x[2]))
             por.set(nome, x[2] ?? '');
     }
@@ -48,7 +48,7 @@ export function resumirSaida(comando, texto, extra = {}) {
     if (String(texto ?? '').length <= CURTA_O_BASTANTE) {
         return [
             String(texto ?? '').replace(/\s+$/, ''),
-            ...(extra.achados?.length ? ['achados (id, classe, onde):', ...linhasDosAchados(extra.achados)] : []),
+            ...(extra.achados?.length ? ['achados (classe, onde):', ...linhasDosAchados(extra.achados)] : []),
             ...(extra.detalhe ? [`detalhe: ${extra.detalhe} (${String(texto ?? '').length} caracteres, a saida inteira)`] : []),
         ].join('\n');
     }
@@ -58,7 +58,7 @@ export function resumirSaida(comando, texto, extra = {}) {
         const diario = String(texto ?? '').split('\n').filter(l => /^\s{2}\d{4}-\d{2}-\d{2}T/.test(l)).slice(-3).map(l => cortar(l));
         linhas = [...corpo.filter(l => !/estado em:/.test(l)), ...(diario.length ? ['diario (ultimas 3):', ...diario] : [])];
     }
-    const achados = extra.achados?.length ? ['achados (id, classe, onde):', ...linhasDosAchados(extra.achados)] : [];
+    const achados = extra.achados?.length ? ['achados (classe, onde):', ...linhasDosAchados(extra.achados)] : [];
     const ehProximo = l => /^\s*proximo:/.test(l);
     const ehDepois = l => /^\s*depois:/.test(l);
     const iUltimo = linhas.map(ehProximo).lastIndexOf(true);

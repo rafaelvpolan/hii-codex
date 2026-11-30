@@ -566,3 +566,7 @@
 ## HC-138 — leitura aceitava estado sem identidade ou versão válida
 
 **Corrigido no leitor isolado.** Um JSON válido com versão ausente ou de tipo incorreto podia ser migrado como estado antigo; também não havia conferência do identificador, checkout ou status antes de entregar o objeto. O leitor agora recusa essas divergências e mantém a recusa específica para versão futura. `test/estado-core.test.mjs` cobre dados inválidos e migração de versão anterior. A validação estrutural completa das transições e a recuperação de estado corrompido continuam pendentes no ciclo.
+
+## HC-139 — resumo confundia arquivos homônimos
+
+O resumo reduzia caminhos ao nome do arquivo e eliminava ocorrências com o mesmo nome, confundindo arquivos de pastas distintas. A referência extraída agora mantém o caminho informado; o cabeçalho deixa de prometer IDs que não eram exibidos. `test/review-pr-core.test.mjs` cobre dois arquivos homônimos. A ligação do resumo ao gate permanece pendente.
