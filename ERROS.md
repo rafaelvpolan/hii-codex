@@ -506,3 +506,8 @@
 ## HC-126 — arquivo previsto ausente era tratado como sem imports
 
 **Corrigido na prova isolada.** Um arquivo ainda não criado retornava lista vazia de imports e podia levar a declarar independência sem conhecer seu conteúdo. Agora a leitura retorna estado desconhecido e a decisão mantém as microtasks em série. `test/independencia-alias.test.mjs` cobre arquivo previsto ausente. A análise é estática, não prova imports que serão introduzidos depois da leitura, e o ciclo integrado precisa revalidar as condições antes de despachar.
+
+
+## HC-127 — leitor de imports podia ignorar dependência sintaticamente válida
+
+**Corrigido para JS/TS na análise isolada.** O leitor por expressão regular não reconhecia certas declarações válidas sem espaços, reexportações e imports dinâmicos não literais. A leitura de arquivos JS/TS agora usa árvore sintática, inclui importações de tipo e reexportações e considera inconclusivos sintaxe inválida e alvos dinâmicos não literais. `test/independencia-alias.test.mjs` cobre essas formas e falsos imports em comentários. Arquivos Vue, Svelte e Astro ainda usam o leitor textual anterior; aliases externos, dependências indiretas e alterações posteriores à leitura continuam exigindo análise e integração ao ciclo.

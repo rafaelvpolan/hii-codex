@@ -67,3 +67,23 @@ test('arquivo previsto ainda ausente não prova independência de outra microtas
  const r=independentes(nova,p.b,contextoDeIndependencia(p.raiz,[nova,p.b]))
  assert.equal(r.independente,false); assert.match(r.motivo,/nao consegui ler os imports/)
 })
+
+test('imports sem espaços e reexportações são detectados pela análise sintática', t=>{
+ const p=projeto(t)
+ for(const codigo of ["import{b}from'./b'", "export{b}from'./b'", "import type{B}from'./b'"]){
+  writeFileSync(join(p.raiz,'src/a.ts'),codigo)
+  const r=p.decidir(); assert.equal(r.independente,false,codigo); assert.match(r.motivo,/importa/)
+ }
+})
+test('import dinâmico não literal ou sintaxe inválida não prova independência', t=>{
+ const p=projeto(t)
+ for(const codigo of ["import(caminho)", "require(caminho)", "import {"]){
+  writeFileSync(join(p.raiz,'src/a.ts'),codigo)
+  const r=p.decidir(); assert.equal(r.independente,false,codigo); assert.match(r.motivo,/nao consegui ler/)
+ }
+})
+test('imports aparentes em comentários e strings não criam dependência falsa', t=>{
+ const p=projeto(t)
+ writeFileSync(join(p.raiz,'src/a.ts'),"// import './b'\nconst texto = \"import './b'\"")
+ assert.equal(p.decidir().independente,true)
+})

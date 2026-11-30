@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { parse } from '@babel/parser';
 import { dirname, join, normalize, posix, resolve } from 'node:path';
 import { jsoncParaJson } from './texto.mjs';
 const LEGIVEL = /\.(?:m[jt]s|c[jt]s|[jt]sx?|vue|svelte|astro)$/i;
@@ -37,6 +38,33 @@ export function especificadoresDe(raiz, arquivo) {
     }
     catch {
         return null;
+    }
+    if (/\.[cm]?[jt]sx?$/i.test(arquivo)) {
+        let arvore;
+        try {
+            arvore = parse(texto, { sourceType: 'unambiguous', plugins: ['typescript', 'jsx', 'decorators-legacy'] });
+        } catch {
+            return null;
+        }
+        const achados = [], pilha = [arvore.program];
+        let desconhecido = false;
+        const adicionar = no => {
+            if (no?.type === 'StringLiteral') achados.push(no.value);
+            else if (no?.type === 'TemplateLiteral' && no.expressions.length === 0) achados.push(no.quasis[0].value.cooked);
+            else desconhecido = true;
+        };
+        while (pilha.length) {
+            const no = pilha.pop();
+            if (!no || typeof no !== 'object') continue;
+            if (Array.isArray(no)) { pilha.push(...no); continue; }
+            if (['ImportDeclaration', 'ExportNamedDeclaration', 'ExportAllDeclaration'].includes(no.type) && no.source) adicionar(no.source);
+            if (no.type === 'ImportExpression') adicionar(no.source);
+            if (no.type === 'CallExpression' && (no.callee?.type === 'Import' || (no.callee?.type === 'Identifier' && no.callee.name === 'require'))) adicionar(no.arguments?.[0]);
+            for (const [chave, valor] of Object.entries(no)) {
+                if (!['loc', 'start', 'end', 'comments', 'leadingComments', 'trailingComments', 'innerComments', 'extra'].includes(chave) && valor && typeof valor === 'object') pilha.push(valor);
+            }
+        }
+        return desconhecido ? null : achados;
     }
     const achados = [];
     for (const m of texto.matchAll(ESPECIFICADOR)) {
