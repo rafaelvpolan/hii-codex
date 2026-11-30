@@ -154,7 +154,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/test/sem-aprovacao-de-valor.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
 | `instalar.sh` | `instalar.sh` | Adaptado; parcial | Testados caminho com espaços, colisão, origem incompleta, falha na preparação e trava de instalação (HC-128); publicação em múltiplos diretórios não é atômica. |
 | `skills/hii-plan/SKILL.md` | `skills/hii-plan/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
-| `skills/hii-plan/references/enxuto.md` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |
+| `skills/hii-plan/references/enxuto.md` | `skills/hii-plan/references/enxuto.md` | Adaptado; validação pendente | Preserva cobertura do pedido, contratos, concorrência e revisão proporcional; autorização e delegação seguem a sessão Codex. Motor e evidência integrada permanecem pendentes. |
 | `skills/hii-refinar/SKILL.md` | `skills/hii-refinar/SKILL.md` | Adaptado; ciclo pendente | Validar integração de refino, lente de regressão e certificado. |
 | `skills/hii-review-pr/SKILL.md` | `skills/hii-review-pr/SKILL.md` | Adaptado; equivalência pendente | Conferir comandos, referências e capacidade real do ciclo. |
 | `skills/hii-review-pr/apoio.mjs` | — | Não publicado | Portar/adaptar ou justificar descarte de cada comportamento. |

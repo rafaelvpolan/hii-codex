@@ -3,7 +3,7 @@ name: hii-plan
 description: Planeja e executa tarefas complexas de código preservando o contexto de desenho e verificando riscos.
 ---
 
-Leia a skill hii e seu checklist. Mantenha estudo, plano e implementação na mesma sessão para preservar as decisões de desenho.
+Leia a skill hii, seu checklist e [planejamento enxuto](references/enxuto.md). Mantenha estudo, plano e implementação na mesma sessão para preservar as decisões de desenho.
 
 1. Leia o pedido literal, o código afetado e seus consumidores. Relacione cada obrigação e situação descrita ao tratamento e à verificação. Para comportamentos implícitos necessários, registre teste ou motivo de não aplicação. Identifique contratos publicados, estados compartilhados, cenários de falha e o menor conjunto de arquivos que cumpre o pedido.
 2. Faça um plano proporcional com ordem, arquivos, decisões e verificações. Preserve contratos existentes e escolha soluções compatíveis quando disponíveis. Solicite esclarecimento apenas para decisões que não possam ser resolvidas com o contexto e a autorização recebidos.
