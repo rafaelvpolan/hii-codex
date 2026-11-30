@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { criarAmbiente } from '../arena/codex/ambiente.mjs'
 import { perfilArena } from '../arena/codex/perfil.mjs'
-import { verificarPerfil } from '../arena/codex/preflight.mjs'
+import { verificarPerfil, verificarRuntimeHii } from '../arena/codex/preflight.mjs'
 
 test('variantes têm homes separados e somente HII recebe skills', () => {
  const d=mkdtempSync(join(tmpdir(),'ambiente-')), w=join(d,'w'), auth=join(d,'auth'); mkdirSync(w); writeFileSync(auth,'fake')
@@ -29,7 +29,7 @@ test('variantes têm homes separados e somente HII recebe skills', () => {
  assert.equal(existsSync(a.dir),false); assert.equal(existsSync(b.dir),false)
 })
 
-test('perfil deixa ler skill e nega credencial separada', t => {
+test('perfil deixa ler skill e nega credencial separada', async t => {
  if (process.platform !== 'linux' || spawnSync('codex',['--version']).status !== 0) { t.skip('Codex CLI Linux indisponível'); return }
  const d=mkdtempSync(join(tmpdir(),'ambiente-')), w=join(d,'w'), auth=join(d,'auth'); mkdirSync(w); writeFileSync(auth,'fake')
  const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'hii-codex'})
@@ -38,6 +38,16 @@ test('perfil deixa ler skill e nega credencial separada', t => {
   const script='cat "$1" >/dev/null || exit 10; if cat "$2" >/dev/null 2>&1; then exit 11; fi; printf ok > "$3/prova" || exit 12; if printf ruim > "$4/alterado" 2>/dev/null; then exit 13; fi'
   const r=spawnSync('codex',['sandbox','-P','arena',...flags,'-C',w,'--','sh','-c',script,'--',skill,a.credencial,a.motorHome,a.hiiHome],{encoding:'utf8',timeout:10000,env:a.env})
   assert.equal(r.status,0,r.stderr || r.error?.message)
+  assert.equal(verificarRuntimeHii({ambiente:a,workspace:w}).ok,true)
+  const bloqueado={...a,perfil:{...a.perfil,motorHome:null}}
+  assert.equal(verificarRuntimeHii({ambiente:bloqueado,workspace:w}).ok,false)
+  const falha=await verificarPerfil({ambiente:bloqueado,workspace:w,gate:resolve('arena/codex/casos/simples/gate.test.mjs')})
+  assert.equal(falha.ok,false);assert.match(falha.erro,/runtime HII/);assert.deepEqual(readdirSync(w),[])
+  const git=(...args)=>{const x=spawnSync('git',args,{cwd:w,encoding:'utf8'});assert.equal(x.status,0,x.stderr)}
+  git('init','-q');writeFileSync(join(w,'base.txt'),'base\n');git('add','.');git('-c','user.name=Teste','-c','user.email=t@example.invalid','commit','-qm','base')
+  const abrir=spawnSync('codex',['sandbox','-P','arena',...flags,'-C',w,'--',process.execPath,join(a.hiiHome,'bin','hii.mjs'),'abrir','ajustar','--sobre','HEAD'],{encoding:'utf8',timeout:10000,env:a.env})
+  assert.equal(abrir.status,0,abrir.stderr || abrir.error?.message)
+  assert.ok(readdirSync(a.motorHome).length>1)
  } finally { a.limpar() }
 })
 

@@ -37,3 +37,5 @@ O preflight também testa a contenção após timeout e recusa a rodada caso o d
 A execução registra o fingerprint da árvore final. Para comparar, os registros do gate, da avaliação e, no caso do motor, da evidência do ciclo devem apontar ao mesmo fingerprint; o gate deve registrar árvore estável. Isso evita associar resultados de árvores diferentes, mas não autentica registros JSON nem valida isolamento ou avaliação cega.
 
 A preparação do runtime HII exige dependências instaladas com `npm ci`. Testes locais executam a CLI copiada e a abertura com estado separado; isso não comprova o ciclo completo nem valida todos os canais de isolamento.
+
+O preflight da variante HII também executa a CLI copiada e testa escrita no diretório de estado dentro do sandbox. Uma falha nessa verificação interrompe a rodada antes do despacho; o teste não comprova que o ciclo completo funciona ou que todos os canais estão isolados.

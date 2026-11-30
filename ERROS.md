@@ -956,3 +956,5 @@ A assinatura de árvore existia isoladamente, sem comando integrado ao resultado
 ## HC-233 — Runtime da arena incompleto e dependente de núcleo privado
 
 O preparador da variante HII copiava apenas parte da CLI pública e, quando presente, copiava e exigia `nucleo/bin/motor.mjs`; além disso, não reservava estado gravável para o motor. A arena agora copia `bin`, `lib`, `motor-core`, as cinco skills, dependências e a configuração Codex para um runtime descartável, sem copiar `nucleo`, e concede escrita a um diretório de estado separado. Links de dependência para fora de `node_modules` são recusados. Testes executam a CLI e abertura com estado separado, exercitam a política de escrita no sandbox e verificam recusa de link externo. A capacidade de ciclo completo continua falsa e o isolamento completo permanece pendente.
+
+HC-233 — verificação complementar: o preflight da variante HII testa a CLI copiada e a escrita do estado dentro do sandbox; se a permissão de estado for retirada, o preflight recusa antes de iniciar o competidor. A abertura do motor também foi testada no sandbox local. A política ainda não comprova isolamento de todos os canais.
