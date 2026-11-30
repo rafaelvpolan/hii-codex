@@ -66,3 +66,15 @@ test('trava de outra instalação é preservada e impede instalação concorrent
   assert.notEqual(resultado.status, 0); assert.match(resultado.stderr, /trava pendente/)
   assert.deepEqual(readdirSync(join(home, 'skills')), ['.hii-install.lock'])
 })
+
+
+test('instalação recusa referências e dependências ausentes antes de criar destino', t => {
+ const temp=mkdtempSync(join(tmpdir(),'hii-recursos-skill-'));t.after(()=>rmSync(temp,{recursive:true,force:true}));
+ const clone=join(temp,'clone'),home=join(temp,'codex');mkdirSync(clone);cpSync(join(repo,'instalar.sh'),join(clone,'instalar.sh'));cpSync(join(repo,'skills'),join(clone,'skills'),{recursive:true});
+ const recursos=['hii/references.md','hii/references/execucao-codex.md','hii-plan/references/enxuto.md','hii-review-pr/references/criterios-da-arena.md','hii-review-pr/references/arquitetura-de-dados.md','hii-review-pr/references/verificacao-local.md','hii-review-pr/ancoras.mjs','hii-review-pr/diff-git.mjs','hii-review-pr/pilha.mjs','hii-review-pr/triagem.mjs','hii-review-pr/ci-pilha.mjs'];
+ for(const recurso of recursos){
+  const arquivo=join(clone,'skills',recurso),original=readFileSync(arquivo);rmSync(arquivo);
+  const r=spawnSync('bash',[join(clone,'instalar.sh')],{env:{...process.env,CODEX_HOME:home},encoding:'utf8'});
+  assert.notEqual(r.status,0,recurso);assert.match(r.stderr,/Recurso da skill ausente ou ilegível/);assert.equal(existsSync(join(home,'skills')),false,recurso);writeFileSync(arquivo,original);
+ }
+});

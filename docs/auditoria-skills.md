@@ -47,3 +47,33 @@ O arquivo de origem verifica nove aspectos das referências de modo direto e pla
 | Uma sessão para desenhar e implementar | Orientação explícita em `hii` e `hii-plan`; revisão independente só pode ser afirmada quando houver delegação autorizada. |
 
 Os testes originais são literais para as referências e ferramentas do provedor anterior e não foram executados como prova de equivalência Codex. Essas orientações não substituem as capacidades ausentes de HC-066.
+
+## Pontos das referências conferidos no porte
+
+As referências abaixo foram comparadas ao conteúdo e aos comandos publicados. Uma orientação textual não prova que a execução ocorreu.
+
+| Origem | Evidência e lacuna no Codex |
+| --- | --- |
+| [Aprovação e autoria](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/aprovacao.md#L5) | A [referência Codex](../skills/hii/references/execucao-codex.md) distingue posse de chave de autoria; não há autenticação de fala humana equivalente. |
+| [Aprovação do laço](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/aprovacao.md#L77) | Não existe executor `rodar` integrado nem teto faturado verificável. |
+| [Cadeia de fases](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/cadeia.md#L5) | `fases --execucao` mostra candidatas; não fecha fases nem comprova cobertura. |
+| [Diagnóstico](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/diagnostico.md#L5) | Há consultas de rascunho, fases, evidências e gate; painel consolidado e comandos históricos faltam. |
+| [Checklist de entrega](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/direto.md#L60) | O [checklist Codex](../skills/hii/references.md) cobre pedido, contratos, concorrência, autorização, testes e paridade; aplicação depende da sessão. |
+| [Elenco](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/elenco.md#L1) | O elenco Codex é carregado no despacho; configuração de fase e ferramentas não é prova de equivalência de autorização. |
+| [Execução por microtasks](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/executar.md#L5) | A referência Codex descreve proposta isolada, integração, revisão e checkpoint; fechamento de fases falta. |
+| [Mover e apagar pelo motor](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/executar.md#L57) | Operações existem em componente testado; leitura do pedido e aplicação automática no ciclo Codex não estão integradas. |
+| [Freio de voltas](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/executar.md#L73) | Política isolada foi testada; falta executor que a aplique. |
+| [Reparo e lente](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/executar.md#L85) | O reparo limitado de microtask e a revisão existem; fila geral de reparos e lente histórica por fase faltam. |
+| [Modo de medição](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/executar.md#L149) | Não há prova de igualdade de isolamento ou custo com outro motor; a arena ainda não concluiu comparações. |
+| [Workflow anterior](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/executar.md#L162) | Transporte anterior não foi portado; despacho usa Codex CLI e não demonstra autorização equivalente por ferramenta. |
+| [Revisão humana e fecho](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/fechar.md#L5) | Assinatura opcional não comprova autoria; evidência e gate são preliminares e não geram certificado. |
+| [Lentes de revisão](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/lentes.md#L1) | O núcleo contém critérios e gate em lotes; rodada histórica de múltiplas lentes e fecho não estão integrados. |
+| [Base e planejamento](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/planejar.md#L31) | Abertura fixa commit ou índice; rascunho e assinatura existem; revisão posterior de plano e reabertura faltam. |
+| [Ondas](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/planejar.md#L144) | Componentes isolados existem; despacho paralelo e integração de ondas não estão ligados à CLI. |
+| [Validadores](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/planejar.md#L162) | Coleta deriva validadores do diff e bloqueia omissões; catálogo, semântica das configurações e fecho integral têm limites. |
+| [Contrato no payload](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/planejar.md#L183) | Instruções do repositório e tabelas são enviadas no despacho; contrato histórico completo do consumidor permanece parcial. |
+| [Preservação em revisão de plano](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/planejar.md#L211) | Funções de preservação têm testes; revisão de plano e propagação de decisões não estão integradas. |
+| [Gate de lentes](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/revisar.md#L5) | Gate preliminar examina lotes e exige cobertura; não demonstra ciclo completo de lentes. |
+| [Gate adversarial](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/skills/hii/references/zambot.md#L5) | Gate é vinculado ao diff e às evidências; reparo geral, aval e certificado permanecem pendentes. |
+
+O instalador confere as referências e auxiliares atualmente citados antes da publicação (HC-218); alterações futuras exigem atualizar a lista de recursos.

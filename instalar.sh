@@ -12,6 +12,21 @@ for name in hii hii-plan hii-review hii-review-pr hii-refinar; do
     exit 1
   fi
 done
+# As skills citam estas referências e auxiliares; sem eles a instalação parece
+# concluída, mas a primeira execução falha. Valide antes de criar o destino.
+for recurso in \
+  hii/references.md hii/references/execucao-codex.md \
+  hii-plan/references/enxuto.md \
+  hii-review-pr/references/criterios-da-arena.md \
+  hii-review-pr/references/arquitetura-de-dados.md \
+  hii-review-pr/references/verificacao-local.md \
+  hii-review-pr/ancoras.mjs hii-review-pr/diff-git.mjs \
+  hii-review-pr/pilha.mjs hii-review-pr/triagem.mjs hii-review-pr/ci-pilha.mjs; do
+  if [ ! -f "$root/skills/$recurso" ] || [ ! -r "$root/skills/$recurso" ]; then
+    echo "Recurso da skill ausente ou ilegível: $root/skills/$recurso; nenhuma alteração feita" >&2
+    exit 1
+  fi
+done
 mkdir -p "$target"
 lock="$target/.hii-install.lock"
 if ! mkdir "$lock" 2>/dev/null; then

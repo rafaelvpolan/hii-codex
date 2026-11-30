@@ -882,3 +882,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-217 — trava órfã impedia recuperação de despacho interrompido
 
 **Mitigado para despacho identificado.** `recuperar` verifica trava regular com identidade, intenção única, vínculo com o PID do motor, plano, ramo e fingerprint, além da ausência dos processos e do grupo registrados. Arquiva a trava anterior com nome único antes de adquirir uma nova e marcar a tentativa interrompida. Travas inválidas, de outros comandos, processos vivos ou não identificáveis continuam recusados. `test/plano-codex.test.mjs` cobre trava ativa, malformada, órfã e interrupção real com filho ainda ativo. O arquivo arquivado e worktrees órfãos são preservados; PID reutilizado pode impedir recuperação, e descendentes que deixaram o grupo não são detectados.
+
+## HC-218 — instalador aceitava skills com referências ausentes
+
+**Corrigido na instalação.** A pré-verificação examinava apenas os cinco arquivos `SKILL.md`; uma referência ou auxiliar importado ausente podia resultar em instalação aparentemente concluída e falha posterior. O instalador verifica os recursos atualmente citados e as dependências locais dos auxiliares antes de criar o destino. `test/instalacao-core.test.mjs` remove cada um dos 11 arquivos em cópia temporária e confirma recusa sem publicação. A lista precisa acompanhar novas referências adicionadas às skills.
