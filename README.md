@@ -4,7 +4,7 @@ Skills de desenvolvimento para Codex, baseadas nas lições práticas do HII e d
 
 ## Estado
 
-Protótipo inicial para avaliação. A CLI recomenda um modo, oferece leitura e notas manuais da base e executa uma revisão isolada por gate Codex; ela **não** executa o motor completo nem integra o gate ao ciclo, às evidências e ao certificado do hii-claude. Não há medição que demonstre equivalência ou superioridade. Veja [histórico e limites](docs/historico.md).
+Protótipo inicial para avaliação. A CLI recomenda um modo, oferece leitura e notas manuais da base e executa uma revisão isolada por gate Codex; ela **não** executa o motor completo nem integra o gate ao ciclo, às evidências e ao certificado do hii-claude. Um [ensaio real simples](docs/gate-ensaio-real.md) verificou o gate isolado; não há medição que demonstre equivalência ou superioridade. Veja [histórico e limites](docs/historico.md).
 
 ## Usar
 
