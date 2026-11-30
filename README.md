@@ -73,3 +73,5 @@ O reparo usa o motivo da revisão reprovada, segue o mesmo conjunto de arquivos 
 A assinatura do plano também vincula a cadeia de fases. Assinaturas criadas antes dessa vinculação não são consideradas vigentes. Como a revisão do plano ainda não está integrada, é necessário abrir uma nova execução e assinar novamente.
 
 A suíte `npm test` requer Node.js e Python 3; ela executa os testes Node e os testes Python das ferramentas de auditoria em ambiente temporário.
+
+A coleta deriva verificadores obrigatórios do perfil e dos arquivos do diff real: comandos omitidos impedem aprovação, mesmo que os critérios declarados passem. Mudanças em manifestos e configurações reconhecidos também bloqueiam a aprovação provisoriamente, até existir comparação entre os perfis da base e da árvore final. A lista desses arquivos não é exaustiva; perfil manual não prova ausência de outros validadores. Relatórios anteriores à versão 7 precisam ser coletados novamente; rascunhos anteriores a essa verificação precisam ser gravados novamente antes da assinatura.

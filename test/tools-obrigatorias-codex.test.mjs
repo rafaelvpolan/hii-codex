@@ -1,0 +1,49 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { chmodSync } from 'node:fs';
+import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
+import { lerExecucao } from '../motor-core/lib/estado.mjs';
+import { definirChave } from '../motor-core/lib/chave-humana.mjs';
+import { registrarRascunhoCodex, aprovarRascunhoAssinado } from '../motor-core/lib/plano-codex.mjs';
+import { despacharMicrotaskIsolada, integrarPropostaCodex, revisarMicrotaskAplicada, concluirMicrotaskCodex } from '../motor-core/lib/despacho-codex.mjs';
+import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs';
+import { toolsDoDiff, toolsParaArquivos } from '../motor-core/lib/tools-obrigatorias-codex.mjs';
+
+test('deriva verificadores obrigatórios do diff real e não aceita comando diferente pelo mesmo ID', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-tools-diff-'));const git=(...a)=>execFileSync('git',['-C',d,...a],{encoding:'utf8'}).trim();
+ try {
+  git('init','-q');mkdirSync(join(d,'.motor'));writeFileSync(join(d,'.motor','perfil.json'),JSON.stringify({id:'local',criterios:{fonte:'comandos',comandos:[{id:'teste',binario:'node',argumentos:['--test','a.test.cjs'],diretorio:'.'}]}}));
+  writeFileSync(join(d,'a.js'),'antes');git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');const base=git('rev-parse','HEAD');
+  writeFileSync(join(d,'a.js'),'depois');git('add','a.js');const arvore=git('write-tree');
+  const incompleto=[{id:'teste',obrigatorio:true,comando:{binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.'}}];
+  const r=await toolsDoDiff(d,base,arvore,incompleto);assert.deepEqual(r.arquivos,['a.js']);assert.deepEqual(r.faltando.map(x=>x.id),['teste']);
+  const completo=[{id:'teste',obrigatorio:true,comando:{binario:'node',argumentos:['--test','a.test.cjs'],diretorio:'.'}}];
+  assert.deepEqual((await toolsDoDiff(d,base,arvore,completo)).faltando,[]);
+  assert.deepEqual(toolsParaArquivos(d,['a.js'],completo).faltando,[]);
+  writeFileSync(join(d,'package.json'),'{}');git('add','package.json');
+  const comConfig=await toolsDoDiff(d,base,git('write-tree'),completo);assert.deepEqual(comConfig.configuracoesAlteradas,['package.json']);
+  writeFileSync(join(d,'.motor','perfil.json'),'{');assert.throws(()=>toolsParaArquivos(d,['a.js'],completo));
+  await assert.rejects(()=>toolsDoDiff(d,'main',arvore,completo),/base ou árvore inválida/);
+ } finally {rmSync(d,{recursive:true,force:true});}
+});
+
+
+test('evidência não aprova validador do perfil omitido do plano', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-tools-fluxo-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
+ const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim();const frase='frase longa apenas para teste';
+ try {
+  process.env.MOTOR_HOME=join(d,'estado');process.env.XDG_CONFIG_HOME=join(d,'config');process.env.HII_CODEX_BIN=bin;const respostas=[frase,frase];await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
+  git('init','-q');mkdirSync(join(repo,'.motor'));writeFileSync(join(repo,'.motor','perfil.json'),JSON.stringify({id:'local',criterios:{fonte:'comandos',comandos:[{id:'teste-repo',binario:'node',argumentos:['--test','a.test.cjs'],diretorio:'.'}]}}));
+  writeFileSync(join(repo,'a.txt'),'base\n');git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
+  const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')),estado=lerExecucao(repo,aberta.id).estado;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'check',descricao:'verifica',obrigatorio:true,comando:{binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'m1',titulo:'ajustar',instrucao:'editar',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['check']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.match(draft.avisos.join(' '),/teste-repo/);assert.deepEqual(draft.pendencias,[]);await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'ok',criterio:'',questions:[]})}}));else{fs.writeFileSync('a.txt','editado\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
+  const req={raiz:repo,id:aberta.id,dirLog:logs};await despacharMicrotaskIsolada(req);await integrarPropostaCodex(req);await revisarMicrotaskAplicada(req);await concluirMicrotaskCodex(req);
+  const evid=await coletarEvidenciaCodex(req);assert.equal(evid.criteriosAprovados,true);assert.equal(evid.aprovado,false);assert.deepEqual(evid.tools.faltando.map(x=>x.id),['teste-repo']);assert.equal(await evidenciaCodexVigente(req),false);
+ } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
+});

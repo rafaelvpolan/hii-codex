@@ -6,6 +6,7 @@ import { validarPlano } from './contrato.mjs';
 import { faltasDasTabelas, garantiasDaBase, temTesteChamado } from './risco.mjs';
 import { lerCadeia } from './cadeia.mjs';
 import { avisosDosRequisitos } from './requisitos.mjs';
+import { toolsParaArquivos } from './tools-obrigatorias-codex.mjs';
 import { provadorDaCadeia, provadoresAncestrais, ehCriterioDeTeste } from './vermelho.mjs';
 import { lerElenco } from './despacho.mjs';
 import { conferirFontesDasDecisoes } from './decisoes-do-dono.mjs';
@@ -61,9 +62,15 @@ export async function avaliarRascunho(estado, plano, raiz) {
         const somenteLeitura = m.escopo === 'read-only' || especialista.escopo === 'read-only';
         if (!somenteLeitura && !m.arquivos.length) pendencias.push(`microtask ${m.id}: escritora sem arquivos previstos`);
     }
+    const previstos = [...new Set(plano.microtasks.filter(m => m.escopo !== 'read-only' && elenco.especialistas.find(e => e.id === m.agente)?.escopo === 'escreve').flatMap(m => m.arquivos))];
+    let toolsPrevistas;
+    try { toolsPrevistas = toolsParaArquivos(raiz, previstos, plano.criterios); }
+    catch (e) { pendencias.push(`não foi possível derivar verificadores previstos: ${e.message}`); }
+    const toolsHash = toolsPrevistas ? createHash('sha256').update(JSON.stringify(toolsPrevistas)).digest('hex') : null;
+    const avisosTools = toolsPrevistas?.faltando.length ? [`verificadores obrigatórios previstos fora do plano: ${toolsPrevistas.faltando.map(c => c.id).join(', ')}`] : [];
     const elencoHash = createHash('sha256').update(JSON.stringify(elenco.especialistas)).digest('hex');
     const cadeiaHash = createHash('sha256').update(JSON.stringify(lerCadeia(raiz).fases)).digest('hex');
-    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos], risco: tabelas.gatilho, elencoHash, cadeiaHash };
+    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash };
 }
 
 export async function registrarRascunhoCodex({ raiz, id, plano }) {
@@ -108,7 +115,7 @@ export async function mostrarRascunhoCodex({ raiz, id }) {
     const avaliacao = await avaliarRascunho(estado, plano, raiz);
     if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== fingerprint ||
         createHash('sha256').update(readFileSync(arquivo)).digest('hex') !== estado.rascunho.hash) throw new Error('estado, árvore ou rascunho mudou durante consulta');
-    return { id, hash: estado.rascunho.hash, plano, avaliacao, elencoMudou: avaliacao.elencoHash !== estado.rascunho.elencoHash, cadeiaMudou: avaliacao.cadeiaHash !== estado.rascunho.cadeiaHash, aprovado: false };
+    return { id, hash: estado.rascunho.hash, plano, avaliacao, elencoMudou: avaliacao.elencoHash !== estado.rascunho.elencoHash, cadeiaMudou: avaliacao.cadeiaHash !== estado.rascunho.cadeiaHash, toolsMudaram: avaliacao.toolsHash !== estado.rascunho.toolsHash, aprovado: false };
 }
 
 // Caminho opcional por chave fixada na abertura. A assinatura comprova posse da
@@ -126,7 +133,7 @@ export async function aprovarRascunhoAssinado({ raiz, id, hash }, opcoes = {}) {
         const fingerprint = await fingerprintDoTrabalho(raiz);
         const avaliacao = await avaliarRascunho(estado, plano, raiz);
         if (avaliacao.pendencias.length) throw new Error(`rascunho tem pendências: ${avaliacao.pendencias.join('; ')}`);
-        if (avaliacao.elencoHash !== rascunho.elencoHash || avaliacao.cadeiaHash !== rascunho.cadeiaHash) throw new Error('elenco ou cadeia mudou desde o rascunho');
+        if (avaliacao.elencoHash !== rascunho.elencoHash || avaliacao.cadeiaHash !== rascunho.cadeiaHash || avaliacao.toolsHash !== rascunho.toolsHash) throw new Error('elenco, cadeia ou verificadores mudaram desde o rascunho');
         const chave = lerChave(opcoes.env ?? process.env);
         if (!chave || !estado.chaveDoAval || chave.id !== estado.chaveDoAval.id || chave.publica !== estado.chaveDoAval.publica)
             throw new Error('chave confiável não corresponde à fixada na abertura');

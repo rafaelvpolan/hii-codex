@@ -22,6 +22,9 @@ test('rascunho é vinculado à execução e não aprova plano nem esconde garant
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',':indice'); const estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'verificação',obrigatorio:true}],microtasks:[{id:'m1',titulo:'ajuste',instrucao:'editar a saída',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'}};
   const resultado=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});
+  mkdirSync(join(repo,'.motor'));writeFileSync(join(repo,'.motor','perfil.json'),JSON.stringify({id:'local',criterios:{fonte:'comandos',comandos:[{id:'teste-repo',binario:'node',argumentos:['--test','a.test.js'],diretorio:'.'}]}}));
+  const alertaTools=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.match(alertaTools.avisos.join(' '),/teste-repo/);
+  rmSync(join(repo,'.motor'),{recursive:true,force:true});
   assert.equal(resultado.aprovado,false); assert.equal(resultado.status,'READY'); assert.ok(resultado.pendencias.some(p=>p.includes('garantias da base')));
   const atual=lerExecucao(repo,aberta.id).estado; assert.equal(atual.planoRevisao,null); assert.equal(atual.status,'READY');
   assert.deepEqual(JSON.parse(readFileSync(join(dirDaExecucao(repo,aberta.id),'rascunhos',resultado.arquivo),'utf8')),plano);
@@ -71,11 +74,12 @@ test('rascunho é vinculado à execução e não aprova plano nem esconde garant
 test('assinatura promove apenas o rascunho exato e recusa mudança durante a confirmação', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-plano-assinado-')), repo=join(d,'repo'); mkdirSync(repo);
  const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
- const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, extra=process.env.HII_TEST_FORA, mutarPre=process.env.HII_TEST_PRE_MUTAR, falharPre=process.env.HII_TEST_PRE_FALHAR, bloquear=process.env.HII_TEST_LENTE_BLOQUEAR, reparar=process.env.HII_TEST_REPARAR, tetoReparo=process.env.MOTOR_REPARO_VOLTAS, cadeiaAntes=process.env.MOTOR_CADEIA_FILE, frase='frase longa apenas para teste';
+ const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, extra=process.env.HII_TEST_FORA, mutarPre=process.env.HII_TEST_PRE_MUTAR, falharPre=process.env.HII_TEST_PRE_FALHAR, bloquear=process.env.HII_TEST_LENTE_BLOQUEAR, reparar=process.env.HII_TEST_REPARAR, tetoReparo=process.env.MOTOR_REPARO_VOLTAS, cadeiaAntes=process.env.MOTOR_CADEIA_FILE, perfisAntes=process.env.MOTOR_PERFIS_FILE, frase='frase longa apenas para teste';
  try {
   process.env.MOTOR_HOME=join(d,'estado'); process.env.XDG_CONFIG_HOME=join(d,'config');
   const cadeiaArquivo=join(d,'cadeia.json'), cadeiaOriginal=readFileSync(new URL('../motor-core/config/cadeia.json',import.meta.url),'utf8');
   writeFileSync(cadeiaArquivo,cadeiaOriginal); process.env.MOTOR_CADEIA_FILE=cadeiaArquivo;
+  const perfisArquivo=join(d,'perfis.json'),perfisOriginal=readFileSync(new URL('../motor-core/config/perfis.json',import.meta.url),'utf8');writeFileSync(perfisArquivo,perfisOriginal);process.env.MOTOR_PERFIS_FILE=perfisArquivo;
   const respostas=[frase,frase]; await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
   git('init','-q'); writeFileSync(join(repo,'a.txt'),'base\n'); git('add','a.txt'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');
   git('checkout','-qb','trabalho');
@@ -84,6 +88,9 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   plano.requisitos=[{requisito:'arquivo contém a proposta',criterio:'c1'}];
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
   const pedido={raiz:repo,id:aberta.id,hash:draft.hash};
+  const perfilMudado=JSON.parse(perfisOriginal);perfilMudado.perfis.at(-1).criterios={fonte:'comandos',comandos:[{id:'adicional',binario:'node',argumentos:['--test'],diretorio:'.'}]};
+  writeFileSync(perfisArquivo,JSON.stringify(perfilMudado));await assert.rejects(()=>aprovarRascunhoAssinado(pedido,{tty:true,lerFrase:async()=>frase}),/verificadores mudaram/);writeFileSync(perfisArquivo,perfisOriginal);
+  await assert.rejects(()=>aprovarRascunhoAssinado(pedido,{tty:true,lerFrase:async()=>{writeFileSync(perfisArquivo,JSON.stringify(perfilMudado));return frase}}),/critérios do rascunho mudaram/);writeFileSync(perfisArquivo,perfisOriginal);
   await assert.rejects(()=>aprovarRascunhoAssinado({...pedido,hash:'0'.repeat(64)},{tty:true,lerFrase:async()=>frase}),/hash ou rascunho/);
   await assert.rejects(()=>aprovarRascunhoAssinado(pedido,{tty:false}),/terminal interativo/);
   await assert.rejects(()=>aprovarRascunhoAssinado(pedido,{tty:true,lerFrase:async()=>{writeFileSync(join(repo,'a.txt'),'mudou\n');return frase}}),/mudou durante/);
@@ -172,7 +179,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   assert.equal(gate.preliminar,true);assert.equal(gate.veredito.verdict,'APPROVED');assert.equal(cliGate('--verificar').status,0);
   assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING');
   const formatoAntigo=lerExecucao(repo,aberta.id).estado;formatoAntigo.evidenciasCodex.versao=1;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
-  assert.equal(cliEvidencias('--verificar').status,1);formatoAntigo.evidenciasCodex.versao=6;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
+  assert.equal(cliEvidencias('--verificar').status,1);formatoAntigo.evidenciasCodex.versao=7;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
   const documentoEvidencia=readFileSync(rel.arquivo);writeFileSync(rel.arquivo,'{}');assert.equal(cliEvidencias('--verificar').status,1);assert.equal(cliGate('--verificar').status,1);writeFileSync(rel.arquivo,documentoEvidencia);
   assert.equal(cliGate('--verificar').status,0);assert.equal(cliEvidencias().status,0);assert.equal(cliGate('--verificar').status,1);
   writeFileSync(join(repo,'a.txt'),'externo\n');assert.equal(cliEvidencias('--verificar').status,1);writeFileSync(join(repo,'a.txt'),'proposta corrigida\n');
@@ -192,6 +199,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   if(reparar===undefined) delete process.env.HII_TEST_REPARAR; else process.env.HII_TEST_REPARAR=reparar;
   if(tetoReparo===undefined) delete process.env.MOTOR_REPARO_VOLTAS; else process.env.MOTOR_REPARO_VOLTAS=tetoReparo;
   if(cadeiaAntes===undefined) delete process.env.MOTOR_CADEIA_FILE; else process.env.MOTOR_CADEIA_FILE=cadeiaAntes;
+  if(perfisAntes===undefined) delete process.env.MOTOR_PERFIS_FILE; else process.env.MOTOR_PERFIS_FILE=perfisAntes;
   rmSync(d,{recursive:true,force:true});
  }
 });
