@@ -403,3 +403,7 @@
 ## HC-101 — estimativa histórica de despachos ausente e esforço não registrado
 
 **Corrigido parcialmente.** O núcleo calcula mediana de duração e equivalente de API para despachos com especialista, modelo, esforço e sessão identificáveis; sessões duplicadas são descartadas, dados desconhecidos não viram zero e custo faturado permanece desconhecido. O registro de agente passa a guardar o esforço solicitado. `test/estimativa-historica.test.mjs` cobre os casos. A sessão condutora, pré-checagem, gate, paralelismo e ciclo não estão modelados; a estimativa não representa gasto real nem tempo total da entrega.
+
+## HC-102 — caminho externo ocultado por sufixo de contrato
+
+**Corrigido no diagnóstico isolado.** Um caminho absoluto fora da árvore podia deixar de ser avisado porque terminava com o mesmo nome de arquivo declarado no contrato. Agora a dispensa exige correspondência exata. `test/contrato-historico.test.mjs` cobre o caso e controles de rotas HTTP. A distinção textual entre rota e arquivo é heurística e o aviso ainda precisa ser integrado ao planejamento.

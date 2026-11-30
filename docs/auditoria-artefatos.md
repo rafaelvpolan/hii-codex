@@ -427,15 +427,15 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-241: análise funcional e teste correspondente pendentes.
 - E-242: parser testado e exemplos bloqueados; autorização e ciclo pendentes (HC-100).
 - E-243: seleção por nome de teste de integração verificada na configuração; despacho integrado pendente.
-- E-244: análise funcional e teste correspondente pendentes.
+- E-244: contagem de tabelas e limite testados no núcleo; leitura e ciclo integrados pendentes.
 - E-245: análise funcional e teste correspondente pendentes.
 - E-246: análise funcional e teste correspondente pendentes.
 - E-247: análise funcional e teste correspondente pendentes.
-- E-248: análise funcional e teste correspondente pendentes.
+- E-248: rotas e caminhos externos testados; falso negativo por sufixo corrigido (HC-102), integração pendente.
 - E-249: diagnóstico relativo e por alias testado; proteção de links observados corrigida; integração ao plano pendente (HC-098).
 - E-250: estimativa histórica parcial de despachos testada; condutor, verificações, gate e ciclo pendentes.
-- E-251: análise funcional e teste correspondente pendentes.
-- E-252: análise funcional e teste correspondente pendentes.
+- E-251: pedido consta como pendente na origem; pausa retomável em fronteiras ainda ausente no destino.
+- E-252: pedido consta como pendente na origem; sincronização autorizada de base de conhecimento e associação ao contrato ainda ausentes.
 - E-253: análise funcional e teste correspondente pendentes.
 - E-254: análise funcional e teste correspondente pendentes.
 - E-255: distinção entre produtor e consumidor e card de tarefa testada; validação do plano integrado pendente.

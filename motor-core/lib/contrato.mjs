@@ -65,7 +65,7 @@ export function caminhosForaDoWorktree(plano) {
     const linhas = [];
     for (const m of plano?.microtasks ?? []) {
         const achados = [...String(m?.instrucao ?? '').matchAll(CAMINHO_FORA)].map(x => x[1])
-            .filter(c => (c.startsWith('~/') || c.startsWith('../') || (c.startsWith('/') && absolutoDeArquivo(c))) && !declarados.has(c) && ![...declarados].some(d => d.endsWith(c) || c.endsWith(d)));
+            .filter(c => (c.startsWith('~/') || c.startsWith('../') || (c.startsWith('/') && absolutoDeArquivo(c))) && !declarados.has(c));
         if (achados.length)
             linhas.push(`${m.id}: ${[...new Set(achados)].join(', ')}`);
     }
