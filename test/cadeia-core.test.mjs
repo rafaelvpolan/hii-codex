@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fasesAplicaveis, avaliarQuando, lerCadeia, contextoDaCadeia } from '../motor-core/lib/cadeia.mjs'
-import { candidatasDaFase } from '../motor-core/lib/fases-codex.mjs'
+import { candidatasDaFase, vigenciaDasCandidatas } from '../motor-core/lib/fases-codex.mjs'
 test('fase aplicável não desaparece quando especialista não existe',()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-cadeia-'));mkdirSync(join(d,'.motor'))
  writeFileSync(join(d,'.motor','cadeia.json'),JSON.stringify({fases:[{id:'verificar',rotulo:'Verificar',quando:'sempre',especialista:'inexistente'}]}))
@@ -55,4 +55,20 @@ test('E-011: candidatas de Construir consideram qualquer escritor e excluem leit
  const outra={fase:{id:'especifica',papel:'auditor'},especialistas:[{id:'martins'}]}
  assert.deepEqual(candidatasDaFase(outra,[...ms,{id:'e',agente:'vital',fase:'especifica'}],elenco).map(m=>m.id),['e'])
  assert.deepEqual(candidatasDaFase(outra,ms,elenco).map(m=>m.id),['c'])
+})
+
+
+test('E-041: diagnóstico identifica registros de candidatos defasados sem certificar fase',()=>{
+ const fase={fase:{revalidarSe:'fingerprint-mudou'}}
+ const candidatas=[{id:'seguranca'}], atual='arvore-atual'
+ assert.equal(vigenciaDasCandidatas(fase,candidatas,{feitas:[],tentativas:[]},atual).estado,'sem-candidata-concluida')
+ const checkpoint={feitas:['seguranca'],tentativas:[{microtask:'seguranca',estado:'concluida',fingerprintDoFecho:'arvore-antiga'}]}
+ assert.equal(vigenciaDasCandidatas(fase,candidatas,checkpoint,atual).estado,'reauditoria-necessaria')
+ checkpoint.tentativas[0].fingerprintDoFecho=atual
+ assert.equal(vigenciaDasCandidatas(fase,candidatas,checkpoint,atual).estado,'registro-na-arvore-atual')
+ delete checkpoint.tentativas[0].fingerprintDoFecho
+ assert.equal(vigenciaDasCandidatas(fase,candidatas,checkpoint,atual).estado,'indeterminada')
+ checkpoint.tentativas[0]={microtask:'seguranca',estado:'concluida',tipo:'leitura',fingerprint:atual}
+ assert.equal(vigenciaDasCandidatas(fase,candidatas,checkpoint,atual).estado,'registro-na-arvore-atual')
+ assert.equal(vigenciaDasCandidatas({fase:{}},candidatas,checkpoint,atual),null)
 })

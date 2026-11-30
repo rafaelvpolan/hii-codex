@@ -25,6 +25,20 @@ export function candidatasDaFase(aplicavel, microtasks, elenco) {
     return microtasks.filter(m => ids.has(String(m.agente ?? '').toLowerCase()));
 }
 
+// Apenas indica a vigência do registro de microtask; não certifica a fase.
+export function vigenciaDasCandidatas(aplicavel, candidatas, checkpoint, fingerprint) {
+    if (aplicavel.fase.revalidarSe !== 'fingerprint-mudou') return null;
+    const feitas = new Set(checkpoint?.feitas ?? []);
+    const concluidas = candidatas.filter(m => feitas.has(m.id));
+    if (!concluidas.length) return { estado: 'sem-candidata-concluida' };
+    const tentativas = checkpoint?.tentativas ?? [];
+    const registros = concluidas.map(m => [...tentativas].reverse().find(t => t.microtask === m.id && t.estado === 'concluida'));
+    const fingerprints = registros.map(t => t?.tipo === 'leitura' ? t.fingerprint : t?.fingerprintDoFecho);
+    if (fingerprints.some(f => typeof f === 'string' && f === fingerprint)) return { estado: 'registro-na-arvore-atual' };
+    if (fingerprints.some(f => typeof f !== 'string' || !f)) return { estado: 'indeterminada' };
+    return { estado: 'reauditoria-necessaria' };
+}
+
 export async function diagnosticarFasesCodex({ raiz, id }) {
     const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
     if (!['PLAN_APPROVED', 'EXECUTING'].includes(estado.status) || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('diagnóstico exige plano assinado vigente');
@@ -46,9 +60,10 @@ export async function diagnosticarFasesCodex({ raiz, id }) {
     const fases = fasesAplicaveis(ctx, raiz).map(aplicavel => {
         const { fase, motivo } = aplicavel;
         const dispensa = dispensas.find(d => d.fase === fase.id) ?? null;
-        const candidatas = candidatasDaFase(aplicavel, plano.microtasks, elenco)
-            .map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true }));
-        return { id: fase.id, rotulo: fase.rotulo, motivo, dispensa, candidatas, conclusaoDaFaseVerificada: false };
+        const selecionadas = candidatasDaFase(aplicavel, plano.microtasks, elenco);
+        const candidatas = selecionadas.map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true }));
+        const vigencia = vigenciaDasCandidatas(aplicavel, selecionadas, estado.checkpoint, fingerprint);
+        return { id: fase.id, rotulo: fase.rotulo, motivo, dispensa, candidatas, vigencia, conclusaoDaFaseVerificada: false };
     });
     const snapshot = await fingerprintDoTrabalho(raiz);
     const ramoDepois = await runGit(raiz, ['symbolic-ref', '--quiet', '--short', 'HEAD']);

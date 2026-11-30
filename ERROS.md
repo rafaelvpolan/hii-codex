@@ -976,3 +976,7 @@ O executor de testes selecionados removia nomes comuns de segredos, mas ainda he
 ## HC-237 — Diagnóstico de Construir omitia escritores de outros papéis
 
 A origem considera qualquer microtask escritora candidata à fase Construir; o diagnóstico Codex filtrava pelo papel configurado e podia omitir uma candidata válida. A correspondência agora considera escopo efetivo do elenco, usa especialistas para fases fixas e respeita identificação de fase quando aplicável. O teste cobre escritores, leitura e alternativas. A associação continua sendo diagnóstico: não comprova a prova, a vigência ou o fechamento da fase.
+
+## HC-238 — Diagnóstico não mostrava candidatos de segurança defasados
+
+O diagnóstico agora compara a árvore atual aos fingerprints registrados nas microtasks candidatas concluídas para fases com revalidação. Ausência de registro produz estado indeterminado; uma árvore divergente indica necessidade de reauditoria. A indicação não demonstra que uma fase foi auditada nem reabre tarefas: integração ao laço e bloqueio do fechamento continuam pendentes.
