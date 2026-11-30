@@ -15,7 +15,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/bin/motor.mjs` | `bin/hii.mjs` | Parcial | A CLI publicada expõe somente parte dos comandos. |
 | `hii/bin/statusline.mjs` | — | Não publicado | Verificar necessidade e integração com Codex. |
 | `hii/config/cadeia.json` | `motor-core/config/cadeia.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
-| `hii/config/contrato.json` | — | Não publicado | Classificar regras e portar as aplicáveis. |
+| `hii/config/contrato.json` | `motor-core/lib/contrato-do-repo.mjs` | Adaptado; validação pendente | Regras específicas de repositórios da origem não são padrão genérico; seletor usa AGENTS e regras locais. Herança corrigida (HC-116); teto e integração pendentes. |
 | `hii/config/especialistas.json` | `motor-core/config/especialistas.json` | Adaptado; validar | Comparar regras e perfis; presença não comprova equivalência. |
 | `hii/config/especialistas.json.antes` | — | Histórico | Snapshot anterior; comparar quando necessário, sem carregar como configuração ativa. |
 | `hii/config/mcp.json` | — | Não aplicável ao runtime Codex | Configuração MCP do provedor anterior; Codex usa perfil próprio e Nexus não é utilizado. |

@@ -74,7 +74,9 @@ export function contratoParaOsArquivos(raiz, arquivos) {
     const escolhidas = [];
     const citadas = [];
     const jaVistas = new Set();
-    for (const regra of regras.flatMap(r => r.instrucoesCodex ? instrucoesDosArquivos(raiz, arquivos) : [r])) {
+    // Instruções Codex são independentes da herança de regras configuráveis.
+    const regrasAtivas = [ ...instrucoesDosArquivos(raiz, arquivos), ...regras.filter(r => !r.instrucoesCodex) ];
+    for (const regra of regrasAtivas) {
         const vale = regra.quando === 'sempre' || arquivos.some(a => new RegExp(regra.quando, 'i').test(a));
         if (!vale)
             continue;

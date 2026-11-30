@@ -459,3 +459,7 @@
 ## HC-115 — ordem e remoção de testes distorciam cobertura da pilha
 
 **Corrigido nas análises isoladas.** A análise de imports comparava números de PR para decidir ordem e podia usar um teste removido como evidência por nome ou pasta. A triagem por nome também aceitava testes removidos. As funções usam a ordem recebida da pilha, rejeitam PRs repetidos e desconsideram remoções; a prova por nome na análise exige leitura do teste no head. `test/review-pilha.test.mjs` cobre ordem decrescente, remoção e modo cheio. A ancestralidade e a rodada de PR continuam exigindo integração.
+
+## HC-116 — configuração local removia instruções AGENTS do payload
+
+**Corrigido no seletor isolado.** Um contrato local com `herdar: false`, ou uma configuração instalada sem a regra genérica, podia omitir `AGENTS.md` do pedido ao especialista. O seletor inclui as instruções Codex aplicáveis antes das regras configuráveis, independentemente da herança. `test/perfil-core.test.mjs` cobre a configuração local e as regras em diretórios. Limite de payload e integração com o ciclo completo ainda exigem verificação.

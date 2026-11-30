@@ -73,3 +73,17 @@ test('instrução encontrada mas quebrada não é ignorada silenciosamente', () 
   assert.throws(()=>contratoParaOsArquivos(d,['src/app.js']),/instruções não disponíveis/)
  } finally { rmSync(d,{recursive:true,force:true}) }
 })
+
+
+test('contrato local sem herança não remove instruções AGENTS do Codex',()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-agents-heranca-'))
+ try {
+  mkdirSync(join(d,'.motor'));mkdirSync(join(d,'src'));writeFileSync(join(d,'AGENTS.md'),'INSTRUÇÃO OBRIGATÓRIA')
+  writeFileSync(join(d,'src','AGENTS.md'),'INSTRUÇÃO DO DIRETÓRIO')
+  writeFileSync(join(d,'regra.md'),'## Código\nCONTRATO LOCAL')
+  writeFileSync(join(d,'.motor','contrato.json'),JSON.stringify({herdar:false,regras:[{quando:'sempre',arquivo:'regra.md',secoes:['^Código']}]}))
+  const r=contratoParaOsArquivos(d,['src/a.js'])
+  assert.match(r.texto,/INSTRUÇÃO OBRIGATÓRIA/);assert.match(r.texto,/INSTRUÇÃO DO DIRETÓRIO/);assert.match(r.texto,/CONTRATO LOCAL/)
+  assert.ok(r.texto.indexOf('INSTRUÇÃO OBRIGATÓRIA') < r.texto.indexOf('CONTRATO LOCAL'))
+ } finally {rmSync(d,{recursive:true,force:true})}
+})
