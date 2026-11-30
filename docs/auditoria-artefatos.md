@@ -99,7 +99,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/test/autoaprovacao.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/banco-e-leitura-fora.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos-cadeia.mjs`, `comandos.mjs`, `workflow-despacho.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/base-empilhada.test.mjs` | — | Inventariado; cobertura pendente | Executado no subconjunto controlado; rever integração. Imports locais ausentes: —; indicadores: —. Ver [auditoria dos testes](auditoria-testes.md). |
-| `hii/test/causas-e216.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior. Ver [auditoria dos testes](auditoria-testes.md). |
+| `hii/test/causas-e216.test.mjs` | — | Inventariado; cobertura pendente | 2 casos de freio e progresso executados por extração literal controlada; demais casos pendentes. Imports locais ausentes: `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/construir-sem-saida-e249.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos-cadeia.mjs`, `comandos.mjs`; indicadores: —. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/contornados-e241-e248.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`; indicadores: mock do provedor anterior. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/convergencia-f4.test.mjs` | — | Inventariado; cobertura pendente | 1 caso executado por extração literal controlada; demais casos pendentes. Imports locais ausentes: `comandos-cadeia.mjs`, `comandos.mjs`; indicadores: mock do provedor anterior, referência a fixtures. Ver [auditoria dos testes](auditoria-testes.md). |
@@ -399,7 +399,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-213: validação local de head existe; obtenção remota e guarda durante revisão de PR não estão integradas (HC-109).
 - E-214: reconhecimento de autorização humana e comando assumir dependem de aval e comandos integrados ausentes.
 - E-215: cobertura de fases por microtasks no fecho depende dos comandos ausentes.
-- E-216: não há comparação de desenvolvimento executada na arena; ganhos de custo, velocidade e qualidade não foram demonstrados.
+- E-216: dois testes originais de freio e progresso passaram na política isolada; laço e comparação de desempenho na arena continuam pendentes.
 - E-217: CLI de execução e autorização do plano ainda não estão integradas; não há despacho automático completo.
 - E-218: triagem proporcional e seleção de lentes têm testes isolados; guarda de rodada, pilhas e execução integradas pendentes.
 - E-219: extração de linhas do Desenhar existe; registro e apresentação completa pelo comando de despacho pendentes.
