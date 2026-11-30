@@ -8,6 +8,7 @@ import { capturarDiffGate, executarGateCodex, impressaoDosCriterios, planoDeLent
 import { decidirPeloVeredito, idsDeCorrecao, idsDeCriterio, lerCriterios } from './zambot.mjs';
 import { runGit } from './git.mjs';
 import { evidenciaCodexVigente } from './evidencia-codex.mjs';
+import { assinaturaDoPlanoVigente } from './plano-codex.mjs';
 import { alertasDoVermelho } from './alertas-vermelho.mjs';
 import { consolidarLotes } from './lotes.mjs';
 
@@ -42,6 +43,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         if (estado.status !== 'EXECUTED' && !preliminar) throw new Error('gate exige execução concluída ou evidência preliminar vigente');
         if (preliminar && !await evidenciaCodexVigente({ raiz, id })) throw new Error('gate preliminar exige evidência aprovada e vigente');
         const planoDaExecucao = conferirPlano(dir, estado).plano;
+        if (estado.aprovacaoDoPlano?.referenciasFixadas?.some(f => f.tipo === 'checkout') && !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('fotografia externa exige plano assinado vigente');
         if (!await headDaAberturaVigente(raiz, estado)) throw new Error('HEAD mudou desde a abertura sobre o índice');
         const base = baseDaExecucao(estado), alertas = alertasDoVermelho(estado.vermelho);
         const rotulo = `gate-${randomUUID()}`, diario = `${rotulo}.jsonl`;
@@ -151,6 +153,7 @@ export async function gateDaExecucaoVigente({ raiz, id }) {
     if (!['EXECUTED', 'REVIEWED', 'EXECUTING'].includes(estado.status) || !await headDaAberturaVigente(raiz, estado)) return false;
     if (preliminar && !await evidenciaCodexVigente({ raiz, id })) return false;
     const planoDaExecucao = conferirPlano(dir, estado).plano;
+    if (estado.aprovacaoDoPlano?.referenciasFixadas?.some(f => f.tipo === 'checkout') && !assinaturaDoPlanoVigente({ raiz, id })) return false;
     const registro = Array.isArray(estado.revisoesCodex) ? estado.revisoesCodex.at(-1) : null;
     const alertas = alertasDoVermelho(estado.vermelho);
     if (!registro || estado.gateTentativaAtual?.estado !== 'concluida' || estado.gateTentativaAtual.diario !== registro.diario || JSON.stringify(registro.alertas ?? []) !== JSON.stringify(alertas) || registro.versao !== 3 || (preliminar && (registro.preliminar !== true || registro.evidenciaHash !== estado.evidenciasCodex?.hash)) ||

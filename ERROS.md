@@ -1026,3 +1026,7 @@ Além dos consumidores da árvore revisada, o gate aceita `ref:<sha-completo>:<c
 ## HC-249 — Referência móvel do consumidor não era fixada na assinatura
 
 O rascunho resolve referências `ref:<nome>:<caminho>` para commits completos e valida arquivo regular. A aprovação recusa movimento desde o rascunho ou durante a assinatura, inclui os commits no compromisso assinado e o gate lê a versão fixada mesmo se o branch avançar depois. O teste altera o branch antes e depois da assinatura e adultera o commit registrado; a assinatura deixa de valer no último caso. Planos assinados anteriormente com referências precisam ser aprovados novamente. Checkouts externos continuam sem suporte integrado no gate.
+
+## HC-250 — Gate recusava consumidor de checkout externo
+
+O rascunho agora captura a fotografia limitada de um consumidor em outro checkout cujo `origin` coincide, verifica arquivo regular dentro desse checkout e inclui o texto e seu hash na assinatura do plano. O gate usa a fotografia assinada mesmo se o arquivo mudar; uma mudança antes da aprovação exige novo rascunho. O teste recusa outro `origin`, detecta adulteração e confere o texto recebido pelas lentes com Codex simulado. A comparação de `origin` não autentica a identidade do servidor nem protege contra mudanças adversariais durante a leitura; conteúdo externo é tratado como dado não confiável.

@@ -6,6 +6,7 @@ import { validarPlano } from './contrato.mjs';
 import { faltasDasTabelas, garantiasDaBase, temTesteChamado } from './risco.mjs';
 import { lerCadeia, contextoDaCadeia, fasesAplicaveis, candidatasDaFase } from './cadeia.mjs';
 import { semFasesDispensadas } from './dispensa-de-fase.mjs';
+import { lerConsumidor, origemComparavel } from './contratos.mjs';
 import { avisosDosRequisitos } from './requisitos.mjs';
 import { toolsParaArquivos } from './tools-obrigatorias-codex.mjs';
 import { provadorDaCadeia, provadoresAncestrais, ehCriterioDeTeste } from './vermelho.mjs';
@@ -36,17 +37,35 @@ async function conferirGarantiasNaBase(raiz, estado, plano) {
     }
     return faltas;
 }
+function consumidorExterno(a) { return typeof a === 'string' && !a.startsWith('ref:') && (isAbsolute(a) || a.split(/[/\\]/)[0] === '..'); }
 function referenciasDeclaradas(plano) {
-    return [...new Set((plano.contratos ?? []).flatMap(c => c.arquivos ?? []).filter(a => typeof a === 'string' && a.startsWith('ref:')))];
+    return [...new Set((plano.contratos ?? []).flatMap(c => c.arquivos ?? []).filter(a => typeof a === 'string' && (a.startsWith('ref:') || consumidorExterno(a))))];
 }
 function referenciasFixadasValidas(plano, fixadas) {
     const declaradas = referenciasDeclaradas(plano);
-    return Array.isArray(fixadas) && fixadas.length === declaradas.length && fixadas.every((f,i) =>
-        f && f.declarado === declaradas[i] && typeof f.commit === 'string' && /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(f.commit));
+    return Array.isArray(fixadas) && fixadas.length === declaradas.length && fixadas.every((f,i) => {
+        if (!f || f.declarado !== declaradas[i]) return false;
+        if (!consumidorExterno(f.declarado)) return typeof f.commit === 'string' && /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(f.commit);
+        return f.tipo === 'checkout' && typeof f.texto === 'string' && Buffer.byteLength(f.texto) <= 65536 && !/[\0\ufffd]/.test(f.texto) &&
+            typeof f.origemHash === 'string' && /^[a-f0-9]{64}$/.test(f.origemHash) && f.hash === createHash('sha256').update(f.texto).digest('hex');
+    });
 }
 async function fixarReferencias(raiz, plano) {
     const saida = [];
     for (const declarado of referenciasDeclaradas(plano)) {
+        if (consumidorExterno(declarado)) {
+            const lido = lerConsumidor(raiz, declarado);
+            if (!lido.ok || lido.origem?.tipo !== 'checkout') throw new Error(`consumidor externo inválido: ${lido.erro ?? declarado}`);
+            const alvo = realpathSync(resolve(raiz, declarado)), topo = realpathSync(lido.origem.checkout), rel = relative(topo, alvo);
+            if (!rel || isAbsolute(rel) || rel === '..' || rel.startsWith('../') || rel.startsWith('..\\') || !lstatSync(resolve(raiz, declarado)).isFile())
+                throw new Error('consumidor externo deve ser arquivo regular dentro do checkout');
+            const texto = lido.texto;
+            if (typeof texto !== 'string' || Buffer.byteLength(texto) > 65536 || /[\0\ufffd]/.test(texto) || readFileSync(alvo,'utf8') !== texto)
+                throw new Error('consumidor externo inválido, grande ou alterado durante leitura');
+            saida.push({ declarado, tipo:'checkout', origemHash:createHash('sha256').update(origemComparavel(lido.origem.origin)).digest('hex'),
+                hash:createHash('sha256').update(texto).digest('hex'), texto });
+            continue;
+        }
         const m = /^ref:([A-Za-z0-9][A-Za-z0-9._/-]*):(.+)$/.exec(declarado);
         if (!m || m[1].includes('..') || m[1].includes('//') || m[2].startsWith('/') || m[2].includes('\\') || m[2].split('/').some(p => !p || p === '.' || p === '..') || /[\r\n]/.test(m[2]))
             throw new Error(`referência de consumidor inválida: ${declarado}`);

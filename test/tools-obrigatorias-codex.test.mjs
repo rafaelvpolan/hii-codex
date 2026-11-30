@@ -263,7 +263,7 @@ for (const dispensada of [false,true]) test(`leitura após alteração real: fas
 });
 
 
-for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,'branch']]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}${usaRef?' em referência '+usaRef:''}`,async()=>{
+for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,'branch'],[true,'checkout']]) test(`E-160: valores do consumidor ${completo?'presentes':'ausentes'}${usaRef?' em referência '+usaRef:''}`,async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-contrato-fluxo-')),repo=join(d,'repo'),logs=join(d,'logs'),bin=join(d,'codex');mkdirSync(repo);mkdirSync(logs);
  const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim(),frase='frase longa apenas para teste';
  try {
@@ -274,12 +274,24 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
   writeFileSync(join(repo,'contrato.test.cjs'),"const {test}=require('node:test'); const assert=require('node:assert'); test('mantem contrato',()=>assert.ok(require('node:fs').existsSync('saida.js')));\n");
   git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
   const baseDoConsumidor=git('rev-parse','HEAD');git('branch','contrato',baseDoConsumidor);
+  const checkoutExterno=join(d,'externo');
+  if (usaRef==='checkout') {
+   mkdirSync(checkoutExterno);execFileSync('git',['-C',checkoutExterno,'init','-q']);
+   git('remote','add','origin','https://example.invalid/mesmo.git');
+   execFileSync('git',['-C',checkoutExterno,'remote','add','origin','https://example.invalid/mesmo.git']);
+   writeFileSync(join(checkoutExterno,'consumidor.js'),"const codigos = ['pt','en'];\n");
+  }
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',baseDoConsumidor),estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',
    criterios:[{id:'teste',descricao:'testa arquivo',obrigatorio:true,comando:{binario:'node',argumentos:['--test','contrato.test.cjs'],diretorio:'.',timeoutMs:10000}}],
    microtasks:[{id:'editar',titulo:'editar',instrucao:'ajustar saída',agente:'dumont',dependeDe:[],arquivos:['saida.js'],criterios:['teste']}],
-   contratos:[{consumidor:'tela',arquivos:[usaRef ? `ref:${usaRef==='branch' ? 'contrato' : baseDoConsumidor}:consumidor.js` : 'consumidor.js'],campos:[{nome:'codigo',unidade:'nenhuma',formato:'string',significado:'idioma',valores:['pt','en']}],teste:'mantem contrato'}],
+   contratos:[{consumidor:'tela',arquivos:[usaRef==='checkout' ? '../externo/consumidor.js' : usaRef ? `ref:${usaRef==='branch' ? 'contrato' : baseDoConsumidor}:consumidor.js` : 'consumidor.js'],campos:[{nome:'codigo',unidade:'nenhuma',formato:'string',significado:'idioma',valores:['pt','en']}],teste:'mantem contrato'}],
    rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  if (usaRef==='checkout') {
+   execFileSync('git',['-C',checkoutExterno,'remote','set-url','origin','https://example.invalid/outro.git']);
+   const outro=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.match(outro.pendencias.join(' '),/outro repositorio/);
+   execFileSync('git',['-C',checkoutExterno,'remote','set-url','origin','https://example.invalid/mesmo.git']);
+  }
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);
   let outroCommit;
   if (usaRef==='branch') {
@@ -288,7 +300,18 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
    await assert.rejects(()=>aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase}),/referências mudaram/);
    git('update-ref','refs/heads/contrato',baseDoConsumidor);
   }
+  if (usaRef==='checkout') {
+   writeFileSync(join(checkoutExterno,'consumidor.js'),'conteúdo alterado');
+   await assert.rejects(()=>aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase}),/referências mudaram/);
+   writeFileSync(join(checkoutExterno,'consumidor.js'),"const codigos = ['pt','en'];\n");
+  }
   await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  if (usaRef==='checkout') {
+   writeFileSync(join(checkoutExterno,'consumidor.js'),'conteúdo posterior');assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
+   const salvo=lerExecucao(repo,aberta.id), fotografia=salvo.estado.aprovacaoDoPlano.referenciasFixadas[0], original=fotografia.texto;
+   fotografia.texto='adulterado';salvarExecucao(salvo.dir,salvo.estado);assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),false);
+   fotografia.texto=original;salvarExecucao(salvo.dir,salvo.estado);assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
+  }
   if (usaRef==='branch') {
    git('update-ref','refs/heads/contrato',outroCommit);assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
    const salvo=lerExecucao(repo,aberta.id), fixada=salvo.estado.aprovacaoDoPlano.referenciasFixadas[0];assert.equal(fixada.commit,baseDoConsumidor);
@@ -305,7 +328,7 @@ for (const [completo, usaRef] of [[false,false],[true,false],[true,'sha'],[true,
    const gate=await executarGateDaExecucao({...req,spec:{id:'lattes'}});assert.equal(gate.veredito.verdict,'APPROVED');assert.equal(await gateDaExecucaoVigente(req),true);
    const entradas=readFileSync(prompts,'utf8').trim().split('\n').slice(anteriores).map(JSON.parse);
    assert.equal(entradas.length,gate.despachos.length+(gate.despachoConjunto?1:0));
-   for(const entrada of entradas){assert.match(entrada,/CONTRATOS DO CONSUMIDOR E FONTES DA ÁRVORE/);assert.match(entrada,/consumidor.js/);assert.match(entrada,/codigos/);if(usaRef)assert.match(entrada,new RegExp(baseDoConsumidor));}
+   for(const entrada of entradas){assert.match(entrada,/CONTRATOS DO CONSUMIDOR E FONTES DA ÁRVORE/);assert.match(entrada,/consumidor.js/);assert.match(entrada,/codigos/);if(usaRef==='branch'||usaRef==='sha')assert.match(entrada,new RegExp(baseDoConsumidor));if(usaRef==='checkout')assert.doesNotMatch(entrada,/conteúdo posterior/);}
    const salvo=lerExecucao(repo,aberta.id);salvo.estado.revisoesCodex.at(-1).contratosHash='adulterado';salvarExecucao(salvo.dir,salvo.estado);assert.equal(await gateDaExecucaoVigente(req),false);
   } else {
    assert.match(evidencias.valoresDosContratos.divergencias.join(' '),/pt/);assert.equal(evidencias.aprovado,false);assert.equal(await evidenciaCodexVigente(req),false);

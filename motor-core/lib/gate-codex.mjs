@@ -201,6 +201,14 @@ export async function contextoDosContratosGate(raiz, plano, arvore, referenciasF
     const fontes = []; let total = 0;
     for (const declarado of caminhos) {
         if (typeof declarado !== 'string') throw new Error('caminho do consumidor inválido');
+        const fotografia = referenciasFixadas.find(x => x.declarado === declarado && x.tipo === 'checkout');
+        if (fotografia) {
+            if (typeof fotografia.texto !== 'string' || Buffer.byteLength(fotografia.texto) > 65536 || /[\0\ufffd]/.test(fotografia.texto) ||
+                fotografia.hash !== createHash('sha256').update(fotografia.texto).digest('hex') || total + Buffer.byteLength(fotografia.texto) > 262144)
+                throw new Error('fotografia do consumidor externo inválida');
+            total += Buffer.byteLength(fotografia.texto); fontes.push({ declarado, origem:'checkout-fixado', hash:fotografia.hash, conteudo:fotografia.texto });
+            continue;
+        }
         const ref = /^ref:([^:\s]+):(.+)$/.exec(declarado);
         if (declarado.startsWith('ref:') && !ref) throw new Error('referência do consumidor inválida');
         const fixada = ref ? referenciasFixadas.find(x => x.declarado === declarado)?.commit : null;
