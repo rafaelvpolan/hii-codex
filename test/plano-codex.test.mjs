@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { dirDaExecucao, lerExecucao, salvarExecucao } from '../motor-core/lib/estado.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs';
@@ -333,6 +333,40 @@ test('leitura isolada avança checkpoint e alimenta dependente sem aprovar entre
   salvo.checkpoint.tentativas.find(t=>t.id===leitura.id).texto='adulterado';salvarExecucao(dirDaExecucao(repo,aberta.id),salvo);await assert.rejects(()=>prepararProximaMicrotask(req),/leitura anterior inválido/);
  } finally {
   for(const [k,v] of Object.entries({MOTOR_HOME:anterior,XDG_CONFIG_HOME:xdg,HII_CODEX_BIN:codex,HII_TEST_LEITURA_MUTAR:mutar}))if(v===undefined)delete process.env[k];else process.env[k]=v;
+  rmSync(d,{recursive:true,force:true});
+ }
+});
+
+
+test('interrupção real preserva intenção e trava enquanto o filho continua ativo', {timeout:20000,skip:process.platform==='win32'}, async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-interrupcao-real-')),repo=join(d,'repo'),bin=join(d,'codex-falso'),marker=join(d,'iniciado');mkdirSync(repo);
+ const antigos=Object.fromEntries(['MOTOR_HOME','XDG_CONFIG_HOME','HII_CODEX_BIN'].map(k=>[k,process.env[k]]));const git=(...a)=>execFileSync('git',['-C',repo,...a],{encoding:'utf8'}).trim();const frase='frase longa apenas para teste';
+ let worker,filhoPid,execucaoId;
+ try {
+  process.env.MOTOR_HOME=join(d,'estado');process.env.XDG_CONFIG_HOME=join(d,'config');process.env.HII_CODEX_BIN=bin;
+  const frases=[frase,frase];await definirChave({tty:true,lerFrase:async()=>frases.shift(),escrever:()=>{}});
+  git('init','-q');writeFileSync(join(repo,'a.txt'),'base\n');git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
+  const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')),estado=lerExecucao(repo,aberta.id).estado;execucaoId=aberta.id;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'verifica',obrigatorio:true,comando:{binario:'node',argumentos:['-e','process.exit(0)'],diretorio:'.',timeoutMs:10000}}],microtasks:[{id:'m1',titulo:'alterar',instrucao:'editar',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{fs.writeFileSync(process.env.HII_TEST_MARKER,'pronto');setInterval(()=>{},1000)})\n`);chmodSync(bin,0o755);
+  worker=spawn(process.execPath,[resolve('bin/hii.mjs'),'despachar','--execucao',aberta.id],{cwd:repo,env:{...process.env,HII_TEST_MARKER:marker},stdio:'ignore'});
+  const terminou=new Promise(resolve=>worker.once('close',resolve));
+  const prazo=Date.now()+10000;while(!existsSync(marker) && Date.now()<prazo && worker.exitCode===null)await new Promise(r=>setTimeout(r,25));
+  assert.equal(existsSync(marker),true,'Codex simulado não iniciou');
+  const tentativa=lerExecucao(repo,aberta.id).estado.checkpoint.tentativas.at(-1);assert.equal(tentativa.estado,'executando');assert.equal(tentativa.processoMotor,worker.pid);assert.ok(tentativa.processoCodex>0);filhoPid=tentativa.processoCodex;
+  worker.kill('SIGKILL');await terminou;worker=null;
+  assert.doesNotThrow(()=>process.kill(filhoPid,0));
+  assert.equal(existsSync(join(dirDaExecucao(repo,aberta.id),'laco.trava')),true);
+  await assert.rejects(()=>recuperarIntegracaoCodex({raiz:repo,id:aberta.id}),/trava/);
+  assert.equal(lerExecucao(repo,aberta.id).estado.checkpoint.tentativas.at(-1).estado,'executando');
+ } finally {
+  if(worker && worker.exitCode===null) {
+   try {const t=lerExecucao(repo,execucaoId).estado.checkpoint.tentativas.find(x=>x.estado==='executando' && x.processoMotor===worker.pid);if(t?.processoCodex)filhoPid=t.processoCodex}catch {}
+   worker.kill('SIGKILL');
+  }
+  if(filhoPid)try{process.kill(-filhoPid,'SIGKILL')}catch(e){if(e.code!=='ESRCH')throw e}
+  for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;
   rmSync(d,{recursive:true,force:true});
  }
 });
