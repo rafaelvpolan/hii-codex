@@ -1,6 +1,6 @@
 // Integração do gate com estado existente. Ainda não realiza transição de fase,
 // aval humano ou certificação; todos os consumidores devem revalidar a árvore.
-import { existsSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, openSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco, ARQUIVO_DA_TRAVA } from './estado.mjs';
@@ -33,6 +33,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
     const { dir } = lerExecucao(raiz, id);
     if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
     tomarTravaDoLaco(dir, 'gate');
+    let diarioFd = null, inicioPersistido = null;
     try {
         const { estado } = lerExecucao(raiz, id);
         const preliminar = estado.status === 'EXECUTING';
@@ -40,8 +41,16 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         if (preliminar && !await evidenciaCodexVigente({ raiz, id })) throw new Error('gate preliminar exige evidência aprovada e vigente');
         conferirPlano(dir, estado);
         if (!await headDaAberturaVigente(raiz, estado)) throw new Error('HEAD mudou desde a abertura sobre o índice');
-        const antes = JSON.stringify(estado), base = baseDaExecucao(estado), alertas = alertasDoVermelho(estado.vermelho);
-        const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo: `gate-${randomUUID()}`, limite, maxLotes, alertas, multiplasLentes: true });
+        const base = baseDaExecucao(estado), alertas = alertasDoVermelho(estado.vermelho);
+        const rotulo = `gate-${randomUUID()}`, diario = `${rotulo}.jsonl`;
+        diarioFd = openSync(join(dir, diario), 'wx', 0o600);
+        estado.gateTentativaAtual = { diario, estado: 'executando', instante: new Date().toISOString() };
+        salvarExecucao(dir, estado);
+        const antes = JSON.stringify(estado);
+        inicioPersistido = antes;
+        if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes) throw new Error('intenção do gate não foi persistida');
+        const aoDespacho = evento => { writeSync(diarioFd, `${JSON.stringify(evento)}\n`); fsyncSync(diarioFd); };
+        const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas, multiplasLentes: true, aoDespacho });
         const atualizado = lerExecucao(raiz, id).estado;
         if (JSON.stringify(atualizado) !== antes) throw new Error('estado mudou durante o gate');
         conferirPlano(dir, atualizado);
@@ -53,12 +62,24 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
             { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) });
         const registro = { versao: 2, preliminar, ...(preliminar ? { evidenciaHash: estado.evidenciasCodex.hash } : {}), instante: new Date().toISOString(), planoRevisao: estado.planoRevisao, planoHash: estado.planoHash,
             base, alertas, criteriosHash: r.criteriosHash, objetivoHash: hashDoObjetivo(estado.objetivo), baseArvore: r.baseArvore, arvore: r.arvore, fingerprint: r.fingerprint, veredito: r.veredito, decisao,
-            cobertura: r.cobertura, lentes: r.lentes, politicaLentesHash: r.politicaLentesHash, lotes: r.lotes, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
+            diario, cobertura: r.cobertura, lentes: r.lentes, politicaLentesHash: r.politicaLentesHash, lotes: r.lotes, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
         atualizado.revisoesCodex = [...(atualizado.revisoesCodex ?? []), registro];
+        atualizado.gateTentativaAtual.estado = 'concluida';
         salvarExecucao(dir, atualizado);
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== JSON.stringify(atualizado)) throw new Error('gate não foi persistido');
         return registro;
-    } finally { soltarTravaDoLaco(dir); }
+    } catch (erro) {
+        if (inicioPersistido !== null) {
+            try {
+                const atual = lerExecucao(raiz, id).estado;
+                if (JSON.stringify(atual) === inicioPersistido) {
+                    atual.gateTentativaAtual.estado = 'falhou';
+                    salvarExecucao(dir, atual);
+                }
+            } catch { /* Nunca sobrescreve um estado que não pode ser conferido. */ }
+        }
+        throw erro;
+    } finally { try { if (diarioFd !== null) closeSync(diarioFd); } finally { soltarTravaDoLaco(dir); } }
 }
 
 export async function gateDaExecucaoVigente({ raiz, id }) {
@@ -69,7 +90,7 @@ export async function gateDaExecucaoVigente({ raiz, id }) {
     conferirPlano(dir, estado);
     const registro = Array.isArray(estado.revisoesCodex) ? estado.revisoesCodex.at(-1) : null;
     const alertas = alertasDoVermelho(estado.vermelho);
-    if (!registro || JSON.stringify(registro.alertas ?? []) !== JSON.stringify(alertas) || registro.versao !== 2 || (preliminar && (registro.preliminar !== true || registro.evidenciaHash !== estado.evidenciasCodex?.hash)) ||
+    if (!registro || estado.gateTentativaAtual?.estado !== 'concluida' || estado.gateTentativaAtual.diario !== registro.diario || JSON.stringify(registro.alertas ?? []) !== JSON.stringify(alertas) || registro.versao !== 2 || (preliminar && (registro.preliminar !== true || registro.evidenciaHash !== estado.evidenciasCodex?.hash)) ||
         (!preliminar && registro.preliminar === true) || registro.planoRevisao !== estado.planoRevisao || registro.planoHash !== estado.planoHash ||
         registro.base !== baseDaExecucao(estado) || registro.criteriosHash !== impressaoDosCriterios(lerCriterios()) || registro.objetivoHash !== hashDoObjetivo(estado.objetivo) || registro.veredito?.verdict !== 'APPROVED' || registro.decisao?.acao !== 'seguir' ||
         !Array.isArray(registro.decisao?.correcao) || registro.decisao.correcao.length || registro.veredito?.coberturaIncompleta === true ||

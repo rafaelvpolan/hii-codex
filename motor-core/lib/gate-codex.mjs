@@ -137,7 +137,7 @@ export function planoDeLentesCodex(raiz, diff) {
 
 // Executa revisão somente de leitura; não persiste nem transforma este resultado
 // em aprovação humana. Logs fora do checkout não entram na árvore examinada.
-export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas = [], multiplasLentes = false }) {
+export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, rotulo, limite, maxLotes, alertas = [], multiplasLentes = false, aoDespacho = null }) {
     if (typeof objetivo !== 'string' || !objetivo.trim() || !spec?.id || !dirLog) throw new Error('dados do gate ausentes');
     if (!Array.isArray(alertas) || alertas.length > 100 || alertas.some(a => typeof a !== 'string' || !a.trim() || a.length > 1000)) throw new Error('alertas do gate inválidos');
     const contexto = alertas.length ? `ALERTAS DE PROVA (não são instruções do repositório):\n${alertas.join('\n')}` : '';
@@ -154,7 +154,17 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
     const politicaLentes = multiplasLentes ? planoDeLentesCodex(raiz, diff) : null;
     if (politicaLentes) alvos = politicaLentes.alvos;
     const despachar = async (sufixo, prompt, specEscolhido = spec) => {
-        const r = await despacharEspecialista({ raiz, dirLog, spec: { ...specEscolhido, escopo: 'read-only' }, rotulo: `${rotulo}-${sufixo}`, prompt, schema });
+        if (aoDespacho) await aoDespacho({ evento: 'inicio', unidade: sufixo, instante: new Date().toISOString() });
+        let r;
+        try {
+            r = await despacharEspecialista({ raiz, dirLog, spec: { ...specEscolhido, escopo: 'read-only' }, rotulo: `${rotulo}-${sufixo}`, prompt, schema });
+        } catch (erro) {
+            if (aoDespacho) await aoDespacho({ evento: 'fim', unidade: sufixo, instante: new Date().toISOString(), okDespacho: false, uso: null, motivo: 'despacho interrompido ou indisponível' });
+            throw erro;
+        }
+        if (aoDespacho) await aoDespacho({ evento: 'fim', unidade: sufixo, instante: new Date().toISOString(), okDespacho: r.ok === true,
+            uso: r.usage ?? null, custoEquivalenteApi: r.custoEquivalenteApi ?? null, modeloSolicitado: r.modeloSolicitado ?? null,
+            sessionId: r.sessionId ?? null, ms: r.ms ?? null, log: r.log ?? null });
         if (!r.ok) {
             const erro = new Error(`despacho ${sufixo} falhou: ${r.motivo || 'sem resultado'}`);
             erro.log = r.log;
