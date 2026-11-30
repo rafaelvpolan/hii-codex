@@ -10,6 +10,10 @@ import { blocosDoPatch, consolidarLotes, lotesDoDiff } from './lotes.mjs';
 import { arvoreDoTrabalho, diffContraArvore } from './evidencias.mjs';
 import { runGit } from './git.mjs';
 
+export function impressaoDosCriterios(criterios) {
+    return createHash('sha256').update(JSON.stringify(criterios)).digest('hex');
+}
+
 export function impressaoDoDiff(diff) {
     if (typeof diff?.nomes !== 'string' || typeof diff?.patch !== 'string') throw new Error('diff completo inválido');
     return createHash('sha256').update(JSON.stringify([diff.nomes, diff.patch])).digest('hex');
@@ -145,5 +149,5 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
     const atual = await capturarDiffGate(raiz, base);
     if (atual.arvore !== diff.arvore || atual.baseArvore !== diff.baseArvore) throw new Error('árvore mudou durante o gate');
     const cru = { rotulo, impressao: plano.impressao, lotes: resultados.map(r => ({ ...r, ok: true })), conjunto: conjunto ? { ...conjunto, ok: true } : null };
-    return { ...conferirGateCodex(plano, cru, atual, ids, cobertura), arvore: atual.arvore, fingerprint: atual.fingerprint, baseArvore: atual.baseArvore, cobertura, classesCorrecao: classesDeCorrecao(criterios), despachos: resultados, despachoConjunto: conjunto, custoDosDespachos: resumirEquivalenteDeAgentes([...resultados, ...(conjunto ? [conjunto] : [])]) };
+    return { ...conferirGateCodex(plano, cru, atual, ids, cobertura), arvore: atual.arvore, fingerprint: atual.fingerprint, baseArvore: atual.baseArvore, cobertura, criteriosHash: impressaoDosCriterios(criterios), classesCorrecao: classesDeCorrecao(criterios), despachos: resultados, despachoConjunto: conjunto, custoDosDespachos: resumirEquivalenteDeAgentes([...resultados, ...(conjunto ? [conjunto] : [])]) };
 }

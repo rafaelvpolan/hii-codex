@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -10,9 +10,10 @@ import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib
 test('gate persiste na execução e deixa de valer após mudança de árvore ou plano', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-exec-gate-')), repo=join(d,'repo'), logs=join(d,'logs'), motor=join(d,'motor'), bin=join(d,'codex-falso');
  mkdirSync(repo); mkdirSync(logs); const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
- const anterior=process.env.MOTOR_HOME, codex=process.env.HII_CODEX_BIN, mutar=process.env.HII_TEST_MUTAR_ESTADO;
+ const anterior=process.env.MOTOR_HOME, codex=process.env.HII_CODEX_BIN, mutar=process.env.HII_TEST_MUTAR_ESTADO, criteriosAntes=process.env.MOTOR_CRITERIOS_FILE;
  try {
   process.env.MOTOR_HOME=motor; process.env.HII_CODEX_BIN=bin;
+  const criterios=join(d,'criterios.json'); const fonte=readFileSync(new URL('../motor-core/config/review-criteria.json',import.meta.url),'utf8'); writeFileSync(criterios,fonte); process.env.MOTOR_CRITERIOS_FILE=criterios;
   git('init','-q'); writeFileSync(join(repo,'a.txt'),'antes\n'); git('add','a.txt');
   git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); const base=git('rev-parse','HEAD');
   writeFileSync(join(repo,'a.txt'),'depois\n');
@@ -23,6 +24,8 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
   const r=await executarGateDaExecucao(req); assert.equal(r.veredito.verdict,'APPROVED');
   assert.equal(lerExecucao(repo,'exec1').estado.status,'EXECUTED');
   assert.equal(await gateDaExecucaoVigente(req),true);
+  const modificado=JSON.parse(fonte); modificado.criterios[0].checa += ' regra alterada'; writeFileSync(criterios,JSON.stringify(modificado));
+  assert.equal(await gateDaExecucaoVigente(req),false); writeFileSync(criterios,fonte);
   process.env.HII_TEST_MUTAR_ESTADO=join(dir,'estado.json');
   await assert.rejects(()=>executarGateDaExecucao(req),/estado mudou/);
   delete process.env.HII_TEST_MUTAR_ESTADO;
@@ -33,6 +36,7 @@ test('gate persiste na execução e deixa de valer após mudança de árvore ou 
  } finally {
   if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
   if(codex===undefined) delete process.env.HII_CODEX_BIN; else process.env.HII_CODEX_BIN=codex;
+  if(criteriosAntes===undefined) delete process.env.MOTOR_CRITERIOS_FILE; else process.env.MOTOR_CRITERIOS_FILE=criteriosAntes;
   if(mutar===undefined) delete process.env.HII_TEST_MUTAR_ESTADO; else process.env.HII_TEST_MUTAR_ESTADO=mutar;
   rmSync(d,{recursive:true,force:true});
  }

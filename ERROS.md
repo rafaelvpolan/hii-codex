@@ -622,3 +622,11 @@ A chave existente assinava execução e fingerprint, mas não havia componente C
 ## HC-152 — gate não era registrado no estado de execução
 
 O gate isolado não se vinculava ao plano salvo nem à execução. `gate-execucao.mjs` executa sobre estado `EXECUTED`, exige base por objeto Git e hash do plano, usa trava, recusa mudança de estado ou árvore e persiste a revisão com dados de despacho. A consulta de vigência confere novamente plano, base, decisão, cobertura e árvore. `test/gate-execucao.test.mjs` cobre persistência e invalidação. A função não muda fase nem substitui aval ou certificado; CLI e laço ainda não a usam, e o estado local não autentica autoria.
+
+## HC-153 — gate persistido não era acessível pela CLI
+
+A integração com o estado só era acessível por função. A CLI aceita `gate --execucao <id>` para executar e registrar em estado existente e `gate --verificar <id>` para revalidar sua vigência. `test/gate-cli.test.mjs` usa Git real e Codex simulado e confirma invalidação após edição. A abertura e o laço completos permanecem ausentes; o comando não é certificado nem aval humano.
+
+## HC-154 — revisão persistida sobrevivia a mudança de critérios
+
+O registro conferia plano e árvore, mas não a versão efetiva das regras do gate. Agora a revisão guarda uma impressão dos critérios usados e perde vigência se eles mudarem. `test/gate-execucao.test.mjs` altera o conteúdo de um critério e verifica invalidação. Essa impressão não autentica arquivos ou estado sob controle do mesmo usuário.

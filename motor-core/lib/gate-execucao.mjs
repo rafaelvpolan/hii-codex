@@ -4,8 +4,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco, ARQUIVO_DA_TRAVA } from './estado.mjs';
-import { capturarDiffGate, executarGateCodex } from './gate-codex.mjs';
-import { decidirPeloVeredito, idsDeCorrecao } from './zambot.mjs';
+import { capturarDiffGate, executarGateCodex, impressaoDosCriterios } from './gate-codex.mjs';
+import { decidirPeloVeredito, idsDeCorrecao, lerCriterios } from './zambot.mjs';
 
 const hashDoObjetivo = objetivo => createHash('sha256').update(String(objetivo ?? '')).digest('hex');
 function baseDaExecucao(estado) {
@@ -38,7 +38,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito,
             { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) });
         const registro = { versao: 1, instante: new Date().toISOString(), planoRevisao: estado.planoRevisao, planoHash: estado.planoHash,
-            base, objetivoHash: hashDoObjetivo(estado.objetivo), baseArvore: r.baseArvore, arvore: r.arvore, fingerprint: r.fingerprint, veredito: r.veredito, decisao,
+            base, criteriosHash: r.criteriosHash, objetivoHash: hashDoObjetivo(estado.objetivo), baseArvore: r.baseArvore, arvore: r.arvore, fingerprint: r.fingerprint, veredito: r.veredito, decisao,
             cobertura: r.cobertura, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
         atualizado.revisoesCodex = [...(atualizado.revisoesCodex ?? []), registro];
         salvarExecucao(dir, atualizado);
@@ -53,7 +53,7 @@ export async function gateDaExecucaoVigente({ raiz, id }) {
     conferirPlano(dir, estado);
     const registro = Array.isArray(estado.revisoesCodex) ? estado.revisoesCodex.at(-1) : null;
     if (!registro || registro.versao !== 1 || registro.planoRevisao !== estado.planoRevisao || registro.planoHash !== estado.planoHash ||
-        registro.base !== baseDaExecucao(estado) || registro.objetivoHash !== hashDoObjetivo(estado.objetivo) || registro.veredito?.verdict !== 'APPROVED' || registro.decisao?.acao !== 'seguir' ||
+        registro.base !== baseDaExecucao(estado) || registro.criteriosHash !== impressaoDosCriterios(lerCriterios()) || registro.objetivoHash !== hashDoObjetivo(estado.objetivo) || registro.veredito?.verdict !== 'APPROVED' || registro.decisao?.acao !== 'seguir' ||
         !Array.isArray(registro.decisao?.correcao) || registro.decisao.correcao.length || registro.veredito?.coberturaIncompleta === true ||
         !Array.isArray(registro.cobertura?.naoVistos) || registro.cobertura.naoVistos.length ||
         !Array.isArray(registro.cobertura?.parciais) || registro.cobertura.parciais.length) return false;

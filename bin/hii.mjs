@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
+import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib/gate-execucao.mjs'
 import { decidirPeloVeredito, idsDeCorrecao } from '../motor-core/lib/zambot.mjs'
 import { escreverAtomico } from '../motor-core/lib/evidencias.mjs'
 import { recomendar } from '../lib/modo.mjs'
@@ -11,20 +12,31 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto"'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id>'
 try {
   if (!['modo', 'base', 'gate'].includes(comando)) throw new Error(uso)
   if (comando === 'gate') {
-    if (args.length !== 4 || args[0] !== '--base' || args[2] !== '--objetivo' || !args[3]?.trim()) throw new Error('uso: gate --base <sha> --objetivo "texto"')
+    const isolado = args.length === 4 && args[0] === '--base' && args[2] === '--objetivo' && args[3]?.trim()
+    const execucao = args.length === 2 && args[0] === '--execucao' && args[1]
+    const verificar = args.length === 2 && args[0] === '--verificar' && args[1]
+    if (!isolado && !execucao && !verificar) throw new Error('uso: gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id>')
     const raiz = await raizDoRepo(process.cwd())
-    const dirLog = mkdtempSync(join(tmpdir(), 'hii-gate-'))
-    const r = await executarGateCodex({ raiz, base: args[1], objetivo: args[3], spec: { id: 'lattes' }, dirLog, rotulo: `gate-${randomUUID()}`, limite: 60000, maxLotes: 4 })
-    const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito, { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) })
-    const registro = join(dirLog, 'resultado.json')
-    const relatorio = { versao: 1, instante: new Date().toISOString(), decisao, aviso: 'Revisão isolada; não é aval humano, evidência ou certificado do ciclo.', arvore: r.arvore, fingerprint: r.fingerprint, baseArvore: r.baseArvore, veredito: r.veredito, cobertura: r.cobertura, custoDosDespachos: r.custoDosDespachos, logs: dirLog, registro, despachos: r.despachos, despachoConjunto: r.despachoConjunto }
-    escreverAtomico(registro, `${JSON.stringify(relatorio, null, 2)}\n`)
-    console.log(JSON.stringify(relatorio, null, 2))
-    if (r.veredito.verdict !== 'APPROVED' || decisao.acao !== 'seguir' || r.veredito.coberturaIncompleta) process.exitCode = 1
+    if (verificar) {
+      const vigente = await gateDaExecucaoVigente({ raiz, id: args[1] })
+      console.log(JSON.stringify({ execucao: args[1], vigente, aviso: 'Vigência do gate não substitui aval humano, evidência ou certificado.' }, null, 2))
+      if (!vigente) process.exitCode = 1
+    } else {
+      const dirLog = mkdtempSync(join(tmpdir(), 'hii-gate-'))
+      const r = execucao
+        ? await executarGateDaExecucao({ raiz, id: args[1], spec: { id: 'lattes' }, dirLog })
+        : await executarGateCodex({ raiz, base: args[1], objetivo: args[3], spec: { id: 'lattes' }, dirLog, rotulo: `gate-${randomUUID()}`, limite: 60000, maxLotes: 4 })
+      const decisao = execucao ? r.decisao : decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito, { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) })
+      const registro = join(dirLog, 'resultado.json')
+      const relatorio = { versao: 1, instante: new Date().toISOString(), ...(execucao ? { execucao: args[1] } : {}), decisao, aviso: 'Revisão do gate; não é aval humano, evidência ou certificado do ciclo.', arvore: r.arvore, fingerprint: r.fingerprint, baseArvore: r.baseArvore, veredito: r.veredito, cobertura: r.cobertura, custoDosDespachos: r.custoDosDespachos, logs: dirLog, registro, despachos: r.despachos, despachoConjunto: r.despachoConjunto }
+      escreverAtomico(registro, `${JSON.stringify(relatorio, null, 2)}\n`)
+      console.log(JSON.stringify(relatorio, null, 2))
+      if (r.veredito.verdict !== 'APPROVED' || decisao.acao !== 'seguir' || r.veredito.coberturaIncompleta) process.exitCode = 1
+    }
   } else if (validarArgumentos(comando, args).ajuda) console.log(uso)
   else if (comando === 'base') {
     if (args.includes('--payload')) throw new Error('base --payload exige contexto de execução ainda não integrado')

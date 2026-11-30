@@ -4,10 +4,12 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { dirDaExecucao, novaExecucao, salvarExecucao, salvarPlano } from '../motor-core/lib/estado.mjs';
 const cli = resolve('bin/hii.mjs');
 
 test('CLI executa revisão isolada e recusa argumentos inválidos', () => {
  const d = mkdtempSync(join(tmpdir(), 'hii-cli-gate-'));
+ const motorAnterior = process.env.MOTOR_HOME; process.env.MOTOR_HOME = join(d, 'motor');
  const repo = join(d, 'repo'), bin = join(d, 'codex-falso'); mkdirSync(repo);
  const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
  try {
@@ -32,7 +34,19 @@ test('CLI executa revisão isolada e recusa argumentos inválidos', () => {
   const falha = spawnSync(process.execPath, [cli, 'gate', '--base', base, '--objetivo', 'avaliar'], { cwd: repo, env: { ...env, HII_TEST_GATE_FAIL: '1' }, encoding: 'utf8' });
   assert.equal(falha.status, 2); assert.match(falha.stderr, /modelo indisponível/);
   const logFalha = falha.stderr.match(/log: (.+)/)?.[1]; assert.ok(logFalha); assert.ok(readFileSync(logFalha, 'utf8')); rmSync(dirname(logFalha), { recursive: true, force: true });
+  const dirExec = dirDaExecucao(repo, 'exec1');
+  const estado = novaExecucao({ id: 'exec1', repoRaiz: repo, repo: 'teste/repo', base, objetivo: 'avaliar mudança' });
+  const plano = salvarPlano(dirExec, { objetivo: estado.objetivo }, 1);
+  estado.planoRevisao = 1; estado.planoHash = plano.hash; estado.status = 'EXECUTED'; salvarExecucao(dirExec, estado);
+  const envExec = { ...env, MOTOR_HOME: process.env.MOTOR_HOME };
+  const exec = spawnSync(process.execPath, [cli, 'gate', '--execucao', 'exec1'], { cwd: repo, env: envExec, encoding: 'utf8' });
+  assert.equal(exec.status, 0, exec.stderr); const resultadoExec = JSON.parse(exec.stdout); assert.equal(resultadoExec.execucao, 'exec1');
+  const verificar = () => spawnSync(process.execPath, [cli, 'gate', '--verificar', 'exec1'], { cwd: repo, env: envExec, encoding: 'utf8' });
+  assert.equal(JSON.parse(verificar().stdout).vigente, true);
+  writeFileSync(join(repo, 'a.txt'), 'alterado após revisão\n');
+  const expirado = verificar(); assert.equal(expirado.status, 1); assert.equal(JSON.parse(expirado.stdout).vigente, false);
+  rmSync(resultadoExec.logs, { recursive: true, force: true });
   const invalido = spawnSync(process.execPath, [cli, 'gate', '--base', base, '--objetivo', 'x', '--extra'], { cwd: repo, env, encoding: 'utf8' });
   assert.equal(invalido.status, 2); assert.match(invalido.stderr, /uso: gate/);
- } finally { rmSync(d, { recursive: true, force: true }); }
+ } finally { if (motorAnterior === undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME = motorAnterior; rmSync(d, { recursive: true, force: true }); }
 });
