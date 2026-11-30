@@ -894,3 +894,7 @@ A tabela de evidências indicava associações por texto, mas o verificador só 
 ## HC-220 — Auditoria histórica considerava testes não versionados
 
 A validação das referências consultava todos os arquivos `.mjs` da pasta local de testes da origem, inclusive arquivos não versionados. Um arquivo local podia alterar o resultado da auditoria do commit fixado. A verificação agora usa a lista de testes versionados pelo Git, coerente com o gerador das referências. Isso continua sendo uma conferência textual, não uma prova funcional.
+
+## HC-221 — Diferença de cobertura de lentes no gate
+
+A origem exige respostas das lentes configuradas no risco alto, com exceção explícita; o gate Codex atual exige cada lote e a passada de conjunto, mas despacha somente um revisor por lote e não implementa a mesma multiplicidade de lentes. Teste integrado com processo Codex simulado confirmou que a falha do segundo lote interrompe a execução após o primeiro responder. A cobertura de múltiplas lentes e o fecho integrado continuam pendentes.
