@@ -618,3 +618,7 @@ Em ensaio real com `HII_CODEX_MODEL=gpt-6.2-sol`, o Codex recusou o modelo para 
 ## HC-151 — assinatura não vinculava checkout e base do gate Codex
 
 A chave existente assinava execução e fingerprint, mas não havia componente Codex para vincular base e checkout nem recapturar a árvore depois da assinatura. `aval-codex.mjs` fornece esse vínculo e recusa mudança de árvore; `test/aval-codex.test.mjs` cobre assinatura e alteração. É mecanismo opcional isolado: depende de chave confiável, não prova identidade humana ou controle do terminal e ainda não integra o ciclo.
+
+## HC-152 — gate não era registrado no estado de execução
+
+O gate isolado não se vinculava ao plano salvo nem à execução. `gate-execucao.mjs` executa sobre estado `EXECUTED`, exige base por objeto Git e hash do plano, usa trava, recusa mudança de estado ou árvore e persiste a revisão com dados de despacho. A consulta de vigência confere novamente plano, base, decisão, cobertura e árvore. `test/gate-execucao.test.mjs` cobre persistência e invalidação. A função não muda fase nem substitui aval ou certificado; CLI e laço ainda não a usam, e o estado local não autentica autoria.

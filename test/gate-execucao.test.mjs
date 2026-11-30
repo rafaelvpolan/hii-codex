@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { dirDaExecucao, novaExecucao, salvarExecucao, salvarPlano, lerExecucao } from '../motor-core/lib/estado.mjs';
+import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib/gate-execucao.mjs';
+
+test('gate persiste na execução e deixa de valer após mudança de árvore ou plano', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-exec-gate-')), repo=join(d,'repo'), logs=join(d,'logs'), motor=join(d,'motor'), bin=join(d,'codex-falso');
+ mkdirSync(repo); mkdirSync(logs); const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
+ const anterior=process.env.MOTOR_HOME, codex=process.env.HII_CODEX_BIN, mutar=process.env.HII_TEST_MUTAR_ESTADO;
+ try {
+  process.env.MOTOR_HOME=motor; process.env.HII_CODEX_BIN=bin;
+  git('init','-q'); writeFileSync(join(repo,'a.txt'),'antes\n'); git('add','a.txt');
+  git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base'); const base=git('rev-parse','HEAD');
+  writeFileSync(join(repo,'a.txt'),'depois\n');
+  writeFileSync(bin, `#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on('end',()=>{if(process.env.HII_TEST_MUTAR_ESTADO){const fs=require('node:fs'),p=process.env.HII_TEST_MUTAR_ESTADO,e=JSON.parse(fs.readFileSync(p,'utf8'));e.objetivo='alterado';fs.writeFileSync(p,JSON.stringify(e))}console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]})}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755);
+  const dir=dirDaExecucao(repo,'exec1'); const estado=novaExecucao({id:'exec1',repoRaiz:repo,repo:'teste/repo',base,objetivo:'revisar alteração'});
+  estado.status='EXECUTED'; const plano=salvarPlano(dir,{objetivo:estado.objetivo},1); estado.planoRevisao=1; estado.planoHash=plano.hash; salvarExecucao(dir,estado);
+  const req={raiz:repo,id:'exec1',dirLog:logs,spec:{id:'lattes'}};
+  const r=await executarGateDaExecucao(req); assert.equal(r.veredito.verdict,'APPROVED');
+  assert.equal(lerExecucao(repo,'exec1').estado.status,'EXECUTED');
+  assert.equal(await gateDaExecucaoVigente(req),true);
+  process.env.HII_TEST_MUTAR_ESTADO=join(dir,'estado.json');
+  await assert.rejects(()=>executarGateDaExecucao(req),/estado mudou/);
+  delete process.env.HII_TEST_MUTAR_ESTADO;
+  assert.equal(lerExecucao(repo,'exec1').estado.objetivo,'alterado');
+  assert.equal(await gateDaExecucaoVigente(req),false);
+  writeFileSync(join(repo,'a.txt'),'trocado\n'); assert.equal(await gateDaExecucaoVigente(req),false);
+  salvarPlano(dir,{objetivo:'plano adulterado'},1); await assert.rejects(()=>gateDaExecucaoVigente(req),/plano da execução foi alterado/);
+ } finally {
+  if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
+  if(codex===undefined) delete process.env.HII_CODEX_BIN; else process.env.HII_CODEX_BIN=codex;
+  if(mutar===undefined) delete process.env.HII_TEST_MUTAR_ESTADO; else process.env.HII_TEST_MUTAR_ESTADO=mutar;
+  rmSync(d,{recursive:true,force:true});
+ }
+});

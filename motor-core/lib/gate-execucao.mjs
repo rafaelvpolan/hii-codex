@@ -1,0 +1,62 @@
+// Integração do gate com estado existente. Ainda não realiza transição de fase,
+// aval humano ou certificação; todos os consumidores devem revalidar a árvore.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import { lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco, ARQUIVO_DA_TRAVA } from './estado.mjs';
+import { capturarDiffGate, executarGateCodex } from './gate-codex.mjs';
+import { decidirPeloVeredito, idsDeCorrecao } from './zambot.mjs';
+
+const hashDoObjetivo = objetivo => createHash('sha256').update(String(objetivo ?? '')).digest('hex');
+function baseDaExecucao(estado) {
+    const base = estado.baseRef ?? estado.base;
+    if (typeof base !== 'string' || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(base)) throw new Error('execução não tem base Git imutável');
+    return base;
+}
+function conferirPlano(dir, estado) {
+    if (!Number.isSafeInteger(estado.planoRevisao) || estado.planoRevisao < 1 || !estado.planoHash) throw new Error('execução sem plano verificável');
+    const plano = lerPlano(dir, estado.planoRevisao);
+    if (plano.hash !== estado.planoHash) throw new Error('plano da execução foi alterado');
+    return plano;
+}
+
+export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 60000, maxLotes = 4 }) {
+    const { dir } = lerExecucao(raiz, id);
+    if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
+    tomarTravaDoLaco(dir, 'gate');
+    try {
+        const { estado } = lerExecucao(raiz, id);
+        if (estado.status !== 'EXECUTED') throw new Error('gate exige execução concluída');
+        conferirPlano(dir, estado);
+        const antes = JSON.stringify(estado), base = baseDaExecucao(estado);
+        const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo: `gate-${randomUUID()}`, limite, maxLotes });
+        const atualizado = lerExecucao(raiz, id).estado;
+        if (JSON.stringify(atualizado) !== antes) throw new Error('estado mudou durante o gate');
+        conferirPlano(dir, atualizado);
+        const atual = await capturarDiffGate(raiz, base);
+        if (atual.arvore !== r.arvore || atual.baseArvore !== r.baseArvore) throw new Error('árvore mudou antes de registrar o gate');
+        const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito,
+            { aceitaAberto: false, correcao: idsDeCorrecao(r.veredito, r.classesCorrecao) });
+        const registro = { versao: 1, instante: new Date().toISOString(), planoRevisao: estado.planoRevisao, planoHash: estado.planoHash,
+            base, objetivoHash: hashDoObjetivo(estado.objetivo), baseArvore: r.baseArvore, arvore: r.arvore, fingerprint: r.fingerprint, veredito: r.veredito, decisao,
+            cobertura: r.cobertura, despachos: r.despachos, despachoConjunto: r.despachoConjunto, custoDosDespachos: r.custoDosDespachos };
+        atualizado.revisoesCodex = [...(atualizado.revisoesCodex ?? []), registro];
+        salvarExecucao(dir, atualizado);
+        if (JSON.stringify(lerExecucao(raiz, id).estado) !== JSON.stringify(atualizado)) throw new Error('gate não foi persistido');
+        return registro;
+    } finally { soltarTravaDoLaco(dir); }
+}
+
+export async function gateDaExecucaoVigente({ raiz, id }) {
+    const { dir, estado } = lerExecucao(raiz, id);
+    if (!['EXECUTED', 'REVIEWED'].includes(estado.status)) return false;
+    conferirPlano(dir, estado);
+    const registro = Array.isArray(estado.revisoesCodex) ? estado.revisoesCodex.at(-1) : null;
+    if (!registro || registro.versao !== 1 || registro.planoRevisao !== estado.planoRevisao || registro.planoHash !== estado.planoHash ||
+        registro.base !== baseDaExecucao(estado) || registro.objetivoHash !== hashDoObjetivo(estado.objetivo) || registro.veredito?.verdict !== 'APPROVED' || registro.decisao?.acao !== 'seguir' ||
+        !Array.isArray(registro.decisao?.correcao) || registro.decisao.correcao.length || registro.veredito?.coberturaIncompleta === true ||
+        !Array.isArray(registro.cobertura?.naoVistos) || registro.cobertura.naoVistos.length ||
+        !Array.isArray(registro.cobertura?.parciais) || registro.cobertura.parciais.length) return false;
+    const atual = await capturarDiffGate(raiz, registro.base);
+    return atual.arvore === registro.arvore && atual.baseArvore === registro.baseArvore && atual.fingerprint === registro.fingerprint;
+}
