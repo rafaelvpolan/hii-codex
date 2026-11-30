@@ -8,7 +8,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | --- | --- | --- | --- |
 | `.gitignore` | `.gitignore` | Adaptado; validar | Conferir exclusões e dados não publicáveis. |
 | `README.md` | `README.md` | Adaptado; validar | Conferir instruções e compatibilidade com o estado real. |
-| `hii/DESENVOLVIMENTO.md` | `docs/evidencias-historico.md` | Histórico parcialmente examinado | Decisões e resultados de arenas devem ser reconciliados com código e testes; resultados da origem não demonstram desempenho do Codex. |
+| `hii/DESENVOLVIMENTO.md` | `docs/evidencias-historico.md` | Histórico parcialmente examinado | DEC-50 a DEC-63 foram relacionadas ao porte em [decisões das arenas](decisoes-arenas-origem.md); decisões anteriores e validação funcional continuam pendentes. |
 | `hii/ERROS.md` | `ERROS.md` | Histórico classificado parcialmente | Consultar [evidências por entrada](evidencias-historico.md); associações textuais não comprovam cobertura e a validação funcional continua pendente. |
 | `hii/README.md` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
 | `hii/VERSAO` | — | Documentação de origem | Conferir orientações aplicáveis e atualizar documentação do Codex. |
