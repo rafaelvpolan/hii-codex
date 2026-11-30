@@ -225,10 +225,10 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-219 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
 | E-220 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | `triagem-review-pr.test.mjs`: casos selecionados de negação, ícones e retry; cobertura histórica completa pendente |
 | E-221 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
-| E-222 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
+| E-222 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Fallback Git e triagem testados em `review-diff-git.test.mjs`; rodada de PR pendente (HC-112) |
 | E-223 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | `triagem-review-pr.test.mjs`: cabeçalhos e comentários testados isoladamente; fluxo de revisão pendente |
 | E-224 | `review-pr-apoio.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |
-| E-225 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
+| E-225 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Fallback Git e triagem testados em `review-diff-git.test.mjs`; rodada de PR pendente (HC-112) |
 | E-226 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
 | E-227 | `review-pr-rodada.test.mjs` | Nenhum identificado por imports | Validação funcional pendente |
 | E-228 | `review-pr-apoio.test.mjs`, `review-pr-rodada.test.mjs` | `argv-core.test.mjs`, `review-pr-core.test.mjs` | Validação funcional pendente |

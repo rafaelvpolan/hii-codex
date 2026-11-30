@@ -405,10 +405,10 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-219: análise funcional e teste correspondente pendentes.
 - E-220: casos de negação, ícones e opções de retry testados isoladamente; demais casos e fluxo real pendentes.
 - E-221: análise funcional e teste correspondente pendentes.
-- E-222: análise funcional e teste correspondente pendentes.
+- E-222: fallback Git com merge-base, head informado e triagem pesada em falha testado (`test/review-diff-git.test.mjs`); obtenção e confirmação remota e integração à rodada pendentes (HC-112).
 - E-223: tratamento de cabeçalhos e comentários testado isoladamente; fluxo real pendente.
 - E-224: análise funcional e teste correspondente pendentes.
-- E-225: análise funcional e teste correspondente pendentes.
+- E-225: fallback com detecção de renomeação e numstat estrito testado em Git real; integração à API e rodada de PR pendentes (HC-112).
 - E-226: análise funcional e teste correspondente pendentes.
 - E-227: análise funcional e teste correspondente pendentes.
 - E-228: análise funcional e teste correspondente pendentes.

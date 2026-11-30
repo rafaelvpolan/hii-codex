@@ -443,3 +443,7 @@
 ## HC-111 — envio interrompido do pedido podia ser tratado como sucesso
 
 **Corrigido no adaptador Codex.** O erro na entrada padrão era ignorado e um processo que fechasse a entrada antes de receber um pedido grande ainda podia produzir eventos que seriam aceitos. O adaptador exige a conclusão da escrita e recusa erro na entrada. `test/codex.test.mjs` verifica pedido de mais de um milhão de bytes por hash, ausência do pedido nos argumentos e recusa quando a entrada é fechada antecipadamente. A conclusão da escrita significa que o sistema aceitou os bytes; não comprova por si só que o provedor os interpretou. A rodada de PR ainda não está integrada.
+
+## HC-112 — fallback de diff da revisão de PR ausente
+
+**Corrigido parcialmente.** Quando o serviço de PR não fornece diff ou arquivos, o port não tinha alternativa para produzir a triagem. `diff-git.mjs` calcula merge-base e diff com detecção de renomeação a partir de commits identificados, rejeita numstat truncado e fornece triagem pesada em falha. `test/review-diff-git.test.mjs` cobre renomeações e alterações em repositório Git real, head divergente e limite excedido. O chamador ainda precisa buscar objetos e validar o head remoto; a API e a rodada de PR não estão integradas ao auxiliar.
