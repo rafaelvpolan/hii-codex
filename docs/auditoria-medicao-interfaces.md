@@ -1,0 +1,36 @@
+# Correspondência individual das interfaces de medição
+
+Origem fixada no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Esta tabela classifica cada export ausente dos módulos homônimos; uma adaptação parcial não comprova equivalência de contrato nem integração. Ver [auditoria de medição](auditoria-medicao.md), `test/sessoes-codex.test.mjs`, `test/medicao-core.test.mjs` e `test/estimativa-historica.test.mjs`.
+
+| Interface na origem | Classificação | Evidência e lacuna |
+| --- | --- | --- |
+| [`medicao-total.mjs:cardDaExecucao`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L29) | Ausente | Identificação de card e agregação não ligadas ao ciclo. |
+| [`medicao-total.mjs:fimDaExecucao`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L45) | Ausente | Janela temporal da execução ainda não estabelecida. |
+| [`medicao-total.mjs:etapasDaExecucao`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L58) | Ausente | Atribuição a etapas ainda não integrada. |
+| [`medicao-total.mjs:paredeDosIntervalos`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L74) | Ausente | Tempo de parede com intervalos concorrentes não apurado. |
+| [`medicao-total.mjs:medirExecucao`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L129) | Parcial | Eventos isolados em `lib/sessoes-codex.mjs`; agregação e identificação da sessão condutora faltam. |
+| [`medicao-total.mjs:linhasDaMedicaoTotal`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L225) | Ausente | Relatório consolidado com fontes e valores desconhecidos ainda falta. |
+| [`medicao-total.mjs:medirCard`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L252) | Ausente | Deduplicação entre execuções de um card não implementada. |
+| [`medicao-total.mjs:linhasDoCard`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L282) | Ausente | Apresentação do agregado por card ainda falta. |
+| [`medicao-total.mjs:historicoDeExecucoes`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L303) | Ausente | Leitura validada do histórico ainda falta. |
+| [`medicao-total.mjs:estimarRodada`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L324) | Parcial | `estimarRodadaCodex` usa histórico explícito; gate, orquestração e paralelismo não estão incluídos. |
+| [`medicao-total.mjs:linhasDaEstimativa`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao-total.mjs#L362) | Ausente | Apresentação da estimativa no ciclo ainda falta. |
+| [`medicao.mjs:arquivoDePrecos`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L30) | Adaptado | `lib/custos.mjs` contém tarifas de equivalente de API; não são cobrança real. |
+| [`medicao.mjs:lerPrecos`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L37) | Adaptado | Tarifas são constantes no código; atualização e origem devem ser verificadas. |
+| [`medicao.mjs:precoDoModelo`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L53) | Parcial | `estimarEquivalenteApi` reconhece modelos da tabela e retorna desconhecido para outros. |
+| [`medicao.mjs:lerJsonl`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L89) | Parcial | `medirRegistrosCodex` recebe conteúdo JSONL já selecionado; descoberta e leitura de arquivo faltam. |
+| [`medicao.mjs:mensagensUnicas`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L102) | Parcial | `medirRegistrosCodex` deduplica eventos estruturados; deduplicação entre fontes não está comprovada. |
+| [`medicao.mjs:custoDasMensagens`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L119) | Parcial | A conversão de tokens para equivalente de API existe; associação a sessões ainda falta. |
+| [`medicao.mjs:slugDoProjeto`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L137) | Ausente | Não há substituição comprovada para associar sessão ao checkout. |
+| [`medicao.mjs:dirDosProjetos`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L142) | Ausente | Descoberta de pastas de sessão Codex ainda falta. |
+| [`medicao.mjs:acharRunDoWorkflow`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L165) | Não aplicável diretamente | O run de workflow anterior não é o transporte Codex; precisa de identificação própria. |
+| [`medicao.mjs:doCheckout`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L223) | Ausente | Associação confiável de sessão a checkout ainda falta. |
+| [`medicao.mjs:raizesDoWindows`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L248) | Ausente | Descoberta compartilhada Windows/WSL ainda não foi demonstrada. |
+| [`medicao.mjs:pastasDaOrquestradora`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L265) | Ausente | Seleção autenticada da sessão condutora ainda falta. |
+| [`medicao.mjs:compactarNegacao`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L346) | Ausente | Classificação equivalente das negações Codex não foi demonstrada. |
+| [`medicao.mjs:compactarUso`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L355) | Parcial | `registroDoAgente` preserva uso recebido; consumidores e formato agregado ainda exigem prova. |
+| [`medicao.mjs:compactarUsoPorModelo`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L365) | Parcial | Há cálculo por modelo explícito, sem agregação completa de sessões. |
+| [`medicao.mjs:custoPeloModelUsage`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L377) | Parcial | `estimarEquivalenteApi` calcula estimativa por modelo, sem alegar custo faturado. |
+| [`medicao.mjs:custoDoTranscriptDoFilho`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/medicao.mjs#L392) | Parcial | Eventos recebidos são medidos, mas descoberta e vínculo do transcript filho faltam. |
+
+As estimativas de API dependem de tarifas e uso disponíveis; não representam o valor faturado da assinatura nem estabelecem um teto rígido.

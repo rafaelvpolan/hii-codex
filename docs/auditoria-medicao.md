@@ -1,6 +1,6 @@
 # Auditoria da medição e estimativa
 
-Origem: `hii/lib/medicao.mjs` e `hii/lib/medicao-total.mjs` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`; melhorias [E-250](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L237) e [E-284](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L49). As funções da origem são vinculadas ao formato de sessão e cobrança daquele provedor; sua assinatura não comprova adequação ao Codex.
+Origem: `hii/lib/medicao.mjs` e `hii/lib/medicao-total.mjs` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`; melhorias [E-250](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L237) e [E-284](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/ERROS.md#L49). As funções da origem são vinculadas ao formato de sessão e cobrança daquele provedor; sua assinatura não comprova adequação ao Codex. A [classificação individual](auditoria-medicao-interfaces.md) relaciona cada export ausente à origem e ao estado no destino.
 
 | Comportamento da origem | Evidência no Codex | Classificação e trabalho restante |
 | --- | --- | --- |
