@@ -521,3 +521,8 @@
 ## HC-129 — resumo omitia achados adicionais sem indicação
 
 **Corrigido no formatador isolado.** Ao receber mais de oito achados, a saída curta mostrava apenas os primeiros e não informava que havia outros. O resumo agora informa quantos não foram exibidos. `test/review-pr-core.test.mjs` cobre saída curta e longa. O registro completo dos achados e seu caminho de detalhe ainda dependem do gate e da CLI integrados.
+
+
+## HC-130 — CI não consegue acessar anonimamente a origem histórica
+
+**Contornado com transparência; validação cruzada automática pendente de credencial.** O runner do GitHub recusou o clone anônimo do hii-claude com pedido de autenticação. O CI registra explicitamente a auditoria como não executada quando `HII_CLAUDE_READ_TOKEN` não está configurado; com credencial de leitura válida, consulta o commit fixado e executa os verificadores e testes selecionados. A prova local com clone autenticado passou. A ausência da credencial não deve ser interpretada como testes históricos aprovados no GitHub.
