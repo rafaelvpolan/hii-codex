@@ -1050,3 +1050,7 @@ A preparação das microtasks agora inclui a tabela e os consumidores fixados pa
 ## HC-255 — Fotografia externa lia arquivo antes de limitar tamanho e tipo
 
 A captura do consumidor externo verifica previamente se o caminho final é arquivo regular e tem até 65536 bytes, recusando links simbólicos antes da leitura. Testes cobrem arquivo grande e link, além da verificação de `origin`. A checagem reduz o risco de leitura acidental e excesso de memória; ainda não elimina trocas adversariais entre verificação e leitura. Outro teste integrado confirma que consumidor encontrado por busca impede justificativa genérica sem tabela.
+
+## HC-256 — Troca de consumidor externo entre verificação e leitura
+
+A fotografia abre o arquivo com `O_NOFOLLOW` e leitura limitada, verifica pelo descritor em `/proc/self/fd` que ele pertence ao checkout, compara identidade e metadados antes e depois e reconfere os remotos. O conteúdo assinado vem desse descritor, não de uma segunda abertura por caminho. Testes existentes cobrem arquivo grande, link final, outro origin e alteração antes e depois da assinatura. A verificação exige Linux com procfs e não autentica o servidor remoto nem garante contenção contra um adversário com controle total do sistema.

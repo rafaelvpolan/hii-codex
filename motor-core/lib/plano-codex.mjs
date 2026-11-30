@@ -1,12 +1,12 @@
 // Registro de rascunho: valida contrato, não aprova plano nem autoriza despacho.
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, openSync, closeSync, fstatSync, readSync, constants } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { validarPlano } from './contrato.mjs';
 import { faltasDasTabelas, garantiasDaBase, temTesteChamado, textosDoPlanejador } from './risco.mjs';
 import { lerCadeia, contextoDaCadeia, fasesAplicaveis, candidatasDaFase } from './cadeia.mjs';
 import { semFasesDispensadas } from './dispensa-de-fase.mjs';
-import { lerConsumidor, origemComparavel, gatilhoDeContrato, faltasDosContratos } from './contratos.mjs';
+import { origemComparavel, gatilhoDeContrato, faltasDosContratos } from './contratos.mjs';
 import { avisosDosRequisitos } from './requisitos.mjs';
 import { toolsParaArquivos } from './tools-obrigatorias-codex.mjs';
 import { provadorDaCadeia, provadoresAncestrais, ehCriterioDeTeste } from './vermelho.mjs';
@@ -51,22 +51,46 @@ function referenciasFixadasValidas(plano, fixadas) {
             typeof f.origemHash === 'string' && /^[a-f0-9]{64}$/.test(f.origemHash) && f.hash === createHash('sha256').update(f.texto).digest('hex');
     });
 }
+// Lê somente o descritor aberto e comprova seu caminho físico via procfs.
+async function fotografarConsumidorExterno(raiz, declarado) {
+    if (process.platform !== 'linux' || !Number.isInteger(constants.O_NOFOLLOW)) throw new Error('fotografia externa exige Linux com O_NOFOLLOW e procfs');
+    const caminho=resolve(raiz,declarado), pasta=dirname(caminho);
+    const topoGit=await runGit(pasta,['rev-parse','--show-toplevel']);
+    if(topoGit.err || !topoGit.stdout.trim()) throw new Error('consumidor externo não pertence a um checkout Git');
+    const topo=realpathSync(topoGit.stdout.trim());
+    const origemAqui=await runGit(raiz,['remote','get-url','origin']), origemFora=await runGit(topo,['remote','get-url','origin']);
+    const origem=origemComparavel(origemFora.stdout);
+    if(origemAqui.err || origemFora.err || !origem || origem!==origemComparavel(origemAqui.stdout)) throw new Error('consumidor externo pertence a outro repositorio ou não tem origin');
+    let fd;
+    try {
+        try { fd=openSync(caminho,constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); }
+        catch {throw new Error('consumidor externo deve ser arquivo regular de até 65536 bytes');}
+        const inicial=fstatSync(fd), alvo=realpathSync(`/proc/self/fd/${fd}`), rel=relative(topo,alvo);
+        if(!inicial.isFile() || inicial.size>65536 || !rel || isAbsolute(rel) || rel==='..' || rel.startsWith('../') || rel.startsWith('..\\'))
+            throw new Error('consumidor externo deve ser arquivo regular de até 65536 bytes dentro do checkout');
+        const arquivo=lstatSync(caminho);
+        if(!arquivo.isFile() || arquivo.isSymbolicLink() || arquivo.dev!==inicial.dev || arquivo.ino!==inicial.ino) throw new Error('consumidor externo mudou antes da leitura');
+        const buffer=Buffer.alloc(65537);let pos=0, n;
+        while(pos<buffer.length && (n=readSync(fd,buffer,pos,buffer.length-pos,null))>0) pos+=n;
+        if(pos>65536) throw new Error('consumidor externo deve ser arquivo regular de até 65536 bytes');
+        const final=fstatSync(fd), caminhoFinal=lstatSync(caminho);
+        if(final.dev!==inicial.dev || final.ino!==inicial.ino || final.size!==inicial.size || final.mtimeMs!==inicial.mtimeMs || final.ctimeMs!==inicial.ctimeMs ||
+           !caminhoFinal.isFile() || caminhoFinal.isSymbolicLink() || caminhoFinal.dev!==inicial.dev || caminhoFinal.ino!==inicial.ino || realpathSync(`/proc/self/fd/${fd}`)!==alvo)
+            throw new Error('consumidor externo mudou durante a leitura');
+        const bytes=buffer.subarray(0,pos), texto=bytes.toString('utf8');
+        if(!Buffer.from(texto,'utf8').equals(bytes) || /[\0\ufffd]/.test(texto)) throw new Error('consumidor externo contém texto inválido');
+        const origemAquiDepois=await runGit(raiz,['remote','get-url','origin']), origemForaDepois=await runGit(topo,['remote','get-url','origin']);
+        if(origemAquiDepois.err || origemForaDepois.err || origemComparavel(origemAquiDepois.stdout)!==origem || origemComparavel(origemForaDepois.stdout)!==origem)
+            throw new Error('origin mudou durante leitura do consumidor');
+        return { declarado, tipo:'checkout', origemHash:createHash('sha256').update(origem).digest('hex'), hash:createHash('sha256').update(bytes).digest('hex'), texto };
+    } finally {if(fd!==undefined)closeSync(fd);}
+}
+
 async function fixarReferencias(raiz, plano) {
     const saida = [];
     for (const declarado of referenciasDeclaradas(plano)) {
         if (consumidorExterno(declarado)) {
-            const info = lstatSync(resolve(raiz, declarado));
-            if (!info.isFile() || info.isSymbolicLink() || info.size > 65536) throw new Error('consumidor externo deve ser arquivo regular de até 65536 bytes');
-            const lido = lerConsumidor(raiz, declarado);
-            if (!lido.ok || lido.origem?.tipo !== 'checkout') throw new Error(`consumidor externo inválido: ${lido.erro ?? declarado}`);
-            const alvo = realpathSync(resolve(raiz, declarado)), topo = realpathSync(lido.origem.checkout), rel = relative(topo, alvo);
-            if (!rel || isAbsolute(rel) || rel === '..' || rel.startsWith('../') || rel.startsWith('..\\') || !lstatSync(resolve(raiz, declarado)).isFile())
-                throw new Error('consumidor externo deve ser arquivo regular dentro do checkout');
-            const texto = lido.texto;
-            if (typeof texto !== 'string' || Buffer.byteLength(texto) > 65536 || /[\0\ufffd]/.test(texto) || readFileSync(alvo,'utf8') !== texto)
-                throw new Error('consumidor externo inválido, grande ou alterado durante leitura');
-            saida.push({ declarado, tipo:'checkout', origemHash:createHash('sha256').update(origemComparavel(lido.origem.origin)).digest('hex'),
-                hash:createHash('sha256').update(texto).digest('hex'), texto });
+            saida.push(await fotografarConsumidorExterno(raiz, declarado));
             continue;
         }
         const m = /^ref:([A-Za-z0-9][A-Za-z0-9._/-]*):(.+)$/.exec(declarado);
