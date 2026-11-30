@@ -34,7 +34,7 @@ Essas classificações não substituem a auditoria por comportamento e testes do
 
 ## Casos da arena histórica em `a10-fatiaD.test.mjs`
 
-O arquivo de origem verifica nove aspectos das referências de modo direto e plano enxuto. Abaixo, “orientação” significa texto disponível na skill, não execução ou prova automatizada do ciclo. Os nomes de modelo e ferramentas do provedor anterior não são requisitos para o Codex.
+O arquivo de origem verifica nove aspectos das referências de modo direto e plano enxuto. Na comparação adicional do checklist, os itens sobre valor fixado pelo pedido, fonte de configuração, erro por condição e ausência de efeitos quando há negação foram explicitados nas referências Codex (HC-225). Abaixo, “orientação” significa texto disponível na skill, não execução ou prova automatizada do ciclo. Os nomes de modelo e ferramentas do provedor anterior não são requisitos para o Codex.
 
 | Aspecto verificado na origem | Situação no destino |
 | --- | --- |

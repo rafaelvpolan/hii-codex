@@ -916,3 +916,7 @@ A verificação checava a matriz registrada, mas não reconstituía os lotes pre
 ## HC-224 — Recuperação de gate interrompido
 
 Uma interrupção abrupta deixava a trava do gate sem recuperação automática. O gate registra o PID de cada processo antes de enviar o prompt; `recuperar --gate` confere intenção, plano, árvore, diário, trava e ausência dos PIDs e grupos registrados antes de arquivar a trava e marcar a tentativa interrompida. Além dos testes com diário simulado, `test/gate-interrupcao-real.test.mjs` mata o processo real do motor, confirma recusa enquanto o revisor simulado está vivo e recupera após o encerramento de seu grupo (teste ignorado no Windows). Uma interrupção antes da gravação do PID continua exigindo inspeção manual; processos que abandonam seu grupo não são detectados e o uso pode ser desconhecido.
+
+## HC-225 — Garantias do checklist condensadas em excesso
+
+A comparação com `skills/hii/references/direto.md` da origem mostrou que o resumo Codex não explicitava a preservação de limites fixados pelo pedido, a fonte de configuração e a ausência de alteração em operação negada. O checklist e o planejamento enxuto agora expressam essas garantias e preservação do contrato de erro. São instruções para a sessão, não prova de execução ou de revisão independente; as demais diferenças de fluxo da auditoria permanecem abertas.
