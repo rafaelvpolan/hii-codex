@@ -24,6 +24,10 @@ test('abertura fixa commit ou índice sem modificar o índice e protege estado e
   const porCommit=await abrirExecucaoCodex(repo,'outra tarefa',head); assert.equal(porCommit.baseRef,head); assert.notEqual(porCommit.id,aberta.id);
   const cli=resolve('bin/hii.mjs'); const porCli=JSON.parse(execFileSync(process.execPath,[cli,'abrir','tarefa via CLI','--sobre',head],{cwd:repo,encoding:'utf8'}));
   assert.equal(porCli.baseRef,head); assert.equal(lerExecucao(repo,porCli.id).estado.objetivo,'tarefa via CLI');
+  assert.ok(porCli.avisos.some(a=>a.includes('ramo base')));
+  git('checkout','-qb','fatia-1'); git('add','a.txt'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','primeira');
+  git('checkout','-qb','fatia-2'); writeFileSync(join(repo,'b.txt'),'segunda\n'); git('add','b.txt'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','segunda');
+  const pilha=await abrirExecucaoCodex(repo,'revisar pilha'); assert.equal(pilha.empilhado.ramo,'fatia-1'); assert.ok(pilha.avisos.some(a=>a.includes('fatia-1')));
   await assert.rejects(()=>abrirExecucaoCodex(repo,'',head),/objetivo/);
   await assert.rejects(()=>abrirExecucaoCodex(repo,'x','--help'),/base inválida/);
   process.env.MOTOR_HOME=join(repo,'estado'); await assert.rejects(()=>abrirExecucaoCodex(repo,'x',head),/fora do checkout/);

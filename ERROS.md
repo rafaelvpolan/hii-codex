@@ -634,3 +634,11 @@ O registro conferia plano e árvore, mas não a versão efetiva das regras do ga
 ## HC-155 — CLI não abria execução com base fixa
 
 Não havia abertura pública de execução. `abrir-codex.mjs` cria estado externo e aceita commit ancestral, árvore do índice ou merge-base fixado; recusa base não resolvida e detecta mudança de HEAD ou índice durante a abertura. `test/abrir-codex.test.mjs` cobre preservação do índice, armazenamento fora do checkout e CLI. Avisos, detecção de fases anteriores, planejamento e execução da origem ainda não estão integrados.
+
+## HC-156 — gate sobre índice não invalidava commit posterior
+
+A abertura sobre o índice guardava o HEAD, mas o gate persistido não o verificava. O gate agora recusa revisão e vigência quando o HEAD diverge da abertura, inclusive se a árvore do trabalho permanece igual. `test/gate-execucao.test.mjs` usa commit vazio em repositório temporário para reproduzir o caso histórico E-042. Certificação e laço continuam pendentes.
+
+## HC-157 — abertura não avisava sobre ramo base ou pilha de commits
+
+A primeira abertura Codex fixava a base sem informar que o checkout estava no ramo base ou que o diff incluía commits de um ramo local intermediário. A abertura agora registra e apresenta esses avisos, com teste Git real em `test/abrir-codex.test.mjs`. A detecção é consultiva: o bloqueio da execução no ramo base e o ciclo de despacho ainda não estão integrados.

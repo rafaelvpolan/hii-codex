@@ -6,12 +6,19 @@ import { createHash, randomUUID } from 'node:crypto';
 import { lerExecucao, lerPlano, salvarExecucao, soltarTravaDoLaco, tomarTravaDoLaco, ARQUIVO_DA_TRAVA } from './estado.mjs';
 import { capturarDiffGate, executarGateCodex, impressaoDosCriterios } from './gate-codex.mjs';
 import { decidirPeloVeredito, idsDeCorrecao, lerCriterios } from './zambot.mjs';
+import { runGit } from './git.mjs';
 
 const hashDoObjetivo = objetivo => createHash('sha256').update(String(objetivo ?? '')).digest('hex');
 function baseDaExecucao(estado) {
     const base = estado.baseRef ?? estado.base;
     if (typeof base !== 'string' || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(base)) throw new Error('execução não tem base Git imutável');
     return base;
+}
+async function headDaAberturaVigente(raiz, estado) {
+    if (estado.baseOrigem !== 'indice') return true;
+    if (typeof estado.headNaAbertura !== 'string' || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(estado.headNaAbertura)) return false;
+    const head = await runGit(raiz, ['rev-parse', '--verify', 'HEAD^{commit}']);
+    return !head.err && head.stdout.trim() === estado.headNaAbertura;
 }
 function conferirPlano(dir, estado) {
     if (!Number.isSafeInteger(estado.planoRevisao) || estado.planoRevisao < 1 || !estado.planoHash) throw new Error('execução sem plano verificável');
@@ -28,11 +35,13 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
         const { estado } = lerExecucao(raiz, id);
         if (estado.status !== 'EXECUTED') throw new Error('gate exige execução concluída');
         conferirPlano(dir, estado);
+        if (!await headDaAberturaVigente(raiz, estado)) throw new Error('HEAD mudou desde a abertura sobre o índice');
         const antes = JSON.stringify(estado), base = baseDaExecucao(estado);
         const r = await executarGateCodex({ raiz, base, objetivo: estado.objetivo, spec, dirLog, rotulo: `gate-${randomUUID()}`, limite, maxLotes });
         const atualizado = lerExecucao(raiz, id).estado;
         if (JSON.stringify(atualizado) !== antes) throw new Error('estado mudou durante o gate');
         conferirPlano(dir, atualizado);
+        if (!await headDaAberturaVigente(raiz, atualizado)) throw new Error('HEAD mudou durante o gate sobre o índice');
         const atual = await capturarDiffGate(raiz, base);
         if (atual.arvore !== r.arvore || atual.baseArvore !== r.baseArvore) throw new Error('árvore mudou antes de registrar o gate');
         const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, r.veredito,
@@ -49,7 +58,7 @@ export async function executarGateDaExecucao({ raiz, id, dirLog, spec, limite = 
 
 export async function gateDaExecucaoVigente({ raiz, id }) {
     const { dir, estado } = lerExecucao(raiz, id);
-    if (!['EXECUTED', 'REVIEWED'].includes(estado.status)) return false;
+    if (!['EXECUTED', 'REVIEWED'].includes(estado.status) || !await headDaAberturaVigente(raiz, estado)) return false;
     conferirPlano(dir, estado);
     const registro = Array.isArray(estado.revisoesCodex) ? estado.revisoesCodex.at(-1) : null;
     if (!registro || registro.versao !== 1 || registro.planoRevisao !== estado.planoRevisao || registro.planoHash !== estado.planoHash ||
