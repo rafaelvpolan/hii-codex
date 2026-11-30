@@ -20,6 +20,7 @@ node bin/hii.mjs rascunho --mostrar '<id>'
 # Opcional: assinar o hash retornado pelo rascunho em terminal interativo
 node bin/hii.mjs plano --assinar '<id>' --hash '<sha256-do-rascunho>'
 node bin/hii.mjs plano --verificar '<id>'
+node bin/hii.mjs proxima --execucao '<id>'
 node bin/hii.mjs base
 node bin/hii.mjs base nota 'chave' 'aprendizado'
 node bin/hii.mjs gate --base '<sha-completo-da-base>' --objetivo 'descrever a mudança'
@@ -40,3 +41,5 @@ A modalidade `gate --execucao` registra a revisão em uma execução existente; 
 `rascunho` valida o contrato e registra pendências de tabelas e garantias para uma execução aberta. `--mostrar` apresenta o plano integral e reavalia as pendências antes de uma eventual assinatura. É somente um rascunho: não aprova o plano nem autoriza despacho; a existência das fontes de arquivo é conferida dentro do checkout, mas sua autoria e a integração do planejamento completo ainda faltam.
 
 A assinatura opcional exige chave fixada na abertura, rascunho sem pendências e terminal interativo; comprova posse da chave, não identidade humana. Não autoriza o despacho automático nem substitui aval da árvore. Execuções abertas antes da definição da chave não a recebem retroativamente.
+
+`proxima` prepara e mostra o pedido da próxima microtask, com contrato e base, mas ainda não despacha o especialista nem altera o checkout.

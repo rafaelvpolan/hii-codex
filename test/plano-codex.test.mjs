@@ -7,6 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { dirDaExecucao, lerExecucao } from '../motor-core/lib/estado.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs';
+import { prepararProximaMicrotask } from '../motor-core/lib/despacho-codex.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 
 test('rascunho é vinculado à execução e não aprova plano nem esconde garantias', async () => {
@@ -68,6 +69,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   process.env.MOTOR_HOME=join(d,'estado'); process.env.XDG_CONFIG_HOME=join(d,'config');
   const respostas=[frase,frase]; await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
   git('init','-q'); writeFileSync(join(repo,'a.txt'),'base\n'); git('add','a.txt'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');
+  git('checkout','-qb','trabalho');
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD')); const estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'verificação',obrigatorio:true}],microtasks:[{id:'m1',titulo:'ajuste',instrucao:'editar a saída',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'alteração não toca garantias anteriores'};
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano}); assert.deepEqual(draft.pendencias,[]);
@@ -80,6 +82,15 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   assert.equal(resultado.status,'PLAN_APPROVED'); assert.equal(resultado.autoriaHumanaVerificada,false);
   const salvo=lerExecucao(repo,aberta.id).estado; assert.equal(salvo.planoHash,draft.hash); assert.equal(salvo.planoRevisao,1);
   assert.equal(assinaturaDoPlanoVigente({raiz:repo,id:aberta.id}),true);
+  const preparado=await prepararProximaMicrotask({raiz:repo,id:aberta.id});
+  assert.equal(preparado.microtask.id,'m1'); assert.equal(preparado.spec.escopo,'escreve'); assert.match(preparado.prompt,/editar a saída/);
+  const proxima=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'proxima','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
+  assert.equal(proxima.status,0,proxima.stderr); assert.match(JSON.parse(proxima.stdout).aviso,/nenhum especialista/);
+  assert.equal(lerExecucao(repo,aberta.id).estado.status,'PLAN_APPROVED');
+  writeFileSync(join(repo,'outra.txt'),'alteração depois da assinatura\n');
+  await assert.rejects(()=>prepararProximaMicrotask({raiz:repo,id:aberta.id}),/árvore mudou/);
+  rmSync(join(repo,'outra.txt'));
+  git('checkout','-q',estado.base); await assert.rejects(()=>prepararProximaMicrotask({raiz:repo,id:aberta.id}),/ramo mudou/); git('checkout','-q','trabalho');
   const verificar=()=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'plano','--verificar',aberta.id],{cwd:repo,encoding:'utf8'});
   const valido=verificar(); assert.equal(valido.status,0); assert.equal(JSON.parse(valido.stdout).vigente,true);
   writeFileSync(join(dirDaExecucao(repo,aberta.id),'planos','revisao-1.json'),'{}\n');

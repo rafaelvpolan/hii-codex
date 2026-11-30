@@ -670,3 +670,7 @@ A promoção opcional por chave fixada e sua verificação estavam disponíveis 
 ## HC-164 — não havia consulta verificável do rascunho pela CLI
 
 O rascunho podia ser assinado pelo hash, mas a CLI não apresentava seu conteúdo e suas pendências reavaliadas. `rascunho --mostrar <id>` confere o hash do arquivo, reavalia o plano e sinaliza alteração do elenco. `test/plano-codex.test.mjs` cobre apresentação e recusa de arquivo adulterado. A consulta não prova identidade, aprovação ou validade permanente.
+
+## HC-165 — despacho não preparava microtask a partir do plano vinculado
+
+A execução assinada não tinha seleção verificável da próxima microtask. `prepararProximaMicrotask` verifica assinatura e elenco, pendências, dependências, checkpoint, ramo, árvore inicial e caminhos, e monta o pedido com contrato e base. `test/plano-codex.test.mjs` cobre seleção, troca de ramo e alteração da árvore. Ainda não executa, isola ou integra alterações; a seleção não comprova contenção técnica de ferramentas.
