@@ -531,3 +531,8 @@
 ## HC-131 — aprovação anterior do gate pode ocultar rodada posterior
 
 **Protegido na política isolada; integração pendente.** A função homônima da origem procura a última rodada que liberou, mesmo se houver rodada posterior de correção. A política Codex exige que a última rodada seja `seguir` e corresponda ao fingerprint atual. Também recusa limites inválidos e aplica teto absoluto de voltas mesmo sem contador de progresso. `test/politica-laco.test.mjs` cobre esses casos. O laço e as transições que alimentam o histórico ainda não foram portados; não há proteção integrada até o executor usar essa política.
+
+
+## HC-132 — base manual podia expor nota e prometer ingestão inexistente
+
+**Corrigido para novas bases e relatório.** O arquivo JSONL era criado com a permissão padrão do processo e o relatório dizia que o gate preencheria a base automaticamente, embora esse fluxo não esteja integrado ao Codex. Novos arquivos são criados com modo restrito e o relatório declara a ausência da integração. `test/base-cli.test.mjs` verifica isolamento entre repositórios e permissão de arquivo novo. Arquivos existentes não têm permissões alteradas automaticamente; ingestão de gate e montagem de payload continuam pendentes.

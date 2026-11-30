@@ -1,0 +1,21 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+
+const cli=resolve('bin/hii.mjs')
+test('base registra nota e a mantém isolada entre repositórios', t=>{
+ const dir=mkdtempSync(join(tmpdir(),'hii-base-cli-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const um=join(dir,'um'),dois=join(dir,'dois'),motor=join(dir,'motor')
+ for(const raiz of [um,dois]) { mkdirSync(raiz); const r=spawnSync('git',['init','-q'],{cwd:raiz,encoding:'utf8'});assert.equal(r.status,0,r.stderr) }
+ const env={...process.env,MOTOR_HOME:motor}
+ const executar=(cwd,...args)=>spawnSync(process.execPath,[cli,'base',...args],{cwd,env,encoding:'utf8'})
+ const escrita=executar(um,'nota','contrato','validar compatibilidade');assert.equal(escrita.status,0,escrita.stderr)
+ const primeira=executar(um);assert.equal(primeira.status,0,primeira.stderr);assert.match(primeira.stdout,/validar compatibilidade/);assert.match(primeira.stdout,/ingestão automática.*não está integrada/)
+ const segunda=executar(dois);assert.equal(segunda.status,0,segunda.stderr);assert.doesNotMatch(segunda.stdout,/validar compatibilidade/)
+ assert.equal(executar(um,'--payload').status,2);assert.equal(executar(um,'nota','incompleta').status,2);assert.equal(executar(dir).status,2)
+ const arquivo=escrita.stdout.trim().split('\n').at(-1);assert.match(readFileSync(arquivo,'utf8'),/validar compatibilidade/)
+ if(process.platform!=='win32') assert.equal(statSync(arquivo).mode & 0o777,0o600)
+})

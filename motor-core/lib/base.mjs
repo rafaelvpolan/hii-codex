@@ -10,7 +10,7 @@ export function arquivoDaBase(raiz) {
 export function registrar(raiz, registro) {
     const arquivo = arquivoDaBase(raiz);
     mkdirSync(dirname(arquivo), { recursive: true });
-    appendFileSync(arquivo, JSON.stringify({ quando: new Date().toISOString(), ...registro }) + '\n');
+    appendFileSync(arquivo, JSON.stringify({ quando: new Date().toISOString(), ...registro }) + '\n', { mode: 0o600 });
 }
 export function lerBase(raiz) {
     const arquivo = arquivoDaBase(raiz);
@@ -210,7 +210,7 @@ export function relatarBase(raiz, arquivos = []) {
         `APRENDIDO PELO MOTOR (${registros.filter(r => r.tipo === 'achado').length} achado(s) de ${new Set(registros.map(r => r.execucao).filter(Boolean)).size} execucao(oes)):`,
         ...(achados.length
             ? achados.slice(0, 10).map(a => `  ${String(a.vezes).padStart(3)}x ${a.criterio.padEnd(24)} ${a.origens.join(', ')}\n       ${a.exemplos[0]?.slice(0, 140) ?? ''}`)
-            : ['  nada ainda — a base enche sozinha a cada gate e cada lente que reprova.']),
+            : ['  nenhum achado registrado; a ingestão automática do gate ainda não está integrada.']),
         ...(notas.length ? ['', `NOTAS ESCRITAS A MAO (${notas.length}):`, ...notas.slice(-10).map(n => `  ${n.chave}: ${n.texto}`)] : []),
     ];
     return linhas.join('\n');
