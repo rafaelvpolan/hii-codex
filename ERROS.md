@@ -924,3 +924,7 @@ A comparação com `skills/hii/references/direto.md` da origem mostrou que o res
 ## HC-226 — Falta de prova integrada entre microtask, evidência e gate
 
 Os componentes tinham testes separados, sem uma verificação do encadeamento completo até o gate preliminar após a integração de múltiplas lentes. O teste em `test/tools-obrigatorias-codex.test.mjs` agora percorre abertura, plano assinado, despacho Codex simulado, integração, revisão da microtask, conclusão, coleta de evidência e gate preliminar. Ele recusa o gate antes da evidência e após uma alteração da árvore; também verifica a invalidação do gate e da evidência. Isso não implementa o fechamento das fases, aval ou certificado, nem prova qualidade ou isolamento em arena.
+
+## HC-227 — Diagnóstico de fases perdia nomes especiais e falhas da contagem
+
+A leitura de `git diff --name-only` separava por quebra de linha e aceitava nomes escapados pelo Git; uma alteração de código podia deixar de acionar fases. A falha de `--numstat` também resultava em zero linhas. O contexto agora usa registros terminados em NUL, preserva nomes e recusa contagem inválida, truncada ou divergente. Teste com Git real e caminho contendo acento e quebra de linha verifica nome, número de linhas e gatilhos. O diagnóstico continua sem fechar fases ou certificar a execução.

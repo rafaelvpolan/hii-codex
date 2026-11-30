@@ -129,18 +129,28 @@ export async function contextoDaCadeia(raiz, ref, titulo, opcoes = {}) {
         const erro = `nao consegui calcular a arvore do trabalho: ${e instanceof Error ? e.message : String(e)}`;
         return { arquivos: [], linhas: 0, deps: dependenciasDoProjeto(raiz, [], titulo), titulo, semDiff: true, erro, ...doPlano };
     }
-    const nomes = await diffContraArvore(raiz, ref, { extra: ['--name-only'], arvore });
-    const numero = await diffContraArvore(raiz, ref, { extra: ['--numstat'], arvore });
-    const arquivos = nomes.err ? [] : nomes.stdout.split('\n').map(l => l.trim()).filter(Boolean);
-    let linhas = 0;
-    if (!numero.err) {
-        for (const linha of numero.stdout.split('\n')) {
-            const [mais, menos] = linha.split('\t');
-            linhas += (Number(mais) || 0) + (Number(menos) || 0);
+    const nomes = await diffContraArvore(raiz, ref, { extra: ['--name-only', '-z', '--no-renames'], arvore });
+    const numero = await diffContraArvore(raiz, ref, { extra: ['--numstat', '-z', '--no-renames'], arvore });
+    let arquivos = [], linhas = 0, erro = '';
+    if (nomes.err || numero.err) {
+        const falha = nomes.err ? nomes : numero;
+        erro = `nao consegui ler o diff contra ${ref}: ${(falha.stderr || falha.err.message).trim().split('\n')[0]}`;
+    } else if ((nomes.stdout && !nomes.stdout.endsWith('\0')) || (numero.stdout && !numero.stdout.endsWith('\0')) || nomes.stdout.includes('\ufffd')) {
+        erro = 'diff truncado ou contém nome de arquivo não decodificável';
+    } else {
+        arquivos = nomes.stdout ? nomes.stdout.slice(0,-1).split('\0') : [];
+        const registros = numero.stdout ? numero.stdout.slice(0,-1).split('\0') : [];
+        const nomesDasContagens = [];
+        for (const registro of registros) {
+            const m = /^(\d+)\t(\d+)\t([\s\S]+)$/.exec(registro);
+            if (!m || !Number.isSafeInteger(Number(m[1])) || !Number.isSafeInteger(Number(m[2])) ||
+                !Number.isSafeInteger(linhas + Number(m[1]) + Number(m[2]))) { erro = 'contagem do diff ausente, inválida ou fora do limite'; break; }
+            linhas += Number(m[1]) + Number(m[2]); nomesDasContagens.push(m[3]);
         }
+        if (!erro && (new Set(arquivos).size !== arquivos.length || JSON.stringify([...arquivos].sort()) !== JSON.stringify(nomesDasContagens.sort())))
+            erro = 'arquivos e contagens do diff divergem';
     }
-    const erro = nomes.err ? `nao consegui ler o diff contra ${ref}: ${(nomes.stderr || nomes.err.message).trim().split('\n')[0]}` : '';
-    return { arquivos, linhas, deps: dependenciasDoProjeto(raiz, arquivos, titulo), titulo, semDiff: !!nomes.err, ...(erro ? { erro } : {}), ...doPlano };
+    return { arquivos, linhas, deps: dependenciasDoProjeto(raiz, arquivos, titulo), titulo, semDiff: !!erro, ...(erro ? { erro } : {}), ...doPlano };
 }
 function umaCondicao(c, ctx, elenco) {
     if (c === 'sempre')

@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fasesAplicaveis, avaliarQuando, lerCadeia } from '../motor-core/lib/cadeia.mjs'
+import { execFileSync } from 'node:child_process'
+import { fasesAplicaveis, avaliarQuando, lerCadeia, contextoDaCadeia } from '../motor-core/lib/cadeia.mjs'
 test('fase aplicável não desaparece quando especialista não existe',()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-cadeia-'));mkdirSync(join(d,'.motor'))
  writeFileSync(join(d,'.motor','cadeia.json'),JSON.stringify({fases:[{id:'verificar',rotulo:'Verificar',quando:'sempre',especialista:'inexistente'}]}))
@@ -26,3 +27,18 @@ test('recusa fases com identificador duplicado',()=>{
  writeFileSync(join(d,'.motor','cadeia.json'),JSON.stringify({fases:[fase,{...fase,rotulo:'Outra'}]}))
  assert.throws(()=>lerCadeia(d),/duplicado/)
 })
+
+
+test('contexto de fases preserva nomes especiais e conta o diff real', async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-cadeia-nomes-'));
+ const git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'}).trim();
+ try {
+  git('init','-q');writeFileSync(join(d,'base.txt'),'base\n');git('add','.');
+  git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');const base=git('rev-parse','HEAD');
+  mkdirSync(join(d,'src'));const nome='src/ação\n login.ts';writeFileSync(join(d,nome),'um\ndois\n');
+  const contexto=await contextoDaCadeia(d,base,'ajuste');
+  assert.equal(contexto.erro,undefined);assert.deepEqual(contexto.arquivos,[nome]);assert.equal(contexto.linhas,2);
+  assert.equal(avaliarQuando('diff-toca-codigo',contexto,{}).vale,true);
+  assert.equal(avaliarQuando('diff-maior-que:1',contexto,{}).vale,true);
+ } finally {rmSync(d,{recursive:true,force:true})}
+});
