@@ -35,6 +35,13 @@ export function vigenciaDasCandidatas(aplicavel, candidatas, checkpoint, fingerp
     return { estado: 'reauditoria-necessaria' };
 }
 
+// Em Provar, só uma candidata com prova registrada pode sustentar a vigência da fase.
+export function candidataTemProvaVermelha(microtask, estado) {
+    const t = [...(estado.checkpoint?.tentativas ?? [])].reverse().find(x => x.microtask === microtask && x.estado === 'concluida' && x.reauditoria !== true);
+    return !!(t && t.planoHash === estado.planoHash && t.exigeVermelho === true && t.provaVermelho?.ok === true &&
+        (estado.vermelho ?? []).some(v => v.microtask === microtask && v.planoHash === estado.planoHash));
+}
+
 // Dispensas assinadas retiram a fase da cobrança, não apagam seu diagnóstico.
 export function fasesQueExigemReauditoria(fases) {
     if (!Array.isArray(fases)) throw new Error('diagnóstico de fases inválido');
@@ -63,8 +70,9 @@ export async function diagnosticarFasesCodex({ raiz, id }) {
         const { fase, motivo } = aplicavel;
         const dispensa = dispensas.find(d => d.fase === fase.id.trim().toLowerCase()) ?? null;
         const selecionadas = candidatasDaFase(aplicavel, plano.microtasks, elenco);
-        const candidatas = selecionadas.map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true, vigencia: vigenciaDasCandidatas(aplicavel, [m], estado.checkpoint, fingerprint, estado.planoHash) }));
-        const vigencia = vigenciaDasCandidatas(aplicavel, selecionadas, estado.checkpoint, fingerprint, estado.planoHash);
+        const candidatas = selecionadas.map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true, vigencia: vigenciaDasCandidatas(aplicavel, [m], estado.checkpoint, fingerprint, estado.planoHash), ...(fase.id === 'provar' ? { provaVermelho: candidataTemProvaVermelha(m.id, estado) } : {}) }));
+        const elegiveis = fase.id === 'provar' ? selecionadas.filter(m => candidataTemProvaVermelha(m.id, estado)) : selecionadas;
+        const vigencia = vigenciaDasCandidatas(aplicavel, elegiveis, estado.checkpoint, fingerprint, estado.planoHash);
         return { id: fase.id, rotulo: fase.rotulo, motivo, dispensa, candidatas, vigencia, conclusaoDaFaseVerificada: false };
     });
     const snapshot = await fingerprintDoTrabalho(raiz);

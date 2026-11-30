@@ -56,7 +56,7 @@ export async function prepararProximaMicrotask({ raiz, id, reparo = false }) {
         const diagnostico = await diagnosticarFasesCodex({ raiz, id });
         const fase = fasesQueExigemReauditoria(diagnostico.fases)[0];
         if (!fase) return { concluido: true, planoHash: estado.planoHash };
-        const candidata = fase.candidatas.find(c => c.concluida);
+        const candidata = fase.candidatas.find(c => c.concluida && (fase.id !== 'provar' || c.provaVermelho === true));
         m = plano.microtasks.find(x => x.id === candidata?.id);
         if (!m) throw new Error('fase exige reauditoria sem microtask concluída');
         reauditoria = true;

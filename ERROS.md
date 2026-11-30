@@ -1114,3 +1114,7 @@ Quando havia várias microtasks candidatas concluídas, o fecho podia recusar Pr
 ## HC-271 — Fecho podia registrar candidata diferente da revalidada
 
 Quando uma fase tinha várias candidatas e apenas uma estava vigente na árvore atual, o diagnóstico considerava a fase vigente, mas o fecho registrava a primeira candidata concluída, mesmo desatualizada. O diagnóstico agora informa a vigência por candidata e o fecho escolhe somente entre as vigentes nas fases que exigem revalidação. Teste cobre seleção e ausência de candidata vigente; não comprova qualidade semântica.
+
+## HC-272 — Reauditoria de Provar podia escolher candidata sem prova
+
+Em fase Provar configurada para revalidação por mudança de árvore, a vigência agregada podia se apoiar em candidata atual sem prova vermelha e impedir a reauditoria da candidata que tinha a prova. O diagnóstico agora considera somente candidatas com prova registrada para essa fase, e a preparação escolhe uma delas para reauditar; o fecho aplica o mesmo predicado. Teste cobre candidata atual sem prova, candidata com prova desatualizada e vínculo ao plano. O ciclo automático completo permanece pendente.

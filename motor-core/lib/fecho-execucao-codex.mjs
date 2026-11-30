@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ARQUIVO_DA_TRAVA, lerExecucao, lerPlano, salvarExecucao, tomarTravaDoLaco, soltarTravaDoLaco } from './estado.mjs';
 import { assinaturaDoPlanoVigente } from './plano-codex.mjs';
-import { diagnosticarFasesCodex } from './fases-codex.mjs';
+import { candidataTemProvaVermelha, diagnosticarFasesCodex } from './fases-codex.mjs';
 import { evidenciaCodexVigente } from './evidencia-codex.mjs';
 import { prechecagemApta } from './despacho-codex.mjs';
 import { impressaoDosCriterios } from './gate-codex.mjs';
@@ -42,10 +42,7 @@ export function avaliarCoberturaDasFases({estado,plano,diagnostico}) {
         if(!concluidas.length) throw new Error(`fase ${f.id} sem microtask concluída correspondente`);
         const candidatas=f.vigencia?.estado==='registro-na-arvore-atual' ? concluidas.filter(c=>c.vigencia?.estado==='registro-na-arvore-atual') : concluidas;
         if(!candidatas.length) throw new Error(`fase ${f.id} sem candidata vigente na árvore atual`);
-        const candidata=f.id==='provar' ? candidatas.find(c=>{
-            const t=provas.get(c.id);
-            return t.exigeVermelho && t.provaVermelho?.ok && (estado.vermelho??[]).some(v=>v.microtask===c.id && v.planoHash===estado.planoHash);
-        }) : candidatas[0];
+        const candidata=f.id==='provar' ? candidatas.find(c=>candidataTemProvaVermelha(c.id,estado)) : candidatas[0];
         if(!candidata) throw new Error('fase provar sem prova do vermelho registrada');
         return {fase:f.id,dispensa:null,candidata:candidata.id,tentativa:provas.get(candidata.id).id};
     });

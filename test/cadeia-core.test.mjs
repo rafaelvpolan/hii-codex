@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fasesAplicaveis, avaliarQuando, lerCadeia, contextoDaCadeia } from '../motor-core/lib/cadeia.mjs'
-import { candidatasDaFase, vigenciaDasCandidatas } from '../motor-core/lib/fases-codex.mjs'
+import { candidatasDaFase, vigenciaDasCandidatas, candidataTemProvaVermelha } from '../motor-core/lib/fases-codex.mjs'
 test('fase aplicável não desaparece quando especialista não existe',()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-cadeia-'));mkdirSync(join(d,'.motor'))
  writeFileSync(join(d,'.motor','cadeia.json'),JSON.stringify({fases:[{id:'verificar',rotulo:'Verificar',quando:'sempre',especialista:'inexistente'}]}))
@@ -86,4 +86,14 @@ test('contexto inclui código versionado sob node_modules ao selecionar fases',a
   assert.equal(avaliarQuando('diff-toca-codigo',contexto,{}).vale,true);
   assert.equal(avaliarQuando('sem-diff',contexto,{}).vale,false);
  } finally {rmSync(d,{recursive:true,force:true});}
+});
+
+
+test('vigência de Provar considera só candidata com prova vermelha no plano atual',()=>{
+ const estado={planoHash:'p',checkpoint:{feitas:['a','b'],tentativas:[{id:'1',microtask:'a',estado:'concluida',tipo:'leitura',planoHash:'p',fingerprint:'nova'},{id:'2',microtask:'b',estado:'concluida',tipo:'leitura',planoHash:'p',fingerprint:'antiga',exigeVermelho:true,provaVermelho:{ok:true}}]},vermelho:[{microtask:'b',planoHash:'p'}]};
+ const ms=[{id:'a'},{id:'b'}], fase={fase:{id:'provar',revalidarSe:'fingerprint-mudou'}};
+ const elegiveis=ms.filter(m=>candidataTemProvaVermelha(m.id,estado));assert.deepEqual(elegiveis.map(m=>m.id),['b']);
+ assert.equal(vigenciaDasCandidatas(fase,ms,estado.checkpoint,'nova','p').estado,'registro-na-arvore-atual');
+ assert.equal(vigenciaDasCandidatas(fase,elegiveis,estado.checkpoint,'nova','p').estado,'reauditoria-necessaria');
+ estado.vermelho[0].planoHash='outro';assert.equal(candidataTemProvaVermelha('b',estado),false);
 });
