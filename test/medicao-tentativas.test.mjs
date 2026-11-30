@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { medirUsoDoCheckpoint, resumirMedicoesDeTentativas } from '../motor-core/lib/medicao-sessao-codex.mjs'
+import { medirUsoDoCheckpoint, resumirMedicoesDeTentativas, resumirDiariosDoGate } from '../motor-core/lib/medicao-sessao-codex.mjs'
 
 const uso=(modelo,input)=>({modelo,input_tokens:input,cached_input_tokens:'0',cache_write_input_tokens:'0',output_tokens:'1'})
 const custo=(modelo,valorUsd)=>({tipo:'equivalente_api_padrao',modelo,valorUsd,fonte:'fonte',tarifaObservadaEm:'2026-11-28'})
@@ -24,4 +24,21 @@ test('usa o evento do adaptador efêmero sem inventar modelo ou campos ausentes'
  assert.equal(m.fonteUso,'checkpoint-adaptador');assert.equal(m.usoPorModelo[0].modelo,null);assert.equal(m.usoPorModelo[0].cache_write_input_tokens,null);assert.equal(m.custoEquivalenteApi,null);
  const r=resumirMedicoesDeTentativas([m]);assert.equal(r.usoPorModelo[0].input_tokens,'20');assert.equal(r.usoPorModelo[0].cache_write_input_tokens,null);assert.equal(r.equivalenteApi,null);
  assert.equal(medirUsoDoCheckpoint({usage:{input_tokens:1,cached_input_tokens:2,output_tokens:3}}).usoPorModelo,null);
+});
+
+
+test('gate conserva tokens conhecidos sem inventar consumo interrompido',()=>{
+ const inicio=unidade=>({evento:'inicio',unidade});
+ const fim=(unidade,sessao,input)=>({evento:'fim',unidade,okDespacho:true,sessionId:sessao,modeloSolicitado:'gpt-6.2-sol',uso:{input_tokens:input,cached_input_tokens:1,cache_write_input_tokens:0,output_tokens:2}});
+ const diario=eventos=>({nome:'gate.jsonl',conteudo:eventos.map(JSON.stringify).join('\n')+'\n'});
+ const completo=resumirDiariosDoGate([diario([inicio('a'),fim('a','s1',10),inicio('b'),fim('b','s2',20)])]);
+ assert.equal(completo.completo,true);assert.equal(completo.tokensConhecidos.input_tokens,'30');assert.equal(completo.despachosComUso,2);assert.notEqual(completo.equivalenteApi,null);
+ const parcial=resumirDiariosDoGate([diario([inicio('a'),fim('a','s1',10),inicio('b')])]);
+ assert.equal(parcial.completo,false);assert.equal(parcial.tokensConhecidos.input_tokens,'10');assert.equal(parcial.usoPorModelo,null);assert.equal(parcial.equivalenteApi,null);assert.match(parcial.problemas.join(),/sem fim/);
+ const truncado=resumirDiariosDoGate([{nome:'gate',conteudo:diario([inicio('a'),fim('a','s1',10)]).conteudo+'{parcial'}]);
+ assert.equal(truncado.completo,false);assert.equal(truncado.tokensConhecidos.input_tokens,'10');
+ const semSessao=resumirDiariosDoGate([diario([inicio('a'),fim('a',null,10)])]);
+ assert.equal(semSessao.completo,false);assert.equal(semSessao.tokensConhecidos.input_tokens,'10');
+ const invalido=resumirDiariosDoGate([{nome:'quebrado',conteudo:'{invalido}\n'}]);assert.equal(invalido.completo,false);assert.equal(invalido.tokensConhecidos,null);
+ assert.equal(resumirDiariosDoGate([]).completo,false);
 });

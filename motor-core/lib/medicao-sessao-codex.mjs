@@ -1,5 +1,7 @@
 // Mede apenas uma tentativa identificada no estado do motor; não descobre filhos.
 import { lerExecucao } from './estado.mjs';
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { assinaturaDoPlanoVigente } from './plano-codex.mjs';
 import { medirSessaoDescoberta } from '../../lib/sessoes-codex.mjs';
 import { estimarEquivalenteApi } from '../../lib/custos.mjs';
@@ -57,8 +59,61 @@ export function resumirMedicoesDeTentativas(medicoes, problemas = []) {
     return { completoTentativasRegistradas:!erros.length, usoPorModelo, equivalenteApi:completos ? {valorUsd:frac ? `${inteiro}.${frac}` : `${inteiro}`, componentes:custos} : null, problemas:erros };
 }
 
+// Diários são parciais e locais: preservam resultados conhecidos sem inventar
+// consumo para chamadas interrompidas, arquivos malformados ou sessões ausentes.
+export function resumirDiariosDoGate(diarios) {
+    if (!Array.isArray(diarios)) throw new Error('diários inválidos');
+    const problemas = [], medicoes = [], conhecidos = [];
+    let iniciados = 0;
+    for (const diario of diarios) {
+        let pendente = null;
+        if (typeof diario?.nome !== 'string' || typeof diario?.conteudo !== 'string' || !diario.conteudo) {
+            problemas.push(`${diario?.nome ?? 'diário'}: vazio ou inválido`); continue;
+        }
+        if (!diario.conteudo.endsWith('\n')) problemas.push(`${diario.nome}: linha final incompleta`);
+        const linhas = diario.conteudo.split('\n');
+        linhas.pop(); // última posição é vazia ou um fragmento não verificável
+        for (const linha of linhas) {
+            let e;
+            try { e = JSON.parse(linha); } catch { problemas.push(`${diario.nome}: linha inválida`); pendente = null; continue; }
+            if (e?.evento === 'inicio' && typeof e.unidade === 'string' && e.unidade && !pendente) {
+                pendente = e.unidade; iniciados++; continue;
+            }
+            if (e?.evento !== 'fim' || !pendente || e.unidade !== pendente || typeof e.okDespacho !== 'boolean') {
+                problemas.push(`${diario.nome}: sequência inválida`); pendente = null; continue;
+            }
+            pendente = null;
+            const m = medirUsoDoCheckpoint({ sessionId:e.sessionId, modeloSolicitado:e.modeloSolicitado, usage:e.uso });
+            if (m.usoPorModelo) conhecidos.push(m.usoPorModelo[0]);
+            else problemas.push(`${diario.nome}: uso ausente ou inválido em ${e.unidade}`);
+            medicoes.push(m);
+        }
+        if (pendente) problemas.push(`${diario.nome}: despacho ${pendente} sem fim`);
+    }
+    const campos = ['input_tokens','cached_input_tokens','cache_write_input_tokens','output_tokens'];
+    const parcial = conhecidos.length ? Object.fromEntries(campos.map(k => [k, conhecidos.some(u => u[k] === null) ? null : conhecidos.reduce((n,u)=>n+BigInt(u[k]),0n).toString()])) : null;
+    const resumo = diarios.length ? resumirMedicoesDeTentativas(medicoes, problemas) : null;
+    return { diarios:diarios.length, despachosIniciados:iniciados, despachosComUso:conhecidos.length,
+        tokensConhecidos:parcial, somaEventosNaoDeduplicada:true, completo:diarios.length > 0 && resumo.completoTentativasRegistradas,
+        usoPorModelo:resumo?.usoPorModelo ?? null, equivalenteApi:resumo?.equivalenteApi ?? null,
+        problemas:resumo?.problemas ?? [], incluiCondutora:false, incluiSessoesFilhas:false, fonte:'diarios-locais-gate' };
+}
+
+function lerDiariosDoGate(dir) {
+    const nomes = () => readdirSync(dir).filter(n => /^gate-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.jsonl$/.test(n)).sort();
+    const lista = nomes();
+    const diarios = lista.map(nome => {
+        const caminho = join(dir,nome), stat = lstatSync(caminho);
+        if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 10_000_000) throw new Error(`diário de gate inválido: ${nome}`);
+        return { nome, conteudo:readFileSync(caminho,'utf8') };
+    });
+    if (JSON.stringify(lista) !== JSON.stringify(nomes()) || diarios.some(d => readFileSync(join(dir,d.nome),'utf8') !== d.conteudo))
+        throw new Error('diários do gate mudaram durante a medição');
+    return resumirDiariosDoGate(diarios);
+}
+
 export function medirTentativasRegistradas({ raiz, id, diretorio }) {
-    const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
+    const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
     if (!assinaturaDoPlanoVigente({ raiz, id })) throw new Error('medição exige plano assinado vigente');
     const tentativas = estado.checkpoint?.tentativas;
     if (!Array.isArray(tentativas)) throw new Error('checkpoint sem tentativas verificáveis');
@@ -68,6 +123,7 @@ export function medirTentativasRegistradas({ raiz, id, diretorio }) {
         try { medicoes.push(medirSessaoDaTentativa({raiz,id,tentativaId:t.id,diretorio})); }
         catch (e) { problemas.push(`tentativa ${t.id}: ${e.message}`); }
     }
+    const gate = lerDiariosDoGate(dir);
     if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({raiz,id})) throw new Error('estado ou plano mudou durante a medição');
-    return {execucao:id, tentativasRegistradas:tentativas.length, tentativasMedidas:medicoes.length, fonteUso:diretorio ? 'transcript' : 'checkpoint-adaptador', modelosVerificados:false, ...resumirMedicoesDeTentativas(medicoes,problemas), incluiCondutora:false, incluiSessoesFilhas:false, incluiFalhasNaoRegistradas:false};
+    return {gate, execucao:id, tentativasRegistradas:tentativas.length, tentativasMedidas:medicoes.length, fonteUso:diretorio ? 'transcript' : 'checkpoint-adaptador', modelosVerificados:false, ...resumirMedicoesDeTentativas(medicoes,problemas), incluiCondutora:false, incluiSessoesFilhas:false, incluiFalhasNaoRegistradas:false};
 }

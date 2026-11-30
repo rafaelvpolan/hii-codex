@@ -32,7 +32,7 @@ try {
     }
     const raiz = await raizDoRepo(process.cwd()), diretorio = opcoes.get('--sessoes')
     const resultado = opcoes.has('--tentativa') ? medirSessaoDaTentativa({raiz,id:args[1],tentativaId:opcoes.get('--tentativa'),diretorio}) : medirTentativasRegistradas({raiz,id:args[1],diretorio})
-    console.log(JSON.stringify({ ...resultado, aviso:'Medição restrita às tentativas registradas; não inclui condutora, gate, filhos ou falhas não registradas e não representa cobrança da assinatura.' }, null, 2))
+    console.log(JSON.stringify({ ...resultado, aviso: resultado.gate ? 'Tentativas e gate são apresentados separadamente; não incluem condutora, sessões filhas ou falhas não registradas e não representam cobrança da assinatura.' : 'Medição restrita à tentativa indicada; não inclui condutora, gate, filhos ou falhas não registradas e não representa cobrança da assinatura.' }, null, 2))
     if (!resultado.usoPorModelo) process.exitCode = 1
   } else if (comando === 'vermelho') {
     if (args.length !== 4 || args[0] !== '--refazer' || !args[1] || args[2] !== '--microtask' || !args[3]) throw new Error('uso: vermelho --refazer <id> --microtask <id>')

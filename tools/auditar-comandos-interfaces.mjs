@@ -22,7 +22,7 @@ const detalhesCadeia = {
  passo:['Ausente','Abertura sequencial de fases e cobertura no ciclo não foram portadas.'],
  faseAbertaPorId:['Ausente','Não há seleção equivalente de tentativa de fase aberta.'],
  encerrarPasso:['Ausente','Fechamento de fases e verificações associadas não estão integrados.'],
- economia:['Parcial','`medirTentativasRegistradas` agrega escopo limitado; condutora, gate e custos faturados faltam.', 'motor-core/lib/medicao-sessao-codex.mjs','medirTentativasRegistradas'],
+ economia:['Parcial','`medirTentativasRegistradas` agrega tentativas e apresenta gate separadamente; condutora, filhos e custos faturados faltam.', 'motor-core/lib/medicao-sessao-codex.mjs','medirTentativasRegistradas'],
  trabalhoAMao:['Ausente','Não há classificação equivalente do trabalho manual para o relatório de economia.'],
  fechoDaEconomia:['Ausente','Apresentação e fecho do relatório de economia não foram portados.'],
  planDaCadeia:['Parcial','`montarPlanoDaCadeia` monta plano isolado; CLI e validação integral da cadeia faltam.', 'motor-core/lib/cadeia.mjs','montarPlanoDaCadeia'],
