@@ -84,9 +84,41 @@ export function semComentarios(fonte) {
   return saida
 }
 
-/** O JSON com comentario e virgula sobrando (o tsconfig), ou null. @param {string} texto */
+/** Lê JSONC sem tratar conteúdo de string como comentário ou vírgula final. */
 export function lerJsonc(texto) {
-  try { return JSON.parse(semComentarios(texto).replace(/,(\s*[}\]])/g, '$1')) } catch { return null }
+  const s = String(texto ?? '')
+  const comentario = i => {
+    if (s[i] !== '/' || !['/', '*'].includes(s[i + 1])) return -1
+    if (s[i + 1] === '/') { const fim = s.indexOf('\n', i + 2); return fim < 0 ? s.length : fim }
+    const fim = s.indexOf('*/', i + 2)
+    if (fim < 0) throw new Error('comentário não terminado')
+    return fim + 2
+  }
+  try {
+    let saida = ''
+    for (let i = 0; i < s.length;) {
+      if (s[i] === '"') {
+        const inicio = i++
+        while (i < s.length && s[i] !== '"') i += s[i] === '\\' ? 2 : 1
+        if (i >= s.length) return null
+        saida += s.slice(inicio, ++i); continue
+      }
+      const fim = comentario(i)
+      if (fim >= 0) { saida += ' '; i = fim; continue }
+      if (s[i] === ',') {
+        let j = i + 1
+        for (;;) {
+          while (j < s.length && /\s/.test(s[j])) j++
+          const proximo = comentario(j)
+          if (proximo < 0) break
+          j = proximo
+        }
+        if (s[j] === '}' || s[j] === ']') { i++; continue }
+      }
+      saida += s[i++]
+    }
+    return JSON.parse(saida)
+  } catch { return null }
 }
 
 /** Extrai imports de uma árvore sintática; código inválido é inconclusivo. */

@@ -280,22 +280,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-94: critério de testes em português e controle de lint testados; ciclo de prova pendente.
 - E-95: reprova e reaproveitamento de vermelho após reconciliação dependem de comandos e ciclo ausentes.
 - E-96: retenção de válvulas entre etapas testada isoladamente; certificado e ciclo integrados pendentes.
-- E-97: análise funcional e teste correspondente pendentes.
-- E-98: análise funcional e teste correspondente pendentes.
-- E-99: análise funcional e teste correspondente pendentes.
-- E-100: análise funcional e teste correspondente pendentes.
-- E-101: análise funcional e teste correspondente pendentes.
-- E-102: análise funcional e teste correspondente pendentes.
-- E-103: análise funcional e teste correspondente pendentes.
-- E-104: análise funcional e teste correspondente pendentes.
-- E-105: análise funcional e teste correspondente pendentes.
-- E-106: análise funcional e teste correspondente pendentes.
-- E-107: análise funcional e teste correspondente pendentes.
-- E-108: análise funcional e teste correspondente pendentes.
-- E-109: análise funcional e teste correspondente pendentes.
-- E-110: análise funcional e teste correspondente pendentes.
-- E-111: análise funcional e teste correspondente pendentes.
-- E-112: análise funcional e teste correspondente pendentes.
+- E-97: assinatura de aval e vínculo à árvore têm testes; autoria humana e integração da CLI não comprovadas.
+- E-98: decisão CONDITIONAL com classe de correção tem testes isolados; reparo e fecho integrados pendentes.
+- E-99: lente de microtask existe no núcleo; gatilho, despacho e reparo integrados pendentes.
+- E-100: grafo e lotes existem; revisão de costura e gate integrados pendentes.
+- E-101: detecção de riscos e tabelas tem testes parciais; plano integrado e cobertura de cenários pendentes.
+- E-102: isolamento de aprendizados por repositório testado; promoção no gate e ciclo pendentes.
+- E-103: prompts incluem orientação sobre fonte da biblioteca e perfis Codex; pesquisa e esforço no ciclo pendentes.
+- E-104: componentes de conjunto e lente existem; comandos, passo e apresentação integrada pendentes.
+- E-105: leitores JSONC preservam strings e rejeitam comentários incompletos em testes; integração de aliases pendente (HC-120).
+- E-106: detecção de risco tem testes parciais; exclusão completa de texto do motor e ciclo pendentes.
+- E-107: gate liberado e estado HALTED dependem de comandos e ciclo ausentes.
+- E-108: assinatura de aval tem teste; prova de autoria humana e substituição de transcript não comprovadas.
+- E-109: identificação e tratamento de sessão Codex têm testes parciais; equivalência de comandos enfileirados e Windows/WSL não comprovada.
+- E-110: registro de válvulas entre etapas testado; todos os pontos de comando e certificado integrados pendentes.
+- E-111: revisão repetida de lente e autorização humana dependem dos comandos e ciclo ausentes.
+- E-112: normalização de IDs existe; testes específicos e integração de ingestão pendentes.
 - E-113: análise funcional e teste correspondente pendentes.
 - E-114: análise funcional e teste correspondente pendentes.
 - E-115: análise funcional e teste correspondente pendentes.

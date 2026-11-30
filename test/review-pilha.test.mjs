@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { analisarTestesDaPilha, coberturaEmConjunto, execucaoDaPilha, leitorDeGit, especificadoresDe } from '../skills/hii-review-pr/pilha.mjs'
+import { jsoncParaJson } from '../motor-core/lib/texto.mjs'
+import { analisarTestesDaPilha, coberturaEmConjunto, execucaoDaPilha, leitorDeGit, especificadoresDe, lerJsonc } from '../skills/hii-review-pr/pilha.mjs'
 import { classificar, coberturaDeTestesNaPilha } from '../skills/hii-review-pr/triagem.mjs'
 
 function repo(t) {
@@ -102,4 +103,21 @@ test('E-226: teste posterior removido não dispensa lente de testes',()=>{
  pilha[1].arquivos[0].status='added';assert.equal(coberturaDeTestesNaPilha(pilha).get(20)[0].pr,10)
  assert.equal(coberturaDeTestesNaPilha(pilha,{cheio:true}).size,0)
  pilha[0].arquivos[0].status='removed';assert.equal(coberturaDeTestesNaPilha(pilha).size,0)
+})
+
+
+test('E-105: JSONC preserva strings e rejeita comentário incompleto',()=>{
+ const texto='{"compilerOptions":{"paths":{"@app/*":["./src/*"],"@comma,}":["./p,]"],},},"url":"https://x.test/a/*b*/",}'
+ const r=lerJsonc(texto);assert.equal(r.compilerOptions.paths['@comma,}'][0],'./p,]');assert.equal(r.url,'https://x.test/a/*b*/')
+ assert.deepEqual(lerJsonc('{"a":1, /* comentário */ }'),{a:1})
+ assert.equal(lerJsonc('{"a":1} /* aberto'),null)
+ assert.equal(lerJsonc('{"a": 1/* comentário */2}'),null)
+})
+
+
+test('E-105: parser de configurações do núcleo recusa comentários incompletos',()=>{
+ assert.throws(()=>jsoncParaJson('{"a":1} /* aberto'),/comentário/)
+ assert.throws(()=>JSON.parse(jsoncParaJson('{"a":1/*x*/2}')))
+ const r=JSON.parse(jsoncParaJson('{"paths":{"@app/*":["./src/*",]},"url":"https://x/*y*/",}'))
+ assert.equal(r.url,'https://x/*y*/');assert.equal(r.paths['@app/*'][0],'./src/*')
 })

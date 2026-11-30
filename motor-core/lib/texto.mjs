@@ -16,7 +16,8 @@ export function jsoncParaJson(texto) {
         }
         if (s[j] === '/' && s[j + 1] === '*') {
             const fim = s.indexOf('*/', j + 2);
-            return fim < 0 ? s.length : fim + 2;
+            if (fim < 0) throw new Error('comentário JSONC não terminado');
+            return fim + 2;
         }
         return -1;
     };
@@ -34,6 +35,7 @@ export function jsoncParaJson(texto) {
         }
         const depoisDoComentario = pularComentario(i);
         if (depoisDoComentario >= 0) {
+            saida += ' ';
             i = depoisDoComentario;
             continue;
         }

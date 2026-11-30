@@ -475,3 +475,7 @@
 ## HC-119 — especialista definido só no repositório herdava escrita
 
 **Corrigido no seletor isolado.** A proteção da E-054 removia permissões declaradas pelo elenco local, mas um identificador ausente do elenco do motor ficava sem escopo e depois recebia o padrão `escreve`. Especialistas exclusivamente locais ficam agora em `read-only`, com aviso; escrita exige especialista do elenco confiável do motor. `test/despacho-core.test.mjs` cobre escopo explicitamente escritor e ausente. O ciclo completo e os controles de ferramentas continuam pendentes.
+
+## HC-120 — JSONC de revisão alterava strings e aceitava comentário incompleto
+
+**Corrigido nos leitores isolados.** O leitor da skill removia vírgulas dentro de strings, alterando caminhos; o leitor do núcleo podia aceitar comentário de bloco sem fechamento ou unir tokens ao remover comentários. Ambos preservam strings e recusam os exemplos inválidos. `test/review-pilha.test.mjs` cobre aliases, URLs, vírgulas, comentários incompletos e tokens separados. A integração da análise ao ciclo continua pendente.
