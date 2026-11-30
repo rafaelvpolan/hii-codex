@@ -15,7 +15,7 @@ TESTES = {
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
     'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 30, 'contratos-selecionados.test.mjs': 7,
-    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 2, 'plano-selecionado.test.mjs': 6, 'contrato-risco-selecionado.test.mjs': 2, 'base-selecionada.test.mjs': 7, 'requisitos-selecionados.test.mjs': 8,
+    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 4, 'plano-selecionado.test.mjs': 6, 'contrato-risco-selecionado.test.mjs': 2, 'base-selecionada.test.mjs': 7, 'requisitos-selecionados.test.mjs': 8,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -237,8 +237,19 @@ import * as saidaCurta from '../lib/saida-curta.mjs'
         imports_laco = """import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as laco from '../lib/politica-laco.mjs'
+import * as desenhar from '../lib/desenhar.mjs'
+import * as preservacao from '../lib/preservacao.mjs'
 """
-        (tmp / 'test' / 'laco-selecionado.test.mjs').write_text(imports_laco + causas[causas.index(inicio_laco):causas.index(fim_laco)], encoding='utf8')
+        inicio_desenho = "test('E-216 item 1: achado novo"
+        fim_desenho = '// ============================================================================\n// Item 2'
+        if causas.count(inicio_desenho) != 1 or causas.count(fim_desenho) != 1:
+            raise ValueError('marcadores da política de desenho mudaram')
+        pontos_preservacao = ("const OK =", "const estadoDe =", "test('E-239: mudar so o comando", '// ============================================================================\n// Item 3')
+        if any(causas.count(ponto) != 1 for ponto in pontos_preservacao):
+            raise ValueError('marcadores de preservação mudaram')
+        dados_preservacao = causas[causas.index(pontos_preservacao[0]):causas.index(pontos_preservacao[1])]
+        casos_preservacao = causas[causas.index(pontos_preservacao[2]):causas.index(pontos_preservacao[3])]
+        (tmp / 'test' / 'laco-selecionado.test.mjs').write_text(imports_laco + dados_preservacao + causas[causas.index(inicio_laco):causas.index(fim_laco)] + causas[causas.index(inicio_desenho):causas.index(fim_desenho)] + casos_preservacao, encoding='utf8')
         fatia_b = (src / 'a10-fatiaB.test.mjs').read_text(encoding='utf8')
         pontos_b = ('const OKC =', "test('E-281: o plano valida", "test('E-281: a fase dispensada", 'const TEXTO_D =', "test('E-283: falasHumanasDoTranscript")
         if any(fatia_b.count(ponto) != 1 for ponto in pontos_b):

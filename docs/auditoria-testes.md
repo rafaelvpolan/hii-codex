@@ -17,7 +17,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `autoaprovacao.test.mjs` | 11 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `banco-e-leitura-fora.test.mjs` | 10 | `comandos-cadeia.mjs`, `comandos.mjs`, `workflow-despacho.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `base-empilhada.test.mjs` | 4 | — | — | Executado no subconjunto controlado; rever integração |
-| `causas-e216.test.mjs` | 28 | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior | 2 casos de freio e progresso executados por extração literal controlada; demais casos pendentes |
+| `causas-e216.test.mjs` | 28 | `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior | 4 casos isolados E-216 e E-239 executados por extração literal; teste de título diverge por HC-107; demais pendentes |
 | `construir-sem-saida-e249.test.mjs` | 7 | `comandos-cadeia.mjs`, `comandos.mjs` | — | Não executado neste levantamento |
 | `contornados-e241-e248.test.mjs` | 6 | `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `convergencia-f4.test.mjs` | 10 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a fixtures | 1 caso executado por extração literal controlada; demais casos pendentes |

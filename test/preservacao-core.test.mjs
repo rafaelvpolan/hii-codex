@@ -19,6 +19,7 @@ test('E-239: comando muda escritor, mas não leitor; descrição e título mudam
  assert.equal(h({...mt,escopo:'read-only'},anterior,true),h({...mt,escopo:'read-only'},depois,true))
  assert.notEqual(h(mt,anterior),h(mt,depois))
  assert.notEqual(h({...mt,escopo:'read-only'},anterior),h({...mt,escopo:'read-only'}, {...anterior,criterios:[{...criterio,descricao:'outra'}]}))
+ assert.equal(h({...mt,arquivos:['src/a.js','src/b.js']},anterior),h({...mt,arquivos:['src/b.js','src/a.js']},anterior))
  assert.notEqual(h(mt,anterior),h({...mt,titulo:'remover acesso'},anterior))
  const projetista={...mt,id:'desenhar',escopo:'read-only'}
  assert.notEqual(h(projetista,{...anterior,microtasks:[mt]},true),h(projetista,{...anterior,microtasks:[{...mt,titulo:'remover acesso'}]},true))

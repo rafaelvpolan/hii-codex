@@ -57,7 +57,7 @@ def gerar(origem: Path) -> str:
         elif p.name == 'a10-fatiaB.test.mjs':
             estado = '6 casos E-274, E-281, E-282 e E-283 executados por extração literal controlada; demais casos pendentes'
         elif p.name == 'causas-e216.test.mjs':
-            estado = '2 casos de freio e progresso executados por extração literal controlada; demais casos pendentes'
+            estado = '4 casos isolados E-216 e E-239 executados por extração literal; teste de título diverge por HC-107; demais pendentes'
         elif p.name == 'lote6.test.mjs':
             estado = '1 caso E-143 executado por extração literal controlada; teste de CLI e demais casos pendentes'
         elif p.name == 'motor.test.mjs':
