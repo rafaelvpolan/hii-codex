@@ -47,5 +47,19 @@ class InventarioTest(unittest.TestCase):
                 self.verificar(matriz)
 
 
+class HistoricoTest(unittest.TestCase):
+    def test_todas_as_melhorias_precisam_de_classificacao(self):
+        historico = '### E-001 · primeiro\n### E-3 · terceiro\n'
+        a = '| E-1 | origem | destino | parcial |\n'
+        b = '| E-3 | — | — | pendente |\n'
+        self.assertEqual(mod.verificar_melhorias(historico, a + b), 2)
+        for evidencias in (a, a + b + a, a + b + '| E-2 | — | — | pendente |\n',
+                           a + '| E-3 | — | — |  |\n'):
+            with self.subTest(evidencias=evidencias), self.assertRaises(ValueError):
+                mod.verificar_melhorias(historico, evidencias)
+        with self.assertRaisesRegex(ValueError, 'duplicada'):
+            mod.verificar_melhorias(historico + '### E-1 · duplicado\n', a + b)
+
+
 if __name__ == '__main__':
     unittest.main()

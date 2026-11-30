@@ -12,6 +12,7 @@ PIN = '672ac32d95e80ba474f52c12bad2ac536bf07c02'
 GERADORES = (
     ('node', 'tools/auditar-modulos.mjs', 'docs/auditoria-modulos.md'),
     ('node', 'tools/auditar-exports.mjs', 'docs/auditoria-exports.md'),
+    (sys.executable, 'tools/auditar-configuracoes.py', 'docs/configuracoes-diff.md'),
     (sys.executable, 'tools/auditar-testes.py', 'docs/auditoria-testes.md'),
     (sys.executable, 'tools/auditar-entradas.py', 'docs/referencias-historico.md'),
     (sys.executable, 'tools/auditar-casos-historicos.py', 'docs/casos-historicos.md'),
@@ -41,9 +42,27 @@ def verificar_inventario(origem: Path, matriz: str, pin: str = PIN) -> int:
     return len(arquivos)
 
 
+def verificar_melhorias(historico: str, evidencias: str) -> int:
+    """Exige uma classificação não vazia para cada identificador histórico."""
+    ids_origem = [int(n) for n in re.findall(r'^#{2,4}\s+E-(\d+)\b', historico, re.M)]
+    linhas = re.findall(r'^\| E-(\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$', evidencias, re.M)
+    ids_destino = [int(x[0]) for x in linhas]
+    if len(ids_origem) != len(set(ids_origem)) or len(ids_destino) != len(set(ids_destino)):
+        raise ValueError('melhoria histórica duplicada')
+    faltam, extras = set(ids_origem) - set(ids_destino), set(ids_destino) - set(ids_origem)
+    if faltam or extras:
+        raise ValueError(f'classificação histórica divergente: faltam={sorted(faltam)}; extras={sorted(extras)}')
+    if any(not all(campo.strip() for campo in linha[1:]) for linha in linhas):
+        raise ValueError('melhoria sem referência ou classificação')
+    return len(ids_origem)
+
+
 def verificar(origem: Path) -> bool:
     total = verificar_inventario(origem, (ROOT / 'docs/auditoria-artefatos.md').read_text(encoding='utf8'))
     print(f'Inventário conferido contra o commit fixado: {total} artefatos.')
+    historico = (origem / 'hii/ERROS.md').read_text(encoding='utf8')
+    evidencias = (ROOT / 'docs/evidencias-historico.md').read_text(encoding='utf8')
+    print(f'Classificações históricas verificadas: {verificar_melhorias(historico, evidencias)} melhorias.')
     diferentes = []
     with tempfile.TemporaryDirectory(prefix='hii-auditoria-') as tmp:
         for executavel, script, destino in GERADORES:

@@ -726,3 +726,7 @@ O verificador sincronizava apenas as linhas de módulos e testes e poderia aceit
 ## HC-178 — suíte principal não executava testes das ferramentas Python
 
 `npm test` executava apenas arquivos Node, deixando fora os testes de inventário e das auditorias. O runner agora executa também os testes Python após os testes Node, em ambiente temporário e sem gerar bytecode, e propaga falhas ou ausência do Python 3.
+
+## HC-179 — classificações históricas e de configuração podiam ficar incompletas ou obsoletas
+
+O verificador agora exige exatamente uma linha de situação para cada entrada E da origem, normalizando números com zeros à esquerda. Uma comparação reproduzível identifica diferenças de campos nas quatro configurações JSON correspondentes sem copiar valores. Os testes cobrem linhas ausentes e duplicadas; classificação textual e igualdade estrutural não certificam equivalência ou uso no ciclo.
