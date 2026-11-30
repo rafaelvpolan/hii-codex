@@ -87,3 +87,5 @@ Se o processo do gate for interrompido, use `node bin/hii.mjs recuperar --gate <
 Para rodar a suíte com ambiente temporário, use `npm test`. O runner limita variáveis herdadas e separa os diretórios de estado; ele não isola rede nem sistema de arquivos. Comandos diretos como `node --test` não recebem automaticamente esse ambiente.
 
 A origem histórica é privada. No GitHub Actions, a auditoria cruzada exige o segredo de leitura `HII_CLAUDE_READ_TOKEN`; sem ele, a etapa aparece como ignorada e o resumo registra a ausência. Suíte verde não implica que a comparação com a origem foi executada.
+
+Após evidência e gate preliminar aprovados e vigentes, `node bin/hii.mjs aval --assinar <id>` permite assinar o resultado com a chave fixada na abertura, em terminal interativo. `aval --verificar <id>` verifica o vínculo com plano, evidência, gate e árvore atuais. A assinatura comprova posse da chave; não comprova identidade humana, não fecha fases e não certifica a execução.

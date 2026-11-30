@@ -13,6 +13,7 @@ import { despacharMicrotaskIsolada, integrarPropostaCodex, revisarMicrotaskAplic
 import { medirSessaoDaTentativa } from '../motor-core/lib/medicao-sessao-codex.mjs';
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs';
 import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib/gate-execucao.mjs';
+import { assinarAvalDaExecucao, avalDaExecucaoVigente } from '../motor-core/lib/aval-execucao-codex.mjs';
 import { toolsDoDiff, toolsParaArquivos, avaliarMudancasConfiguracao } from '../motor-core/lib/tools-obrigatorias-codex.mjs';
 
 test('deriva verificadores obrigatórios do diff real e não aceita comando diferente pelo mesmo ID', async () => {
@@ -150,11 +151,24 @@ test('coleta aprova preliminarmente configuração declarada com comandos preser
   await assert.rejects(()=>executarGateDaExecucao({...req,spec:{id:'lattes'}}),/evidência aprovada e vigente/);
   const evid=await coletarEvidenciaCodex(req);assert.equal(evid.aprovado,true);assert.equal(evid.configuracao.ok,true);assert.equal(evid.certificada,false);assert.equal(await evidenciaCodexVigente(req),true);
   const reqGate={...req,spec:{id:'lattes'}};
+  await assert.rejects(()=>assinarAvalDaExecucao(req,{tty:true,lerFrase:async()=>frase}),/gate preliminar/);
   const gate=await executarGateDaExecucao(reqGate);
   assert.equal(gate.preliminar,true); assert.equal(gate.veredito.verdict,'APPROVED');
   assert.deepEqual(gate.lentes,['qualidade','arquitetura']); assert.equal(await gateDaExecucaoVigente(reqGate),true);
+  await assert.rejects(()=>assinarAvalDaExecucao(req,{tty:false}),/terminal interativo/);
+  const naoInterativo=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'aval','--assinar',aberta.id],{cwd:repo,encoding:'utf8'});
+  assert.equal(naoInterativo.status,2); assert.match(naoInterativo.stderr,/terminal interativo/);
+  await assert.rejects(()=>assinarAvalDaExecucao(req,{tty:true,lerFrase:async()=>{writeFileSync(join(repo,'package.json'),JSON.stringify({name:'mudou'}));return frase}}),/mudou durante o aval/);
+  writeFileSync(join(repo,'package.json'),JSON.stringify({name:'novo'}));
+  assert.equal(await avalDaExecucaoVigente(req),false);
+  const aval=await assinarAvalDaExecucao(req,{tty:true,lerFrase:async()=>frase});
+  assert.equal(aval.autoriaHumanaVerificada,false); assert.equal(aval.certificada,false); assert.equal(await avalDaExecucaoVigente(req),true);
+  const cliAval=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'aval','--verificar',aberta.id],{cwd:repo,encoding:'utf8'});
+  assert.equal(cliAval.status,0,cliAval.stderr);assert.equal(JSON.parse(cliAval.stdout).vigente,true);
+  await executarGateDaExecucao(reqGate); assert.equal(await avalDaExecucaoVigente(req),false);
+  await assinarAvalDaExecucao(req,{tty:true,lerFrase:async()=>frase}); assert.equal(await avalDaExecucaoVigente(req),true);
   writeFileSync(join(repo,'package.json'),JSON.stringify({name:'modificado'}));
-  assert.equal(await evidenciaCodexVigente(req),false); assert.equal(await gateDaExecucaoVigente(reqGate),false);
+  assert.equal(await evidenciaCodexVigente(req),false); assert.equal(await gateDaExecucaoVigente(reqGate),false); assert.equal(await avalDaExecucaoVigente(req),false);
   await assert.rejects(()=>executarGateDaExecucao(reqGate),/evidência aprovada e vigente/);
  } finally {for(const [k,v] of Object.entries(antigos))if(v===undefined)delete process.env[k];else process.env[k]=v;rmSync(d,{recursive:true,force:true});}
 });

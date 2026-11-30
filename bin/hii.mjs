@@ -9,6 +9,7 @@ import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/
 import { diagnosticarFasesCodex } from '../motor-core/lib/fases-codex.mjs'
 import { medirSessaoDaTentativa, medirTentativasRegistradas } from '../motor-core/lib/medicao-sessao-codex.mjs'
 import { refazerVermelhoCodex } from '../motor-core/lib/refazer-vermelho-codex.mjs'
+import { assinarAvalDaExecucao, avalDaExecucaoVigente } from '../motor-core/lib/aval-execucao-codex.mjs'
 import { definirChave } from '../motor-core/lib/chave-humana.mjs'
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs'
 import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
@@ -20,9 +21,9 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | recuperar --gate <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> [--tentativa <id>] [--sessoes <diretorio>]'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | aval --assinar <id> | aval --verificar <id> | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | recuperar --gate <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> [--tentativa <id>] [--sessoes <diretorio>]'
 try {
-  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito', 'evidencias', 'fases', 'vermelho', 'medicao'].includes(comando)) throw new Error(uso)
+  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'aval', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito', 'evidencias', 'fases', 'vermelho', 'medicao'].includes(comando)) throw new Error(uso)
   if (comando === 'medicao') {
     if (args[0] !== '--execucao' || !args[1]) throw new Error('uso: medicao --execucao <id> [--tentativa <id>] [--sessoes <diretorio>]')
     const opcoes = new Map()
@@ -34,6 +35,12 @@ try {
     const resultado = opcoes.has('--tentativa') ? medirSessaoDaTentativa({raiz,id:args[1],tentativaId:opcoes.get('--tentativa'),diretorio}) : medirTentativasRegistradas({raiz,id:args[1],diretorio})
     console.log(JSON.stringify({ ...resultado, aviso: resultado.gate ? 'Tentativas e gate são apresentados separadamente; não incluem condutora, sessões filhas ou falhas não registradas e não representam cobrança da assinatura.' : 'Medição restrita à tentativa indicada; não inclui condutora, gate, filhos ou falhas não registradas e não representa cobrança da assinatura.' }, null, 2))
     if (!resultado.usoPorModelo) process.exitCode = 1
+  } else if (comando === 'aval') {
+    if (args.length !== 2 || !['--assinar','--verificar'].includes(args[0]) || !args[1]) throw new Error('uso: aval --assinar <id> | aval --verificar <id>')
+    const raiz = await raizDoRepo(process.cwd())
+    const resultado = args[0] === '--assinar' ? await assinarAvalDaExecucao({raiz,id:args[1]}) : { vigente:await avalDaExecucaoVigente({raiz,id:args[1]}) }
+    console.log(JSON.stringify({ ...resultado, aviso:'Assinatura de chave não comprova autoria humana nem certifica a execução.' }, null, 2))
+    if (args[0] === '--verificar' && !resultado.vigente) process.exitCode = 1
   } else if (comando === 'vermelho') {
     if (args.length !== 4 || args[0] !== '--refazer' || !args[1] || args[2] !== '--microtask' || !args[3]) throw new Error('uso: vermelho --refazer <id> --microtask <id>')
     const raiz = await raizDoRepo(process.cwd())

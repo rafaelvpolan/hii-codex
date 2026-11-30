@@ -36,6 +36,6 @@ Origem: commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Classificação indiv
 | [`aval-humano.mjs:chamadaDoComando`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/aval-humano.mjs#L534) | Ausente | Não há vínculo verificado entre chamada Codex e fala humana. |
 | [`aval-humano.mjs:ESPERA_DA_CHAMADA_MS`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/aval-humano.mjs#L565) | Não transportado | Espera específica do transcript anterior não foi portada. |
 | [`aval-humano.mjs:falaDeAutorizacao`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/aval-humano.mjs#L615) | Ausente | Não há prova integrada de autorização por fala Codex. |
-| [`aval-humano.mjs:conferirAvalHumano`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/aval-humano.mjs#L629) | Substituído parcialmente | `aval-codex.mjs` verifica posse de chave e árvore; não autentica autoria humana nem integra fecho. |
+| [`aval-humano.mjs:conferirAvalHumano`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/aval-humano.mjs#L629) | Substituído parcialmente | `aval-codex.mjs` verifica posse de chave e árvore; `aval-execucao-codex.mjs` vincula assinatura ao gate e à evidência preliminares (HC-232). Não autentica autoria humana nem integra fecho. |
 
 Essas classificações não comprovam executor de laço, freio de faturamento ou aval humano integrado.

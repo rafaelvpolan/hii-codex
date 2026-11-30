@@ -948,3 +948,7 @@ HC-130 — verificação de CI: uma execução recente concluiu a suíte, mas re
 ## HC-231 — Associações manuais confundidas com imports
 
 Quatro testes locais foram associados manualmente a entradas históricas, mas o cabeçalho descrevia todas as associações como imports comuns. As quatro referências agora estão identificadas como manuais; o verificador exige import textual comum nas demais e mantém a ressalva de que associação não prova cobertura ou equivalência. Testes Python verificam divergência e exceção manual explícita.
+
+## HC-232 — Assinatura não vinculada à evidência e ao gate
+
+A assinatura de árvore existia isoladamente, sem comando integrado ao resultado preliminar. `aval --assinar` agora exige evidência e gate preliminar vigentes e vincula a chave fixada, plano, evidência, gate e árvore; `aval --verificar` revalida esses vínculos. O teste integrado usa chave de teste e Codex simulado, verifica recusa sem TTY, alteração durante a assinatura, nova rodada e mudança da árvore. Posse da chave não comprova autoria humana; fases, fechamento e certificado continuam pendentes.
