@@ -13,4 +13,12 @@ jobs:
       - run: npm install --global --ignore-scripts @openai/codex@0.164.0
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Obter origem fixada para auditoria
+        run: |
+          git clone --quiet --no-checkout https://github.com/rafaelvpolan/hii-claude.git "$RUNNER_TEMP/hii-claude"
+          git -C "$RUNNER_TEMP/hii-claude" checkout --quiet --detach 672ac32d95e80ba474f52c12bad2ac536bf07c02
+      - name: Verificar auditorias e testes históricos selecionados
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 tools/verificar-auditorias.py --origem "$RUNNER_TEMP/hii-claude"
+          PYTHONDONTWRITEBYTECODE=1 python3 tools/testar-origem-selecionada.py --origem "$RUNNER_TEMP/hii-claude"
       - run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p "test_*.py"
