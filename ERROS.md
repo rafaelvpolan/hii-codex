@@ -526,3 +526,8 @@
 ## HC-130 — CI não consegue acessar anonimamente a origem histórica
 
 **Contornado com transparência; validação cruzada automática pendente de credencial.** O runner do GitHub recusou o clone anônimo do hii-claude com pedido de autenticação. O CI registra explicitamente a auditoria como não executada quando `HII_CLAUDE_READ_TOKEN` não está configurado; com credencial de leitura válida, consulta o commit fixado e executa os verificadores e testes selecionados. A prova local com clone autenticado passou. A ausência da credencial não deve ser interpretada como testes históricos aprovados no GitHub.
+
+
+## HC-131 — aprovação anterior do gate pode ocultar rodada posterior
+
+**Protegido na política isolada; integração pendente.** A função homônima da origem procura a última rodada que liberou, mesmo se houver rodada posterior de correção. A política Codex exige que a última rodada seja `seguir` e corresponda ao fingerprint atual. Também recusa limites inválidos e aplica teto absoluto de voltas mesmo sem contador de progresso. `test/politica-laco.test.mjs` cobre esses casos. O laço e as transições que alimentam o histórico ainda não foram portados; não há proteção integrada até o executor usar essa política.
