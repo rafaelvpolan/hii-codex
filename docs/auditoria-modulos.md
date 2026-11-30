@@ -10,7 +10,7 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `aprendizados.mjs` | Diferente; analisar comportamento | `aprendizados-core.test.mjs` |
 | `argv.mjs` | Igual na sintaxe | `argv-core.test.mjs` |
 | `aval-humano.mjs` | Ausente | Nenhum identificado |
-| `base.mjs` | Diferente; analisar comportamento | `nucleo-contratos.test.mjs` |
+| `base.mjs` | Diferente; analisar comportamento | `base-cli.test.mjs`, `nucleo-contratos.test.mjs` |
 | `cadeia.mjs` | Diferente; analisar comportamento | `cadeia-core.test.mjs` |
 | `chave-humana.mjs` | Diferente; analisar comportamento | `chave-humana-core.test.mjs` |
 | `comandos-cadeia.mjs` | Ausente | Nenhum identificado |
@@ -67,6 +67,6 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `workflow-zambot.mjs` | Ausente | Nenhum identificado |
 | `zambot.mjs` | Diferente; analisar comportamento | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Total: 60 módulos; 7 iguais na sintaxe, 47 diferentes e 6 ausentes. Impressão dos módulos presentes: `b44799b07649107c72f8ab7d379dc3d60a5607094c1d5c90f833ab9121da543b`.
+Total: 60 módulos; 7 iguais na sintaxe, 47 diferentes e 6 ausentes. Impressão dos módulos presentes: `24c47b34d3cbe49ce65c8a70c4956657c188c42eec15a0d1d812d7c96a911599`.
 
 As diferenças funcionais examinadas estão em [auditoria-diferencas.md](auditoria-diferencas.md). A ligação dos módulos ao ciclo completo continua pendente.

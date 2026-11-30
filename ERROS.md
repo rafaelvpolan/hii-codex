@@ -540,4 +540,9 @@
 
 ## HC-133 — registro JSON válido malformado interrompia a base
 
-**Corrigido no leitor isolado e na CLI de base.** A leitura ignorava JSON inválido, mas aceitava `null`, listas ou achados com campos de tipo incorreto, que depois podiam lançar exceção no relatório. O leitor ignora esses registros e preserva os registros válidos. `test/base-cli.test.mjs` cobre linhas inválidas e registros malformados; sete casos originais da base também passaram no seletor. O relatório da CLI agora informa a quantidade de registros ignorados. A propagação desse aviso ao payload, concorrência de escrita e ingestão integrada pelo gate ainda precisam de análise.
+**Corrigido no leitor isolado e na CLI de base.** A leitura ignorava JSON inválido, mas aceitava `null`, listas ou achados com campos de tipo incorreto, que depois podiam lançar exceção no relatório. O leitor ignora esses registros e preserva os registros válidos. `test/base-cli.test.mjs` cobre linhas inválidas e registros malformados; sete casos originais da base também passaram no seletor. O relatório da CLI agora informa a quantidade de registros ignorados. O payload isolado informa registros ignorados e formatos de configuração não lidos; o consumidor integrado precisa preservar os avisos. Concorrência de escrita, cobertura completa de YAML e ingestão pelo gate ainda precisam de análise.
+
+
+## HC-134 — payload podia omitir corrupção e regras de formato não lido
+
+**Corrigido nos casos detectados pelo montador isolado.** O payload podia ficar vazio mesmo quando a base tinha registros inválidos ou uma chave conhecida da configuração usava formato inline que o leitor não interpreta. Agora inclui aviso textual e estruturado nesses casos, sem contá-lo como regra citada. `test/base-cli.test.mjs` cobre os dois sinais juntos. O leitor de YAML continua deliberadamente limitado; outros formatos parcialmente interpretados exigem análise, e o ciclo precisa propagar os avisos.

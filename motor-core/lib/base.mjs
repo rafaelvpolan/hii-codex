@@ -122,7 +122,10 @@ export function regrasDeclaradas(raiz) {
         }
         const linhas = texto.split(/\r?\n/);
         const achadas = {};
+        const naoLidas = new Set();
         for (const [i, linha] of linhas.entries()) {
+            const declaracao = linha.match(/^\s*(global_rules|never_comment|path_instructions):\s*(.*?)\s*$/);
+            if (declaracao && declaracao[2] && !declaracao[2].startsWith('#')) naoLidas.add(declaracao[1]);
             const chave = linha.match(/^\s*([a-z_]+):\s*$/);
             if (chave && CHAVES.includes(chave[1]) && !achadas[chave[1]])
                 achadas[chave[1]] = blocoDaChave(linhas, i);
@@ -133,7 +136,7 @@ export function regrasDeclaradas(raiz) {
             globais: itensDaLista(achadas.global_rules ?? []),
             nuncaComentar: itensDaLista(achadas.never_comment ?? []),
             porCaminho: instrucoesPorCaminho(achadas.path_instructions ?? []),
-            motivo: lido.length ? '' : 'config de review presente, mas sem global_rules, never_comment nem path_instructions',
+            motivo: naoLidas.size ? `config de review contém chaves em formato não lido: ${[...naoLidas].join(', ')}` : lido.length ? '' : 'config de review presente, mas sem global_rules, never_comment nem path_instructions',
         };
     }
     return { arquivo: '', globais: [], porCaminho: [], nuncaComentar: [], motivo: 'o repositorio nao declara config de review' };
@@ -187,7 +190,12 @@ export function achadosRecorrentes(raiz, arquivos = []) {
 export function baseParaOPayload(raiz, arquivos) {
     const regras = regrasParaOsArquivos(raiz, arquivos);
     const achados = achadosRecorrentes(raiz, arquivos).filter(a => a.vezes > 1).slice(0, 5);
+    const { ignorados } = lerBaseDetalhada(raiz);
+    const avisos = [];
+    if (regras.arquivo && regras.motivo) avisos.push(`${regras.arquivo}: ${regras.motivo}`);
+    if (ignorados) avisos.push(`${ignorados} registro(s) inválido(s) ignorado(s) na base`);
     const partes = [];
+    if (avisos.length) partes.push(`AVISO: BASE INCOMPLETA — ${avisos.join('; ')}. Não presuma ausência de regras ou achados.`);
     if (regras.globais.length)
         partes.push(`REGRAS QUE ESTE REPOSITORIO DECLARA (${regras.arquivo}):\n${regras.globais.map(r => `- ${r}`).join('\n')}`);
     for (const r of regras.porCaminho)
@@ -196,12 +204,12 @@ export function baseParaOPayload(raiz, arquivos) {
         partes.push(`O QUE MAIS REPROVOU NESTE REPOSITORIO (medido nas execucoes anteriores, nao suposto):\n${achados.map(a => `- ${a.criterio} (${a.vezes}x): ${a.exemplos[0]}`).join('\n')}`);
     }
     if (!partes.length)
-        return { texto: '', citadas: 0, truncado: false };
+        return { texto: '', citadas: 0, truncado: false, avisos };
     let texto = partes.join('\n\n');
     const truncado = texto.length > TETO_DO_PAYLOAD;
     if (truncado)
         texto = texto.slice(0, TETO_DO_PAYLOAD) + '\n[cortado no teto da base]';
-    return { texto, citadas: partes.length, truncado };
+    return { texto, citadas: partes.length - (avisos.length ? 1 : 0), truncado, avisos };
 }
 export function relatarBase(raiz, arquivos = []) {
     const declaradas = regrasDeclaradas(raiz);

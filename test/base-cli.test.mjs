@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { appendFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { appendFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { baseParaOPayload } from '../motor-core/lib/base.mjs'
 
 const cli=resolve('bin/hii.mjs')
 test('base registra nota e a mantém isolada entre repositórios', t=>{
@@ -30,4 +31,18 @@ test('base ignora linhas inválidas ou registros malformados sem perder notas v�
  const arquivo=nota.stdout.trim().split('\n').at(-1)
  appendFileSync(arquivo,['null','[]',JSON.stringify({tipo:'achado',criterio:'c-erro',reason:42}),'{invalido',''].join('\n'))
  const resultado=executar();assert.equal(resultado.status,0,resultado.stderr);assert.match(resultado.stdout,/valor/);assert.match(resultado.stdout,/4 registro\(s\) inválido\(s\) ignorado\(s\)/)
+})
+
+
+test('payload informa regras não interpretadas e registros inválidos', t=>{
+ const dir=mkdtempSync(join(tmpdir(),'hii-base-payload-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const repo=join(dir,'repo'), motor=join(dir,'motor');mkdirSync(repo)
+ const anterior=process.env.MOTOR_HOME;process.env.MOTOR_HOME=motor
+ t.after(()=>{if(anterior===undefined) delete process.env.MOTOR_HOME;else process.env.MOTOR_HOME=anterior})
+ const env={...process.env,MOTOR_HOME:motor};assert.equal(spawnSync('git',['init','-q'],{cwd:repo}).status,0)
+ const nota=spawnSync(process.execPath,[cli,'base','nota','chave','valor'],{cwd:repo,env,encoding:'utf8'});assert.equal(nota.status,0,nota.stderr)
+ appendFileSync(nota.stdout.trim().split('\n').at(-1),'null\n')
+ writeFileSync(join(repo,'.codefox.yaml'),'global_rules: ["regra não lida"]\n')
+ const resultado=baseParaOPayload(repo,['src/a.js'])
+ assert.match(resultado.texto,/BASE INCOMPLETA/);assert.match(resultado.texto,/global_rules/);assert.match(resultado.texto,/1 registro/);assert.equal(resultado.avisos.length,2);assert.equal(resultado.citadas,0)
 })
