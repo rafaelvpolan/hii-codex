@@ -43,8 +43,9 @@ export function prepararGateCodex(diff, { rotulo, limite, maxLotes }) {
         throw new Error('patch vazio ou não reconhecido integralmente');
     const cobertura = lotesDoDiff(blocos, { limite, maxLotes, ehTeste: () => false });
     const lotes = cobertura.lotes.map((l, i) => ({ ...l, indice: i + 1 }));
-    const plano = { rotulo, impressao, lotes, conjunto: lotes.length > 1 };
-    return { plano, cobertura: { naoVistos: cobertura.naoVistos, parciais: cobertura.parciais, producaoNaoVista: cobertura.producaoNaoVista } };
+    const resumoCobertura = { naoVistos: cobertura.naoVistos, parciais: cobertura.parciais, producaoNaoVista: cobertura.producaoNaoVista };
+    const plano = { rotulo, impressao, lotes, conjunto: lotes.length > 1, cobertura: structuredClone(resumoCobertura) };
+    return { plano, cobertura: resumoCobertura };
 }
 
 export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
@@ -54,6 +55,9 @@ export function conferirGateCodex(plano, resultado, diffAtual, ids, cobertura) {
         throw new Error('critérios do gate ausentes ou inválidos');
     if (!cobertura || ['naoVistos', 'parciais', 'producaoNaoVista'].some(k => !Array.isArray(cobertura[k]) || cobertura[k].some(v => typeof v !== 'string' || !v.trim())))
         throw new Error('cobertura do gate ausente ou inválida');
+    if (!plano.cobertura || ['naoVistos', 'parciais', 'producaoNaoVista'].some(k =>
+        !Array.isArray(plano.cobertura[k]) || JSON.stringify(plano.cobertura[k]) !== JSON.stringify(cobertura[k])))
+        throw new Error('cobertura diverge do plano do gate');
     const fora = new Set([...cobertura.naoVistos, ...cobertura.parciais]);
     if (cobertura.producaoNaoVista.some(v => !fora.has(v))) throw new Error('cobertura de produção inconsistente');
     const indices = plano.lotes.map(l => l?.indice);

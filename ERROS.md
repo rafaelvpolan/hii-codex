@@ -586,3 +586,7 @@ O preparo de lotes dependia de diff fornecido pelo chamador, sem método própri
 ## HC-143 — gate não despachava nem recapturava antes de aceitar resultado
 
 O gate tinha captura e validação isoladas, sem executar o adaptador nem conferir novamente a árvore após o despacho. `executarGateCodex` usa o harness em modo de leitura, exige logs fora do checkout, executa os lotes e a passada do conjunto quando necessária, e recusa alteração de árvore. `test/gate-codex.test.mjs` usa Git real e processo Codex simulado. Falta integrar à CLI, persistir o resultado e validar execução real e contenção das ferramentas.
+
+## HC-144 — cobertura calculada podia ser trocada antes da conferência
+
+O preparo do gate retornava cobertura separada do plano, permitindo que uma lista vazia substituísse os arquivos omitidos. O plano gerado conserva uma cópia independente da cobertura e a conferência recusa divergência. O teste cobre troca e mutação da lista, além da execução com múltiplos lotes e conjunto. O plano deve ser protegido pelo futuro armazenamento do ciclo; a mudança não autentica dados controlados pelo chamador.

@@ -12,7 +12,7 @@ const cobertura = { naoVistos: [], parciais: [], producaoNaoVista: [] };
 const aprovado = { verdict: 'APPROVED', reason: 'examinado', criterio: '', questions: [] };
 const bloqueado = { verdict: 'BLOCKED', reason: 'defeito', criterio: 'c-erro', questions: [] };
 function exemplo() {
- const plano = { rotulo: 'rodada-1', impressao: impressaoDoDiff(diff), lotes: [{ indice: 1 }, { indice: 2 }], conjunto: true };
+ const plano = { rotulo: 'rodada-1', impressao: impressaoDoDiff(diff), lotes: [{ indice: 1 }, { indice: 2 }], conjunto: true, cobertura: structuredClone(cobertura) };
  const resultado = { rotulo: plano.rotulo, impressao: plano.impressao, lotes: [{ indice: 1, ok: true, veredito: aprovado }, { indice: 2, ok: true, veredito: aprovado }], conjunto: { ok: true, veredito: aprovado } };
  return { plano, resultado };
 }
@@ -33,8 +33,10 @@ test('gate recusa falha ou resposta inválida e não perde reprovação ou cober
  assert.throws(() => conferirGateCodex(plano, { ...resultado, conjunto: { ok: true, veredito: {} } }, diff, ids, cobertura), /veredito ausente/);
  const r = conferirGateCodex(plano, { ...resultado, conjunto: { ok: true, veredito: bloqueado } }, diff, ids, cobertura);
  assert.equal(r.veredito.verdict, 'BLOCKED');
- assert.equal(conferirGateCodex(plano, resultado, diff, ids, { naoVistos: ['a.js'], parciais: [], producaoNaoVista: ['a.js'] }).veredito.verdict, 'CONDITIONAL');
- const omitida = conferirGateCodex(plano, resultado, diff, ids, { naoVistos: ['src/a.js'], parciais: [], producaoNaoVista: [] });
+ const naoVisto = { naoVistos: ['a.js'], parciais: [], producaoNaoVista: ['a.js'] };
+ assert.equal(conferirGateCodex({ ...plano, cobertura: naoVisto }, resultado, diff, ids, naoVisto).veredito.verdict, 'CONDITIONAL');
+ const fora = { naoVistos: ['src/a.js'], parciais: [], producaoNaoVista: [] };
+ const omitida = conferirGateCodex({ ...plano, cobertura: fora }, resultado, diff, ids, fora);
  assert.equal(omitida.veredito.verdict, 'CONDITIONAL');
  assert.equal(omitida.veredito.coberturaIncompleta, true);
 });
@@ -49,6 +51,9 @@ test('preparo gera lotes e cobertura a partir do patch inteiro e recusa conteúd
  assert.deepEqual(coberturaGerada.naoVistos, ['b.js']);
  const resultado = { rotulo: plano.rotulo, impressao: plano.impressao, lotes: [{ indice: 1, ok: true, veredito: aprovado }] };
  assert.equal(conferirGateCodex(plano, resultado, d, ids, coberturaGerada).veredito.coberturaIncompleta, true);
+ assert.throws(() => conferirGateCodex(plano, resultado, d, ids, cobertura), /cobertura diverge/);
+ coberturaGerada.naoVistos.length = 0;
+ assert.deepEqual(plano.cobertura.naoVistos, ['b.js']);
  assert.throws(() => prepararGateCodex({ ...d, patch: 'prefixo\n' + patch }, { rotulo: 'r', limite: 75, maxLotes: 1 }), /não reconhecido/);
  assert.throws(() => prepararGateCodex(d, { rotulo: 'r', limite: 0, maxLotes: 1 }), /parâmetros/);
 });
@@ -97,6 +102,10 @@ test('gate despacha Codex read-only e recusa mudança do checkout durante a revi
   const r = await executarGateCodex(req);
   assert.equal(r.veredito.verdict, 'APPROVED'); assert.equal(r.despachos.length, 1); assert.equal(r.despachos[0].usage.input_tokens, 2);
   await assert.rejects(() => executarGateCodex({ ...req, dirLog: repo }), /fora do checkout/);
+  writeFileSync(join(repo, 'b.txt'), 'outro arquivo\n');
+  const dois = await executarGateCodex({ ...req, limite: 100, maxLotes: 4 });
+  assert.equal(dois.despachos.length, 2); assert.equal(dois.despachoConjunto.veredito.verdict, 'APPROVED');
+  assert.equal(dois.conjunto.verdict, 'APPROVED');
   process.env.HII_TEST_GATE_MUTAR = join(repo, 'a.txt');
   await assert.rejects(() => executarGateCodex(req), /árvore mudou/);
  } finally {
