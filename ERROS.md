@@ -790,3 +790,7 @@ O motor registrava a causa do vermelho, mas a lente de microtask e o gate não r
 ## HC-194 — formatação dos testes invalidava o verde ou podia ocultar semântica
 
 A implementação exigia blobs idênticos após o vermelho, diferindo da melhoria E-089. A normalização textual herdada também podia apagar espaços relevantes entre tokens ou após `return`. Agora o fechamento aceita apenas diferenças cuja árvore sintática JS/TS, incluindo comentários, permaneça igual; outros formatos ou arquivos que não puderem ser analisados são recusados. O verde é reexecutado e o registro informa os dois blobs. Testes cobrem formatação, mudança de comportamento, expressão regular e comentário. O refazer do vermelho e suporte seguro a outras linguagens seguem pendentes.
+
+## HC-195 — evidência final não repetia os testes que provaram vermelho
+
+O fechamento do escritor rodava o verde, mas uma microtask posterior poderia quebrá-lo antes da coleta final. A evidência agora reconstrói e compara os comandos do vermelho, confere blobs ou formatação JS/TS equivalente e os executa novamente no worktree do checkpoint; falha ou teste alterado impede aprovação. O teste usa Node e Git reais e cobre regressão após verde, teste adulterado e prova ausente. Relatórios anteriores precisam ser recolhidos. Execução de comando e título continuam sem comprovar a qualidade semântica das asserções; fases e certificado seguem pendentes.

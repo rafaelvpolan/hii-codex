@@ -61,7 +61,7 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `texto.mjs` | Diferente; analisar comportamento | `review-pilha.test.mjs` |
 | `valvulas.mjs` | Diferente; analisar comportamento | `valvulas-core.test.mjs` |
 | `veredito.mjs` | Diferente; analisar comportamento | `veredito-core.test.mjs` |
-| `vermelho.mjs` | Diferente; analisar comportamento | `plano-codex.test.mjs`, `vermelho-core.test.mjs` |
+| `vermelho.mjs` | Diferente; analisar comportamento | `evidencia-verde-final.test.mjs`, `plano-codex.test.mjs`, `vermelho-core.test.mjs` |
 | `vizinhanca.mjs` | Igual na sintaxe | Nenhum identificado |
 | `workflow-despacho.mjs` | Ausente | Nenhum identificado |
 | `workflow-zambot.mjs` | Ausente | Nenhum identificado |

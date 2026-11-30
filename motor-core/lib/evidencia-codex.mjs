@@ -10,7 +10,7 @@ import { runGit } from './git.mjs';
 import { coberturaDosRequisitos } from './requisitos.mjs';
 import { linhasSemTeste, temTabelas } from './risco.mjs';
 import { lerElenco } from './despacho.mjs';
-import { comandosDaProva, ehAuxiliarDeTeste, ehCriterioDeTeste, provadorDaCadeia, regexDeTeste } from './vermelho.mjs';
+import { blobsNaArvore, comandosDaProva, comoMudou, ehAuxiliarDeTeste, ehCriterioDeTeste, provadorDaCadeia, provadoresAncestrais, regexDeTeste, rodarComando } from './vermelho.mjs';
 
 async function contexto(raiz, id) {
     const { dir, estado } = lerExecucao(raiz, id);
@@ -77,6 +77,45 @@ export async function conferirRequisitosCodex(raiz, plano, evidencias, arvore) {
     return (await conferirRequisitosETabelasCodex(raiz, plano, evidencias, arvore)).requisitos;
 }
 
+
+// Reexecuta no checkpoint final os comandos que provaram o vermelho.
+export async function verificarVerdeFinal(raiz, plano, estado, arvore) {
+    const vermelhos = estado.vermelho ?? [];
+    if (!Array.isArray(vermelhos) || new Set(vermelhos.map(v => v?.microtask)).size !== vermelhos.length) throw new Error('registros do vermelho inválidos');
+    const elenco = lerElenco(raiz), provador = provadorDaCadeia(raiz);
+    const criterios = new Set(plano.criterios.filter(ehCriterioDeTeste).map(c => c.id));
+    const necessarios = new Set(plano.microtasks.filter(m => elenco.especialistas.find(e => e.id === m.agente)?.papel === 'implementador' && m.escopo !== 'read-only')
+        .flatMap(m => provadoresAncestrais(m, plano.microtasks, provador, criterios).map(t => t.id)));
+    if ([...necessarios].some(id => !vermelhos.some(v => v.microtask === id))) throw new Error('prova vermelha necessária não foi registrada');
+    if (!vermelhos.length) return { conferido: false, aprovado: false, resultados: [], formatados: [] };
+    const resultados = [], formatados = [];
+    for (const prova of vermelhos) {
+        const m = plano.microtasks.find(t => t.id === prova.microtask && t.agente === provador);
+        if (!m || !estado.checkpoint.feitas.includes(m.id) || prova.planoHash !== estado.planoHash || prova.planoRevisao !== estado.planoRevisao ||
+            !Array.isArray(prova.arquivos) || !prova.arquivos.length || !Array.isArray(prova.comandos) || !prova.comandos.length ||
+            prova.comandos.some(c => !Number.isSafeInteger(c.exitCode) || c.exitCode === 0)) throw new Error('registro da prova vermelha inválido');
+        const blobs = await blobsNaArvore(raiz, arvore, prova.arquivos.map(a => a.caminho));
+        for (const a of prova.arquivos) {
+            if (!a.blob || !blobs[a.caminho]) return { conferido: true, aprovado: false, motivo: `teste do vermelho ausente: ${a.caminho}`, resultados, formatados };
+            if (a.blob !== blobs[a.caminho]) {
+                if (await comoMudou(raiz, a.caminho, a.blob, blobs[a.caminho]) !== 'formatacao')
+                    return { conferido: true, aprovado: false, motivo: `teste do vermelho mudou: ${a.caminho}`, resultados, formatados };
+                formatados.push({ microtask: m.id, arquivo: a.caminho, blobVermelho: a.blob, blobAtual: blobs[a.caminho] });
+            }
+        }
+        const comandos = comandosDaProva(plano.criterios, prova.arquivos.map(a => a.caminho), m.criterios, raiz);
+        const campos = c => ({ criterio: c.criterio, comando: c.comando ?? [c.binario, ...c.argumentos], diretorio: c.diretorio, timeoutMs: c.timeoutMs, restrito: c.restrito });
+        if (comandos.semCriterio || comandos.foraDeAlcance.length || !comandos.comandos.length ||
+            JSON.stringify(comandos.comandos.map(campos)) !== JSON.stringify(prova.comandos.map(campos))) throw new Error('comandos da prova vermelha divergiram');
+        for (const c of comandos.comandos) {
+            const resultado = await rodarComando(raiz, c);
+            resultados.push({ microtask: m.id, criterio: c.criterio, comando: [c.binario, ...c.argumentos], ...resultado });
+            if (resultado.estado !== 'verde') return { conferido: true, aprovado: false, motivo: `verde falhou ou é inconclusivo: ${c.criterio}`, resultados, formatados };
+        }
+    }
+    return { conferido: true, aprovado: true, resultados, formatados };
+}
+
 export async function coletarEvidenciaCodex({ raiz, id }) {
     const { dir } = lerExecucao(raiz, id);
     if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
@@ -92,6 +131,7 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         if (await fingerprintDoTrabalho(posto) !== ctx.fingerprint) throw new Error('worktree de evidência difere do checkpoint');
         const pasta = join(dir, 'evidencias-codex');
         const relatorio = await coletarEvidencias(ctx.plano, ctx.estado.planoRevisao, posto, pasta);
+        relatorio.verde = await verificarVerdeFinal(posto, ctx.plano, ctx.estado, arvore.stdout.trim());
         const conferencia = await conferirRequisitosETabelasCodex(posto, ctx.plano, relatorio.evidencias, arvore.stdout.trim());
         relatorio.requisitos = conferencia.requisitos; relatorio.tabelas = conferencia.tabelas;
         const depois = await contexto(raiz, id);
@@ -102,11 +142,11 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         escreverAtomico(arquivo, `${JSON.stringify(relatorio, null, 2)}\n`);
         const requisitosAptos = !relatorio.requisitos.conferido || (!relatorio.requisitos.semProva.length && !relatorio.requisitos.avisos.length);
         const tabelasAptas = !relatorio.tabelas.conferido || (!relatorio.tabelas.faltando.length && !relatorio.tabelas.avisos.length);
-        const registro = { versao: 3, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
-            fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && requisitosAptos && tabelasAptas };
+        const registro = { versao: 4, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
+            fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && requisitosAptos && tabelasAptas && (!relatorio.verde.conferido || relatorio.verde.aprovado) };
         ctx.estado.evidenciasCodex = registro; salvarExecucao(dir, ctx.estado);
         if (JSON.stringify(lerExecucao(raiz, id).estado.evidenciasCodex) !== JSON.stringify(registro)) throw new Error('evidência não foi persistida');
-        return { ...registro, criteriosAprovados: relatorio.aprovado, evidencias: relatorio.evidencias, requisitos: relatorio.requisitos, tabelas: relatorio.tabelas, requisitosVerificados: relatorio.requisitos.conferido, certificada: false };
+        return { ...registro, criteriosAprovados: relatorio.aprovado, evidencias: relatorio.evidencias, verde: relatorio.verde, requisitos: relatorio.requisitos, tabelas: relatorio.tabelas, requisitosVerificados: relatorio.requisitos.conferido, certificada: false };
     } finally {
         try { if (isolamento) await limparIsolamento(raiz, [...isolamento.postos, isolamento.consolidacao]); }
         finally { soltarTravaDoLaco(dir); }
@@ -117,11 +157,13 @@ export async function evidenciaCodexVigente({ raiz, id }) {
     try {
         const ctx = await contexto(raiz, id), r = ctx.estado.evidenciasCodex;
         const arquivo = arquivoDeEvidencias(join(ctx.dir, 'evidencias-codex'), id, ctx.estado.planoRevisao);
-        if (!r || r.versao !== 3 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
+        if (!r || r.versao !== 4 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
             r.planoRevisao !== ctx.estado.planoRevisao || r.fingerprint !== ctx.fingerprint) return false;
         const documento = readFileSync(arquivo);
         if (createHash('sha256').update(documento).digest('hex') !== r.hash) return false;
         const relatorio = JSON.parse(documento);
+        if (!relatorio.verde || relatorio.verde.conferido !== !!ctx.estado.vermelho?.length ||
+            (relatorio.verde.conferido && (relatorio.verde.aprovado !== true || !Array.isArray(relatorio.verde.resultados) || !relatorio.verde.resultados.length || relatorio.verde.resultados.some(x => x.estado !== 'verde' || x.exitCode !== 0 || x.timeout !== false)))) return false;
         if (!relatorio.requisitos || !Array.isArray(relatorio.requisitos.semProva) || !Array.isArray(relatorio.requisitos.avisos) ||
             (Array.isArray(ctx.plano.requisitos) !== relatorio.requisitos.conferido) || relatorio.requisitos.semProva.length || relatorio.requisitos.avisos.length) return false;
         if (!relatorio.tabelas || relatorio.tabelas.conferido !== temTabelas(ctx.plano) || !Array.isArray(relatorio.tabelas.faltando) ||
