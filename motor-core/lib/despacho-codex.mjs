@@ -141,6 +141,15 @@ export async function verificarGarantiasDaBase(raiz, plano, microtask, arvore, t
     return { ok: true, arquivos: arquivos.map(caminho => ({ caminho, blob: blobs[caminho] })), registros };
 }
 
+function validarParecerReauditoria(texto) {
+    if (typeof texto !== 'string' || !texto.trim() || texto.length > 32000) throw new Error('reauditoria sem patch exige parecer JSON');
+    let parecer;
+    try { parecer = validarVereditoDoGate(JSON.parse(texto), idsDeCriterio(lerCriterios())); }
+    catch { throw new Error('parecer de reauditoria ausente ou inválido'); }
+    if (parecer.verdict !== 'APPROVED' || parecer.questions.length || parecer.criterio) throw new Error('parecer de reauditoria não aprovado');
+    return parecer;
+}
+
 // Produz uma proposta isolada, sem aplicar patch ou fechar a microtask.
 export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = false }) {
     exigirForaDoCheckout(raiz, dirLog); exigirForaDoCheckout(raiz, tmpdir());
@@ -185,10 +194,11 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
             const eventos = readFileSync(r.log, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
             const texto = eventos.filter(e => e.type === 'item.completed' && e.item?.type === 'agent_message').at(-1)?.item?.text;
             if (typeof texto !== 'string' || !texto.trim() || texto.length > 32000) throw new Error('resultado de leitura vazio ou excede o limite');
+            const parecer = preparado.reauditoria ? validarParecerReauditoria(texto) : null;
             if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
                 throw new Error('estado, árvore, ramo ou plano mudou durante a leitura');
             const tentativa = { ...intencao, tipo: 'leitura', microtask: preparado.microtask.id, estado: 'concluida', planoHash: preparado.planoHash,
-                fingerprint: preparado.fingerprint, ancora, checkoutDespacho, texto, textoHash: createHash('sha256').update(texto).digest('hex'), log: r.log,
+                fingerprint: preparado.fingerprint, ancora, checkoutDespacho, texto, ...(parecer ? { parecer } : {}), textoHash: createHash('sha256').update(texto).digest('hex'), log: r.log,
                 usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
             estado.checkpoint.tentativas[estado.checkpoint.tentativas.findIndex(t => t.id === intencao.id)] = tentativa;
             if (!preparado.reauditoria) estado.checkpoint.feitas.push(preparado.microtask.id);
@@ -202,11 +212,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = fal
             if (!preparado.reauditoria || preparado.reparoDe) throw new Error('especialista não produziu alteração rastreável');
             const eventos = readFileSync(r.log, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
             const texto = eventos.filter(e => e.type === 'item.completed' && e.item?.type === 'agent_message').at(-1)?.item?.text;
-            if (typeof texto !== 'string' || !texto.trim() || texto.length > 32000) throw new Error('reauditoria sem patch exige parecer JSON');
-            let parecer;
-            try { parecer = validarVereditoDoGate(JSON.parse(texto), idsDeCriterio(lerCriterios())); }
-            catch { throw new Error('parecer de reauditoria ausente ou inválido'); }
-            if (parecer.verdict !== 'APPROVED' || parecer.questions.length || parecer.criterio) throw new Error('parecer de reauditoria não aprovado');
+            const parecer = validarParecerReauditoria(texto);
             if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
                 throw new Error('estado, árvore, ramo ou plano mudou durante a reauditoria');
             const tentativa = { ...intencao, tipo:'reauditoria-sem-patch', estado:'concluida', fingerprintDoFecho:preparado.fingerprint,

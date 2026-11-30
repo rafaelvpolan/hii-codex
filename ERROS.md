@@ -992,3 +992,7 @@ Ao terminar as microtasks, `proxima` agora seleciona a candidata concluída cuja
 ## HC-241 — Reauditoria sem alterações exigia patch artificial
 
 O especialista pode concluir uma reauditoria sem patch com parecer JSON validado como aprovado, sem perguntas ou critério pendente. O registro inclui fingerprint, parecer, hash do texto e medição; evidência e aval anteriores são invalidados antes da tentativa. O teste recusa parecer inválido e condicional e confirma a nova coleta após parecer aprovado. A aprovação é uma declaração do especialista e não comprova por si a cobertura nem a conclusão integral da fase.
+
+## HC-242 — Reauditoria de leitura aceitava texto sem parecer
+
+Uma microtask de leitura reexecutada podia atualizar o fingerprint mesmo que a resposta não contivesse aprovação estruturada. Ela agora aplica a mesma validação usada para reauditoria escritora sem patch e preserva o parecer no histórico. O teste simula checkpoint posterior com dependentes concluídos, recusa texto arbitrário e aceita parecer estruturado aprovado; o checkpoint simulado não demonstra um ciclo completo real.

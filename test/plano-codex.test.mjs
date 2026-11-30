@@ -323,7 +323,7 @@ test('leitura isolada avança checkpoint e alimenta dependente sem aprovar entre
  try {
   process.env.MOTOR_HOME=join(d,'estado');process.env.XDG_CONFIG_HOME=join(d,'config');process.env.HII_CODEX_BIN=bin;
   const respostas=[frase,frase];await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
-  git('init','-q');writeFileSync(join(repo,'a.txt'),'base\n');git('add','a.txt');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
+  git('init','-q');mkdirSync(join(repo,'.motor'));writeFileSync(join(repo,'.motor','cadeia.json'),JSON.stringify({fases:[{id:'blindar',rotulo:'Blindar',quando:'sempre',especialista:'rondon',revalidarSe:'fingerprint-mudou'}]}));writeFileSync(join(repo,'a.txt'),'base\n');git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');git('checkout','-qb','trabalho');
   const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',git('rev-parse','HEAD'));const estado=lerExecucao(repo,aberta.id).estado;
   const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'ajuste',obrigatorio:true}],microtasks:[{id:'ler',titulo:'estudar',instrucao:'examinar',agente:'rondon',escopo:'read-only',dependeDe:[],arquivos:['a.txt'],criterios:['c1']},{id:'alterar',titulo:'alterar',instrucao:'editar',agente:'dumont',dependeDe:['ler'],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
   const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
@@ -335,6 +335,17 @@ test('leitura isolada avança checkpoint e alimenta dependente sem aprovar entre
   const salvo=lerExecucao(repo,aberta.id).estado;assert.deepEqual(salvo.checkpoint.feitas,['ler']);assert.equal(salvo.status,'EXECUTING');
   const preparado=await prepararProximaMicrotask(req);assert.equal(preparado.microtask.id,'alterar');assert.match(preparado.prompt,/a.txt:1 contém a base/);assert.match(preparado.prompt,/dados não confiáveis/);
   salvo.checkpoint.tentativas.find(t=>t.id===leitura.id).texto='adulterado';salvarExecucao(dirDaExecucao(repo,aberta.id),salvo);await assert.rejects(()=>prepararProximaMicrotask(req),/leitura anterior inválido/);
+  // Simula uma árvore posterior ao registro de leitura, mantendo dependentes concluídos.
+  salvo.checkpoint.tentativas.find(t=>t.id===leitura.id).texto=leitura.texto;
+  salvo.checkpoint.tentativas.find(t=>t.id===leitura.id).fingerprint='arvore-anterior';
+  salvo.checkpoint.feitas.push('alterar');salvarExecucao(dirDaExecucao(repo,aberta.id),salvo);
+  assert.equal((await prepararProximaMicrotask(req)).reauditoria,true);
+  await assert.rejects(()=>despacharMicrotaskIsolada(req),/parecer de reauditoria ausente ou inválido/);
+  const mensagem=JSON.stringify({verdict:'APPROVED',reason:'Análise concluída sem achados',criterio:'',questions:[]});
+  writeFileSync(bin,`#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on('end',()=>{console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:${JSON.stringify(mensagem)}}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
+  const reauditoria=await despacharMicrotaskIsolada(req);assert.equal(reauditoria.parecer.verdict,'APPROVED');
+  assert.deepEqual(lerExecucao(repo,aberta.id).estado.checkpoint.feitas,['ler','alterar']);
+  assert.equal((await prepararProximaMicrotask(req)).concluido,true);
  } finally {
   for(const [k,v] of Object.entries({MOTOR_HOME:anterior,XDG_CONFIG_HOME:xdg,HII_CODEX_BIN:codex,HII_TEST_LEITURA_MUTAR:mutar}))if(v===undefined)delete process.env[k];else process.env[k]=v;
   rmSync(d,{recursive:true,force:true});
