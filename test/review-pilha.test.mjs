@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, cpSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
 import { analisarTestesDaPilha, coberturaEmConjunto, execucaoDaPilha, leitorDeGit, especificadoresDe } from '../skills/hii-review-pr/pilha.mjs'
 import { classificar } from '../skills/hii-review-pr/triagem.mjs'
 
@@ -52,8 +53,26 @@ test('E-227: ordem da pilha prevalece sobre número do PR',()=>{
 
 test('E-227: texto literal com import não pode dispensar revisão',()=>{
  const falso=especificadoresDe(`const exemplo = "import './a'"`)
- assert.equal(falso.importa.length,1) // limitação conhecida do leitor heurístico
+ assert.equal(falso.importa.length,0)
  const triagem={faixa:'media',lentes:[{id:'testes'}],sinais:{teste:false,desconhecido:false}}
  const a={arquivos:[{pr:1,arquivo:'a.ts',teste:'b.test.ts',prDoTeste:2,evidencia:'import'}]}
  assert.equal(coberturaEmConjunto([{pr:1,triagem},{pr:2,triagem}],a).size,0)
+})
+
+
+test('E-227: parser ignora literais e tipos e recusa sintaxe inválida',()=>{
+ const fonte=["const s = \"import './falso'\"", "const r = /import fake/", "import type { X } from './tipo'", "import { type A, b } from './real'", "export { type X } from './tipo2'", "export { b } from './b'", "vi.mock('./mock')", "const x = require('./cjs')"].join('\n')
+ const r=especificadoresDe(fonte)
+ assert.deepEqual(r.importa.map(x=>x.spec),['./real','./b','./cjs'])
+ assert.deepEqual(r.mockados,['./mock'])
+ assert.match(especificadoresDe('import {').erro,/sintaxe/)
+})
+
+
+test('skill copiada carrega o parser do clone configurado', t=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-skill-instalada-'));t.after(()=>rmSync(d,{recursive:true,force:true}))
+ cpSync(new URL('../skills/hii-review-pr/',import.meta.url),join(d,'skill'),{recursive:true})
+ const caminho=join(d,'skill','pilha.mjs'), script=`import { especificadoresDe } from ${JSON.stringify(pathToFileURL(caminho).href)}; console.log(JSON.stringify(especificadoresDe("import './a'")))`
+ const r=spawnSync(process.execPath,['--input-type=module','-e',script],{encoding:'utf8',env:{...process.env,HII_CODEX_HOME:process.cwd()}})
+ assert.equal(r.status,0,r.stderr);assert.equal(JSON.parse(r.stdout).importa[0].spec,'./a')
 })

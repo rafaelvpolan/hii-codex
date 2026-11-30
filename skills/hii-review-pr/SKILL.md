@@ -13,4 +13,4 @@ Para cada dimensão aplicável, leia sua seção em [critérios históricos](ref
 
 Se o serviço de PR não fornecer o diff ou a lista completa de arquivos, obtenha a base e o head identificados e use o diff Git correspondente ao merge-base. O auxiliar `diff-git.mjs` calcula o diff e a lista com detecção de renomeação e encaminha falhas à triagem pesada; ele não busca objetos nem confirma o head remoto. A execução automática da rodada de PR ainda não o utiliza.
 
-Em pilhas, `pilha.mjs` analisa imports e relações entre testes e produção, sempre no head informado e conferido. Import e nome são indícios, não prova de suficiência; a análise é heurística e ainda não autoriza dispensar automaticamente a revisão de testes. CI verde não comprova a abrangência da suíte sem evidência específica para o mesmo head.
+Em pilhas, `pilha.mjs` analisa imports e relações entre testes e produção, sempre no head informado e conferido. Import e nome são indícios, não prova de suficiência; a resolução é conservadora e ainda não autoriza dispensar automaticamente a revisão de testes. CI verde não comprova a abrangência da suíte sem evidência específica para o mesmo head.

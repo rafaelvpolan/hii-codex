@@ -1,1 +1,1 @@
-{"name":"hii-codex","private":true,"type":"module","scripts":{"test":"node tools/rodar-testes.mjs"}}
+{"name":"hii-codex","private":true,"type":"module","scripts":{"test":"node tools/rodar-testes.mjs"},"dependencies":{"@babel/parser":"^7.28.5"}}

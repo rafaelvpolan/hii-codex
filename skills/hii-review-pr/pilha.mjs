@@ -25,10 +25,16 @@
 // le o CI do topo e confere, por git, que cada PR de baixo e ancestral do topo.
 //
 // Autocontido como o apoio: so o proprio vocabulario, `node`, `gh` e `git`; nao importa o motor.
-import { builtinModules } from 'node:module'
-import { posix } from 'node:path'
+import { builtinModules, createRequire } from 'node:module'
+import { posix, isAbsolute, join } from 'node:path'
 import { resumoDoCi } from './ci-pilha.mjs'
 import { categoriaDoArquivo, testeCasaPorNome } from './triagem.mjs'
+
+// A skill instalada fica fora do clone; suas dependências pertencem ao clone configurado.
+const homeDoMotor = process.env.HII_CODEX_HOME
+if (homeDoMotor && !isAbsolute(homeDoMotor)) throw new Error('HII_CODEX_HOME deve ser absoluto')
+const carregar = createRequire(homeDoMotor ? join(homeDoMotor, 'package.json') : import.meta.url)
+const { parse } = carregar('@babel/parser')
 
 /** "Pilha grande" e fatia com MAIS que isto de PRs (flag `--pilha-grande <n>`). */
 export const LIMIAR_DE_PILHA_GRANDE = 3
@@ -83,30 +89,31 @@ export function lerJsonc(texto) {
   try { return JSON.parse(semComentarios(texto).replace(/,(\s*[}\]])/g, '$1')) } catch { return null }
 }
 
-const soTipo = clausula => {
-  const c = clausula.trim()
-  if (/^type\s/.test(c)) return true
-  const chaves = c.match(/^\{([^}]*)\}$/)
-  return !!chaves && chaves[1].split(',').map(x => x.trim()).filter(Boolean).every(x => /^type\s/.test(x))
-}
-
-/**
- * Os especificadores que um arquivo importa: `import ... from`, `import 'x'`, `export ... from` (re-export),
- * `require('x')`, `import('x')` e `importActual/requireActual`; e os que ele MOCKA (`vi.mock`, `jest.mock`).
- * Import so de tipo sai. So string literal: especificador montado em runtime nao se le.
- * @param {string} fonte
- * @returns {{ importa: { spec: string, via: 'import' | 'reexport' }[], mockados: string[] }}
- */
+/** Extrai imports de uma árvore sintática; código inválido é inconclusivo. */
 export function especificadoresDe(fonte) {
-  const s = semComentarios(fonte)
-  const importa = []
-  const mockados = []
-  for (const m of s.matchAll(/\bimport\s+([^'";]*?)\bfrom\s*(['"])([^'"\n]+)\2/g)) if (!soTipo(m[1])) importa.push({ spec: m[3], via: 'import' })
-  for (const m of s.matchAll(/\bimport\s*(['"])([^'"\n]+)\1/g)) importa.push({ spec: m[2], via: 'import' })
-  for (const m of s.matchAll(/\bexport\s+(type\s+)?(\*(?:\s+as\s+[\w$]+)?|\{[^}]*\})\s*from\s*(['"])([^'"\n]+)\3/g)) if (!m[1]) importa.push({ spec: m[4], via: 'reexport' })
-  for (const m of s.matchAll(/\b(?:require|import)\s*\(\s*(['"])([^'"\n]+)\1\s*\)/g)) importa.push({ spec: m[2], via: 'import' })
-  for (const m of s.matchAll(/\b(?:jest\.requireActual|vi\.importActual|vi\.requireActual)\s*(?:<[^>]*>)?\s*\(\s*(['"])([^'"\n]+)\1/g)) importa.push({ spec: m[2], via: 'import', real: true })
-  for (const m of s.matchAll(/\b(?:jest|vi)\.(?:mock|doMock)\s*\(\s*(['"])([^'"\n]+)\1/g)) mockados.push(m[2])
+  let ast
+  try { ast = parse(String(fonte ?? ''), { sourceType: 'unambiguous', plugins: ['typescript', 'jsx', 'decorators-legacy'] }) }
+  catch { return { importa: [], mockados: [], erro: 'sintaxe não interpretável' } }
+  const importa = [], mockados = []
+  const literal = no => no?.type === 'StringLiteral' ? no.value : null
+  const membros = (no, nomes) => no?.type === 'MemberExpression' && !no.computed && no.object?.type === 'Identifier' && nomes.includes(no.object.name) && no.property?.type === 'Identifier' ? no.property.name : null
+  const visitar = no => {
+    if (!no || typeof no !== 'object') return
+    if (Array.isArray(no)) { for (const x of no) visitar(x); return }
+    if (no.type === 'ImportDeclaration' && no.importKind !== 'type' && (!no.specifiers.length || no.specifiers.some(x => x.importKind !== 'type'))) importa.push({ spec: no.source.value, via: 'import' })
+    if ((no.type === 'ExportNamedDeclaration' || no.type === 'ExportAllDeclaration') && no.source && no.exportKind !== 'type' && (!no.specifiers?.length || no.specifiers.some(x => x.exportKind !== 'type'))) importa.push({ spec: no.source.value, via: 'reexport' })
+    if (no.type === 'ImportExpression') { const spec = literal(no.source); if (spec !== null) importa.push({ spec, via: 'import' }) }
+    if (no.type === 'CallExpression') {
+      const spec = literal(no.arguments?.[0]), metodo = membros(no.callee, ['jest', 'vi'])
+      if (spec !== null) {
+        if (no.callee?.type === 'Import' || (no.callee?.type === 'Identifier' && no.callee.name === 'require')) importa.push({ spec, via: 'import' })
+        else if (['requireActual', 'importActual'].includes(metodo)) importa.push({ spec, via: 'import', real: true })
+        else if (['mock', 'doMock'].includes(metodo)) mockados.push(spec)
+      }
+    }
+    for (const [chave, valor] of Object.entries(no)) if (!['loc','start','end','extra','comments','tokens','errors'].includes(chave)) visitar(valor)
+  }
+  try { visitar(ast.program) } catch { return { importa: [], mockados: [], erro: 'árvore sintática não interpretável' } }
   return { importa, mockados }
 }
 
@@ -288,7 +295,9 @@ export function ehArquivoDeTeste(caminho, conteudo) {
 function alvosDoTeste(teste, pr, leitor, cache) {
   const conteudo = leitor.ler(pr, teste)
   if (conteudo === null) return { teste, pr, lido: false, alvos: new Map(), naoResolvidos: [] }
-  const { importa, mockados } = especificadoresDe(conteudo)
+  const leitura = especificadoresDe(conteudo)
+  if (leitura.erro) return { teste, pr, lido: false, alvos: new Map(), naoResolvidos: [] }
+  const { importa, mockados } = leitura
   const arvore = leitor.arvore(pr)
   const alvos = new Map()
   const naoResolvidos = []
@@ -305,7 +314,9 @@ function alvosDoTeste(teste, pr, leitor, cache) {
     if (ARQUIVO_INDEX.test(r.alvo) && arvore?.has(r.alvo)) {
       const barril = leitor.ler(pr, r.alvo)
       if (barril === null) { naoResolvidos.push({ spec: i.spec, motivo: `index ${r.alvo} ilegivel` }); continue }
-      for (const re of especificadoresDe(barril).importa.filter(x => x.via === 'reexport')) {
+      const leituraBarril = especificadoresDe(barril)
+      if (leituraBarril.erro) { naoResolvidos.push({ spec: i.spec, motivo: `index ${r.alvo} com sintaxe não interpretável` }); continue }
+      for (const re of leituraBarril.importa.filter(x => x.via === 'reexport')) {
         const rr = aponta(re.spec, r.alvo)
         if (rr.estado === 'nao-resolvido') { naoResolvidos.push({ spec: re.spec, motivo: `${rr.motivo} (em ${r.alvo})` }); continue }
         if (rr.estado === 'ok' && !(mockadosResolvidos.has(rr.alvo) && !reais.has(rr.alvo))) marca(rr.alvo, `reexport:${r.alvo}`)

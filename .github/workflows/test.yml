@@ -11,5 +11,6 @@ jobs:
       - run: sudo apt-get update -qq
       - run: sudo apt-get install -y bubblewrap iproute2
       - run: npm install --global --ignore-scripts @openai/codex@0.164.0
+      - run: npm ci --ignore-scripts
       - run: npm test
       - run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p "test_*.py"

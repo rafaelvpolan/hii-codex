@@ -454,4 +454,4 @@
 
 ## HC-114 — import em texto literal pode simular cobertura
 
-**Contido; parser definitivo pendente.** A análise herdada identifica como import a sequência textual dentro de uma string, por exemplo `const x = "import './a'"`. Isso poderia dispensar indevidamente uma lente de testes. A cobertura por import heurístico foi impedida de dispensar lentes; a evidência continua aparecendo como indício e exige revisão. `test/review-pilha.test.mjs` reproduz o falso positivo e prova a contenção. Para recuperar a dispensa por import, é necessário um parser confiável e testes de sintaxe real.
+**Corrigido para literais, comentários e imports de tipo.** A análise herdada identificava como import uma sequência dentro de uma string, por exemplo `const x = "import './a'"`. A extração agora usa árvore sintática Babel e trata código inválido como inconclusivo; `test/review-pilha.test.mjs` cobre literais, regex, tipos, mocks e a skill instalada. A resolução e a execução dos imports ainda não são comprovadas, inclusive por sombreamento de `require`; por isso import continua sem dispensar automaticamente a lente de testes.
