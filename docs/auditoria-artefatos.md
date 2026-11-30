@@ -360,22 +360,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-174: dois testes originais de nomes de biblioteca e gatilho textual passaram; integração de planejamento pendente.
 - E-175: sessões Codex têm componentes; descoberta em caminhos symlink e Windows/WSL não comprovada.
 - E-176: dois testes originais do conteúdo do pedido do Desenhar passaram; despacho integrado pendente.
-- E-177: análise funcional e teste correspondente pendentes.
-- E-178: análise funcional e teste correspondente pendentes.
-- E-179: análise funcional e teste correspondente pendentes.
-- E-180: análise funcional e teste correspondente pendentes.
-- E-181: análise funcional e teste correspondente pendentes.
-- E-182: análise funcional e teste correspondente pendentes.
-- E-183: análise funcional e teste correspondente pendentes.
-- E-184: análise funcional e teste correspondente pendentes.
-- E-185: análise funcional e teste correspondente pendentes.
-- E-186: análise funcional e teste correspondente pendentes.
-- E-187: análise funcional e teste correspondente pendentes.
-- E-188: análise funcional e teste correspondente pendentes.
-- E-189: análise funcional e teste correspondente pendentes.
-- E-190: análise funcional e teste correspondente pendentes.
-- E-191: análise funcional e teste correspondente pendentes.
-- E-192: análise funcional e teste correspondente pendentes.
+- E-177: teste original identifica auxiliar de teste e o exclui da prova; fecho integrado pendente.
+- E-178: tipo de agente do provedor anterior não se aplica diretamente; despacho Codex e gate integrado pendentes.
+- E-179: superação de tentativa interrompida depende de comandos e estado integrado.
+- E-180: teste original de lote aprovado sem falso achado passou; consolidação integrada pendente.
+- E-181: dois testes originais de produtor em arquivo de contrato e exclusão de união de tipos passaram; ciclo pendente.
+- E-182: dois testes originais de identificadores de runtime e consumidor somente de teste passaram; ciclo pendente.
+- E-183: teste original de arquivos previstos na raiz passou; fecho da microtask integrado pendente.
+- E-184: dois testes originais de valores booleanos e numéricos passaram; conferência no ciclo pendente.
+- E-185: cobertura de fase pelo especialista do despacho depende de comandos e fecho integrados.
+- E-186: estado usa MOTOR_HOME ou XDG_STATE_HOME/home; isolamento entre instalações e ciclo completo ainda precisam ser conferidos.
+- E-187: funções para repositório sem origem existem; seleção de base na abertura e gate integrados pendentes.
+- E-188: MCP específico não foi portado; controle técnico de conectores e integração do despacho não comprovados.
+- E-189: teto de Desenhar e recusa sem decisão verificável têm componentes; autoaprovação e CLI integradas pendentes.
+- E-190: mensagem de passadas do Desenhar depende de `comandos-cadeia.mjs`, ainda ausente.
+- E-191: estimativa histórica de despachos tem testes parciais; condução, passadas e gasto total integrados pendentes.
+- E-192: interpretação de permalink e escolha de PR em mensagem não foi portada; rodada de revisão de PR pendente.
 - E-193: análise funcional e teste correspondente pendentes.
 - E-194: análise funcional e teste correspondente pendentes.
 - E-195: análise funcional e teste correspondente pendentes.

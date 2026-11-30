@@ -21,8 +21,8 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `construir-sem-saida-e249.test.mjs` | 7 | `comandos-cadeia.mjs`, `comandos.mjs` | — | Não executado neste levantamento |
 | `contornados-e241-e248.test.mjs` | 6 | `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `convergencia-f4.test.mjs` | 10 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a fixtures | 1 caso executado por extração literal controlada; demais casos pendentes |
-| `correcao-20261102-g1.test.mjs` | 12 | `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
-| `correcao-20261102-g2.test.mjs` | 15 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior | 9 casos executados; 1 diverge deliberadamente por recusar describe e testes ignorados; demais pendentes |
+| `correcao-20261102-g1.test.mjs` | 12 | `comandos.mjs` | mock do provedor anterior | 7 casos executados por extração literal controlada; demais casos pendentes |
+| `correcao-20261102-g2.test.mjs` | 15 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior | 10 casos executados; 1 diverge deliberadamente por recusar describe e testes ignorados; demais pendentes |
 | `correcao-20261102-g3.test.mjs` | 14 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `correcao-20261102-g4.test.mjs` | 15 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `correcao-20261102-g5.test.mjs` | 23 | `aval-humano.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
@@ -55,7 +55,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `isolamento-da-suite.test.mjs` | 2 | — | — | Não executado neste levantamento |
 | `lab-1810.test.mjs` | 15 | `comandos.mjs` | — | Não executado neste levantamento |
 | `lab-1910.test.mjs` | 12 | `comandos.mjs`, `laco.mjs` | — | Não executado neste levantamento |
-| `lab-2010.test.mjs` | 17 | `aval-humano.mjs`, `workflow-zambot.mjs` | — | 4 casos executados por extração literal controlada; demais casos pendentes |
+| `lab-2010.test.mjs` | 17 | `aval-humano.mjs`, `workflow-zambot.mjs` | — | 6 casos executados por extração literal controlada; demais casos pendentes |
 | `lote6.test.mjs` | 23 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills, referência a fixtures | Não executado neste levantamento |
 | `lote7.test.mjs` | 14 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `lote8.test.mjs` | 11 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
