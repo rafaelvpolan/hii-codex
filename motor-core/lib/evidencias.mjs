@@ -277,10 +277,11 @@ export function arquivoDeEvidencias(dirEvidencias, id, revisao) {
     return join(dirEvidencias, `${id}-${revisao}.json`);
 }
 export function relatorioConsistente(r, p) {
-    if (!r || typeof r.instante !== 'string' || !Number.isFinite(Date.parse(r.instante)) || r.versao !== 1 || r.plano !== p.plano.id || r.revisao !== p.revisao ||
+    if (!p?.plano || !Array.isArray(p.plano.criterios) || !r || typeof r.aprovado !== 'boolean' || typeof r.instante !== 'string' || !Number.isFinite(Date.parse(r.instante)) || r.versao !== 1 || r.plano !== p.plano.id || r.revisao !== p.revisao ||
         !/^[a-f0-9]{64}$/.test(String(r.fingerprint)) || !Array.isArray(r.evidencias) ||
         r.evidencias.length !== p.plano.criterios.length || new Set(r.evidencias.map(e => e?.criterio)).size !== r.evidencias.length)
         return false;
+    if (r.aprovado !== r.evidencias.every(e => e && (!e.obrigatorio || e.estado === 'aprovado'))) return false;
     return p.plano.criterios.every(c => {
         const e = r.evidencias.find(e => e?.criterio === c.id);
         if (!e || e.obrigatorio !== c.obrigatorio || !['aprovado', 'reprovado', 'inconclusivo', 'nao-aplicavel'].includes(e.estado) ||
@@ -290,17 +291,19 @@ export function relatorioConsistente(r, p) {
         if (e.estado === 'nao-aplicavel')
             return !c.obrigatorio && !!c.naoAplicavel;
         if (e.estado === 'aprovado')
-            return !!c.comando && e.exitCode === 0 && !e.timeout &&
+            return !!c.comando && e.exitCode === 0 && !e.timeout && !(ehCriterioDeTeste(c) && nenhumTesteRodou(e.saida)) &&
                 JSON.stringify(e.comando) === JSON.stringify([c.comando.binario, ...c.comando.argumentos].map(ocultarSegredos));
         return true;
     });
 }
-export async function evidenciaAtual(dirEvidencias, id, revisao, wt, escopo = null) {
+export async function evidenciaAtual(dirEvidencias, id, revisao, wt, escopo = null, plano = null) {
     const arquivo = arquivoDeEvidencias(dirEvidencias, id, revisao);
     if (!existsSync(arquivo))
         return false;
-    const r = JSON.parse(readFileSync(arquivo, 'utf8'));
-    return r.versao === 1 && r.plano === id && r.revisao === revisao && r.aprovado === true && r.fingerprint === await fingerprintDoTrabalho(wt, escopo);
+    let r;
+    try { r = JSON.parse(readFileSync(arquivo, 'utf8')); } catch { return false; }
+    if (!plano || plano.id !== id || !relatorioConsistente(r, { plano, revisao })) return false;
+    return r.aprovado === true && r.fingerprint === await fingerprintDoTrabalho(wt, escopo);
 }
 export async function arquivosEntreArvores(wt, de, para) {
     if (!de || !para)

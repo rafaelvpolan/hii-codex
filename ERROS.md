@@ -746,3 +746,7 @@ A verificação E-143 da origem falhava porque o resumo exibia o caminho complet
 ## HC-183 — critério de testes podia aprovar sem nenhum teste executado
 
 A coleta de evidência considerava apenas o código de saída e aprovava um executor de testes que informasse explicitamente zero testes com saída zero. A coleta agora usa o mesmo detector da prova vermelha e marca esse resultado como inconclusivo; um processo simulando executor reproduz o caso. O detector cobre mensagens reconhecidas, não prova que todo runner executou testes, e a evidência ainda não está integrada ao fecho do ciclo.
+
+## HC-184 — relatório inconsistente podia parecer evidência vigente
+
+A verificação de vigência confiava apenas em metadados e no campo `aprovado`, sem conferir os resultados ou o plano. Agora exige o plano, valida cada comando e resultado e rejeita divergência entre o campo agregado e os critérios obrigatórios; JSON inválido é recusado. Sem fornecer plano, a função retorna falso. Teste cobre relatório adulterado, critério reprovado, ausência de item e mudança da árvore. A verificação ainda não foi conectada ao fecho; o relatório local não é prova criptográfica contra alteração de estado por quem controla o processo.

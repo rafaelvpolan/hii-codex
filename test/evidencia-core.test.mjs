@@ -4,7 +4,7 @@ import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { fingerprintDoTrabalho, coletarEvidencias, relatorioConsistente } from '../motor-core/lib/evidencias.mjs'
+import { fingerprintDoTrabalho, coletarEvidencias, relatorioConsistente, evidenciaAtual, arquivoDeEvidencias } from '../motor-core/lib/evidencias.mjs'
 
 test('fingerprint inclui arquivos novos sem alterar o índice do usuário', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-fp-')); const git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'}).trim()
@@ -32,4 +32,21 @@ test('critério de testes com zero casos não aprova evidência', async () => {
  p.criterios[0].comando={binario:runner,argumentos:['run'],diretorio:'.',timeoutMs:10000};
  const r=await coletarEvidencias(p,1,d,saida);
  assert.equal(r.aprovado,false);assert.equal(r.evidencias[0].estado,'inconclusivo');assert.match(r.evidencias[0].saida,/nenhum teste rodou/);
+});
+
+
+test('vigência exige plano e recusa relatório alterado ou inconsistente', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-ev-verifica-')),saida=mkdtempSync(join(tmpdir(),'hii-rel-verifica-'));
+ execFileSync('git',['init','-q',d]);const p=plano();
+ const r=await coletarEvidencias(p,1,d,saida,async()=>({stdout:'ok',stderr:'',err:null,timeout:false}));
+ const vigente=()=>evidenciaAtual(saida,p.id,1,d,null,p);
+ assert.equal(await vigente(),true);assert.equal(await evidenciaAtual(saida,p.id,1,d),false);
+ const arquivo=arquivoDeEvidencias(saida,p.id,1);
+ const salvar=x=>writeFileSync(arquivo,JSON.stringify(x));
+ const falha=structuredClone(r);falha.evidencias[0].estado='reprovado';falha.evidencias[0].exitCode=1;salvar(falha);
+ assert.equal(relatorioConsistente(falha,{plano:p,revisao:1}),false);assert.equal(await vigente(),false);
+ const adulterado=structuredClone(r);adulterado.evidencias[0].comando=['outro'];salvar(adulterado);assert.equal(await vigente(),false);
+ const ausente=structuredClone(r);ausente.evidencias[0]=null;salvar(ausente);assert.equal(await vigente(),false);
+ salvar(r);writeFileSync(join(d,'mudou.txt'),'mudou');assert.equal(await vigente(),false);
+ writeFileSync(arquivo,'{');assert.equal(await vigente(),false);
 });
