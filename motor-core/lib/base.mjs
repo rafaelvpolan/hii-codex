@@ -12,26 +12,30 @@ export function registrar(raiz, registro) {
     mkdirSync(dirname(arquivo), { recursive: true });
     appendFileSync(arquivo, JSON.stringify({ quando: new Date().toISOString(), ...registro }) + '\n', { mode: 0o600 });
 }
-export function lerBase(raiz) {
+function lerBaseDetalhada(raiz) {
     const arquivo = arquivoDaBase(raiz);
-    if (!existsSync(arquivo))
-        return [];
+    if (!existsSync(arquivo)) return { registros: [], ignorados: 0 };
     const registros = [];
+    let ignorados = 0;
     for (const linha of readFileSync(arquivo, 'utf8').split('\n')) {
-        if (!linha.trim())
-            continue;
+        if (!linha.trim()) continue;
         try {
             const registro = JSON.parse(linha);
-            if (!registro || typeof registro !== 'object' || Array.isArray(registro)) continue;
-            if (registro.tipo === 'achado' && (typeof registro.criterio !== 'string' || typeof registro.reason !== 'string' ||
+            if (!registro || typeof registro !== 'object' || Array.isArray(registro) ||
+                (registro.tipo === 'achado' && (typeof registro.criterio !== 'string' || typeof registro.reason !== 'string' ||
                 (registro.arquivos !== undefined && (!Array.isArray(registro.arquivos) || !registro.arquivos.every(a => typeof a === 'string'))) ||
-                (registro.origem !== undefined && typeof registro.origem !== 'string'))) continue;
-            if (registro.tipo === 'nota' && (typeof registro.chave !== 'string' || typeof registro.texto !== 'string')) continue;
+                (registro.origem !== undefined && typeof registro.origem !== 'string'))) ||
+                (registro.tipo === 'nota' && (typeof registro.chave !== 'string' || typeof registro.texto !== 'string'))) {
+                ignorados++;
+                continue;
+            }
             registros.push(registro);
-        }
-        catch { }
+        } catch { ignorados++; }
     }
-    return registros;
+    return { registros, ignorados };
+}
+export function lerBase(raiz) {
+    return lerBaseDetalhada(raiz).registros;
 }
 export function casaCaminho(padrao, arquivo) {
     const escapado = String(padrao).replace(/[.+^${}()|[\]\\]/g, '\\$&');
@@ -202,10 +206,11 @@ export function baseParaOPayload(raiz, arquivos) {
 export function relatarBase(raiz, arquivos = []) {
     const declaradas = regrasDeclaradas(raiz);
     const achados = achadosRecorrentes(raiz, arquivos);
-    const registros = lerBase(raiz);
+    const { registros, ignorados } = lerBaseDetalhada(raiz);
     const notas = registros.filter(r => r.tipo === 'nota');
     const linhas = [
         `base do repositorio — ${arquivoDaBase(raiz)}`,
+        ...(ignorados ? [`AVISO: ${ignorados} registro(s) inválido(s) ignorado(s); confira a base antes de tirar conclusões.`] : []),
         '',
         'DECLARADO PELO REPOSITORIO:',
         declaradas.arquivo

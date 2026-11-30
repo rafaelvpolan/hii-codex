@@ -29,5 +29,5 @@ test('base ignora linhas inválidas ou registros malformados sem perder notas v�
  const nota=executar('nota','chave','valor');assert.equal(nota.status,0,nota.stderr)
  const arquivo=nota.stdout.trim().split('\n').at(-1)
  appendFileSync(arquivo,['null','[]',JSON.stringify({tipo:'achado',criterio:'c-erro',reason:42}),'{invalido',''].join('\n'))
- const resultado=executar();assert.equal(resultado.status,0,resultado.stderr);assert.match(resultado.stdout,/valor/)
+ const resultado=executar();assert.equal(resultado.status,0,resultado.stderr);assert.match(resultado.stdout,/valor/);assert.match(resultado.stdout,/4 registro\(s\) inválido\(s\) ignorado\(s\)/)
 })

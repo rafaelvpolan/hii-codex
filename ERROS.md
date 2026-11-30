@@ -540,4 +540,4 @@
 
 ## HC-133 — registro JSON válido malformado interrompia a base
 
-**Corrigido no leitor isolado e na CLI de base.** A leitura ignorava JSON inválido, mas aceitava `null`, listas ou achados com campos de tipo incorreto, que depois podiam lançar exceção no relatório. O leitor ignora esses registros e preserva os registros válidos. `test/base-cli.test.mjs` cobre linhas inválidas e registros malformados; sete casos originais da base também passaram no seletor. A detecção e o relato de corrupção, concorrência de escrita e ingestão integrada pelo gate ainda precisam de análise.
+**Corrigido no leitor isolado e na CLI de base.** A leitura ignorava JSON inválido, mas aceitava `null`, listas ou achados com campos de tipo incorreto, que depois podiam lançar exceção no relatório. O leitor ignora esses registros e preserva os registros válidos. `test/base-cli.test.mjs` cobre linhas inválidas e registros malformados; sete casos originais da base também passaram no seletor. O relatório da CLI agora informa a quantidade de registros ignorados. A propagação desse aviso ao payload, concorrência de escrita e ingestão integrada pelo gate ainda precisam de análise.
