@@ -469,7 +469,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-284: análise funcional e teste correspondente pendentes.
 - E-285: análise funcional e teste correspondente pendentes.
 - E-286: casos de negação verificados; integração do ciclo pendente.
-- E-287: análise funcional e teste correspondente pendentes.
+- E-287: instalação e comando de modo verificados em caminho com espaços; demais comandos da origem ainda não estão disponíveis.
 - E-288: cenários de requisitos e evidência ausente testados; demais cenários e ciclo pendentes.
 - E-289: análise funcional e teste correspondente pendentes.
 
