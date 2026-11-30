@@ -58,6 +58,8 @@ A assinatura opcional exige chave fixada na abertura, rascunho sem pendências e
 
 A integração grava uma intenção antes de aplicar o patch. `recuperar` reconhece a árvore anterior ou a árvore esperada; se a árvore for diferente de ambas, recusa e preserva as alterações para inspeção.
 
-Após integrar, `revisar-microtask` executa uma revisão separada em leitura e `feito` avança o checkpoint somente com pré-checagem e revisão aprovadas na mesma árvore. O provador pode registrar a prova do vermelho e os blobs de teste antes do escritor; reabertura da prova, encerramento de fases, evidência completa e laço ainda não estão integrados.
+Após integrar, `revisar-microtask` executa uma revisão separada em leitura e `feito` avança o checkpoint somente com pré-checagem e revisão aprovadas na mesma árvore. O provador pode registrar a prova do vermelho e os blobs de teste antes do escritor, cujo fechamento exige que os mesmos testes passem; reabertura da prova, encerramento de fases, evidência completa e laço ainda não estão integrados.
 
 O reparo usa o motivo da revisão reprovada, segue o mesmo conjunto de arquivos e respeita `MOTOR_REPARO_VOLTAS` (padrão 2). A nova revisão considera o diff completo desde o início da microtask. O laço automático e a reabertura da prova do vermelho ainda não estão integrados.
+
+A assinatura do plano também vincula a cadeia de fases. Assinaturas criadas antes dessa vinculação não são consideradas vigentes. Como a revisão do plano ainda não está integrada, é necessário abrir uma nova execução e assinar novamente.

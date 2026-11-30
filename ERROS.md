@@ -702,3 +702,11 @@ O juízo do vermelho podia retornar sucesso sem resultado para todos os comandos
 ## HC-172 — microtask de teste não podia provar o vermelho no ciclo
 
 O despacho tratava testes que deveriam falhar como pré-checagem reprovada e o fechamento recusava todo plano com provador. Agora o provador executa a prova do vermelho no worktree isolado, vincula comandos e blobs à árvore e só fecha com prova e revisão válidas; o próximo escritor verifica que os blobs continuam iguais. `test/plano-codex.test.mjs` usa Node e Git reais para testar caso verde recusado e caso vermelho aceito com Codex simulado. Reabertura, provas isoladas de revisões e o fluxo completo da origem ainda não estão portados.
+
+## HC-173 — fechamento não provava o verde dos testes anteriores
+
+O escritor podia avançar o checkpoint após revisão e pré-checagem sem repetir a prova dos testes que falharam no Provar. O fechamento agora reconstrói e compara os mesmos comandos e blobs da prova vermelha, executa-os e exige resultado verde; rejeita zero testes ou execução inconclusiva. `test/plano-codex.test.mjs` cobre falha e sucesso com Node real e Codex simulado. Isso não substitui a evidência completa do plano.
+
+## HC-174 — alteração da cadeia não invalidava assinatura do plano
+
+A assinatura vinculava o elenco, mas não a cadeia que define o provador. O plano passa a vincular a impressão das fases; a verificação recusa alteração. Assinaturas criadas antes dessa proteção não contêm a impressão e não são aceitas como vigentes; como a revisão do plano ainda não existe, exigem nova execução e nova assinatura. O teste altera a cadeia e verifica invalidação.
