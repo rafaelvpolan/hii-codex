@@ -9,7 +9,7 @@ A [comparação sintática](auditoria-exports.md) identifica 239 nomes exportado
 | `aval-humano.mjs` | 21 | Leitor e comprovação da origem dependem do transcript anterior. Autoria, vínculo e frescor de autorização Codex precisam de implementação e prova própria. |
 | `workflow-despacho.mjs` e `workflow-zambot.mjs` | 15 | Transporte da origem não está presente. As garantias de vínculo entre pedido, resultado, arquivos e fingerprint devem ser preservadas no adaptador Codex, sem Nexus. |
 | `decisao.mjs` | 3 | Interfaces específicas do serviço JEV não foram portadas; o destino usa segunda opinião estruturada Codex. Validar comportamento e tratamento de falhas no ciclo. |
-| `harness.mjs` | 23 | Parte das interfaces é específica do provedor anterior; outras incluem autorização, progresso e isolamento. Conferir cada garantia no adaptador Codex e nos testes antes de considerá-la substituída. |
+| `harness.mjs` | 23 | Classificação dos 23 nomes em [auditoria do harness](auditoria-harness.md); autorização, progresso e isolamento ainda exigem prova integrada. |
 | `medicao-total.mjs` e `medicao.mjs` | 28 | Interfaces antigas de descoberta, agregação e apresentação não estão presentes com esses nomes. O equivalente de API e a estimativa são parciais; ver [auditoria da medição](auditoria-medicao.md). |
 
 Os totais são derivados do inventário atual e precisam ser reavaliados quando módulos forem alterados. A verificação reprodutível detecta mudança nos dados da comparação; ela não atualiza automaticamente esta interpretação funcional.
