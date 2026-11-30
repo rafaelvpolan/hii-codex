@@ -938,3 +938,7 @@ O preparador do gate exigia cabeçalhos sem espaços e não reconhecia caminhos 
 ## HC-229 — Comparação aceitava gate e avaliação de outra árvore
 
 O comparador exigia o mesmo comando de gate, mas não vinculava sua execução nem a avaliação à árvore final produzida por cada competidor. O executor agora registra o fingerprint final; o comparador exige correspondência com gate estável, avaliação e evidência do ciclo do motor. Testes verificam a rejeição de registros divergentes e a gravação no executor simulado. Esses vínculos não autenticam JSON, não provam cegueira nem resolvem o isolamento parcial da arena.
+
+## HC-230 — Suíte herdava variáveis de capacidade e carregamento
+
+O filtro de ambiente removia nomes comuns de segredos, mas preservava variáveis como `AWS_ACCESS_KEY_ID`, `SSH_AUTH_SOCK`, `LD_PRELOAD`, `PYTHONPATH` e `BASH_ENV`. A suíte agora herda apenas uma lista explícita de variáveis de sistema, caminho e localidade, e define homes e diretórios temporários próprios. O teste verifica a remoção dessas variáveis. Isso separa o ambiente do processo, mas não cria isolamento de rede ou de sistema de arquivos; invocar testes diretamente fora do runner não recebe essa proteção.

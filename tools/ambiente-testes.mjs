@@ -2,9 +2,10 @@ import { join } from 'node:path'
 
 // Não é sandbox de rede ou do sistema de arquivos: apenas separa o ambiente.
 export function ambienteDaSuite(dir, origem = process.env, plataforma = process.platform) {
-  const env = Object.fromEntries(Object.entries(origem).filter(([k]) =>
-    !/^(?:MOTOR_|HII_CODEX_|CODEX_|GIT_|XDG_|NODE_OPTIONS$|NODE_PATH$)/i.test(k) &&
-    !/(?:TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY)/i.test(k)))
+  // Lista explícita: negar apenas nomes comuns de segredo deixa passar agentes
+  // SSH, credenciais de nuvem e opções de carregamento ou interpretação.
+  const permitidas = new Set(['PATH', 'PATHEXT', 'SYSTEMROOT', 'WINDIR', 'SYSTEMDRIVE', 'COMSPEC', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'TERM'])
+  const env = Object.fromEntries(Object.entries(origem).filter(([k]) => permitidas.has(k.toUpperCase())))
   return Object.assign(env, {
     HOME: join(dir, 'home'), USERPROFILE: join(dir, 'home'),
     MOTOR_HOME: join(dir, 'motor'), CODEX_HOME: join(dir, 'codex'),
