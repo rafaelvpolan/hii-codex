@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { documentoDeDerivados, conferirDerivados } from '../motor-core/lib/derivados.mjs'
+import { documentoDeDerivados, conferirDerivados, toolsSemCobertura } from '../motor-core/lib/derivados.mjs'
 test('detecta ausência ou enfraquecimento de critério obrigatório',()=>{
  const criterio={id:'lint',obrigatorio:true,comando:{binario:'eslint',argumentos:['src'],diretorio:'.'}}
  const doc=documentoDeDerivados([criterio],['src'])
@@ -47,4 +47,18 @@ test('E-282: critério escopado não omite arquivo previsto que deveria verifica
  const plano=args=>({criterios:[{...original,comando:{...original.comando,argumentos:args}}]})
  assert.equal(conferirDerivados(doc,plano(['src/a.js']),{previstos}).trocados.length,1)
  assert.equal(conferirDerivados(doc,plano(previstos),{previstos}).escopados.length,1)
+})
+
+test('E-260: mesma ferramenta obrigatória sob outro id cobre sem enfraquecer o comando',()=>{
+ const obrig={id:'teste',obrigatorio:true,comando:{binario:'./node_modules/.bin/jest',argumentos:['--config','jest.config.ts'],diretorio:'core'}}
+ const alternativo={...obrig,id:'validacao',comando:{...obrig.comando,argumentos:[...obrig.comando.argumentos,'--silent']}}
+ assert.deepEqual(toolsSemCobertura([obrig],[alternativo]),[])
+ assert.deepEqual(toolsSemCobertura([obrig],[{...alternativo,obrigatorio:false}]),[obrig])
+ assert.deepEqual(toolsSemCobertura([obrig],[{...alternativo,id:'teste',comando:{...obrig.comando,argumentos:['subset']}}]),[obrig])
+ assert.deepEqual(toolsSemCobertura([obrig],[{...alternativo,id:'teste',obrigatorio:false,substituiu:'dispensa registrada'}]),[])
+ const propria={...obrig,comando:{...obrig.comando,binario:'./verificador'}}
+ assert.deepEqual(toolsSemCobertura([propria],[{...propria,comando:{...propria.comando,argumentos:[...propria.comando.argumentos,'--silent']}}]),[propria])
+ assert.deepEqual(toolsSemCobertura([obrig],[{id:'teste',obrigatorio:true}]),[obrig])
+ const posicional={...obrig,comando:{...obrig.comando,argumentos:[...obrig.comando.argumentos,'--','--silent']}}
+ assert.deepEqual(toolsSemCobertura([obrig],[posicional]),[obrig])
 })

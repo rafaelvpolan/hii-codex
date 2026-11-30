@@ -9,12 +9,35 @@ export function assinaturaDoCriterio(c) {
     const corpo = cmd ? [cmd.binario, ...cmd.argumentos, cmd.diretorio ?? '.'] : ['(sem comando)'];
     return createHash('sha256').update(JSON.stringify(corpo)).digest('hex').slice(0, 16);
 }
-const SO_SAIDA = new Set(['--silent', '--verbose', '--color', '--colors', '--no-color', '--no-colors']);
+const JEST_SO_SAIDA = new Set(['--silent', '--verbose', '--color', '--colors', '--no-color', '--no-colors']);
+const ehJest = binario => /^(?:jest|(?:\.\/)?node_modules\/\.bin\/jest)$/.test(binario ?? '');
 export function assinaturaDeCobertura(c) {
     const cmd = c.comando;
     if (!cmd)
         return assinaturaDoCriterio(c);
-    return assinaturaDoCriterio({ comando: { ...cmd, argumentos: (cmd.argumentos ?? []).filter(a => !SO_SAIDA.has(a)), diretorio: (cmd.diretorio ?? '.').replace(/^\.\/+/, '').replace(/\/+$/, '') || '.' } });
+    let depoisDoSeparador = false;
+    const argumentos = (cmd.argumentos ?? []).filter(a => {
+        if (a === '--') { depoisDoSeparador = true; return true; }
+        return depoisDoSeparador || !ehJest(cmd.binario) || !JEST_SO_SAIDA.has(a);
+    });
+    return assinaturaDoCriterio({ comando: { ...cmd, argumentos, diretorio: (cmd.diretorio ?? '.').replace(/^\.\/+/, '').replace(/\/+$/, '') || '.' } });
+}
+// A dispensa explícita é registrada como substituição; não é prova de execução.
+export function toolsSemCobertura(derivadas, doPlano) {
+    const validos = Array.isArray(doPlano) ? doPlano : [];
+    const comandoValido = c => typeof c?.comando?.binario === 'string' && !!c.comando.binario.trim() &&
+        Array.isArray(c.comando.argumentos) && c.comando.argumentos.every(a => typeof a === 'string') &&
+        (c.comando.diretorio === undefined || typeof c.comando.diretorio === 'string');
+    return (Array.isArray(derivadas) ? derivadas : []).filter(d => {
+        if (!d?.obrigatorio) return false;
+        return !validos.some(c => {
+            if (!c) return false;
+            const substituiu = typeof c.substituiu === 'string' && c.substituiu.trim();
+            if (substituiu && (typeof d.id === 'string' && d.id && (c.id === d.id || citaOId(c.substituiu, d.id)))) return true;
+            return c.obrigatorio === true && comandoValido(d) && comandoValido(c) &&
+                assinaturaDeCobertura(d) === assinaturaDeCobertura(c);
+        });
+    });
 }
 export function documentoDeDerivados(criterios, areas, origem = 'diff') {
     return {

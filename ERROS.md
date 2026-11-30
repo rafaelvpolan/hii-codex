@@ -367,3 +367,7 @@
 ## HC-092 — DTO explícito de saída podia perder alerta de contrato
 
 **Corrigido no detector isolado.** Quando todos os caminhos previstos já existiam em um pacote, o ramo de filtragem descartava até uma referência explícita a DTO de resposta/saída. Esse sinal agora é forte; DTO de entrada genérico continua filtrado. `test/contrato-e261.test.mjs` cobre arquivo e diretório existentes, campo somente lido, campo escrito e literal de objeto. A aplicação do alerta no plano e no ciclo ainda precisa ser integrada.
+
+## HC-093 — cobertura de ferramentas ignorava flags sem conhecer a ferramenta
+
+**Corrigido no componente isolado.** A assinatura de cobertura ignorava flags de saída em qualquer binário, mesmo quando poderiam alterar o comportamento. Agora a equivalência é limitada ao Jest identificado e não remove argumentos depois de `--`. `toolsSemCobertura` compara comandos obrigatórios e registra substituições explícitas, sem aceitar apenas um ID igual com comando diferente. `test/derivados-core.test.mjs` verifica os casos E-260 e os negativos. A chamada no plano, a execução e o certificado ainda não estão integrados.

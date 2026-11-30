@@ -443,7 +443,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-257: análise funcional e teste correspondente pendentes.
 - E-258: análise funcional e teste correspondente pendentes.
 - E-259: análise funcional e teste correspondente pendentes.
-- E-260: análise funcional e teste correspondente pendentes.
+- E-260: equivalência de comando e exceção registrada testadas no núcleo; integração ao plano e ao fecho pendente (HC-093).
 - E-261: casos de membro lido/escrito, literal e DTO de saída testados; integração do plano pendente (HC-092).
 - E-262: fixture verificada em teste original E-265; restante e ciclo pendentes.
 - E-263: análise funcional e teste correspondente pendentes.
