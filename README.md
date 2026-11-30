@@ -22,6 +22,9 @@ node bin/hii.mjs plano --assinar '<id>' --hash '<sha256-do-rascunho>'
 node bin/hii.mjs plano --verificar '<id>'
 node bin/hii.mjs proxima --execucao '<id>'
 node bin/hii.mjs despachar --execucao '<id>'
+node bin/hii.mjs integrar --execucao '<id>'
+# Após interrupção durante a aplicação:
+node bin/hii.mjs recuperar --execucao '<id>'
 node bin/hii.mjs base
 node bin/hii.mjs base nota 'chave' 'aprendizado'
 node bin/hii.mjs gate --base '<sha-completo-da-base>' --objetivo 'descrever a mudança'
@@ -45,4 +48,6 @@ A assinatura opcional exige chave fixada na abertura, rascunho sem pendências e
 
 `proxima` prepara e mostra o pedido da próxima microtask, com contrato e base, mas ainda não despacha o especialista nem altera o checkout.
 
-`despachar` executa uma microtask escritora em worktree temporário e salva uma proposta de patch fora do checkout. Ele rejeita alterações fora dos arquivos previstos e registra pré-checagens alcançáveis, mas ainda não aplica a proposta, coleta a evidência completa ou conclui a microtask. O worktree é isolamento de arquivos, não prova de contenção completa das ferramentas ou da rede.
+`despachar` executa uma microtask escritora em worktree temporário e salva uma proposta de patch fora do checkout. Ele rejeita alterações fora dos arquivos previstos e registra pré-checagens alcançáveis, `integrar` aplica somente proposta íntegra com pré-checagem executada e aprovada, após conferir plano, ramo e árvore. A microtask ainda não é concluída nem tem evidência completa. O worktree é isolamento de arquivos, não prova de contenção completa das ferramentas ou da rede.
+
+A integração grava uma intenção antes de aplicar o patch. `recuperar` reconhece a árvore anterior ou a árvore esperada; se a árvore for diferente de ambas, recusa e preserva as alterações para inspeção.

@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { dirDaExecucao, lerExecucao, salvarExecucao } from '../motor-core/lib/estado.mjs';
 import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs';
-import { despacharMicrotaskIsolada, prepararProximaMicrotask } from '../motor-core/lib/despacho-codex.mjs';
+import { despacharMicrotaskIsolada, integrarPropostaCodex, prepararProximaMicrotask, recuperarIntegracaoCodex } from '../motor-core/lib/despacho-codex.mjs';
 import { definirChave } from '../motor-core/lib/chave-humana.mjs';
 
 test('rascunho é vinculado à execução e não aprova plano nem esconde garantias', async () => {
@@ -99,12 +99,27 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   process.env.HII_TEST_PRE_MUTAR='1'; await assert.rejects(()=>despacharMicrotaskIsolada(pedidoDespacho),/pré-checagem alterou/); delete process.env.HII_TEST_PRE_MUTAR;
   process.env.HII_TEST_PRE_FALHAR='1'; const reprovada=await despacharMicrotaskIsolada(pedidoDespacho); delete process.env.HII_TEST_PRE_FALHAR;
   assert.equal(reprovada.prechecagem.estado,'reprovada'); assert.equal(reprovada.prechecagem.rodados[0].ok,false);
+  await assert.rejects(()=>integrarPropostaCodex({raiz:repo,id:aberta.id}),/pré-checagem não está completa/);
   const estadoParaTeste=lerExecucao(repo,aberta.id).estado; estadoParaTeste.checkpoint.tentativas=[]; salvarExecucao(dirDaExecucao(repo,aberta.id),estadoParaTeste);
   const proposta=await despacharMicrotaskIsolada(pedidoDespacho); assert.equal(proposta.estado,'proposta'); assert.deepEqual(proposta.arquivos,['a.txt']); assert.equal(proposta.prechecagem.estado,'executada'); assert.equal(proposta.prechecagem.rodados[0].ok,true);
   assert.match(readFileSync(proposta.patchArquivo,'utf8'),/proposta/); assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),original);
   await assert.rejects(()=>despacharMicrotaskIsolada(pedidoDespacho),/proposta pendente/);
   const repetido=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'despachar','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
   assert.equal(repetido.status,2); assert.match(repetido.stderr,/proposta pendente/);
+  const patchOriginal=readFileSync(proposta.patchArquivo); writeFileSync(proposta.patchArquivo,'patch alterado');
+  await assert.rejects(()=>integrarPropostaCodex({raiz:repo,id:aberta.id}),/patch da proposta foi alterado/); writeFileSync(proposta.patchArquivo,patchOriginal);
+  const simulado=lerExecucao(repo,aberta.id).estado; simulado.checkpoint.tentativas[0].estado='integrando'; salvarExecucao(dirDaExecucao(repo,aberta.id),simulado);
+  writeFileSync(join(repo,'a.txt'),'alteração externa\n');
+  await assert.rejects(()=>recuperarIntegracaoCodex({raiz:repo,id:aberta.id}),/inspecione/);
+  assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),'alteração externa\n');
+  writeFileSync(join(repo,'a.txt'),original);
+  const recuperadoCli=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'recuperar','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
+  assert.equal(recuperadoCli.status,0,recuperadoCli.stderr); assert.equal(JSON.parse(recuperadoCli.stdout).estado,'proposta');
+  const integrarCli=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'integrar','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
+  assert.equal(integrarCli.status,0,integrarCli.stderr); const integrado=JSON.parse(integrarCli.stdout); assert.equal(integrado.estado,'aplicada'); assert.equal(integrado.concluida,false);
+  assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),'proposta\n');
+  const interrompido=lerExecucao(repo,aberta.id).estado; interrompido.checkpoint.tentativas[0].estado='integrando'; interrompido.status='PLAN_APPROVED'; salvarExecucao(dirDaExecucao(repo,aberta.id),interrompido);
+  assert.equal((await recuperarIntegracaoCodex({raiz:repo,id:aberta.id})).estado,'aplicada');
   const verificar=()=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'plano','--verificar',aberta.id],{cwd:repo,encoding:'utf8'});
   const valido=verificar(); assert.equal(valido.status,0); assert.equal(JSON.parse(valido.stdout).vigente,true);
   writeFileSync(join(dirDaExecucao(repo,aberta.id),'planos','revisao-1.json'),'{}\n');

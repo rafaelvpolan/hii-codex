@@ -682,3 +682,7 @@ O motor só preparava o pedido. `despachar --execucao` agora executa especialist
 ## HC-167 — proposta isolada não registrava pré-checagem
 
 O despacho gerava patch sem rodar os critérios alcançáveis do write set. Agora executa a pré-checagem no worktree temporário, registra comandos, resultados e estado, e recusa a proposta se a checagem alterar o patch. `test/plano-codex.test.mjs` cobre sucesso, falha e mutação. A pré-checagem não substitui evidência completa; uma proposta reprovada ou não executada ainda não pode ser considerada concluída.
+
+## HC-168 — proposta isolada não podia ser integrada com recuperação
+
+A proposta não tinha aplicação controlada. `integrar` exige assinatura vigente, ramo e árvore originais, hash íntegro e pré-checagem completa, grava intenção antes de aplicar e compara a árvore resultante. `recuperar` reconhece início ou resultado esperado; divergência é preservada para inspeção. `test/plano-codex.test.mjs` cobre reprovação, patch adulterado e interrupção simulada nos dois pontos. A aplicação não conclui a microtask nem substitui evidência ou revisão; concorrência externa e interrupções reais ainda requerem validação adicional.

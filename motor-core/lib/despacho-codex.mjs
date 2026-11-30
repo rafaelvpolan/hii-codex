@@ -1,5 +1,5 @@
 // Preparação verificável: ainda não executa nem altera o checkout.
-import { existsSync, lstatSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
@@ -26,7 +26,7 @@ export async function prepararProximaMicrotask({ raiz, id }) {
     const feitas = estado.checkpoint?.feitas, tentativas = estado.checkpoint?.tentativas;
     if (!Array.isArray(feitas) || !Array.isArray(tentativas) || new Set(feitas).size !== feitas.length ||
         feitas.some(f => !plano.microtasks.some(m => m.id === f))) throw new Error('checkpoint inválido');
-    if (tentativas.some(t => ['executando', 'proposta'].includes(t?.estado))) throw new Error('já há microtask em execução ou proposta pendente');
+    if (tentativas.some(t => ['executando', 'proposta', 'integrando', 'aplicada'].includes(t?.estado))) throw new Error('já há microtask em execução ou proposta pendente');
     for (const m of plano.microtasks.filter(m => feitas.includes(m.id)))
         if (m.dependeDe.some(d => !feitas.includes(d))) throw new Error('checkpoint viola dependências');
     const m = plano.microtasks.find(m => !feitas.includes(m.id) && m.dependeDe.every(d => feitas.includes(d)));
@@ -109,6 +109,8 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog }) {
         const prechecagem = await preChecarMicrotask({ raiz: posto.dir, criterios: plano.criterios, microtask: { ...preparado.microtask, escopo: preparado.spec.escopo }, tocados });
         const depoisDaChecagem = await pedacoDaMicrotask(posto, ancora);
         if (depoisDaChecagem.patch !== pedaco.patch) throw new Error('pré-checagem alterou a proposta; execute-a novamente');
+        const arvoreProposta = await runGit(posto.dir, ['write-tree']);
+        if (arvoreProposta.err || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(arvoreProposta.stdout.trim())) throw new Error('árvore da proposta inválida');
         const estadoDaChecagem = prechecagem.rodados.some(x => !x.ok) || prechecagem.inconclusivos.length ? 'reprovada' :
             !prechecagem.rodados.length ? 'não executada' : prechecagem.pulados.length ? 'incompleta' : 'executada';
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== preparado.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }))
@@ -117,7 +119,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog }) {
         const patchArquivo = join(dirLog, `proposta-${randomUUID()}.patch`);
         escreverAtomico(patchArquivo, pedaco.patch);
         const tentativa = { id: randomUUID(), microtask: preparado.microtask.id, estado: 'proposta', planoHash: preparado.planoHash,
-            fingerprint: preparado.fingerprint, ancora, arquivos: tocados, patchArquivo, patchHash, log: r.log, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
+            fingerprint: preparado.fingerprint, ancora, arvoreProposta: arvoreProposta.stdout.trim(), arquivos: tocados, patchArquivo, patchHash, log: r.log, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
             usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
         estado.checkpoint.tentativas.push(tentativa);
         salvarExecucao(dir, estado);
@@ -128,4 +130,81 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog }) {
         try { if (isolamento) await limparIsolamento(raiz, [...isolamento.postos, isolamento.consolidacao]); }
         finally { soltarTravaDoLaco(dir); }
     }
+}
+
+function tentativaUnica(estado, estados) {
+    const encontradas = (estado.checkpoint?.tentativas ?? []).filter(t => estados.includes(t?.estado));
+    if (encontradas.length !== 1) throw new Error('execução não tem uma única proposta no estado esperado');
+    return encontradas[0];
+}
+function prechecagemApta(t) {
+    const p = t.prechecagem;
+    return p?.estado === 'executada' && Array.isArray(p.rodados) && p.rodados.length > 0 && p.rodados.every(r => r.ok === true) &&
+        Array.isArray(p.pulados) && !p.pulados.length && Array.isArray(p.inconclusivos) && !p.inconclusivos.length &&
+        Array.isArray(p.alheios) && !p.alheios.length;
+}
+const hashDaArvore = arvore => createHash('sha256').update(arvore).digest('hex');
+async function ramoVigente(raiz, estado) {
+    const r = await runGit(raiz, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
+    return !r.err && r.stdout.trim() === estado.ramo && estado.ramo !== estado.base;
+}
+
+// A intenção é gravada antes do git apply. Interrupção é tratada pelo comando de
+// recuperação, sem reverter arquivos do usuário automaticamente.
+export async function integrarPropostaCodex({ raiz, id }) {
+    const { dir } = lerExecucao(raiz, id);
+    if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
+    tomarTravaDoLaco(dir, 'integrar');
+    let pasta;
+    try {
+        const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
+        const t = tentativaUnica(estado, ['proposta']);
+        if (!assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado)) throw new Error('plano ou ramo não está vigente');
+        if (!prechecagemApta(t)) throw new Error('pré-checagem não está completa e aprovada');
+        if (!/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(t.arvoreProposta ?? '') || !/^[a-f0-9]{64}$/.test(t.patchHash ?? '')) throw new Error('identidade da proposta inválida');
+        if (await fingerprintDoTrabalho(raiz) !== t.fingerprint) throw new Error('árvore mudou desde o despacho');
+        const stat = lstatSync(t.patchArquivo);
+        if (!stat.isFile() || stat.size > 32 * 1024 * 1024) throw new Error('arquivo de proposta inválido');
+        const patch = readFileSync(t.patchArquivo);
+        if (createHash('sha256').update(patch).digest('hex') !== t.patchHash) throw new Error('patch da proposta foi alterado');
+        exigirForaDoCheckout(raiz, tmpdir());
+        pasta = mkdtempSync(join(tmpdir(), 'hii-aplicar-'));
+        const copia = join(pasta, 'proposta.patch'); writeFileSync(copia, patch, { flag: 'wx', mode: 0o600 });
+        const verificar = await runGit(raiz, ['apply', '--check', '--binary', '--', copia]);
+        if (verificar.err) throw new Error(`patch não se aplica: ${verificar.stderr.trim() || verificar.err.message}`);
+        if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== t.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
+            throw new Error('estado, árvore, plano ou ramo mudou antes da integração');
+        t.estado = 'integrando'; t.integracaoIniciadaEm = new Date().toISOString(); salvarExecucao(dir, estado);
+        const intencao = lerExecucao(raiz, id).estado;
+        if (tentativaUnica(intencao, ['integrando']).id !== t.id || JSON.stringify(intencao) !== JSON.stringify(estado)) throw new Error('intenção de integração não foi persistida');
+        if (await fingerprintDoTrabalho(raiz) !== t.fingerprint || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
+            throw new Error('árvore, plano ou ramo mudou antes da aplicação; execute recuperação');
+        const aplicado = await runGit(raiz, ['apply', '--binary', '--', copia]);
+        if (aplicado.err) throw new Error(`aplicação interrompida; execute recuperação: ${aplicado.stderr.trim() || aplicado.err.message}`);
+        if (await fingerprintDoTrabalho(raiz) !== hashDaArvore(t.arvoreProposta)) throw new Error('árvore resultante diverge; execute recuperação e inspecione');
+        t.estado = 'aplicada'; t.integradaEm = new Date().toISOString(); estado.status = 'EXECUTING'; salvarExecucao(dir, estado);
+        if (tentativaUnica(lerExecucao(raiz, id).estado, ['aplicada']).id !== t.id) throw new Error('resultado não foi persistido; execute recuperação');
+        return { id: t.id, microtask: t.microtask, estado: t.estado, fingerprint: hashDaArvore(t.arvoreProposta), concluida: false };
+    } finally {
+        try { if (pasta) rmSync(pasta, { recursive: true, force: true }); }
+        finally { soltarTravaDoLaco(dir); }
+    }
+}
+
+export async function recuperarIntegracaoCodex({ raiz, id }) {
+    const { dir } = lerExecucao(raiz, id);
+    if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
+    tomarTravaDoLaco(dir, 'recuperar');
+    try {
+        const { estado } = lerExecucao(raiz, id), t = tentativaUnica(estado, ['integrando']);
+        if (!assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado) ||
+            !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(t.arvoreProposta ?? '')) throw new Error('plano, ramo ou proposta inválido para recuperação');
+        const atual = await fingerprintDoTrabalho(raiz);
+        if (atual === t.fingerprint) t.estado = 'proposta';
+        else if (atual === hashDaArvore(t.arvoreProposta)) { t.estado = 'aplicada'; t.integradaEm = new Date().toISOString(); estado.status = 'EXECUTING'; }
+        else throw new Error('árvore não corresponde ao início nem à proposta; inspecione sem descartar alterações');
+        salvarExecucao(dir, estado);
+        if (tentativaUnica(lerExecucao(raiz, id).estado, [t.estado]).id !== t.id) throw new Error('recuperação não foi persistida');
+        return { id: t.id, microtask: t.microtask, estado: t.estado, concluida: false };
+    } finally { soltarTravaDoLaco(dir); }
 }
