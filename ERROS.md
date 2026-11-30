@@ -606,3 +606,11 @@ A consolidação removia colchetes de classes de uma resposta `APPROVED`, inclus
 ## HC-148 — resposta malformada ou achado após o resumo podia passar
 
 A validação genérica convertia valores para texto e cortava o motivo antes da inspeção do gate. Isso podia aceitar JSON fora do esquema ou ocultar marcador de correção após 240 caracteres. O gate agora confere tipos e campos do esquema e preserva o motivo completo para inspeção e consolidação. Casos de formato inválido, aprovação contraditória e resposta condicional longa estão em `test/gate-codex.test.mjs`.
+
+## HC-149 — relatório do gate perdia modelo, sessão e tempo de despacho
+
+O ensaio real mostrou tokens no resultado, mas o gate descartava identificação da sessão, modelo solicitado, duração e metadados fornecidos pelo adaptador, inviabilizando conciliação dos despachos. O relatório agora os preserva e agrega o equivalente de API apenas quando cada sessão e tarifa são conhecidas. `test/gate-cli.test.mjs` verifica cálculo com Codex simulado e modelo explícito. O total exclui a sessão condutora e não é cobrança da assinatura; modelo padrão não informado continua desconhecido.
+
+## HC-150 — falha de despacho não informava o log de diagnóstico
+
+Em ensaio real com `HII_CODEX_MODEL=gpt-6.2-sol`, o Codex recusou o modelo para a conta ChatGPT. A CLI mostrou a falha, mas descartou o caminho do log já gravado. Agora a exceção preserva e informa esse caminho quando ele existe. A compatibilidade de um modelo depende da conta; não presumir que o modelo selecionado está disponível nem atribuir custo de uma chamada recusada.

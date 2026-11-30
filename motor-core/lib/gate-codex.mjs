@@ -1,6 +1,7 @@
 // Vínculo de resultados ao pedido completo de revisão. Não autentica quem executou
 // o Codex; o chamador deve conservar o plano confiável e obter o diff atual do Git.
 import { createHash } from 'node:crypto';
+import { resumirEquivalenteDeAgentes } from '../../lib/custos.mjs';
 import { classesDeCorrecao, idsDeCorrecao, idsDeCriterio, lerCriterios, promptDoZambot, schemaDoVeredito, validarVeredito } from './zambot.mjs';
 import { despacharEspecialista } from './harness.mjs';
 import { realpathSync } from 'node:fs';
@@ -124,8 +125,12 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
     const resultados = [];
     const despachar = async (sufixo, prompt) => {
         const r = await despacharEspecialista({ raiz, dirLog, spec: { ...spec, escopo: 'read-only' }, rotulo: `${rotulo}-${sufixo}`, prompt, schema });
-        if (!r.ok) throw new Error(`despacho ${sufixo} falhou: ${r.motivo || 'sem resultado'}`);
-        return { veredito: validarVereditoDoGate(r.estruturado, ids), log: r.log, usage: r.usage, custoEquivalenteApi: r.custoEquivalenteApi };
+        if (!r.ok) {
+            const erro = new Error(`despacho ${sufixo} falhou: ${r.motivo || 'sem resultado'}`);
+            erro.log = r.log;
+            throw erro;
+        }
+        return { veredito: validarVereditoDoGate(r.estruturado, ids), log: r.log, usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, effortSolicitado: r.effortSolicitado, ms: r.ms, ferramentas: r.ferramentas, turnos: r.turnos, custoEquivalenteApi: r.custoEquivalenteApi };
     };
     for (const lote of plano.lotes) {
         const pedido = promptDoZambot(objetivo, { nomes: lote.arquivos.join('\n'), patch: lote.patch }, { criterios });
@@ -140,5 +145,5 @@ export async function executarGateCodex({ raiz, base, objetivo, spec, dirLog, ro
     const atual = await capturarDiffGate(raiz, base);
     if (atual.arvore !== diff.arvore || atual.baseArvore !== diff.baseArvore) throw new Error('árvore mudou durante o gate');
     const cru = { rotulo, impressao: plano.impressao, lotes: resultados.map(r => ({ ...r, ok: true })), conjunto: conjunto ? { ...conjunto, ok: true } : null };
-    return { ...conferirGateCodex(plano, cru, atual, ids, cobertura), arvore: atual.arvore, fingerprint: atual.fingerprint, baseArvore: atual.baseArvore, cobertura, classesCorrecao: classesDeCorrecao(criterios), despachos: resultados, despachoConjunto: conjunto };
+    return { ...conferirGateCodex(plano, cru, atual, ids, cobertura), arvore: atual.arvore, fingerprint: atual.fingerprint, baseArvore: atual.baseArvore, cobertura, classesCorrecao: classesDeCorrecao(criterios), despachos: resultados, despachoConjunto: conjunto, custoDosDespachos: resumirEquivalenteDeAgentes([...resultados, ...(conjunto ? [conjunto] : [])]) };
 }

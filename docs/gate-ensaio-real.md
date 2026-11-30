@@ -7,3 +7,5 @@ O gate retornou `BLOCKED`, classe `c-regressao-base`, com exemplo de `dobro(2)` 
 O registro JSON e o transcript foram gravados em diretórios temporários da máquina que executou a experiência; sua permanência não é garantida e eles não foram publicados. O teste automatizado `test/gate-cli.test.mjs` exercita o mesmo caminho com Git real e processo Codex simulado, mas não substitui este ensaio real.
 
 Este caso demonstra apenas que uma revisão isolada detectou uma regressão simples em uma execução. Não prova isolamento completo de ferramentas, equivalência do ciclo com o hii-claude, qualidade geral, custo total da sessão, nem superioridade frente ao Codex puro. A integração do estado, evidências e certificado e a arena continuam pendentes.
+
+Uma segunda tentativa com o modelo explicitamente solicitado `gpt-6.2-sol` foi recusada pela CLI antes de produzir veredito: a mensagem informou que esse modelo não era compatível com a conta ChatGPT usada. Não há tokens ou custo dessa tentativa a relatar. A falha expôs HC-150, sobre o caminho do log de diagnóstico. Disponibilidade de modelos varia conforme a conta e não pode ser inferida da tabela de preços.
