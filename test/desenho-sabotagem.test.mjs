@@ -46,3 +46,19 @@ test('aceite de régua é específico e não elimina achados de supressão',()=>
  assert.deepEqual(r.aceitos,plano.aceitesDeRegua);assert.deepEqual(r.reguaPendente,['tsconfig.json']);assert.equal(r.achados[0].padrao,'teste-pulado');
  assert.throws(()=>avaliarGuardaComAceites({lido:false,regua:[],achados:[]},plano),/não conseguiu ler/);
 });
+
+
+test('guarda examina arquivos versionados sob node_modules', async()=>{
+ const d=mkdtempSync(join(tmpdir(),'hii-regua-deps-')),git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'});
+ try {
+  git('init','-q');mkdirSync(join(d,'node_modules','pacote'),{recursive:true});
+  writeFileSync(join(d,'node_modules','pacote','package.json'),'{}\n');
+  writeFileSync(join(d,'node_modules','pacote','teste.js'),'test("x", () => {})\n');
+  git('add','.');git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');
+  writeFileSync(join(d,'node_modules','pacote','package.json'),'{"scripts":{}}\n');
+  writeFileSync(join(d,'node_modules','pacote','teste.js'),'test.skip("x", () => {})\n');
+  const r=await conferirSabotagem(d,'HEAD');assert.equal(r.lido,true);
+  assert.ok(r.regua.includes('node_modules/pacote/package.json'));
+  assert.ok(r.achados.some(a=>a.padrao==='teste-pulado'));
+ } finally {rmSync(d,{recursive:true,force:true});}
+});

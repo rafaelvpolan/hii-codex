@@ -1074,3 +1074,7 @@ O fecho agora reconfere o diff entre base e árvore final e recusa achados ou al
 ## HC-261 — Guarda bloqueava alterações legítimas de régua
 
 O plano assinado pode declarar aceite específico por arquivo em `aceitesDeRegua`, com motivo e correspondência em `alteracoesConfiguracao`. A aprovação exibe aviso e o fecho registra e revalida os aceites efetivamente usados. Padrões suspeitos continuam bloqueando, assim como arquivos sem aceite. Testes cobrem esses casos, validação do plano e adulteração do registro. O aceite comprova posse da chave, não autoria humana; fechos anteriores precisam ser refeitos.
+
+## HC-262 — Guarda omitia arquivos versionados sob node_modules
+
+A guarda anti-sabotagem agora consulta toda a árvore capturada, inclusive arquivos versionados em `node_modules`, tanto para padrões suspeitos quanto para arquivos de régua. Teste com repositório Git real cobre uma supressão de teste e alteração de manifesto nesse caminho. Arquivos ignorados que não entram na árvore continuam fora da análise; a guarda não prova ausência de sabotagem.

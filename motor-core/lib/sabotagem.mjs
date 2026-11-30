@@ -30,8 +30,8 @@ export async function conferirSabotagem(raiz, ref, opcoes = {}) {
     let r;
     let nomes;
     try {
-        r = await diffContraArvore(raiz, ref, { extra: ['-U0'], escopo: opcoes.escopo ?? null, arvore: opcoes.arvore });
-        nomes = await diffContraArvore(raiz, ref, { extra: ['--name-only', '-z', '--no-renames'], arvore: r.arvore });
+        r = await diffContraArvore(raiz, ref, { extra: ['-U0'], escopo: opcoes.escopo ?? null, arvore: opcoes.arvore, pathspec: ['.'] });
+        nomes = await diffContraArvore(raiz, ref, { extra: ['--name-only', '-z', '--no-renames'], arvore: r.arvore, pathspec: ['.'] });
     }
     catch {
         return { achados: [], regua: [], lido: false };
