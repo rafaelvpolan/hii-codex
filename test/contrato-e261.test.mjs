@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { gatilhoDeRisco, semArquivosCitados, faltasDasTabelas, problemaDasTabelas } from '../motor-core/lib/risco.mjs'
-import { membrosDoProdutor, declaradosForaDosProdutores, gatilhoDeContrato, soProduzOIdentificador, consumidoresDaSaida, gatilhoTextualDeContrato } from '../motor-core/lib/contratos.mjs'
+import { membrosDoProdutor, declaradosForaDosProdutores, gatilhoDeContrato, soProduzOIdentificador, consumidoresDaSaida, gatilhoTextualDeContrato, nomeGenerico } from '../motor-core/lib/contratos.mjs'
 
 function repositorio(t, arquivos) {
   const raiz = mkdtempSync(join(tmpdir(), 'hii-e261-'))
@@ -98,4 +98,17 @@ test('E-241: opções da biblioteca não suprimem leituras reais de saída homô
  const consumidores=consumidoresDaSaida(raiz,ids,['core'],[],['mysql'])
  assert.deepEqual(consumidores.map(x=>x.arquivo).sort(),['auth/src/consumer.ts','auth/src/desestruturacao.ts'])
  assert.deepEqual(consumidores[0].identificadores.sort(),ids.sort())
+})
+
+test('E-238: nomes genéricos isolados não criam consumidor; nomes de domínio continuam acionando',t=>{
+ const {raiz}=repositorio(t,{
+  'core/package.json':'{}', 'core/src/job.ts':'export const a=1\n', 'front/package.json':'{}',
+  'front/src/Poll.tsx':'export const Poll = () => ({ readState, intervalMs, branchIds })\n',
+  'front/src/Relatorio.tsx':'export const R = ({result}) => result.reservaMensal + result.clienteElegivel\n',
+ })
+ const gen=gatilhoDeContrato({raiz,textos:['o job le readState, intervalMs e branchIds e monta o payload da fila'],previstos:['core/src/job.ts','core/src/novo.ts']})
+ assert.equal(gen.porGrep,false);assert.equal(gen.ativo,false)
+ assert.equal(nomeGenerico('pollingReserva'),false)
+ const dominio=gatilhoDeContrato({raiz,textos:['o retorno reservaMensal e clienteElegivel'],previstos:['core/src/job.ts','core/src/novo.ts']})
+ assert.equal(dominio.porGrep,true);assert.equal(dominio.consumidores[0].arquivo,'front/src/Relatorio.tsx')
 })

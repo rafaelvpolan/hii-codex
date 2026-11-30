@@ -420,8 +420,8 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-234: análise funcional e teste correspondente pendentes.
 - E-235: análise funcional e teste correspondente pendentes.
 - E-236: análise funcional e teste correspondente pendentes.
-- E-237: análise funcional e teste correspondente pendentes.
-- E-238: análise funcional e teste correspondente pendentes.
+- E-237: contornado por relatório na origem; destino ainda não integra registro de achados à arena isolada.
+- E-238: nomes genéricos e controles de domínio testados; detector heurístico e plano integrado pendentes.
 - E-239: diferenças de comando, descrição e título testadas no núcleo; revisão de plano integrada pendente (HC-107).
 - E-240: contornado na origem; autoria e registro de fala Codex ainda não implementados (HC-002).
 - E-241: opções literais e leituras homônimas testadas; detector continua heurístico e ciclo pendente (HC-106).

@@ -240,8 +240,8 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-234 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
 | E-235 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
 | E-236 | `arena2-r1.test.mjs` | `ambiente-arena.test.mjs`, `cadeia-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `processo-core.test.mjs` | Validação funcional pendente |
-| E-237 | Nenhum identificado por ID | Nenhum identificado por imports | Validação funcional pendente |
-| E-238 | `correcao-20261102-g1.test.mjs` | `estado-core.test.mjs` | Validação funcional pendente |
+| E-237 | Nenhum identificado por ID | Nenhum identificado por imports | Contornado por relatório na origem; registro integrado na arena Codex pendente |
+| E-238 | `correcao-20261102-g1.test.mjs` | `estado-core.test.mjs` | `contrato-e261.test.mjs`: nomes genéricos e controles de domínio; heurística e ciclo pendentes |
 | E-239 | `causas-e216.test.mjs` | `ambiente-arena.test.mjs`, `desenho-sabotagem.test.mjs`, `escrita-atomica.test.mjs`, `estado-core.test.mjs`, `evidencia-core.test.mjs`, `operacoes-core.test.mjs`, `preservacao-core.test.mjs`, `processo-core.test.mjs` | `preservacao-core.test.mjs`: leitura, projetista e escritor; título incluído no hash (HC-107); ciclo pendente |
 | E-240 | Nenhum identificado por ID | Nenhum identificado por imports | Contornado na origem; fala Codex e ciclo não verificados (HC-002) |
 | E-241 | `contornados-e241-e248.test.mjs` | `harness-core.test.mjs`, `vermelho-core.test.mjs` | `contrato-e261.test.mjs`: opções literais e leituras homônimas; heurística e ciclo pendentes (HC-106) |
