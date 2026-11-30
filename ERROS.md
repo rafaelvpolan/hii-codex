@@ -952,3 +952,7 @@ Quatro testes locais foram associados manualmente a entradas históricas, mas o 
 ## HC-232 — Assinatura não vinculada à evidência e ao gate
 
 A assinatura de árvore existia isoladamente, sem comando integrado ao resultado preliminar. `aval --assinar` agora exige evidência e gate preliminar vigentes e vincula a chave fixada, plano, evidência, gate e árvore; `aval --verificar` revalida esses vínculos. O teste integrado usa chave de teste e Codex simulado, verifica recusa sem TTY, alteração durante a assinatura, nova rodada e mudança da árvore. Posse da chave não comprova autoria humana; fases, fechamento e certificado continuam pendentes.
+
+## HC-233 — Runtime da arena incompleto e dependente de núcleo privado
+
+O preparador da variante HII copiava apenas parte da CLI pública e, quando presente, copiava e exigia `nucleo/bin/motor.mjs`; além disso, não reservava estado gravável para o motor. A arena agora copia `bin`, `lib`, `motor-core`, as cinco skills, dependências e a configuração Codex para um runtime descartável, sem copiar `nucleo`, e concede escrita a um diretório de estado separado. Links de dependência para fora de `node_modules` são recusados. Testes executam a CLI e abertura com estado separado, exercitam a política de escrita no sandbox e verificam recusa de link externo. A capacidade de ciclo completo continua falsa e o isolamento completo permanece pendente.

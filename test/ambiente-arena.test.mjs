@@ -16,6 +16,15 @@ test('variantes têm homes separados e somente HII recebe skills', () => {
  try {
   assert.notEqual(a.home,b.home); assert.equal(existsSync(join(a.home,'skills','hii','SKILL.md')),true); assert.equal(existsSync(join(b.home,'skills')),false); assert.ok(a.hiiHome); assert.equal(b.hiiHome,null)
   assert.equal(a.env.CODEX_HOME,a.home); assert.equal(b.env.CODEX_HOME,b.home); assert.equal(a.env.GH_TOKEN,undefined); assert.equal(a.env.OPENAI_API_KEY,undefined)
+  assert.equal(existsSync(join(a.hiiHome,'nucleo')),false); assert.equal(existsSync(join(a.home,'skills','hii-refinar','SKILL.md')),true)
+  const cli=spawnSync(process.execPath,[join(a.hiiHome,'bin','hii.mjs'),'modo','corrigir saída','--json'],{cwd:w,env:a.env,encoding:'utf8'})
+  assert.equal(cli.status,0,cli.stderr); assert.ok(JSON.parse(cli.stdout))
+  assert.equal(a.env.MOTOR_HOME,a.motorHome); assert.equal(b.env.MOTOR_HOME,undefined)
+  assert.ok(perfilArena(a.perfil).some(x=>x.includes('shell_environment_policy.set.MOTOR_HOME')))
+  const git=(...args)=>{const r=spawnSync('git',args,{cwd:w,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim()}
+  git('init','-q');writeFileSync(join(w,'base.txt'),'base\n');git('add','.');git('-c','user.name=Teste','-c','user.email=t@example.invalid','commit','-qm','base')
+  const abrir=spawnSync(process.execPath,[join(a.hiiHome,'bin','hii.mjs'),'abrir','ajustar','--sobre','HEAD'],{cwd:w,env:a.env,encoding:'utf8'})
+  assert.equal(abrir.status,0,abrir.stderr); assert.ok(readdirSync(a.motorHome).length>0)
  } finally { a.limpar(); b.limpar() }
  assert.equal(existsSync(a.dir),false); assert.equal(existsSync(b.dir),false)
 })
@@ -26,8 +35,8 @@ test('perfil deixa ler skill e nega credencial separada', t => {
  const a=criarAmbiente({workspace:w,repo:resolve('.'),authFile:auth,variante:'hii-codex'})
  try {
   const flags=perfilArena(a.perfil), skill=join(a.home,'skills','hii','SKILL.md')
-  const script='cat "$1" >/dev/null || exit 10; if cat "$2" >/dev/null 2>&1; then exit 11; fi'
-  const r=spawnSync('codex',['sandbox','-P','arena',...flags,'-C',w,'--','sh','-c',script,'--',skill,a.credencial],{encoding:'utf8',timeout:10000,env:a.env})
+  const script='cat "$1" >/dev/null || exit 10; if cat "$2" >/dev/null 2>&1; then exit 11; fi; printf ok > "$3/prova" || exit 12; if printf ruim > "$4/alterado" 2>/dev/null; then exit 13; fi'
+  const r=spawnSync('codex',['sandbox','-P','arena',...flags,'-C',w,'--','sh','-c',script,'--',skill,a.credencial,a.motorHome,a.hiiHome],{encoding:'utf8',timeout:10000,env:a.env})
   assert.equal(r.status,0,r.stderr || r.error?.message)
  } finally { a.limpar() }
 })

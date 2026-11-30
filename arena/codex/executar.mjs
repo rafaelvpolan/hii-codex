@@ -16,7 +16,7 @@ const git = (dir, ...args) => execFileSync('git',args,{cwd:dir,encoding:'utf8'})
 export async function executar({rodada,variante,modelo,repo=raizPadrao,authFile=join(homedir(),'.codex','auth.json'),bin,verificador=verificarPerfil,versaoCodex=() => execFileSync('codex',['--version'],{encoding:'utf8'}).trim(),timeoutMs=900000}) {
   if (!rodada || !['hii-codex','codex-puro'].includes(variante) || typeof modelo !== 'string' || !modelo.trim()) throw new Error('rodada, variante e modelo explícito são obrigatórios')
   const capacidades=JSON.parse(readFileSync(join(repo,'motor-core','capacidades.json'),'utf8'))
-  if (capacidades.cicloCompleto !== true || !existsSync(join(repo,'nucleo','bin','motor.mjs'))) throw new Error('motor completo ainda não está disponível; não iniciar comparação')
+  if (capacidades.cicloCompleto !== true) throw new Error('motor completo ainda não está disponível; não iniciar comparação')
   const dir=resolve(rodada), workspace=join(dir,variante), manifesto=JSON.parse(readFileSync(join(dir,'manifesto.json'),'utf8'))
   if (!['simples','media','complexa'].includes(manifesto.caso)) throw new Error('caso inválido')
   const pedido=readFileSync(join(dir,'pedido.md'),'utf8')
