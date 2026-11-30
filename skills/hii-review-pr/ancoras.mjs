@@ -53,6 +53,7 @@ export function validarAncora({ patch, caminho, linha, headEsperado, headAtual, 
   if (typeof caminho !== 'string' || !caminho || caminho.startsWith('/') || caminho.split('/').some(p => p === '..' || p === '.') || !Number.isSafeInteger(linha) || linha < 1)
     return { ok: false, motivo: 'caminho ou linha inválidos' }
   if (typeof conteudoArquivo !== 'string') return { ok: false, motivo: 'arquivo do head indisponível' }
+  if (typeof patch !== 'string') return { ok: false, motivo: 'diff indisponível' }
   const diff = linhasDoDiff(patch)
   if (!diff.completo) return { ok: false, motivo: 'diff incompleto ou inválido' }
   const linhas = conteudoArquivo.split('\n')

@@ -411,9 +411,9 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-225: fallback com detecção de renomeação e numstat estrito testado em Git real; integração à API e rodada de PR pendentes (HC-112).
 - E-226: casamento por nome e exclusão de teste removido testados; demais cenários e integração da rodada pendentes (HC-115).
 - E-227: análise de imports, head fixo, ordem da pilha e CI conservador testados parcialmente; parser sintático, ordem e remoções testados; resolução, evidência suficiente e rodada integrada pendentes (HC-113 a HC-115).
-- E-228: análise funcional e teste correspondente pendentes.
+- E-228: alias com til da origem não existe na skill Codex; utilitário de apoio e comandos equivalentes ainda não foram portados.
 - E-229: adaptador Codex envia pedido completo via stdin, sem limite de argumentos; teste grande e interrupção cobertos (`test/codex.test.mjs`, HC-111). Montagem da rodada de PR ainda pendente.
-- E-230: análise funcional e teste correspondente pendentes.
+- E-230: referência orienta `git show` no head; teste Git real lê o commit apesar de alteração local. Busca remota e rodada de PR pendentes.
 - E-231: validação local de âncora no lado novo do diff, conteúdo e head recebido testada em `test/ancoras-pr.test.mjs`; obtenção autenticada, rechecagem remota e integração à rodada pendentes (HC-109).
 - E-232: regra adicionada aos prompts e à skill; extração de classe e gravidade testada, integração pendente (HC-108).
 - E-233: recusa sem despacho depende dos comandos e laço ainda ausentes; não comprovada.

@@ -483,3 +483,7 @@
 ## HC-121 — limite de tempo fixo ignorava esforço do especialista
 
 **Corrigido no adaptador.** Todos os despachos usavam quinze minutos, mesmo com esforço alto. O limite agora segue os fatores históricos para `high` e `xhigh`; pedido explícito e configuração prevalecem, com validação para evitar estouro do temporizador. `test/codex.test.mjs` cobre prioridades e valores inválidos. Retomada de trabalho parcial após timeout e medições de desempenho Codex continuam pendentes.
+
+## HC-122 — diff ausente lançava exceção na validação de âncora
+
+**Corrigido no auxiliar isolado.** `validarAncora` propagava uma exceção quando recebia diff ausente ou de tipo inválido. Agora retorna recusa explícita. `test/ancoras-pr.test.mjs` também verifica a leitura do arquivo diretamente do commit quando a árvore local diverge. A origem e a atualidade dos dados remotos ainda precisam ser confirmadas pela rodada integrada.
