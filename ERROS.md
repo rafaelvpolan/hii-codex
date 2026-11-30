@@ -471,3 +471,7 @@
 ## HC-118 — perfil podia selecionar diretório fora do repositório
 
 **Corrigido na seleção isolada.** Áreas e diretórios configurados podiam atravessar a raiz ou passar por um link simbólico externo ao detectar perfis e resolver critérios; wrappers relativos também podiam apontar para fora. A validação verifica o caminho e os componentes existentes antes da seleção. `test/perfil-core.test.mjs` cobre travessia, caminho absoluto, link e wrapper. A verificação não impede troca concorrente de links após a checagem, nem substitui o isolamento no executor.
+
+## HC-119 — especialista definido só no repositório herdava escrita
+
+**Corrigido no seletor isolado.** A proteção da E-054 removia permissões declaradas pelo elenco local, mas um identificador ausente do elenco do motor ficava sem escopo e depois recebia o padrão `escreve`. Especialistas exclusivamente locais ficam agora em `read-only`, com aviso; escrita exige especialista do elenco confiável do motor. `test/despacho-core.test.mjs` cobre escopo explicitamente escritor e ausente. O ciclo completo e os controles de ferramentas continuam pendentes.

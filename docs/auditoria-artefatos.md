@@ -232,22 +232,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-46: código de saída do laço depende de `laco.mjs`, ainda ausente.
 - E-47: teste original com atributos Git e configuração de diff passou no núcleo; gate integrado pendente.
 - E-48: teste original de exclusão e renomeação de régua passou no núcleo; fecho integrado pendente.
-- E-49: análise funcional e teste correspondente pendentes.
-- E-50: análise funcional e teste correspondente pendentes.
-- E-51: análise funcional e teste correspondente pendentes.
-- E-52: análise funcional e teste correspondente pendentes.
-- E-53: análise funcional e teste correspondente pendentes.
-- E-54: análise funcional e teste correspondente pendentes.
-- E-55: análise funcional e teste correspondente pendentes.
-- E-56: análise funcional e teste correspondente pendentes.
-- E-57: análise funcional e teste correspondente pendentes.
-- E-58: análise funcional e teste correspondente pendentes.
-- E-59: classificação de ambiente e válvulas testada isoladamente; integração do certificado pendente.
-- E-60: análise funcional e teste correspondente pendentes.
-- E-61: análise funcional e teste correspondente pendentes.
-- E-62: análise funcional e teste correspondente pendentes.
-- E-63: análise funcional e teste correspondente pendentes.
-- E-64: análise funcional e teste correspondente pendentes.
+- E-49: cópia e contexto têm testes parciais; derivados, fecho e demais arestas integradas pendentes.
+- E-50: adaptador usa `--ignore-user-config`; isolamento de hooks e plugins não foi comprovado no ciclo.
+- E-51: seleção de AGENTS e prioridade de instruções testadas; entrega do contrato a todos os despachos e ciclo pendentes (HC-116, HC-117).
+- E-52: configuração MCP específica da origem não foi portada; política de banco no prompt existe, controle técnico e integração pendentes.
+- E-53: restrição fina de ferramentas do provedor anterior não tem equivalente comprovado no adaptador Codex.
+- E-54: escopo de especialistas locais limitado pelo elenco confiável, incluindo IDs novos, com teste isolado; ciclo integrado pendente (HC-119).
+- E-55: permissões restritas por skill do provedor anterior não têm equivalente comprovado no Codex.
+- E-56: schema e validação de veredito existem; equivalência completa e despacho integrado pendentes.
+- E-57: limites de estimativa têm testes isolados; teto em dólares não é imponível pelo adaptador e laço integrado está ausente.
+- E-58: registro de negação e motivo equivalente no Codex não foi comprovado.
+- E-59: classificação de válvulas testada em `valvulas-core.test.mjs`; certificado integrado pendente.
+- E-60: base fixada tem componentes e testes de pilha; abertura e gate integrados pendentes.
+- E-61: sessões Codex e métricas desconhecidas têm testes; janela completa e custo da sessão condutora integrados pendentes.
+- E-62: identificação de trabalho manual depende de `comandos-cadeia.mjs`, ainda ausente.
+- E-63: deduplicação de custo na ingestão de lentes depende do fluxo integrado ausente.
+- E-64: persistência do gasto antes da validação do veredito depende do comando e do ciclo ausentes.
 - E-65: análise funcional e teste correspondente pendentes.
 - E-66: análise funcional e teste correspondente pendentes.
 - E-67: análise funcional e teste correspondente pendentes.

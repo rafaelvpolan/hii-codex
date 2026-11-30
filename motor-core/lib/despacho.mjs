@@ -20,8 +20,11 @@ function travarPermissao(e, doMotor, caminho, avisos) {
         if (doMotor?.[campo] !== undefined)
             saida[campo] = doMotor[campo];
     }
-    if (!doMotor && e.escopo === 'read-only')
+    // Identificador definido só no repositório não concede escrita ao próprio código.
+    if (!doMotor) {
         saida.escopo = 'read-only';
+        avisos.push(`${caminho}: especialista local ${e.id} sem permissão do motor; escopo limitado a read-only`);
+    }
     for (const campo of CAMPOS_DO_MOTOR) {
         if (e[campo] === undefined || JSON.stringify(e[campo]) === JSON.stringify(saida[campo]))
             continue;
