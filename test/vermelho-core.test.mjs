@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, symlinkSync, existsSync, lstatSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join, basename } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { arvoreDoRefazer, comandoDosTestes, comandosDaProva, classificar, juizoDoVermelho } from '../motor-core/lib/vermelho.mjs'
+import { arvoreDoRefazer, comandoDosTestes, comandosDaProva, classificar, juizoDoVermelho, comoMudou } from '../motor-core/lib/vermelho.mjs'
 test('refazer monta árvore descartável sem aceitar travessia',async()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-vermelho-')); const git=(...args)=>execFileSync('git',args,{cwd:d,encoding:'utf8'})
  git('init','-q');git('config','user.name','test');git('config','user.email','test@example.invalid')
@@ -86,4 +86,20 @@ test('prova do vermelho exige resultado válido para cada comando previsto', () 
  assert.equal(juizoDoVermelho(prova,[{estado:'vermelho',exitCode:null}],testes).ok,false);
  assert.equal(juizoDoVermelho(prova,[{estado:'vermelho',exitCode:1,timeout:true}],testes).ok,false);
  assert.equal(juizoDoVermelho(prova,[{estado:'vermelho',exitCode:1,timeout:false}],testes).ok,true);
+});
+
+
+test('formatação segura compara sintaxe e preserva diferenças semânticas', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-ast-'));execFileSync('git',['init','-q',d]);
+ try {
+  const blob=texto=>execFileSync('git',['-C',d,'hash-object','-w','--stdin'],{input:texto,encoding:'utf8'}).trim();
+  const antes=blob("function f(x){return x + 1;}\n");
+  assert.equal(await comoMudou(d,'x.test.js',antes,blob("function f ( x ) {\n  return x + 1\n}\n")),'formatacao');
+  assert.equal(await comoMudou(d,'x.test.js',antes,blob("function f(x){return x + 2;}\n")),'conteudo');
+  assert.equal(await comoMudou(d,'x.test.js',antes,blob("function f(x){return\n x + 1;}\n")),'conteudo');
+  const regex=blob("const r = /a b/;\n");assert.equal(await comoMudou(d,'x.test.js',regex,blob("const r=/ab/;\n")),'conteudo');
+  const comentario=blob("// istanbul ignore next\nfunction f(){return 1}\n");
+  assert.equal(await comoMudou(d,'x.test.js',comentario,blob("// istanbul ignore file\nfunction f(){return 1}\n")),'conteudo');
+  assert.equal(await comoMudou(d,'x.test.py',antes,blob("function f (x){return x+1}\n")),'conteudo');
+ } finally {rmSync(d,{recursive:true,force:true});}
 });

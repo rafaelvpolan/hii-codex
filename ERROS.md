@@ -786,3 +786,7 @@ O Provar conferia o vermelho dos testes novos, mas não executava os testes exis
 ## HC-193 — vermelho por import não era informado ao revisor
 
 O motor registrava a causa do vermelho, mas a lente de microtask e o gate não recebiam o alerta da melhoria histórica E-084. Os pedidos agora incluem aviso quando qualquer comando falhou só por importação, ou quando registro antigo não informa a classificação; o alerta fica vinculado ao registro de revisão. Testes capturam o prompt de cada lote e da passada de conjunto e verificam invalidação ao alterar o registro. O aviso não prova que o teste cubra o comportamento; diário e certificado finais seguem pendentes.
+
+## HC-194 — formatação dos testes invalidava o verde ou podia ocultar semântica
+
+A implementação exigia blobs idênticos após o vermelho, diferindo da melhoria E-089. A normalização textual herdada também podia apagar espaços relevantes entre tokens ou após `return`. Agora o fechamento aceita apenas diferenças cuja árvore sintática JS/TS, incluindo comentários, permaneça igual; outros formatos ou arquivos que não puderem ser analisados são recusados. O verde é reexecutado e o registro informa os dois blobs. Testes cobrem formatação, mudança de comportamento, expressão regular e comentário. O refazer do vermelho e suporte seguro a outras linguagens seguem pendentes.

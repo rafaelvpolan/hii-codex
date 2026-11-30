@@ -38,7 +38,7 @@ Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Foram comparados os módulos
 | `modo-de-trabalho.mjs` | Avalia risco antes de classificar documentação como simples. | `test/modo.test.mjs`; HC-006. Revisar entrada de todos os sinais no ciclo. |
 | `review-pr.mjs` | Um arquivo conta em uma categoria de escopo, mesmo quando é documentação em pasta de testes. | `test/review-pr-core.test.mjs`; HC-060. Auxiliares e fluxo de PR pendentes. |
 | `zambot.mjs` | Adapta schema ao Codex e valida regras localmente; cobertura incompleta ou veredito inválido não prossegue. | `test/lotes-core.test.mjs`; HC-020 e HC-074. Validar fluxo completo do gate. |
-| `vermelho.mjs` | Valida caminhos e evita usar diretório symlinkado observado na árvore descartável. | `test/vermelho-core.test.mjs`; HC-052. Troca concorrente e prova integrada pendentes. |
+| `vermelho.mjs` | Valida caminhos e evita usar diretório symlinkado observado na árvore descartável; comparação sintática conservadora aceita formatação JS/TS sem descartar comentários (HC-194). | `test/vermelho-core.test.mjs`; HC-052. Troca concorrente e prova integrada pendentes. |
 | `operacoes-de-arquivo.mjs` | Move sem sobrescrever destino e tenta reverter lote após falha. | `test/operacoes-core.test.mjs`; HC-026. Recuperação após interrupção e concorrência pendentes. |
 | `requisitos.mjs` | Evidência ausente de um critério é registrada como falta de prova. | `test/requisitos-historico.test.mjs`; HC-075. A execução dos testes e o fecho precisam ser validados no ciclo. |
 | `risco.mjs` | Detector de títulos ignora grupos e modificadores de teste que não constituem prova confiável. | `test/requisitos-historico.test.mjs`; HC-076. A ligação entre testes executados e requisitos continua pendente. |

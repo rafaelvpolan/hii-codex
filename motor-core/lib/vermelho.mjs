@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, lstatSync, 
 import { tmpdir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { parse } from '@babel/parser';
 import { run, runGit } from './git.mjs';
 import { globParaRegex } from './esqueleto.mjs';
 import { arquivosEntreArvores, fatorDeTimeout, ocultarSegredos, runnerAusente } from './evidencias.mjs';
@@ -450,23 +451,23 @@ export function formatarComPrettier(p, caminho, texto, timeoutMs = 30000) {
         filho.stdin.end(texto);
     });
 }
+// Comparação estrutural conservadora: só reconhece sintaxe JS/TS analisável.
+// Comentários permanecem na árvore, pois podem ativar diretivas de teste/compilação.
 export async function comoMudou(raiz, caminho, blobAntes, blobAgora) {
-    if (!blobAntes || !blobAgora)
-        return 'conteudo';
-    const ler = async (sha) => {
-        const r = await runGit(raiz, ['cat-file', 'blob', sha]);
-        return r.err ? null : r.stdout;
-    };
+    if (!blobAntes || !blobAgora) return 'conteudo';
+    if (blobAntes === blobAgora) return 'inalterado';
+    if (!/\.(?:[cm]?js|jsx|ts|tsx)$/i.test(caminho)) return 'conteudo';
+    const ler = async sha => { const r = await runGit(raiz, ['cat-file', 'blob', sha]); return r.err ? null : r.stdout; };
     const [a, b] = await Promise.all([ler(blobAntes), ler(blobAgora)]);
-    if (a === null || b === null)
-        return 'conteudo';
-    if (normalizarFormatacao(a) === normalizarFormatacao(b))
-        return 'formatacao';
-    const p = prettierDoProjeto(raiz, caminho);
-    if (!p)
-        return 'conteudo';
-    const [fa, fb] = await Promise.all([formatarComPrettier(p, caminho, a), formatarComPrettier(p, caminho, b)]);
-    return fa !== null && fb !== null && normalizarFormatacao(fa) === normalizarFormatacao(fb) ? 'formatacao' : 'conteudo';
+    if (a === null || b === null || a.length > 2 * 1024 * 1024 || b.length > 2 * 1024 * 1024) return 'conteudo';
+    try {
+        const plugins = ['decorators-legacy'];
+        if (/\.(?:ts|tsx)$/i.test(caminho)) plugins.push('typescript');
+        if (/\.(?:jsx|tsx)$/i.test(caminho)) plugins.push('jsx');
+        const normalizar = texto => JSON.stringify(parse(texto, { sourceType: 'unambiguous', plugins, attachComment: true }).program,
+            (chave, valor) => ['start', 'end', 'loc', 'extra'].includes(chave) ? undefined : valor);
+        return normalizar(a) === normalizar(b) ? 'formatacao' : 'conteudo';
+    } catch { return 'conteudo'; }
 }
 function caminhoSeguroDoRefazer(caminho, permiteRaiz = false) {
   if (typeof caminho !== 'string' || caminho.includes('\0')) return false

@@ -16,7 +16,7 @@ import { runGit } from './git.mjs';
 import { executarGateCodex, impressaoDosCriterios } from './gate-codex.mjs';
 import { decidirPeloVeredito, idsDeCorrecao, lerCriterios, maxDeReparo } from './zambot.mjs';
 import { alertasDoVermelho } from './alertas-vermelho.mjs';
-import { blobsNaArvore, comandosDaProva, ehAuxiliarDeTeste, ehCriterioDeTeste, provarOVermelhoDosTestes, rodarComando, provadorDaCadeia, provaAntesDoCodigo, provadoresAncestrais, regexDeTeste } from './vermelho.mjs';
+import { blobsNaArvore, comandosDaProva, comoMudou, ehAuxiliarDeTeste, ehCriterioDeTeste, provarOVermelhoDosTestes, rodarComando, provadorDaCadeia, provaAntesDoCodigo, provadoresAncestrais, regexDeTeste } from './vermelho.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
 import { preChecarMicrotask } from './pre-checagem.mjs';
 
@@ -361,7 +361,7 @@ export async function concluirMicrotaskCodex({ raiz, id }) {
             !Array.isArray(revisao.cobertura?.parciais) || revisao.cobertura.parciais.length) throw new Error('revisão da microtask ausente, reprovada ou desatualizada');
         const plano = lerPlano(dir, estado.planoRevisao).plano, m = plano.microtasks.find(x => x.id === t.microtask);
         if (!m || estado.checkpoint.feitas.includes(m.id) || m.dependeDe.some(d => !estado.checkpoint.feitas.includes(d))) throw new Error('microtask ou dependências inválidas');
-        const elenco = lerElenco(raiz), provador = provadorDaCadeia(raiz), verdes = [];
+        const elenco = lerElenco(raiz), provador = provadorDaCadeia(raiz), verdes = [], formatados = [];
         const requer = provaAntesDoCodigo(m, plano.microtasks, estado.checkpoint.feitas, elenco, provador);
         if (requer) {
             const prova = t.provaVermelho?.registro;
@@ -392,7 +392,13 @@ export async function concluirMicrotaskCodex({ raiz, id }) {
                 const prova = (estado.vermelho ?? []).find(v => v.microtask === teste.id && v.planoHash === estado.planoHash);
                 if (!estado.checkpoint.feitas.includes(teste.id) || !prova || !Array.isArray(prova.arquivos) || !prova.arquivos.length || !Array.isArray(prova.comandos) || !prova.comandos.length || prova.comandos.some(c => !Number.isSafeInteger(c.exitCode) || c.exitCode === 0)) throw new Error('prova do vermelho anterior ausente');
                 const blobs = await blobsNaArvore(raiz, t.arvoreProposta, prova.arquivos.map(a => a.caminho));
-                if (prova.arquivos.some(a => !a.blob || blobs[a.caminho] !== a.blob)) throw new Error('testes do vermelho mudaram após a prova');
+                for (const a of prova.arquivos) {
+                    if (!a.blob || !blobs[a.caminho]) throw new Error('testes do vermelho desapareceram após a prova');
+                    if (blobs[a.caminho] !== a.blob) {
+                        if (await comoMudou(raiz, a.caminho, a.blob, blobs[a.caminho]) !== 'formatacao') throw new Error('testes do vermelho mudaram após a prova');
+                        formatados.push({ microtaskTeste: teste.id, arquivo: a.caminho, blobVermelho: a.blob, blobAtual: blobs[a.caminho] });
+                    }
+                }
                 const comandos = comandosDaProva(plano.criterios, prova.arquivos.map(a => a.caminho), teste.criterios, raiz);
                 if (comandos.semCriterio || comandos.foraDeAlcance.length || !comandos.comandos.length) throw new Error('comandos do vermelho não são mais verificáveis');
                 const campos = c => ({ criterio: c.criterio, comando: c.comando ?? [c.binario, ...c.argumentos], diretorio: c.diretorio, timeoutMs: c.timeoutMs, restrito: c.restrito });
@@ -406,7 +412,7 @@ export async function concluirMicrotaskCodex({ raiz, id }) {
         }
         if (await fingerprintDoTrabalho(raiz) !== fingerprint || JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({ raiz, id }))
             throw new Error('estado, árvore ou plano mudou antes do fechamento');
-        if (verdes.length) t.provaVerde = { instante: new Date().toISOString(), fingerprint, resultados: verdes };
+        if (verdes.length) t.provaVerde = { instante: new Date().toISOString(), fingerprint, resultados: verdes, formatados };
         t.estado = 'concluida'; t.fim = new Date().toISOString(); t.arvoreDoFecho = t.arvoreProposta; t.fingerprintDoFecho = fingerprint;
         estado.checkpoint.feitas.push(m.id); estado.checkpoint.fingerprint = fingerprint; estado.checkpoint.arvore = t.arvoreProposta;
         // As fases e a evidência total ainda não foram implementadas: EXECUTED não é presumido.
