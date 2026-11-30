@@ -59,3 +59,10 @@ test('resumo distingue arquivos homônimos em pastas diferentes', () => {
  assert.match(r, /\[c-erro\] src\/api\/index\.ts:12, src\/ui\/index\.ts:34/)
  assert.match(r, /achados \(classe, onde\)/)
 })
+
+
+test('resumo concilia nome declarado e caminho completo sem perder localização', () => {
+ const achados=[{classe:'c-erro',arquivos:['x.mjs'],trecho:'app/x.mjs:12 o catch engole o erro'}];
+ const r=resumirSaida('revisar','ok',{achados});
+ assert.match(r,/\[c-erro\] x\.mjs:12 — app\/x\.mjs:12/);
+});

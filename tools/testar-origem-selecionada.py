@@ -15,7 +15,7 @@ TESTES = {
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
     'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 30, 'contratos-selecionados.test.mjs': 7,
-    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 2, 'plano-selecionado.test.mjs': 6, 'contrato-risco-selecionado.test.mjs': 2, 'base-selecionada.test.mjs': 7,
+    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 2, 'plano-selecionado.test.mjs': 6, 'contrato-risco-selecionado.test.mjs': 2, 'base-selecionada.test.mjs': 7, 'requisitos-selecionados.test.mjs': 8,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -55,7 +55,7 @@ def executar(origem: Path) -> bool:
         env.update(HOME=str(tmp / 'home'), CODEX_HOME=str(tmp / 'codex'), MOTOR_HOME=str(tmp / 'motor'), TMPDIR=str(tmp / 'tmp'), TMP=str(tmp / 'tmp'), TEMP=str(tmp / 'tmp'))
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         for nome in TESTES:
-            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs'):
+            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs', 'contrato-risco-selecionado.test.mjs', 'base-selecionada.test.mjs', 'requisitos-selecionados.test.mjs'):
                 shutil.copyfile(src / nome, tmp / 'test' / nome)
         original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
         def trecho(inicio, fim):
@@ -295,6 +295,12 @@ import { achadosRecorrentes, baseParaOPayload, casaCaminho, ingerirVeredito, ler
         casos_base = motor[motor.index(inicio_helpers_base):motor.index(fim_helpers_base)]
         casos_base += motor[motor.index(inicio_base):motor.index(fim_base)]
         (tmp / 'test' / 'base-selecionada.test.mjs').write_text(imports_base + casos_base, encoding='utf8')
+        fatia_c = (src / 'a10-fatiaC.test.mjs').read_text(encoding='utf8')
+        inicio_c, fim_c = "const requisitos = await import('../lib/requisitos.mjs')", "test('E-288: a evidencia que deixa requisito"
+        if fatia_c.count(inicio_c) != 1 or fatia_c.count(fim_c) != 1:
+            raise ValueError('marcadores dos requisitos de origem mudaram')
+        imports_c = "import { test } from 'node:test'\nimport assert from 'node:assert/strict'\n"
+        (tmp / 'test' / 'requisitos-selecionados.test.mjs').write_text(imports_c + fatia_c[fatia_c.index(inicio_c):fatia_c.index(fim_c)], encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
         for nome in TESTES:

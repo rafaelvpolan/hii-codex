@@ -738,3 +738,7 @@ O validador herdado permitia plano antigo sem tabela, mas o rascunho Codex não 
 ## HC-181 — provador somente leitura ou critério sem teste autorizava plano impossível
 
 A checagem das dependências aceitava o provador em modo de leitura ou um critério compartilhado sem comando de teste, embora nenhum dos dois produza a prova vermelha exigida no fechamento. O rascunho e o fechamento agora selecionam apenas provador escritor com critério de teste compartilhado. O teste integrado rejeita os dois planos antes da assinatura; a execução e o alcance efetivo dos comandos continuam verificados durante a prova.
+
+## HC-182 — falha histórica de resumo foi reportada como aprovada
+
+A verificação E-143 da origem falhava porque o resumo exibia o caminho completo no lugar do nome solicitado. Resumos anteriores ao usuário afirmaram incorretamente que todos os testes selecionados passavam: a captura do código de saída na chamada ao shell mascarou a falha. O resumo agora aceita o nome declarado quando corresponde a um único caminho, mantendo o caminho completo no texto; teste local cobre essa situação e a distinção de homônimos. O seletor é executado diretamente, conferindo seu código de saída, e o caso literal da origem passou.

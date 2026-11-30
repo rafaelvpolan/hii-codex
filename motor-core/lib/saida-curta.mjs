@@ -37,9 +37,17 @@ export function linhasDosAchados(achados) {
     const itens = achados ?? [];
     const linhas = itens.slice(0, 8).map(a => {
         const onde = ondeNoTrecho(a.trecho);
-        const lugar = onde.length ? onde.join(', ') : (a.arquivos ?? []).slice(0, 2).join(', ');
+        const declarados = (a.arquivos ?? []).slice(0, 2);
+        // Abrevia apenas quando o nome declarado identifica um único caminho; o
+        // caminho completo permanece no texto para não confundir homônimos.
+        const curto = onde.length === 1 && declarados.length === 1 && typeof declarados[0] === 'string' && !declarados[0].includes('/') &&
+            onde[0].split(':')[0].split('/').at(-1) === declarados[0];
+        const linha = curto ? onde[0].match(/:\d+$/)?.[0] ?? '' : '';
+        const lugar = curto ? declarados[0] + linha : onde.length ? onde.join(', ') : declarados.join(', ');
+        let trecho = String(a.trecho ?? '').replace(/\s+/g, ' ').slice(0, 110);
+        if (curto && !trecho.startsWith(onde[0])) trecho = `${onde[0]} ${trecho}`;
         const marca = a.decidido ? ' (decidido)' : a.inconsistenciaClasse ? ' (classe e classificacao inconsistentes)' : a.observacao ? ' (observacao)' : '';
-        return cortar(`  - [${a.classe}]${marca}${lugar ? ` ${lugar}` : ''} — ${String(a.trecho ?? '').replace(/\s+/g, ' ').slice(0, 110)}`);
+        return cortar(`  - [${a.classe}]${marca}${lugar ? ` ${lugar}` : ''} — ${trecho}`);
     });
     if (itens.length > 8) linhas.push(`  … ${itens.length - 8} achado(s) não exibido(s) no resumo`);
     return linhas;
