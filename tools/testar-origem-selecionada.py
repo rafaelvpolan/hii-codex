@@ -15,7 +15,7 @@ TESTES = {
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
     'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 30, 'contratos-selecionados.test.mjs': 7,
-    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 2,
+    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1, 'laco-selecionado.test.mjs': 2, 'plano-selecionado.test.mjs': 3,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -55,7 +55,7 @@ def executar(origem: Path) -> bool:
         env.update(HOME=str(tmp / 'home'), CODEX_HOME=str(tmp / 'codex'), MOTOR_HOME=str(tmp / 'motor'), TMPDIR=str(tmp / 'tmp'), TMP=str(tmp / 'tmp'), TEMP=str(tmp / 'tmp'))
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         for nome in TESTES:
-            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs'):
+            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs', 'laco-selecionado.test.mjs', 'plano-selecionado.test.mjs'):
                 shutil.copyfile(src / nome, tmp / 'test' / nome)
         original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
         def trecho(inicio, fim):
@@ -239,6 +239,18 @@ import assert from 'node:assert/strict'
 import * as laco from '../lib/politica-laco.mjs'
 """
         (tmp / 'test' / 'laco-selecionado.test.mjs').write_text(imports_laco + causas[causas.index(inicio_laco):causas.index(fim_laco)], encoding='utf8')
+        fatia_b = (src / 'a10-fatiaB.test.mjs').read_text(encoding='utf8')
+        pontos_b = ('const OKC =', "test('E-281: o plano valida", "test('E-281: a fase dispensada", 'const TEXTO_D =', "test('E-283: falasHumanasDoTranscript")
+        if any(fatia_b.count(ponto) != 1 for ponto in pontos_b):
+            raise ValueError('marcadores de plano e decisões mudaram')
+        imports_b = """import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as contratoLib from '../lib/contrato.mjs'
+import * as decisoesLib from '../lib/decisoes-do-dono.mjs'
+"""
+        casos_b = fatia_b[fatia_b.index(pontos_b[0]):fatia_b.index(pontos_b[2])]
+        casos_b += fatia_b[fatia_b.index(pontos_b[3]):fatia_b.index(pontos_b[4])]
+        (tmp / 'test' / 'plano-selecionado.test.mjs').write_text(imports_b + casos_b, encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
         for nome in TESTES:
