@@ -15,7 +15,7 @@ TESTES = {
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
     'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 30, 'contratos-selecionados.test.mjs': 7,
-    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8,
+    'qi-selecionados.test.mjs': 2, 'independencia-selecionada.test.mjs': 8, 'saida-selecionada.test.mjs': 1,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -55,7 +55,7 @@ def executar(origem: Path) -> bool:
         env.update(HOME=str(tmp / 'home'), CODEX_HOME=str(tmp / 'codex'), MOTOR_HOME=str(tmp / 'motor'), TMPDIR=str(tmp / 'tmp'), TMP=str(tmp / 'tmp'), TEMP=str(tmp / 'tmp'))
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         for nome in TESTES:
-            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs'):
+            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs', 'independencia-selecionada.test.mjs', 'saida-selecionada.test.mjs'):
                 shutil.copyfile(src / nome, tmp / 'test' / nome)
         original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
         def trecho(inicio, fim):
@@ -219,6 +219,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 """
         (tmp / 'test' / 'independencia-selecionada.test.mjs').write_text(imports_indep + motor[motor.index(inicio_indep):motor.index(fim_indep)], encoding='utf8')
+        lote6 = (src / 'lote6.test.mjs').read_text(encoding='utf8')
+        inicio_saida = "test('E-143: o resumo guarda"
+        fim_saida = "test('E-143: na CLI,"
+        if lote6.count(inicio_saida) != 1 or lote6.count(fim_saida) != 1:
+            raise ValueError('marcadores de saída curta mudaram')
+        imports_saida = """import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as saidaCurta from '../lib/saida-curta.mjs'
+"""
+        (tmp / 'test' / 'saida-selecionada.test.mjs').write_text(imports_saida + lote6[lote6.index(inicio_saida):lote6.index(fim_saida)], encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
         for nome in TESTES:

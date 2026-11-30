@@ -138,7 +138,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/test/lab-1810.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`; indicadores: —. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/lab-1910.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`, `laco.mjs`; indicadores: —. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/lab-2010.test.mjs` | — | Inventariado; cobertura pendente | 6 casos executados por extração literal controlada; demais casos pendentes. Imports locais ausentes: `aval-humano.mjs`, `workflow-zambot.mjs`; indicadores: —. Ver [auditoria dos testes](auditoria-testes.md). |
-| `hii/test/lote6.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills, referência a fixtures. Ver [auditoria dos testes](auditoria-testes.md). |
+| `hii/test/lote6.test.mjs` | — | Inventariado; cobertura pendente | 1 caso E-143 executado por extração literal controlada; teste de CLI e demais casos pendentes. Imports locais ausentes: `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills, referência a fixtures. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/lote7.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/lote8.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos-cadeia.mjs`, `comandos.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/lote9.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
@@ -326,7 +326,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-140: custo por papel tem componente e testes; sessão condutora e certificado integrados pendentes.
 - E-141: reparo automático por especialista depende dos comandos e laço ausentes.
 - E-142: leitura de sessões Codex existe; sessão condutora e custo total da arena integrados pendentes.
-- E-143: resumo de saída tem componente e teste parcial; comandos e armazenamento integral integrados pendentes.
+- E-143: teste original de resumo preserva sinais e próximo passo; teste da CLI e armazenamento integral pendentes.
 - E-144: lentes por dimensão existem; preservação de revisão de segurança após microtask integrada pendente.
 - E-145: teto do Desenhar tem componente e teste parcial; parada e aval no ciclo integrado pendentes.
 - E-146: estimativa por perfis tem componentes; cálculo completo por lente e ciclo pendentes.
