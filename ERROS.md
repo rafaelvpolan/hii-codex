@@ -646,3 +646,7 @@ A primeira abertura Codex fixava a base sem informar que o checkout estava no ra
 ## HC-158 — abertura não detectava fases anteriores na base
 
 A abertura não informava quando o índice já continha alterações ou quando uma base de pilha não estava integrada ao remoto. A detecção registra o motivo e sinaliza garantias anteriores; falta de remoto ou falha de verificação é tratada como indeterminada e conservadora. `test/abrir-codex.test.mjs` cobre índice alterado e ausência de remoto. A exigência das garantias no planejamento integrado ainda falta.
+
+## HC-159 — execução aberta não registrava rascunho com garantias da base
+
+A execução aberta não tinha caminho para validar ou registrar plano. `rascunho` valida identidade, contrato e tabelas, registra hash sob trava e apresenta pendências, incluindo garantias de fases anteriores. `test/plano-codex.test.mjs` verifica CLI, identidade e estado `READY`. É rascunho: aprovação, conferência de fontes, ligação ao despacho e revisão do plano continuam pendentes.

@@ -28,7 +28,7 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `dispensa-de-fase.mjs` | Diferente; analisar comportamento | `dispensa-historico.test.mjs` |
 | `escopo-da-entrega.mjs` | Diferente; analisar comportamento | `escopo-historico.test.mjs`, `nucleo-contratos.test.mjs` |
 | `esqueleto.mjs` | Igual na sintaxe | `base-empilhada-historico.test.mjs` |
-| `estado.mjs` | Diferente; analisar comportamento | `abrir-codex.test.mjs`, `estado-core.test.mjs`, `gate-cli.test.mjs`, `gate-execucao.test.mjs` |
+| `estado.mjs` | Diferente; analisar comportamento | `abrir-codex.test.mjs`, `estado-core.test.mjs`, `gate-cli.test.mjs`, `gate-execucao.test.mjs`, `plano-codex.test.mjs` |
 | `evidencias.mjs` | Diferente; analisar comportamento | `escrita-atomica.test.mjs`, `evidencia-core.test.mjs` |
 | `faltando.mjs` | Igual na sintaxe | `faltando-core.test.mjs` |
 | `git.mjs` | Diferente; analisar comportamento | `ambiente-arena.test.mjs`, `base-empilhada-historico.test.mjs`, `processo-core.test.mjs` |

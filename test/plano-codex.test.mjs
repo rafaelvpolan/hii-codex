@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
+import { dirDaExecucao, lerExecucao } from '../motor-core/lib/estado.mjs';
+import { registrarRascunhoCodex } from '../motor-core/lib/plano-codex.mjs';
+
+test('rascunho é vinculado à execução e não aprova plano nem esconde garantias', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-plano-')), repo=join(d,'repo'); mkdirSync(repo);
+ const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
+ const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME;
+ try {
+  process.env.MOTOR_HOME=join(d,'estado'); process.env.XDG_CONFIG_HOME=join(d,'config');
+  git('init','-q'); writeFileSync(join(repo,'a.txt'),'base\n'); git('add','a.txt'); git('-c','user.name=Teste','-c','user.email=teste@example.invalid','commit','-qm','base');
+  writeFileSync(join(repo,'a.txt'),'alteração anterior\n'); git('add','a.txt');
+  const aberta=await abrirExecucaoCodex(repo,'Ajustar saída',':indice'); const estado=lerExecucao(repo,aberta.id).estado;
+  const plano={versao:1,id:aberta.id,sessaoId:aberta.id,repo:estado.repo,objetivo:estado.objetivo,risco:'low',criterios:[{id:'c1',descricao:'verificação',obrigatorio:true}],microtasks:[{id:'m1',titulo:'ajuste',instrucao:'editar a saída',agente:'dumont',dependeDe:[],arquivos:['a.txt'],criterios:['c1']}],rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'}};
+  const resultado=registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});
+  assert.equal(resultado.aprovado,false); assert.equal(resultado.status,'READY'); assert.ok(resultado.pendencias.some(p=>p.includes('garantias da base')));
+  const atual=lerExecucao(repo,aberta.id).estado; assert.equal(atual.planoRevisao,null); assert.equal(atual.status,'READY');
+  assert.deepEqual(JSON.parse(readFileSync(join(dirDaExecucao(repo,aberta.id),'rascunhos',resultado.arquivo),'utf8')),plano);
+  assert.throws(()=>registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,id:'outra'}}),/outra execução/);
+  assert.equal(lerExecucao(repo,aberta.id).estado.rascunho.hash,resultado.hash);
+  const completo=registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...plano,garantias:[],semGarantias:'alteração não toca garantias anteriores'}});
+  assert.equal(completo.pendencias.some(p=>p.includes('garantias da base')),false);
+  const arquivo=join(d,'plano.json'); writeFileSync(arquivo,JSON.stringify(plano));
+  const saida=JSON.parse(execFileSync(process.execPath,[resolve('bin/hii.mjs'),'rascunho','--execucao',aberta.id,'--arquivo',arquivo],{cwd:repo,encoding:'utf8'}));
+  assert.equal(saida.aprovado,false); assert.equal(saida.status,'READY');
+ } finally {
+  if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
+  if(xdg===undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME=xdg;
+  rmSync(d,{recursive:true,force:true});
+ }
+});

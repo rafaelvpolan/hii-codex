@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { registrarRascunhoCodex } from '../motor-core/lib/plano-codex.mjs'
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs'
 import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
 import { executarGateDaExecucao, gateDaExecucaoVigente } from '../motor-core/lib/gate-execucao.mjs'
@@ -13,17 +14,23 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>]'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json>'
 try {
-  if (!['modo', 'base', 'gate', 'abrir'].includes(comando)) throw new Error(uso)
-  if (comando === 'abrir') {
+  if (!['modo', 'base', 'gate', 'abrir', 'rascunho'].includes(comando)) throw new Error(uso)
+  if (comando === 'rascunho') {
+    if (args.length !== 4 || args[0] !== '--execucao' || !args[1] || args[2] !== '--arquivo' || !args[3]) throw new Error('uso: rascunho --execucao <id> --arquivo <json>')
+    if (statSync(args[3]).size > 2 * 1024 * 1024) throw new Error('arquivo de rascunho excede 2 MiB')
+    const plano = JSON.parse(readFileSync(args[3], 'utf8'))
+    const raiz = await raizDoRepo(process.cwd())
+    console.log(JSON.stringify(registrarRascunhoCodex({ raiz, id: args[1], plano }), null, 2))
+  } else if (comando === 'abrir') {
     if (!(args.length === 1 || args.length === 3 && args[1] === '--sobre' && args[2])) throw new Error('uso: abrir "objetivo" [--sobre <base|:indice>]')
     console.log(JSON.stringify(await abrirExecucaoCodex(process.cwd(), args[0], args[2] ?? ''), null, 2))
   } else if (comando === 'gate') {
     const isolado = args.length === 4 && args[0] === '--base' && args[2] === '--objetivo' && args[3]?.trim()
     const execucao = args.length === 2 && args[0] === '--execucao' && args[1]
     const verificar = args.length === 2 && args[0] === '--verificar' && args[1]
-    if (!isolado && !execucao && !verificar) throw new Error('uso: gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>]')
+    if (!isolado && !execucao && !verificar) throw new Error('uso: gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json>')
     const raiz = await raizDoRepo(process.cwd())
     if (verificar) {
       const vigente = await gateDaExecucaoVigente({ raiz, id: args[1] })
