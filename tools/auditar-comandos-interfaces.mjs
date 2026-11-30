@@ -49,8 +49,49 @@ const detalhesCadeia = {
  agentes:['Parcial','Medição de tentativas registradas existe; relatório de agentes, negações e sessões filhas não é equivalente.', 'motor-core/lib/medicao-sessao-codex.mjs','medirTentativasRegistradas'],
  refinar:['Parcial','`despacharRefino` existe isoladamente; aval, lente pós-refino e fecho integrados faltam.', 'motor-core/lib/refino.mjs','despacharRefino'],
 }
+// Abertura, autorização e planejamento comparados com suas responsabilidades reais.
+const detalhesComandos = {
+ contexto:['Parcial','`lerExecucao` identifica estado; registro da sessão condutora não está integrado.', 'motor-core/lib/estado.mjs','lerExecucao'],
+ gravarSaidaDetalhada:['Parcial','Logs de despachos e gate existem; formato histórico consolidado por comando não foi portado.'],
+ marcarValvulas:['Parcial','`registrarValvulas` existe isoladamente; propagação e certificado do ciclo faltam.', 'motor-core/lib/valvulas.mjs','registrarValvulas'],
+ provaDoHumano:['Ausente','Não há verificação de autoria humana por transcript Codex.'],
+ FORMATO_DA_APROVACAO_DO_PLANO:['Não transportado','Frase de aprovação da origem foi substituída parcialmente por assinatura de chave; autoria humana não é comprovada.'],
+ FORMATO_DA_AUTORIZACAO:['Não equivalente','Texto e teto faturado da origem não têm equivalente verificável no Codex CLI.'],
+ lerAutorizacaoDoLaco:['Ausente','Não há leitura integrada da autorização do laço.'],
+ lerAprovacaoDoPlano:['Parcial','Assinatura do rascunho usa chave; não lê nem autentica frase no transcript.', 'motor-core/lib/plano-codex.mjs','aprovarRascunhoAssinado'],
+ autorizacaoVigente:['Ausente','Vigência de autorização para laço não está implementada.'],
+ autorizarLaco:['Ausente','Não há comando integrado de autorização e execução do laço.'],
+ FORMATO_DA_AUTOAPROVACAO:['Não transportado','Frase de autoaprovação da origem não é contrato do fluxo Codex.'],
+ FORMATO_DA_AUTOAPROVACAO_COM_TETO:['Não equivalente','Não existe teto faturado verificável equivalente.'],
+ lerAutoaprovacao:['Ausente','Não há leitura de autoaprovação equivalente.'],
+ autoaprovacaoLigada:['Ausente','Não há política de autoaprovação integrada.'],
+ autoaprovacaoNoCertificado:['Ausente','Certificado de autoaprovação não está implementado.'],
+ projetistasDoElenco:['Parcial','`lerElenco` expõe especialistas; a lista de projetistas não comprova fechamento de Desenhar.', 'motor-core/lib/despacho.mjs','lerElenco'],
+ assumirContrato:['Ausente','Assunção do contrato do desenho e sua prova não estão integradas.'],
+ linhaDaAutoaprovacao:['Ausente','Não há apresentação equivalente da autoaprovação.'],
+ autoaprovar:['Ausente','Comando de autoaprovação não foi portado.'],
+ ramoAtual:['Parcial','`runGit` consulta branch no fluxo Codex; assinatura e tratamento de HEAD destacado diferem.', 'motor-core/lib/git.mjs','runGit'],
+ SOBRE_O_INDICE:['Adaptado parcialmente','Abertura Codex reconhece `:indice` e fixa a árvore; fecho sem commit continua pendente.', 'motor-core/lib/abrir-codex.mjs','abrirExecucaoCodex'],
+ semCommit:['Parcial','O estado Codex registra `baseOrigem` e revalida HEAD; política de fecho sem commit não existe.'],
+ entregaDeclarada:['Parcial','`escopoDaEntrega` lê declaração; uso no fecho integrado falta.', 'motor-core/lib/evidencias.mjs','escopoDaEntrega'],
+ escopoDe:['Diferente','Gate Codex captura a árvore completa; sem equivalente de escopo de certificação da origem.', 'motor-core/lib/gate-codex.mjs','capturarDiffGate'],
+ pathspecDaEntrega:['Diferente','Captura do gate usa árvore completa; paridade de pathspec da origem não foi demonstrada.', 'motor-core/lib/gate-codex.mjs','capturarDiffGate'],
+ diffDaEntrega:['Parcial','`capturarDiffGate` compara árvore e base; não implementa todas as opções do comando histórico.', 'motor-core/lib/gate-codex.mjs','capturarDiffGate'],
+ dicaDaBase:['Ausente','Não há mensagem equivalente para cada modalidade de base indisponível.'],
+ conferenciaDoArbitro:['Ausente','Conferência de árvore certificada pelo árbitro depende de certificado ainda ausente.'],
+ sujoForaDaEntrega:['Ausente','Regra histórica de arquivos sujos fora da entrega não está integrada ao fecho.'],
+ previstosDaExecucao:['Parcial','Microtasks do plano fornecem arquivos previstos; cálculo histórico incluindo reparos não é equivalente.'],
+ foraDosPrevistos:['Parcial','Despacho recusa write set excedido; verificação histórica da entrega completa e reparos falta.', 'motor-core/lib/despacho-codex.mjs','despacharMicrotaskIsolada'],
+ microtasksDaExecucao:['Parcial','Checkpoint contém tentativas e reparos vinculados; formato e regras históricas diferem.'],
+ microtaskDeReparo:['Parcial','Reparo usa a microtask aplicada e sua revisão; não cria o mesmo objeto histórico.', 'motor-core/lib/despacho-codex.mjs','prepararProximaMicrotask'],
+ microtasksAfetadas:['Ausente','Invalidação seletiva após trabalho externo não está integrada ao ciclo.'],
+ planoDaExecucao:['Parcial','`assinaturaDoPlanoVigente` verifica hash e assinatura; o contrato da origem não é idêntico.', 'motor-core/lib/plano-codex.mjs','assinaturaDoPlanoVigente'],
+ abrir:['Parcial','`abrirExecucaoCodex` fixa base e estado; substituição da abertura e ciclo completo faltam.', 'motor-core/lib/abrir-codex.mjs','abrirExecucaoCodex'],
+ esqueleto:['Parcial','`planoEsqueleto` existe; comando histórico e descoberta completa não estão integrados.', 'motor-core/lib/esqueleto.mjs','planoEsqueleto'],
+ aprovarPlano:['Parcial','`aprovarRascunhoAssinado` valida rascunho e assinatura; não prova autoria nem implementa revisão de plano.', 'motor-core/lib/plano-codex.mjs','aprovarRascunhoAssinado'],
+}
 const saida=['# Interfaces dos comandos da origem','','Origem: commit `'+pin+'`. Gerado por `node tools/auditar-comandos-interfaces.mjs --origem <checkout> --saida docs/auditoria-comandos-interfaces.md`.','','Cada export é relacionado à declaração de origem. Correspondências por nome são apenas pistas textuais; adaptações inspecionadas cobrem somente parte da responsabilidade. Ausência de nome não comprova ausência funcional, e nenhuma linha certifica o ciclo. Consulte [auditoria do ciclo](auditoria-ciclo.md) e [comparação dos exports](auditoria-exports.md).','','| Interface na origem | Classificação | Evidência no destino |','| --- | --- | --- |']
-let total=0, associados=0, nomes=0, detalhados=0
+let total=0, associados=0, nomes=0, detalhados=0, principais=0
 for(const arquivo of ['comandos.mjs','comandos-cadeia.mjs']) {
  const fonte=readFileSync(join(origem,'hii/lib',arquivo),'utf8'), ast=parse(fonte,{sourceType:'module'}).program.body
  const linhas=new Map()
@@ -64,14 +105,14 @@ for(const arquivo of ['comandos.mjs','comandos-cadeia.mjs']) {
   const linha=linhas.get(nome);if(!linha)throw new Error(`sem localização ${arquivo}:${nome}`)
   const chave=`${arquivo}:${nome}`, manual=conhecidos[chave], iguais=locais.filter(x=>x.nome===nome)
   let tipo, evid
-  const detalhe=arquivo==='comandos-cadeia.mjs' ? detalhesCadeia[nome] : null
-  if(detalhe){if(detalhe[2]&&!locais.some(x=>x.path===detalhe[2]&&x.nome===detalhe[3]))throw new Error(`evidência ausente: ${chave}`);tipo=detalhe[0];evid=detalhe[1];detalhados++}
+  const detalhe=arquivo==='comandos-cadeia.mjs' ? detalhesCadeia[nome] : detalhesComandos[nome]
+  if(detalhe){if(detalhe[2]&&!locais.some(x=>x.path===detalhe[2]&&x.nome===detalhe[3]))throw new Error(`evidência ausente: ${chave}`);tipo=detalhe[0];evid=detalhe[1];if(arquivo==='comandos-cadeia.mjs')detalhados++;else principais++}
   else if(manual){if(!locais.some(x=>x.path===manual[0]&&x.nome===manual[1]))throw new Error(`adaptação ausente: ${chave}`);tipo='Adaptação parcial identificada';evid=`\`${manual[0]}:${manual[1]}\`; integração ou contrato completo não comprovados`;associados++}
   else if(iguais.length){tipo='Mesmo nome em outro módulo';evid=iguais.map(x=>`\`${x.path}:${x.nome}\``).join(', ')+'; comportamento não comparado';nomes++}
   else {tipo='Sem correspondência identificada';evid='Ausência de export de mesmo nome; busca de substituição funcional pendente'}
   saida.push(`| [\`${chave}\`](https://github.com/rafaelvpolan/hii-claude/blob/${pin}/hii/lib/${arquivo}#L${linha}) | ${tipo} | ${evid} |`);total++
  }
 }
-saida.push('',`Total: ${total} interfaces; ${detalhados} de orquestração analisadas individualmente; ${associados} outras adaptações parciais inspecionadas; ${nomes} com mesmo nome em outro módulo. As demais não têm correspondência identificada.`, '')
+saida.push('',`Total: ${total} interfaces; ${detalhados} de orquestração e ${principais} do módulo principal analisadas individualmente; ${associados} outras adaptações parciais inspecionadas; ${nomes} com mesmo nome em outro módulo. As demais não têm correspondência identificada.`, '')
 writeFileSync(resolve(args[3]),saida.join('\n'))
-console.log(`Comandos: ${total} interfaces; ${detalhados} análises de cadeia; ${associados} outras adaptações parciais; ${nomes} nomes coincidentes`)
+console.log(`Comandos: ${total} interfaces; ${detalhados} análises de cadeia; ${principais} do módulo principal; ${associados} outras adaptações parciais; ${nomes} nomes coincidentes`)
