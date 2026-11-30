@@ -301,8 +301,8 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-115: isolamento de aprendizados tem testes parciais; namespace real da arena e integração pendentes.
 - E-116: montagem de árvore descartável existe; inclusão de helper na prova integrada pendente.
 - E-117: adaptador recusa teto em dólares não imponível; teto da lente e laço integrados pendentes.
-- E-118: gatilhos de risco têm testes parciais de ambiguidade; plano e lente por microtask integrados pendentes.
-- E-119: identificação de requisitos e ausência de evidência têm testes; verificação completa de títulos e execução pendentes.
+- E-118: quatro testes originais de risco e contexto passaram; execução da lente de microtask integrada pendente.
+- E-119: dois testes originais passaram; divergência deliberada: `describe` e testes ignorados não contam como prova (`requisitos-historico.test.mjs`); ciclo pendente.
 - E-120: árvore isolada tem controles de caminho; exclusão do código de produção na reabertura integrada pendente.
 - E-121: assinatura Ed25519 vinculada à execução e árvore tem teste; chave na abertura, autoria e certificado integrados pendentes.
 - E-122: skills e referências foram parcialmente adaptadas; comparação completa de regras e propagação automática pendentes.
@@ -328,22 +328,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-142: leitura de sessões Codex existe; sessão condutora e custo total da arena integrados pendentes.
 - E-143: resumo de saída tem componente e teste parcial; comandos e armazenamento integral integrados pendentes.
 - E-144: lentes por dimensão existem; preservação de revisão de segurança após microtask integrada pendente.
-- E-145: análise funcional e teste correspondente pendentes.
-- E-146: análise funcional e teste correspondente pendentes.
-- E-147: análise funcional e teste correspondente pendentes.
-- E-148: análise funcional e teste correspondente pendentes.
-- E-149: análise funcional e teste correspondente pendentes.
-- E-150: análise funcional e teste correspondente pendentes.
-- E-151: análise funcional e teste correspondente pendentes.
-- E-152: análise funcional e teste correspondente pendentes.
-- E-153: análise funcional e teste correspondente pendentes.
-- E-154: análise funcional e teste correspondente pendentes.
-- E-155: análise funcional e teste correspondente pendentes.
-- E-156: análise funcional e teste correspondente pendentes.
-- E-157: análise funcional e teste correspondente pendentes.
-- E-158: análise funcional e teste correspondente pendentes.
-- E-159: análise funcional e teste correspondente pendentes.
-- E-160: análise funcional e teste correspondente pendentes.
+- E-145: teto do Desenhar tem componente e teste parcial; parada e aval no ciclo integrado pendentes.
+- E-146: estimativa por perfis tem componentes; cálculo completo por lente e ciclo pendentes.
+- E-147: reprova verde e reparo no laço dependem de comandos e laço ausentes.
+- E-148: resumo de saída tem componente e teste parcial; resultado final do laço integrado pendente.
+- E-149: três testes originais de seleção de especialista conforme dependências de front passaram; despacho integrado pendente.
+- E-150: vínculo entre fingerprint do aval e certificado depende de fecho integrado ausente.
+- E-151: teste original de garantia da base pelo título passou; validação da garantia no ciclo pendente.
+- E-152: preservação da primeira abertura pela revisão depende de comandos e estado integrado.
+- E-153: autorização do laço junto ao plano e prova humana dependem de comandos e laço ausentes.
+- E-154: orientação de reabertura de microtask depende dos comandos ausentes.
+- E-155: ordem de gate e aval no comando passo depende de `comandos-cadeia.mjs`, ainda ausente.
+- E-156: redespacho após erro de API depende de comandos e laço ausentes.
+- E-157: pré-checagem e lint de testes existem; atribuição ao write set e ciclo integrados pendentes.
+- E-158: reauditoria de Blindar depende de comandos e laço ausentes.
+- E-159: componente de vermelho entre revisões existe; reabertura e prova no ciclo integrado pendentes.
+- E-160: contratos e consumidores têm testes parciais; detecção completa e plano integrado pendentes.
 - E-161: análise funcional e teste correspondente pendentes.
 - E-162: análise funcional e teste correspondente pendentes.
 - E-163: análise funcional e teste correspondente pendentes.

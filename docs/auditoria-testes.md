@@ -22,7 +22,7 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `contornados-e241-e248.test.mjs` | 6 | `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `convergencia-f4.test.mjs` | 10 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a fixtures | 1 caso executado por extração literal controlada; demais casos pendentes |
 | `correcao-20261102-g1.test.mjs` | 12 | `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
-| `correcao-20261102-g2.test.mjs` | 15 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
+| `correcao-20261102-g2.test.mjs` | 15 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior | 9 casos executados; 1 diverge deliberadamente por recusar describe e testes ignorados; demais pendentes |
 | `correcao-20261102-g3.test.mjs` | 14 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `correcao-20261102-g4.test.mjs` | 15 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `correcao-20261102-g5.test.mjs` | 23 | `aval-humano.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |

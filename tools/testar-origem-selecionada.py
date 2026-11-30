@@ -14,7 +14,7 @@ TESTES = {
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
-    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 14,
+    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 23,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -96,6 +96,8 @@ import * as esqueleto from '../lib/esqueleto.mjs'
 import * as vermelho from '../lib/vermelho.mjs'
 import * as zambot from '../lib/zambot.mjs'
 import * as harness from '../lib/harness.mjs'
+import * as despacho from '../lib/despacho.mjs'
+import * as risco from '../lib/risco.mjs'
 import { run } from '../lib/git.mjs'
 import { conferirSabotagem } from '../lib/sabotagem.mjs'
 import * as sabotagem from '../lib/sabotagem.mjs'
@@ -145,6 +147,16 @@ import { lerElenco } from '../lib/despacho.mjs'
         if convergencia.count(inicio_132) != 1 or convergencia.count(fim_132) != 1:
             raise ValueError('marcadores do timeout de origem mudaram')
         secoes_arena.append(convergencia[convergencia.index(inicio_132):convergencia.index(fim_132)])
+        g2 = (src / 'correcao-20261102-g2.test.mjs').read_text(encoding='utf8')
+        inicio_g2 = 'function elencoDoMotor() {'
+        if g2.count(inicio_g2) != 1:
+            raise ValueError('marcador do conjunto g2 mudou')
+        teste_amplo = "test('E-119: o nome casa no titulo"
+        teste_base = "test('E-119: a garantia que aponta teste da base"
+        if g2.count(teste_amplo) != 1 or g2.count(teste_base) != 1:
+            raise ValueError('marcadores do teste de títulos mudaram')
+        # A origem aceita describe e testes ignorados como evidência; o port recusa.
+        secoes_arena.append(g2[g2.index(inicio_g2):g2.index(teste_amplo)] + g2[g2.index(teste_base):])
         (tmp / 'test' / 'arena-selecionada.test.mjs').write_text(imports_arena + '\n'.join(secoes_arena), encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
