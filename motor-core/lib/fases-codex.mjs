@@ -1,29 +1,12 @@
 // Diagnóstico de fases; candidatos não comprovam execução da fase.
 import { lerExecucao, lerPlano } from './estado.mjs';
 import { assinaturaDoPlanoVigente } from './plano-codex.mjs';
-import { contextoDaCadeia, fasesAplicaveis } from './cadeia.mjs';
+import { contextoDaCadeia, fasesAplicaveis, candidatasDaFase } from './cadeia.mjs';
+export { candidatasDaFase } from './cadeia.mjs';
 import { dispensasDoPlano } from './dispensa-de-fase.mjs';
 import { fingerprintDoTrabalho } from './evidencias.mjs';
 import { lerElenco } from './despacho.mjs';
 import { runGit } from './git.mjs';
-
-// Correspondência da origem (E-011/E-185): candidato não é prova de fase.
-export function candidatasDaFase(aplicavel, microtasks, elenco) {
-    const fase = aplicavel?.fase, especialistas = aplicavel?.especialistas;
-    if (!fase?.id || !Array.isArray(especialistas) || !Array.isArray(microtasks) || !Array.isArray(elenco?.especialistas))
-        throw new Error('dados das candidatas de fase inválidos');
-    const escreve = m => {
-        const e = elenco.especialistas.find(x => String(x.id).toLowerCase() === String(m.agente ?? '').toLowerCase());
-        return !!e && e.escopo === 'escreve' && m.escopo !== 'read-only';
-    };
-    if (fase.id === 'construir') return microtasks.filter(escreve);
-    if (!fase.especialista) {
-        const daFase = microtasks.filter(m => m.fase === fase.id && escreve(m));
-        if (daFase.length) return daFase;
-    }
-    const ids = new Set(especialistas.map(e => String(e.id ?? '').toLowerCase()).filter(Boolean));
-    return microtasks.filter(m => ids.has(String(m.agente ?? '').toLowerCase()));
-}
 
 // Apenas indica a vigência do registro de microtask; não certifica a fase.
 export function vigenciaDasCandidatas(aplicavel, candidatas, checkpoint, fingerprint) {

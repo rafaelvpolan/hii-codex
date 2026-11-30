@@ -224,8 +224,12 @@ test('reauditoria de leitura ocorre após alteração real de uma dependente',as
    microtasks:[{id:'ler',titulo:'auditar',instrucao:'examinar arquivo',agente:'rondon',escopo:'read-only',dependeDe:[],arquivos:['a.txt'],criterios:['check']},
    {id:'editar',titulo:'editar',instrucao:'ajustar arquivo',agente:'dumont',dependeDe:['ler'],arquivos:['a.txt'],criterios:['check']}],
    rollout:{ativacao:'a',sucesso:'s',interrupcao:'i',reversao:'r'},garantias:[],semGarantias:'não toca garantias anteriores'};
-  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);
-  await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});
+  const incompleto={...plano,microtasks:[{...plano.microtasks[1],dependeDe:[]}]};
+  const semAuditor=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:incompleto});assert.match(semAuditor.avisos.join(' '),/Blindar \(blindar\)/);
+  const dispensado=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano:{...incompleto,dispensaDeFase:[{fase:'blindar',motivo:'fase dispensada neste teste'}]}});
+  assert.doesNotMatch(dispensado.avisos.join(' '),/Blindar \(blindar\)/);
+  const draft=await registrarRascunhoCodex({raiz:repo,id:aberta.id,plano});assert.deepEqual(draft.pendencias,[]);assert.doesNotMatch(draft.avisos.join(' '),/Blindar \(blindar\)/);
+  const aprovado=await aprovarRascunhoAssinado({raiz:repo,id:aberta.id,hash:draft.hash},{tty:true,lerFrase:async()=>frase});assert.ok(Array.isArray(aprovado.avisos));
   writeFileSync(bin,`#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only'))console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify({verdict:'APPROVED',reason:'Árvore examinada sem achados',criterio:'',questions:[]})}}));else{fs.writeFileSync('a.txt','depois\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'editado'}}))}console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`);chmodSync(bin,0o755);
   const req={raiz:repo,id:aberta.id,dirLog:logs};
   const leitura=await despacharMicrotaskIsolada(req);assert.equal(leitura.tipo,'leitura');

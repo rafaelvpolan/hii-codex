@@ -4,7 +4,8 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync } from 'no
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { validarPlano } from './contrato.mjs';
 import { faltasDasTabelas, garantiasDaBase, temTesteChamado } from './risco.mjs';
-import { lerCadeia } from './cadeia.mjs';
+import { lerCadeia, contextoDaCadeia, fasesAplicaveis, candidatasDaFase } from './cadeia.mjs';
+import { semFasesDispensadas } from './dispensa-de-fase.mjs';
 import { avisosDosRequisitos } from './requisitos.mjs';
 import { toolsParaArquivos } from './tools-obrigatorias-codex.mjs';
 import { provadorDaCadeia, provadoresAncestrais, ehCriterioDeTeste } from './vermelho.mjs';
@@ -68,9 +69,20 @@ export async function avaliarRascunho(estado, plano, raiz) {
     catch (e) { pendencias.push(`não foi possível derivar verificadores previstos: ${e.message}`); }
     const toolsHash = toolsPrevistas ? createHash('sha256').update(JSON.stringify(toolsPrevistas)).digest('hex') : null;
     const avisosTools = toolsPrevistas?.faltando.length ? [`verificadores obrigatórios previstos fora do plano: ${toolsPrevistas.faltando.map(c => c.id).join(', ')}`] : [];
+    let avisosFases = [];
+    try {
+        const textos = plano.microtasks.flatMap(m => [m.titulo, m.instrucao]);
+        const contexto = await contextoDaCadeia(raiz, estado.baseRef, plano.objetivo, { previstos, textos });
+        if (contexto.erro) throw new Error(contexto.erro);
+        const atuais = fasesAplicaveis(contexto, raiz);
+        const futuras = fasesAplicaveis({ ...contexto, arquivos: [...new Set([...contexto.arquivos, ...previstos])] }, raiz);
+        const aplicaveis = [...atuais, ...futuras.filter(a => a.fase.id !== 'desenhar' && !atuais.some(x => x.fase.id === a.fase.id))];
+        const faltantes = semFasesDispensadas(aplicaveis, plano).filter(a => !candidatasDaFase(a, plano.microtasks, elenco).length);
+        if (faltantes.length) avisosFases = [`fases aplicáveis sem microtask candidata: ${faltantes.map(a => `${a.fase.rotulo} (${a.fase.id})`).join(', ')}; a correspondência não comprova conclusão`];
+    } catch (e) { avisosFases = [`não foi possível avaliar fases previstas: ${e.message}`]; }
     const elencoHash = createHash('sha256').update(JSON.stringify(elenco.especialistas)).digest('hex');
     const cadeiaHash = createHash('sha256').update(JSON.stringify(lerCadeia(raiz).fases)).digest('hex');
-    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash };
+    return { pendencias, avisos: [...tabelas.avisos, ...elenco.avisos, ...avisosTools, ...avisosFases], risco: tabelas.gatilho, elencoHash, cadeiaHash, toolsHash };
 }
 
 export async function registrarRascunhoCodex({ raiz, id, plano }) {
@@ -153,7 +165,7 @@ export async function aprovarRascunhoAssinado({ raiz, id, hash }, opcoes = {}) {
         salvarExecucao(dir, estado);
         const gravado = lerExecucao(raiz, id).estado;
         if (gravado.planoHash !== hash || gravado.planoRevisao !== revisao || gravado.status !== 'PLAN_APPROVED') throw new Error('plano não foi persistido');
-        return { id, revisao, hash, status: gravado.status, tipo: 'assinatura-chave', autoriaHumanaVerificada: false };
+        return { id, revisao, hash, status: gravado.status, tipo: 'assinatura-chave', avisos: avaliacao.avisos, autoriaHumanaVerificada: false };
     } finally { soltarTravaDoLaco(dir); }
 }
 

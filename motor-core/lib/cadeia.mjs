@@ -324,3 +324,21 @@ export function porQueDaPosicao(decisao) {
         return decisao.paralelosA.map(p => `independente de ${p.id}: ${p.motivo}`).join(' | ');
     return 'primeira microtask do plano: nao ha o que anteceder';
 }
+
+// Correspondência da origem (E-011/E-185): candidato não é prova de fase.
+export function candidatasDaFase(aplicavel, microtasks, elenco) {
+    const fase = aplicavel?.fase, especialistas = aplicavel?.especialistas;
+    if (!fase?.id || !Array.isArray(especialistas) || !Array.isArray(microtasks) || !Array.isArray(elenco?.especialistas))
+        throw new Error('dados das candidatas de fase inválidos');
+    const escreve = m => {
+        const e = elenco.especialistas.find(x => String(x.id).toLowerCase() === String(m.agente ?? '').toLowerCase());
+        return !!e && e.escopo === 'escreve' && m.escopo !== 'read-only';
+    };
+    if (fase.id === 'construir') return microtasks.filter(escreve);
+    if (!fase.especialista) {
+        const daFase = microtasks.filter(m => m.fase === fase.id && escreve(m));
+        if (daFase.length) return daFase;
+    }
+    const ids = new Set(especialistas.map(e => String(e.id ?? '').toLowerCase()).filter(Boolean));
+    return microtasks.filter(m => ids.has(String(m.agente ?? '').toLowerCase()));
+}

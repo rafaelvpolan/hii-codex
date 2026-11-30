@@ -998,3 +998,7 @@ O especialista pode concluir uma reauditoria sem patch com parecer JSON validado
 Uma microtask de leitura reexecutada podia atualizar o fingerprint mesmo que a resposta não contivesse aprovação estruturada. Ela agora aplica a mesma validação usada para reauditoria escritora sem patch e preserva o parecer no histórico. O teste simula checkpoint posterior com dependentes concluídos, recusa texto arbitrário e aceita parecer estruturado aprovado; o checkpoint simulado não demonstra um ciclo completo real.
 
 HC-242 — verificação complementar: um fluxo em repositório Git temporário executa leitura, alteração de uma microtask dependente, rejeição de evidência defasada, reauditoria e nova coleta. O processo Codex é simulado; a sequência de checkpoint não é fabricada. A verificação não prova cobertura da fase nem certificação integral.
+
+## HC-243 — Plano não avisava fases aplicáveis sem candidata
+
+A avaliação do rascunho considera o diff atual, arquivos previstos para escrita e textos das microtasks para alertar sobre fases aplicáveis sem microtask candidata, respeitando dispensas explícitas. O aviso acompanha o resultado da aprovação assinada. O teste cobre fase ausente, dispensa e candidata presente; a correspondência continua sem comprovar a execução ou o fechamento da fase.
