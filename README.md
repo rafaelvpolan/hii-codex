@@ -24,6 +24,10 @@ node bin/hii.mjs proxima --execucao '<id>'
 node bin/hii.mjs despachar --execucao '<id>'
 node bin/hii.mjs integrar --execucao '<id>'
 node bin/hii.mjs revisar-microtask --execucao '<id>'
+# Se a revisão reprovar, gerar e integrar um reparo antes de revisar novamente:
+node bin/hii.mjs despachar --execucao '<id>' --reparo
+node bin/hii.mjs integrar --execucao '<id>'
+node bin/hii.mjs revisar-microtask --execucao '<id>'
 node bin/hii.mjs feito --execucao '<id>'
 # Após interrupção durante a aplicação:
 node bin/hii.mjs recuperar --execucao '<id>'
@@ -55,3 +59,5 @@ A assinatura opcional exige chave fixada na abertura, rascunho sem pendências e
 A integração grava uma intenção antes de aplicar o patch. `recuperar` reconhece a árvore anterior ou a árvore esperada; se a árvore for diferente de ambas, recusa e preserva as alterações para inspeção.
 
 Após integrar, `revisar-microtask` executa uma revisão separada em leitura e `feito` avança o checkpoint somente com pré-checagem e revisão aprovadas na mesma árvore. A prova do vermelho, o encerramento de fases, a evidência completa e o laço ainda não estão integrados; planos que exigem o provador são recusados nesse fechamento.
+
+O reparo usa o motivo da revisão reprovada, segue o mesmo conjunto de arquivos e respeita `MOTOR_REPARO_VOLTAS` (padrão 2). A nova revisão considera o diff completo desde o início da microtask. O laço automático e a prova do vermelho ainda não estão integrados.

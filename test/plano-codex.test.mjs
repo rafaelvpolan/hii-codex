@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs';
 import { dirDaExecucao, lerExecucao, salvarExecucao } from '../motor-core/lib/estado.mjs';
@@ -64,7 +64,7 @@ test('rascunho é vinculado à execução e não aprova plano nem esconde garant
 test('assinatura promove apenas o rascunho exato e recusa mudança durante a confirmação', async () => {
  const d=mkdtempSync(join(tmpdir(),'hii-plano-assinado-')), repo=join(d,'repo'); mkdirSync(repo);
  const git=(...a)=>execFileSync('git',a,{cwd:repo,encoding:'utf8'}).trim();
- const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, extra=process.env.HII_TEST_FORA, mutarPre=process.env.HII_TEST_PRE_MUTAR, falharPre=process.env.HII_TEST_PRE_FALHAR, bloquear=process.env.HII_TEST_LENTE_BLOQUEAR, frase='frase longa apenas para teste';
+ const anterior=process.env.MOTOR_HOME, xdg=process.env.XDG_CONFIG_HOME, codex=process.env.HII_CODEX_BIN, extra=process.env.HII_TEST_FORA, mutarPre=process.env.HII_TEST_PRE_MUTAR, falharPre=process.env.HII_TEST_PRE_FALHAR, bloquear=process.env.HII_TEST_LENTE_BLOQUEAR, reparar=process.env.HII_TEST_REPARAR, tetoReparo=process.env.MOTOR_REPARO_VOLTAS, frase='frase longa apenas para teste';
  try {
   process.env.MOTOR_HOME=join(d,'estado'); process.env.XDG_CONFIG_HOME=join(d,'config');
   const respostas=[frase,frase]; await definirChave({tty:true,lerFrase:async()=>respostas.shift(),escrever:()=>{}});
@@ -92,7 +92,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   rmSync(join(repo,'outra.txt'));
   git('checkout','-q',estado.base); await assert.rejects(()=>prepararProximaMicrotask({raiz:repo,id:aberta.id}),/ramo mudou/); git('checkout','-q','trabalho');
   const bin=join(d,'codex-falso'), logs=join(d,'logs'); mkdirSync(logs);
-  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only')){const v=process.env.HII_TEST_LENTE_BLOQUEAR?{verdict:'BLOCKED',reason:'falha real',criterio:'c-erro',questions:[]}:{verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]};console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify(v)}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}));return}fs.writeFileSync('a.txt','proposta\\n');if(process.env.HII_TEST_FORA)fs.writeFileSync('fora.txt','não previsto\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'arquivo editado'}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755); process.env.HII_CODEX_BIN=bin;
+  writeFileSync(bin, `#!/usr/bin/env node\nconst fs=require('node:fs');process.stdin.resume();process.stdin.on('end',()=>{if(process.argv.includes('read-only')){const v=process.env.HII_TEST_LENTE_BLOQUEAR?{verdict:'BLOCKED',reason:'falha real',criterio:'c-erro',questions:[]}:{verdict:'APPROVED',reason:'revisado',criterio:'',questions:[]};console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:JSON.stringify(v)}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}));return}fs.writeFileSync('a.txt',process.env.HII_TEST_REPARAR?'proposta corrigida\\n':'proposta\\n');if(process.env.HII_TEST_FORA)fs.writeFileSync('fora.txt','não previsto\\n');console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'arquivo editado'}}));console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:2,cached_input_tokens:0,output_tokens:1}}))})\n`); chmodSync(bin,0o755); process.env.HII_CODEX_BIN=bin;
   const pedidoDespacho={raiz:repo,id:aberta.id,dirLog:logs}; const original=readFileSync(join(repo,'a.txt'),'utf8');
   process.env.HII_TEST_FORA='1'; await assert.rejects(()=>despacharMicrotaskIsolada(pedidoDespacho),/fora do conjunto/); delete process.env.HII_TEST_FORA;
   assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),original);
@@ -125,8 +125,18 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   process.env.HII_TEST_LENTE_BLOQUEAR='1'; const bloqueada=await revisarMicrotaskAplicada(reqFim); delete process.env.HII_TEST_LENTE_BLOQUEAR;
   assert.equal(bloqueada.revisao.veredito.verdict,'BLOCKED'); await assert.rejects(()=>concluirMicrotaskCodex(reqFim),/revisão da microtask/);
   await assert.rejects(()=>revisarMicrotaskAplicada(reqFim),/reparo ainda não está integrado/);
-  // Prepara outro cenário no fixture; não existe comando de produto para apagar a reprovação.
-  const paraCenarioAprovado=lerExecucao(repo,aberta.id).estado; delete paraCenarioAprovado.checkpoint.tentativas[0].revisao; salvarExecucao(dirDaExecucao(repo,aberta.id),paraCenarioAprovado);
+  process.env.MOTOR_REPARO_VOLTAS='0'; await assert.rejects(()=>prepararProximaMicrotask({raiz:repo,id:aberta.id,reparo:true}),/teto de reparos/);
+  process.env.MOTOR_REPARO_VOLTAS='2';
+  const pedidoReparo=await prepararProximaMicrotask({raiz:repo,id:aberta.id,reparo:true});
+  assert.match(pedidoReparo.prompt,/falha real/);
+  process.env.HII_TEST_REPARAR='1'; const cliReparo=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'despachar','--execucao',aberta.id,'--reparo'],{cwd:repo,encoding:'utf8'}); delete process.env.HII_TEST_REPARAR;
+  assert.equal(cliReparo.status,0,cliReparo.stderr); const reparo=JSON.parse(cliReparo.stdout);
+  assert.equal(reparo.reparoDe,proposta.id); assert.equal(reparo.ancoraDaMicrotask,proposta.ancora);
+  await integrarPropostaCodex({raiz:repo,id:aberta.id}); assert.equal(readFileSync(join(repo,'a.txt'),'utf8'),'proposta corrigida\n'); rmSync(dirname(reparo.patchArquivo),{recursive:true,force:true});
+  assert.equal(lerExecucao(repo,aberta.id).estado.checkpoint.tentativas[0].estado,'superada');
+  const interrupcaoReparo=lerExecucao(repo,aberta.id).estado; interrupcaoReparo.checkpoint.tentativas[0].estado='aplicada'; interrupcaoReparo.checkpoint.tentativas[1].estado='integrando'; salvarExecucao(dirDaExecucao(repo,aberta.id),interrupcaoReparo);
+  assert.equal((await recuperarIntegracaoCodex(reqFim)).estado,'aplicada');
+  assert.equal(lerExecucao(repo,aberta.id).estado.checkpoint.tentativas[0].estado,'superada');
   const revisarCli=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'revisar-microtask','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
   assert.equal(revisarCli.status,0,revisarCli.stderr); const revisada=JSON.parse(revisarCli.stdout); assert.equal(revisada.revisao.veredito.verdict,'APPROVED');
   const feitoCli=spawnSync(process.execPath,[resolve('bin/hii.mjs'),'feito','--execucao',aberta.id],{cwd:repo,encoding:'utf8'});
@@ -145,6 +155,8 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   if(mutarPre===undefined) delete process.env.HII_TEST_PRE_MUTAR; else process.env.HII_TEST_PRE_MUTAR=mutarPre;
   if(falharPre===undefined) delete process.env.HII_TEST_PRE_FALHAR; else process.env.HII_TEST_PRE_FALHAR=falharPre;
   if(bloquear===undefined) delete process.env.HII_TEST_LENTE_BLOQUEAR; else process.env.HII_TEST_LENTE_BLOQUEAR=bloquear;
+  if(reparar===undefined) delete process.env.HII_TEST_REPARAR; else process.env.HII_TEST_REPARAR=reparar;
+  if(tetoReparo===undefined) delete process.env.MOTOR_REPARO_VOLTAS; else process.env.MOTOR_REPARO_VOLTAS=tetoReparo;
   rmSync(d,{recursive:true,force:true});
  }
 });

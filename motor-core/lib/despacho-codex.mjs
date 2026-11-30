@@ -14,12 +14,12 @@ import { despacharEspecialista, promptDoEspecialista } from './harness.mjs';
 import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
 import { runGit } from './git.mjs';
 import { executarGateCodex, impressaoDosCriterios } from './gate-codex.mjs';
-import { decidirPeloVeredito, idsDeCorrecao, lerCriterios } from './zambot.mjs';
+import { decidirPeloVeredito, idsDeCorrecao, lerCriterios, maxDeReparo } from './zambot.mjs';
 import { provadorDaCadeia, provaAntesDoCodigo } from './vermelho.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
 import { preChecarMicrotask } from './pre-checagem.mjs';
 
-export async function prepararProximaMicrotask({ raiz, id }) {
+export async function prepararProximaMicrotask({ raiz, id, reparo = false }) {
     const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
     if (!['PLAN_APPROVED', 'EXECUTING'].includes(estado.status) || !assinaturaDoPlanoVigente({ raiz, id }))
         throw new Error('plano assinado ausente ou inválido');
@@ -29,10 +29,22 @@ export async function prepararProximaMicrotask({ raiz, id }) {
     const feitas = estado.checkpoint?.feitas, tentativas = estado.checkpoint?.tentativas;
     if (!Array.isArray(feitas) || !Array.isArray(tentativas) || new Set(feitas).size !== feitas.length ||
         feitas.some(f => !plano.microtasks.some(m => m.id === f))) throw new Error('checkpoint inválido');
-    if (tentativas.some(t => ['executando', 'proposta', 'integrando', 'aplicada'].includes(t?.estado))) throw new Error('já há microtask em execução ou proposta pendente');
+    const ativas = tentativas.filter(t => ['executando', 'proposta', 'integrando', 'aplicada'].includes(t?.estado));
+    let anterior = null;
+    if (reparo) {
+        if (ativas.length !== 1 || ativas[0].estado !== 'aplicada' || !ativas[0].revisao ||
+            !['APPROVED', 'BLOCKED', 'CONDITIONAL'].includes(ativas[0].revisao.veredito?.verdict) || typeof ativas[0].revisao.decisao?.motivo !== 'string' || !ativas[0].revisao.decisao.motivo.trim() ||
+            (ativas[0].revisao.veredito?.verdict === 'APPROVED' && ativas[0].revisao.decisao?.acao === 'seguir') ||
+            ativas[0].revisao.fingerprint !== hashDaArvore(ativas[0].arvoreProposta) ||
+            ativas[0].revisao.criteriosHash !== impressaoDosCriterios(lerCriterios())) throw new Error('não há revisão reprovada vigente para reparo');
+        anterior = ativas[0];
+        const reparos = tentativas.filter(t => t.microtask === anterior.microtask && t.reparoDe).length;
+        if (reparos >= maxDeReparo()) throw new Error('teto de reparos da microtask atingido');
+    } else if (ativas.length) throw new Error('já há microtask em execução ou proposta pendente');
     for (const m of plano.microtasks.filter(m => feitas.includes(m.id)))
         if (m.dependeDe.some(d => !feitas.includes(d))) throw new Error('checkpoint viola dependências');
-    const m = plano.microtasks.find(m => !feitas.includes(m.id) && m.dependeDe.every(d => feitas.includes(d)));
+    const m = plano.microtasks.find(m => !feitas.includes(m.id) && m.dependeDe.every(d => feitas.includes(d)) && (!anterior || m.id === anterior.microtask));
+    if (!m && anterior) throw new Error('microtask do reparo não está disponível');
     if (!m) {
         if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('estado ou plano mudou durante preparação');
         return { concluido: true, planoHash: estado.planoHash };
@@ -46,8 +58,9 @@ export async function prepararProximaMicrotask({ raiz, id }) {
     if (ramo !== estado.ramo) throw new Error('ramo mudou desde a abertura');
     if (escopo === 'escreve' && (!ramo || ramo === estado.base)) throw new Error('escrita exige ramo de trabalho diferente da base');
     const fingerprint = await fingerprintDoTrabalho(raiz);
-    if (!feitas.length && fingerprint !== estado.aprovacaoDoPlano.fingerprint) throw new Error('árvore mudou desde a assinatura do plano');
-    if (feitas.length && fingerprint !== estado.checkpoint.fingerprint) throw new Error('árvore mudou desde o último checkpoint');
+    if (anterior && fingerprint !== hashDaArvore(anterior.arvoreProposta)) throw new Error('árvore mudou desde a revisão reprovada');
+    if (!anterior && !feitas.length && fingerprint !== estado.aprovacaoDoPlano.fingerprint) throw new Error('árvore mudou desde a assinatura do plano');
+    if (!anterior && feitas.length && fingerprint !== estado.checkpoint.fingerprint) throw new Error('árvore mudou desde o último checkpoint');
     const spec = { ...origem, escopo, perfil: perfilDePapel(origem.papel, elenco.perfis) };
     for (const arquivo of m.arquivos) {
         const verificado = normalizarCaminho(arquivo);
@@ -63,10 +76,12 @@ export async function prepararProximaMicrotask({ raiz, id }) {
     const base = baseParaOPayload(raiz, m.arquivos);
     const criterios = plano.criterios.filter(c => m.criterios.includes(c.id));
     const prompt = promptDoEspecialista({ spec, objetivo: plano.objetivo, microtask: m, criterios,
-        contrato: contrato.texto, base, tabelas: escopo === 'escreve' ? blocoDasTabelas(plano, 'construir') : '' });
+        contrato: contrato.texto, base, tabelas: escopo === 'escreve' ? blocoDasTabelas(plano, 'construir') : '',
+        reparo: anterior ? { origem: 'revisão da microtask', motivo: anterior.revisao.decisao.motivo } : null });
     if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== fingerprint || !assinaturaDoPlanoVigente({ raiz, id }))
         throw new Error('estado, árvore ou plano mudou durante preparação');
     return { concluido: false, microtask: m, spec, prompt, planoHash: estado.planoHash, fingerprint,
+        reparoDe: anterior?.id ?? null, ancoraDaMicrotask: anterior?.ancoraDaMicrotask ?? anterior?.ancora ?? null,
         contrato: { citadas: contrato.citadas, avisos: contrato.avisos }, avisos: [...avaliacao.avisos, ...base.avisos] };
 }
 
@@ -77,7 +92,7 @@ function exigirForaDoCheckout(raiz, diretorio) {
 }
 
 // Produz uma proposta isolada, sem aplicar patch ou fechar a microtask.
-export async function despacharMicrotaskIsolada({ raiz, id, dirLog }) {
+export async function despacharMicrotaskIsolada({ raiz, id, dirLog, reparo = false }) {
     exigirForaDoCheckout(raiz, dirLog); exigirForaDoCheckout(raiz, tmpdir());
     const { dir } = lerExecucao(raiz, id);
     if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
@@ -85,7 +100,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog }) {
     let isolamento, log;
     try {
         const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
-        const preparado = await prepararProximaMicrotask({ raiz, id });
+        const preparado = await prepararProximaMicrotask({ raiz, id, reparo });
         if (preparado.concluido) throw new Error('nenhuma microtask pendente');
         if (preparado.spec.escopo !== 'escreve') throw new Error('despacho isolado de leitura ainda não está integrado');
         const ancora = await ancorarOnda(raiz);
@@ -123,7 +138,7 @@ export async function despacharMicrotaskIsolada({ raiz, id, dirLog }) {
         const patchArquivo = join(dirLog, `proposta-${randomUUID()}.patch`);
         escreverAtomico(patchArquivo, pedaco.patch);
         const tentativa = { id: randomUUID(), microtask: preparado.microtask.id, estado: 'proposta', planoHash: preparado.planoHash,
-            fingerprint: preparado.fingerprint, ancora, arvoreProposta: arvoreProposta.stdout.trim(), arquivos: tocados, patchArquivo, patchHash, log: r.log, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
+            fingerprint: preparado.fingerprint, ancora, ancoraDaMicrotask: preparado.ancoraDaMicrotask ?? ancora, reparoDe: preparado.reparoDe, arvoreProposta: arvoreProposta.stdout.trim(), arquivos: tocados, patchArquivo, patchHash, log: r.log, prechecagem: { estado: estadoDaChecagem, ...prechecagem },
             usage: r.usage, sessionId: r.sessionId, modeloSolicitado: r.modeloSolicitado, ms: r.ms, custoEquivalenteApi: r.custoEquivalenteApi };
         estado.checkpoint.tentativas.push(tentativa);
         salvarExecucao(dir, estado);
@@ -140,6 +155,15 @@ function tentativaUnica(estado, estados) {
     const encontradas = (estado.checkpoint?.tentativas ?? []).filter(t => estados.includes(t?.estado));
     if (encontradas.length !== 1) throw new Error('execução não tem uma única proposta no estado esperado');
     return encontradas[0];
+}
+function anteriorDoReparo(estado, t) {
+    if (!t.reparoDe) return null;
+    const anteriores = (estado.checkpoint?.tentativas ?? []).filter(x => x.id === t.reparoDe && x.estado === 'aplicada' && x.microtask === t.microtask);
+    if (anteriores.length !== 1 || !anteriores[0].revisao ||
+        (anteriores[0].revisao.veredito?.verdict === 'APPROVED' && anteriores[0].revisao.decisao?.acao === 'seguir') ||
+        t.fingerprint !== hashDaArvore(anteriores[0].arvoreProposta) ||
+        t.ancoraDaMicrotask !== (anteriores[0].ancoraDaMicrotask ?? anteriores[0].ancora)) throw new Error('origem do reparo inválida');
+    return anteriores[0];
 }
 function prechecagemApta(t) {
     const p = t.prechecagem;
@@ -163,6 +187,8 @@ export async function integrarPropostaCodex({ raiz, id }) {
     try {
         const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
         const t = tentativaUnica(estado, ['proposta']);
+        const anterior = anteriorDoReparo(estado, t);
+        if (!anterior && estado.checkpoint.tentativas.some(x => x !== t && ['aplicada', 'integrando', 'proposta'].includes(x.estado))) throw new Error('outra tentativa está pendente');
         if (!assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado)) throw new Error('plano ou ramo não está vigente');
         if (!prechecagemApta(t)) throw new Error('pré-checagem não está completa e aprovada');
         if (!/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(t.arvoreProposta ?? '') || !/^[a-f0-9]{64}$/.test(t.patchHash ?? '')) throw new Error('identidade da proposta inválida');
@@ -186,6 +212,7 @@ export async function integrarPropostaCodex({ raiz, id }) {
         const aplicado = await runGit(raiz, ['apply', '--binary', '--', copia]);
         if (aplicado.err) throw new Error(`aplicação interrompida; execute recuperação: ${aplicado.stderr.trim() || aplicado.err.message}`);
         if (await fingerprintDoTrabalho(raiz) !== hashDaArvore(t.arvoreProposta)) throw new Error('árvore resultante diverge; execute recuperação e inspecione');
+        if (anterior) anterior.estado = 'superada';
         t.estado = 'aplicada'; t.integradaEm = new Date().toISOString(); estado.status = 'EXECUTING'; salvarExecucao(dir, estado);
         if (tentativaUnica(lerExecucao(raiz, id).estado, ['aplicada']).id !== t.id) throw new Error('resultado não foi persistido; execute recuperação');
         return { id: t.id, microtask: t.microtask, estado: t.estado, fingerprint: hashDaArvore(t.arvoreProposta), concluida: false };
@@ -201,11 +228,12 @@ export async function recuperarIntegracaoCodex({ raiz, id }) {
     tomarTravaDoLaco(dir, 'recuperar');
     try {
         const { estado } = lerExecucao(raiz, id), t = tentativaUnica(estado, ['integrando']);
+        const anterior = anteriorDoReparo(estado, t);
         if (!assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado) ||
             !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(t.arvoreProposta ?? '')) throw new Error('plano, ramo ou proposta inválido para recuperação');
         const atual = await fingerprintDoTrabalho(raiz);
         if (atual === t.fingerprint) t.estado = 'proposta';
-        else if (atual === hashDaArvore(t.arvoreProposta)) { t.estado = 'aplicada'; t.integradaEm = new Date().toISOString(); estado.status = 'EXECUTING'; }
+        else if (atual === hashDaArvore(t.arvoreProposta)) { if (anterior) anterior.estado = 'superada'; t.estado = 'aplicada'; t.integradaEm = new Date().toISOString(); estado.status = 'EXECUTING'; }
         else throw new Error('árvore não corresponde ao início nem à proposta; inspecione sem descartar alterações');
         salvarExecucao(dir, estado);
         if (tentativaUnica(lerExecucao(raiz, id).estado, [t.estado]).id !== t.id) throw new Error('recuperação não foi persistida');
@@ -231,7 +259,7 @@ export async function revisarMicrotaskAplicada({ raiz, id, dirLog }) {
         if (!m) throw new Error('microtask não pertence ao plano');
         const elenco = lerElenco(raiz), auditor = elenco.especialistas.find(e => e.id === 'lattes');
         if (!auditor || auditor.escopo !== 'read-only') throw new Error('auditor read-only indisponível');
-        const resultado = await executarGateCodex({ raiz, base: t.ancora, objetivo: `${plano.objetivo}\nMicrotask ${m.id}: ${m.titulo}\n${m.instrucao}`,
+        const resultado = await executarGateCodex({ raiz, base: t.ancoraDaMicrotask ?? t.ancora, objetivo: `${plano.objetivo}\nMicrotask ${m.id}: ${m.titulo}\n${m.instrucao}`,
             spec: { ...auditor, perfil: perfilDePapel(auditor.papel, elenco.perfis) }, dirLog, rotulo: `lente-${randomUUID()}`, limite: 60000, maxLotes: 4 });
         if (resultado.fingerprint !== fingerprint || JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
             throw new Error('estado, árvore, plano ou ramo mudou durante a revisão');

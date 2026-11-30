@@ -690,3 +690,7 @@ A proposta não tinha aplicação controlada. `integrar` exige assinatura vigent
 ## HC-169 — proposta aplicada não avançava o checkpoint
 
 A microtask aplicada não tinha revisão nem fechamento. `revisar-microtask` despacha auditor read-only sobre o diff da microtask e registra decisão vinculada à árvore e aos critérios; `feito` exige revisão e pré-checagem aprovadas e revalida plano, ramo e árvore antes de avançar o checkpoint. O teste cobre lente bloqueada e aprovada com Codex simulado. Revisão reprovada não pode ser substituída por outra sem reparo, e alterações externas invalidam o próximo checkpoint. Prova do vermelho não está integrada e planos que a requerem são recusados; fases, evidência total e transição para EXECUTED continuam pendentes.
+
+## HC-170 — revisão reprovada bloqueava sem caminho de reparo
+
+Após reprovação da lente, o motor recusava outra revisão e não tinha reparador integrado. `despachar --reparo` agora usa o motivo da revisão vigente, mantém o write set e o teto de reparos, integra a proposta pelas mesmas guardas e revê o diff completo desde o início da microtask. A tentativa anterior é preservada como superada. `test/plano-codex.test.mjs` cobre reprovação, reparo, recuperação simulada e aprovação posterior; o laço automático e a prova do vermelho continuam pendentes.
