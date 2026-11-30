@@ -972,3 +972,7 @@ O adaptador acumulava stdout e stderr inteiros até o processo terminar. Um desp
 ## HC-236 — Testes históricos herdavam variáveis não filtradas
 
 O executor de testes selecionados removia nomes comuns de segredos, mas ainda herdava capacidades como socket SSH, credenciais de nuvem e opções de carregamento. Ele agora usa lista explícita de variáveis de sistema e localidade e define homes e diretórios XDG temporários. Um teste verifica o ambiente, e o conjunto de casos selecionados é executado novamente. Isso não constitui sandbox de rede ou de arquivos.
+
+## HC-237 — Diagnóstico de Construir omitia escritores de outros papéis
+
+A origem considera qualquer microtask escritora candidata à fase Construir; o diagnóstico Codex filtrava pelo papel configurado e podia omitir uma candidata válida. A correspondência agora considera escopo efetivo do elenco, usa especialistas para fases fixas e respeita identificação de fase quando aplicável. O teste cobre escritores, leitura e alternativas. A associação continua sendo diagnóstico: não comprova a prova, a vigência ou o fechamento da fase.

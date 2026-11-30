@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fasesAplicaveis, avaliarQuando, lerCadeia, contextoDaCadeia } from '../motor-core/lib/cadeia.mjs'
+import { candidatasDaFase } from '../motor-core/lib/fases-codex.mjs'
 test('fase aplicável não desaparece quando especialista não existe',()=>{
  const d=mkdtempSync(join(tmpdir(),'hii-cadeia-'));mkdirSync(join(d,'.motor'))
  writeFileSync(join(d,'.motor','cadeia.json'),JSON.stringify({fases:[{id:'verificar',rotulo:'Verificar',quando:'sempre',especialista:'inexistente'}]}))
@@ -42,3 +43,16 @@ test('contexto de fases preserva nomes especiais e conta o diff real', async()=>
   assert.equal(avaliarQuando('diff-maior-que:1',contexto,{}).vale,true);
  } finally {rmSync(d,{recursive:true,force:true})}
 });
+
+
+test('E-011: candidatas de Construir consideram qualquer escritor e excluem leitura',()=>{
+ const elenco={especialistas:[{id:'dumont',escopo:'escreve'},{id:'vital',escopo:'escreve'},{id:'martins',escopo:'read-only'}]}
+ const ms=[{id:'a',agente:'dumont'},{id:'b',agente:'vital'},{id:'c',agente:'martins'},{id:'d',agente:'vital',escopo:'read-only'}]
+ const construir={fase:{id:'construir',papel:'implementador'},especialistas:[{id:'dumont'}]}
+ assert.deepEqual(candidatasDaFase(construir,ms,elenco).map(m=>m.id),['a','b'])
+ const provar={fase:{id:'provar',especialista:'vital'},especialistas:[{id:'vital'}]}
+ assert.deepEqual(candidatasDaFase(provar,ms,elenco).map(m=>m.id),['b','d'])
+ const outra={fase:{id:'especifica',papel:'auditor'},especialistas:[{id:'martins'}]}
+ assert.deepEqual(candidatasDaFase(outra,[...ms,{id:'e',agente:'vital',fase:'especifica'}],elenco).map(m=>m.id),['e'])
+ assert.deepEqual(candidatasDaFase(outra,ms,elenco).map(m=>m.id),['c'])
+})

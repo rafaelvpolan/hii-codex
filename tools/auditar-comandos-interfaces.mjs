@@ -80,7 +80,7 @@ const detalhesComandos = {
 }
 Object.assign(detalhesComandos, {
  fasesSemMicrotask:['Parcial','`diagnosticarFasesCodex` mostra candidatas; não verifica a cobertura histórica exigida no fecho.', 'motor-core/lib/fases-codex.mjs','diagnosticarFasesCodex'],
- microtasksQueCobrem:['Parcial','Candidatas por papel ou especialista são diagnósticas, sem afirmar cobertura de fase.', 'motor-core/lib/fases-codex.mjs','diagnosticarFasesCodex'],
+ microtasksQueCobrem:['Parcial','`candidatasDaFase` considera escritores e especialistas; é diagnóstica, sem comprovar prova, vigência ou fecho (HC-237).', 'motor-core/lib/fases-codex.mjs','candidatasDaFase'],
  fasesCobertasPelasMicrotasks:['Ausente','Cobertura verificada e reauditoria de fases não estão integradas.'],
  ehLeitura:['Parcial','`prepararProximaMicrotask` combina escopo do plano e do elenco; não expõe a mesma função.', 'motor-core/lib/despacho-codex.mjs','prepararProximaMicrotask'],
  tabelasDoPedido:['Parcial','Despacho escritor inclui tabelas; contrato de consumidor e desenho histórico não estão completos.', 'motor-core/lib/despacho-codex.mjs','prepararProximaMicrotask'],

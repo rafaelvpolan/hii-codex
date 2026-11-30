@@ -7,6 +7,24 @@ import { fingerprintDoTrabalho } from './evidencias.mjs';
 import { lerElenco } from './despacho.mjs';
 import { runGit } from './git.mjs';
 
+// Correspondência da origem (E-011/E-185): candidato não é prova de fase.
+export function candidatasDaFase(aplicavel, microtasks, elenco) {
+    const fase = aplicavel?.fase, especialistas = aplicavel?.especialistas;
+    if (!fase?.id || !Array.isArray(especialistas) || !Array.isArray(microtasks) || !Array.isArray(elenco?.especialistas))
+        throw new Error('dados das candidatas de fase inválidos');
+    const escreve = m => {
+        const e = elenco.especialistas.find(x => String(x.id).toLowerCase() === String(m.agente ?? '').toLowerCase());
+        return !!e && e.escopo === 'escreve' && m.escopo !== 'read-only';
+    };
+    if (fase.id === 'construir') return microtasks.filter(escreve);
+    if (!fase.especialista) {
+        const daFase = microtasks.filter(m => m.fase === fase.id && escreve(m));
+        if (daFase.length) return daFase;
+    }
+    const ids = new Set(especialistas.map(e => String(e.id ?? '').toLowerCase()).filter(Boolean));
+    return microtasks.filter(m => ids.has(String(m.agente ?? '').toLowerCase()));
+}
+
 export async function diagnosticarFasesCodex({ raiz, id }) {
     const { dir, estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado);
     if (!['PLAN_APPROVED', 'EXECUTING'].includes(estado.status) || !assinaturaDoPlanoVigente({ raiz, id })) throw new Error('diagnóstico exige plano assinado vigente');
@@ -25,12 +43,11 @@ export async function diagnosticarFasesCodex({ raiz, id }) {
     const ctx = await contextoDaCadeia(raiz, estado.baseRef, plano.objetivo, { previstos, textos });
     if (ctx.erro) throw new Error(`não foi possível determinar fases: ${ctx.erro}`);
     const elenco = lerElenco(raiz), dispensas = dispensasDoPlano(plano);
-    const fases = fasesAplicaveis(ctx, raiz).map(({ fase, motivo }) => {
+    const fases = fasesAplicaveis(ctx, raiz).map(aplicavel => {
+        const { fase, motivo } = aplicavel;
         const dispensa = dispensas.find(d => d.fase === fase.id) ?? null;
-        const candidatas = plano.microtasks.filter(m => {
-            const e = elenco.especialistas.find(x => x.id === m.agente);
-            return fase.especialista ? m.agente === fase.especialista : !!e && e.papel === fase.papel;
-        }).map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true }));
+        const candidatas = candidatasDaFase(aplicavel, plano.microtasks, elenco)
+            .map(m => ({ id: m.id, agente: m.agente, concluida: estado.checkpoint?.feitas?.includes(m.id) === true }));
         return { id: fase.id, rotulo: fase.rotulo, motivo, dispensa, candidatas, conclusaoDaFaseVerificada: false };
     });
     const snapshot = await fingerprintDoTrabalho(raiz);
