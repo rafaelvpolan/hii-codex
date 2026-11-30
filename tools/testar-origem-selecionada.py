@@ -15,6 +15,7 @@ TESTES = {
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
     'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 30, 'contratos-selecionados.test.mjs': 7,
+    'qi-selecionados.test.mjs': 2,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -54,7 +55,7 @@ def executar(origem: Path) -> bool:
         env.update(HOME=str(tmp / 'home'), CODEX_HOME=str(tmp / 'codex'), MOTOR_HOME=str(tmp / 'motor'), TMPDIR=str(tmp / 'tmp'), TMP=str(tmp / 'tmp'), TEMP=str(tmp / 'tmp'))
         (tmp / 'lib').symlink_to(ROOT / 'motor-core' / 'lib', target_is_directory=True)
         for nome in TESTES:
-            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs'):
+            if nome not in ('erros-selecionados.test.mjs', 'arena-selecionada.test.mjs', 'contratos-selecionados.test.mjs', 'qi-selecionados.test.mjs'):
                 shutil.copyfile(src / nome, tmp / 'test' / nome)
         original = (src / 'erros-pendentes.test.mjs').read_text(encoding='utf8')
         def trecho(inicio, fim):
@@ -190,6 +191,22 @@ import { dirname, join } from 'node:path'
 import * as contratos from '../lib/contratos.mjs'
 """
         (tmp / 'test' / 'contratos-selecionados.test.mjs').write_text(imports_g1 + g1[g1.index(inicio_g1):g1.index(fim_g1)], encoding='utf8')
+        qi = (src / 'pacote-qi.test.mjs').read_text(encoding='utf8')
+        marcadores_qi = ('function escrever(dir, caminho, conteudo) {', 'async function repoBase(',
+                         'const bloco = (caminho, n) =>', "test('Q2/E-100: com o diff em lotes")
+        if any(qi.count(marcador) != 1 for marcador in marcadores_qi):
+            raise ValueError('marcadores dos testes de grafo e lotes mudaram')
+        imports_qi = """import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import * as grafo from '../lib/grafo-do-diff.mjs'
+import * as lotes from '../lib/lotes.mjs'
+"""
+        auxiliares = qi[qi.index(marcadores_qi[0]):qi.index(marcadores_qi[1])]
+        casos = qi[qi.index(marcadores_qi[2]):qi.index(marcadores_qi[3])]
+        (tmp / 'test' / 'qi-selecionados.test.mjs').write_text(imports_qi + auxiliares + casos, encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
         for nome in TESTES:

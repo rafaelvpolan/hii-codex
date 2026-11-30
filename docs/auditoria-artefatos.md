@@ -144,7 +144,7 @@ Total: 173 arquivos. Caminhos de origem são relativos ao repositório de origem
 | `hii/test/lote9.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/motor.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos.mjs`; indicadores: —. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/pacote-qi-revisao.test.mjs` | — | Inventariado; cobertura pendente | 1 caso executado por extração literal controlada; demais casos pendentes. Imports locais ausentes: `aval-humano.mjs`, `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
-| `hii/test/pacote-qi.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `aval-humano.mjs`, `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
+| `hii/test/pacote-qi.test.mjs` | — | Inventariado; cobertura pendente | 2 casos E-100 executados por extração literal controlada; demais casos pendentes. Imports locais ausentes: `aval-humano.mjs`, `comandos.mjs`, `laco.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/propagacao-skills.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: `comandos-cadeia.mjs`, `comandos.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/rechecagem-lote3.test.mjs` | — | Inventariado; cobertura pendente | 1 caso executado por extração literal controlada; demais casos pendentes. Imports locais ausentes: `aval-humano.mjs`, `comandos.mjs`; indicadores: mock do provedor anterior, referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
 | `hii/test/review-pr-apoio.test.mjs` | — | Inventariado; cobertura pendente | Não executado neste levantamento. Imports locais ausentes: —; indicadores: referência a skills. Ver [auditoria dos testes](auditoria-testes.md). |
@@ -283,7 +283,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-97: assinatura de aval e vínculo à árvore têm testes; autoria humana e integração da CLI não comprovadas.
 - E-98: decisão CONDITIONAL com classe de correção tem testes isolados; reparo e fecho integrados pendentes.
 - E-99: lente de microtask existe no núcleo; gatilho, despacho e reparo integrados pendentes.
-- E-100: grafo e lotes existem; revisão de costura e gate integrados pendentes.
+- E-100: dois casos originais de grafo e agrupamento passaram no núcleo; revisão de costura e gate integrados pendentes.
 - E-101: detecção de riscos e tabelas tem testes parciais; plano integrado e cobertura de cenários pendentes.
 - E-102: isolamento de aprendizados por repositório testado; promoção no gate e ciclo pendentes.
 - E-103: prompts incluem orientação sobre fonte da biblioteca e perfis Codex; pesquisa e esforço no ciclo pendentes.
