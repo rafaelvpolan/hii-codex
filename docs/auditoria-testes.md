@@ -29,8 +29,8 @@ Inventário textual de arquivos versionados. A contagem de chamadas de teste é 
 | `correcao2-fechamento.test.mjs` | 6 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `correcao2-fluxo.test.mjs` | 28 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior, referência a skills | 1 caso executado por extração literal controlada; demais casos pendentes |
 | `correcao2-isolamento.test.mjs` | 33 | `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
-| `correcao3.test.mjs` | 12 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior | Não executado neste levantamento |
-| `correcao4.test.mjs` | 17 | `comandos.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
+| `correcao3.test.mjs` | 12 | `comandos-cadeia.mjs`, `comandos.mjs` | mock do provedor anterior | 1 caso executado por extração literal controlada; demais casos pendentes |
+| `correcao4.test.mjs` | 17 | `comandos.mjs` | mock do provedor anterior, referência a skills | 1 caso executado por extração literal controlada; demais casos pendentes |
 | `despacho-workflow.test.mjs` | 12 | `workflow-despacho.mjs` | mock do provedor anterior | Não executado neste levantamento |
 | `eficiencia-lote5.test.mjs` | 15 | `comandos-cadeia.mjs`, `comandos.mjs`, `laco.mjs` | mock do provedor anterior, referência a skills | Não executado neste levantamento |
 | `erros-pendentes.test.mjs` | 28 | `comandos-cadeia.mjs`, `comandos.mjs` | — | 13 casos executados por extração literal controlada; demais casos pendentes |

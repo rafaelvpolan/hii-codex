@@ -264,22 +264,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-78: documentação de MCP da origem não se aplica diretamente; acesso técnico ao banco no Codex não comprovado.
 - E-79: bloqueio antecipado de gate e laço depende de `laco.mjs` e comandos ausentes.
 - E-80: motivo do reparo após falha verde depende de `laco.mjs` e comandos ausentes.
-- E-81: análise funcional e teste correspondente pendentes.
-- E-82: análise funcional e teste correspondente pendentes.
-- E-83: análise funcional e teste correspondente pendentes.
-- E-84: análise funcional e teste correspondente pendentes.
-- E-85: análise funcional e teste correspondente pendentes.
-- E-86: análise funcional e teste correspondente pendentes.
-- E-87: análise funcional e teste correspondente pendentes.
-- E-88: análise funcional e teste correspondente pendentes.
-- E-89: análise funcional e teste correspondente pendentes.
-- E-90: análise funcional e teste correspondente pendentes.
-- E-91: análise funcional e teste correspondente pendentes.
-- E-92: análise funcional e teste correspondente pendentes.
-- E-93: análise funcional e teste correspondente pendentes.
-- E-94: análise funcional e teste correspondente pendentes.
-- E-95: análise funcional e teste correspondente pendentes.
-- E-96: retenção de válvulas entre etapas testada isoladamente; integração ao ciclo pendente.
+- E-81: prova do vermelho no passo e restrição da onda dependem de comandos e ciclo ausentes.
+- E-82: despacho sem resultado continua com custo desconhecido; recuperação por transcript Codex não comprovada.
+- E-83: política de banco no prompt existe; controle técnico de leitura e bloqueio para PR de terceiro não comprovados.
+- E-84: teste original distingue falha de asserção e falha só de import; registro em diário e certificado integrados pendentes.
+- E-85: montagem da cadeia existe; contagem do texto no pedido integrado não comprovada.
+- E-86: códigos de saída da CLI para recusa do vermelho dependem dos comandos ausentes.
+- E-87: motivo de recusa no comando proxima depende dos comandos ausentes.
+- E-88: o adaptador usa sessão efêmera; persistência de transcript e medição equivalente da origem não estão comprovadas.
+- E-89: teste original de normalização passou; prova verde após alteração e integração pendentes.
+- E-90: refazer em árvore descartável tem teste; comando e reutilização da prova integrados pendentes.
+- E-91: consolidação e recusa por cobertura incompleta têm testes; divisão e gate integrados pendentes.
+- E-92: fator de timeout existe; testes de comportamento no fluxo de evidências e integração pendentes.
+- E-93: regra histórica de execução em primeiro plano e sem lembrete não está reproduzida explicitamente na skill; fluxo integrado pendente.
+- E-94: critério de testes em português e controle de lint testados; ciclo de prova pendente.
+- E-95: reprova e reaproveitamento de vermelho após reconciliação dependem de comandos e ciclo ausentes.
+- E-96: retenção de válvulas entre etapas testada isoladamente; certificado e ciclo integrados pendentes.
 - E-97: análise funcional e teste correspondente pendentes.
 - E-98: análise funcional e teste correspondente pendentes.
 - E-99: análise funcional e teste correspondente pendentes.

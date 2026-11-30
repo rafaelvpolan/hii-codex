@@ -63,3 +63,12 @@ test('prova não fica verde quando o runner informa zero testes com saída zero'
  assert.equal(classificar({exitCode:0,saida:'1 test passed'}).estado,'verde')
  assert.equal(classificar({exitCode:1,saida:'AssertionError'}).estado,'vermelho')
 })
+
+
+test('E-094: reconhece critério de testes em português sem tratar lint como teste',async()=>{
+ const { ehCriterioDeTeste }=await import('../motor-core/lib/vermelho.mjs')
+ const c=id=>({id,comando:{binario:'npm',argumentos:['run',id]}})
+ assert.equal(ehCriterioDeTeste(c('testes')),true)
+ assert.equal(ehCriterioDeTeste(c('teste-unitario')),true)
+ assert.equal(ehCriterioDeTeste(c('lint')),false)
+})

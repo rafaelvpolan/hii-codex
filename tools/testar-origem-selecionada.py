@@ -14,7 +14,7 @@ TESTES = {
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
-    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 9,
+    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 11,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -93,6 +93,7 @@ import { dirname, join } from 'node:path'
 import * as ev from '../lib/evidencias.mjs'
 import * as cadeia from '../lib/cadeia.mjs'
 import * as esqueleto from '../lib/esqueleto.mjs'
+import * as vermelho from '../lib/vermelho.mjs'
 import { run } from '../lib/git.mjs'
 import { conferirSabotagem } from '../lib/sabotagem.mjs'
 import * as sabotagem from '../lib/sabotagem.mjs'
@@ -118,6 +119,17 @@ import { lerElenco } from '../lib/despacho.mjs'
         secoes_arena.append("const tmp = prefixo => mkdtempSync(join(tmpdir(), `motor-${prefixo}-`))\n")
         secoes_arena.append("const mt = (id, agente, arquivos, criterios = ['teste'], dependeDe = []) => ({ id, titulo: id, instrucao: 'i', agente, dependeDe, arquivos, criterios })\n")
         secoes_arena.append(fluxo[fluxo.index(inicio_m4):fluxo.index(fim_m4)])
+        correcao3 = (src / 'correcao3.test.mjs').read_text(encoding='utf8')
+        inicio_r2, fim_r2 = "test('R2-1: falha de assercao", "test('R2-1: o vermelho so de import"
+        soma = re.findall(r'^const TESTE_DA_SOMA = .+$', correcao3, re.M)
+        if correcao3.count(inicio_r2) != 1 or correcao3.count(fim_r2) != 1 or len(soma) != 1:
+            raise ValueError('marcadores da prova vermelha de origem mudaram')
+        secoes_arena.append(soma[0] + '\n' + correcao3[correcao3.index(inicio_r2):correcao3.index(fim_r2)])
+        correcao4 = (src / 'correcao4.test.mjs').read_text(encoding='utf8')
+        inicio_1a, fim_1a = "test('1a: espaco e quebra de linha", "test('1a: o Dumont reformata"
+        if correcao4.count(inicio_1a) != 1 or correcao4.count(fim_1a) != 1:
+            raise ValueError('marcadores da formatação de origem mudaram')
+        secoes_arena.append(correcao4[correcao4.index(inicio_1a):correcao4.index(fim_1a)])
         (tmp / 'test' / 'arena-selecionada.test.mjs').write_text(imports_arena + '\n'.join(secoes_arena), encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
