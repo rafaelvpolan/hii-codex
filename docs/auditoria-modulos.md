@@ -67,6 +67,6 @@ Compara árvores sintáticas Babel sem posições, comentários ou representaç�
 | `workflow-zambot.mjs` | Ausente | Nenhum identificado |
 | `zambot.mjs` | Diferente; analisar comportamento | `lotes-core.test.mjs`, `revisao-core.test.mjs` |
 
-Total: 60 módulos; 7 iguais na sintaxe, 47 diferentes e 6 ausentes. Impressão dos módulos presentes: `568f30569d6cace374b50d83198f1abc6cb25221a8518ab0be6dd49e1fcfff26`.
+Total: 60 módulos; 7 iguais na sintaxe, 47 diferentes e 6 ausentes. Impressão dos módulos presentes: `01db48861bc27ad7d32ca31dcf84210444a70233712a3c7072e56aa0e6f2e674`.
 
 As diferenças funcionais examinadas estão em [auditoria-diferencas.md](auditoria-diferencas.md). A ligação dos módulos ao ciclo completo continua pendente.

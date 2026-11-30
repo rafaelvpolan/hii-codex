@@ -172,7 +172,7 @@ test('assinatura promove apenas o rascunho exato e recusa mudança durante a con
   assert.equal(gate.preliminar,true);assert.equal(gate.veredito.verdict,'APPROVED');assert.equal(cliGate('--verificar').status,0);
   assert.equal(lerExecucao(repo,aberta.id).estado.status,'EXECUTING');
   const formatoAntigo=lerExecucao(repo,aberta.id).estado;formatoAntigo.evidenciasCodex.versao=1;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
-  assert.equal(cliEvidencias('--verificar').status,1);formatoAntigo.evidenciasCodex.versao=4;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
+  assert.equal(cliEvidencias('--verificar').status,1);formatoAntigo.evidenciasCodex.versao=5;salvarExecucao(dirDaExecucao(repo,aberta.id),formatoAntigo);
   const documentoEvidencia=readFileSync(rel.arquivo);writeFileSync(rel.arquivo,'{}');assert.equal(cliEvidencias('--verificar').status,1);assert.equal(cliGate('--verificar').status,1);writeFileSync(rel.arquivo,documentoEvidencia);
   assert.equal(cliGate('--verificar').status,0);assert.equal(cliEvidencias().status,0);assert.equal(cliGate('--verificar').status,1);
   writeFileSync(join(repo,'a.txt'),'externo\n');assert.equal(cliEvidencias('--verificar').status,1);writeFileSync(join(repo,'a.txt'),'proposta corrigida\n');

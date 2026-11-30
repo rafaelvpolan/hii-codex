@@ -60,3 +60,13 @@ test('critério com todos os testes ignorados não aprova evidência', async () 
  const r=await coletarEvidencias(p,1,d,saida);
  assert.equal(r.aprovado,false);assert.equal(r.evidencias[0].estado,'inconclusivo');assert.match(r.evidencias[0].saida,/nenhum teste rodou/);
 });
+
+
+test('critério parcialmente ignorado não aprova evidência', async () => {
+ const d=mkdtempSync(join(tmpdir(),'hii-ev-parcial-')),saida=mkdtempSync(join(tmpdir(),'hii-rel-parcial-'));
+ execFileSync('git',['init','-q',d]);const p=plano();
+ writeFileSync(join(d,'parcial.test.cjs'),"const {test}=require('node:test');test('ignorado',{skip:true},()=>{});test('ativo',()=>{});\n");
+ p.criterios[0].comando={binario:process.execPath,argumentos:['--test','--test-reporter=tap','parcial.test.cjs'],diretorio:'.',timeoutMs:10000};
+ const r=await coletarEvidencias(p,1,d,saida);
+ assert.equal(r.aprovado,false);assert.equal(r.evidencias[0].estado,'inconclusivo');assert.match(r.evidencias[0].saida,/testes ignorados/);
+});

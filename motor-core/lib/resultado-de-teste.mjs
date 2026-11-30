@@ -31,3 +31,11 @@ export function nenhumTesteRodou(saida) {
         contagens.tests > 0 && contagens.pass === 0 && contagens.fail === 0 && contagens.cancelled === 0 &&
         contagens.skipped + contagens.todo === contagens.tests;
 }
+
+// Alguns runners retornam sucesso com parte da suíte ignorada.
+export function temTestesIgnorados(saida) {
+    const texto = String(saida ?? '');
+    return /^(?:ℹ|#)\s+(?:skipped|todo)\s+[1-9]\d*\s*$/mi.test(texto) ||
+        /^\s*Tests?:[^\n]*\b[1-9]\d*\s+(?:skipped|todo)\b/mi.test(texto) ||
+        /(?:^|\n)[^\n]*\b[1-9]\d*\s+skipped\b[^\n]*$/mi.test(texto);
+}

@@ -12,7 +12,8 @@ test('requisito por título exige teste alcançado por critério aprovado sem fi
   execFileSync('git',['init','-q',d]);
   writeFileSync(join(d,'a.test.cjs'),"const {test}=require('node:test'); test('cancela o job',()=>{});\n");
   writeFileSync(join(d,'b.test.cjs'),"const {test}=require('node:test'); test.skip('limpa o arquivo',()=>{});\n");
-  execFileSync('git',['-C',d,'add','a.test.cjs','b.test.cjs']);
+  writeFileSync(join(d,'c.test.cjs'),"const {test}=require('node:test');test('alvo ignorado',{skip:true},()=>{});test('outro',()=>{});\n");
+  execFileSync('git',['-C',d,'add','a.test.cjs','b.test.cjs','c.test.cjs']);
   const arvore=execFileSync('git',['-C',d,'write-tree'],{encoding:'utf8'}).trim();
   const criterio={id:'teste',comando:{binario:process.execPath,argumentos:['--test','a.test.cjs'],diretorio:'.',timeoutMs:10000}};
   const plano={criterios:[criterio],requisitos:[{requisito:'cancelamento',teste:'cancela o job'}]};
@@ -25,6 +26,11 @@ test('requisito por título exige teste alcançado por critério aprovado sem fi
   assert.equal(tabela.tabelas.conferido,true);assert.deepEqual(tabela.tabelas.faltando,['corridas[1] \"limpa o arquivo\"','garantias[0] \"cancela o job\" (em b.test.cjs)']);
   const ok=await conferirRequisitosETabelasCodex(d,{...plano,corridas:[{teste:'cancela o job'}],garantias:[{teste:'cancela o job',arquivo:'a.test.cjs'}],contratos:[{teste:'cancela o job'}]},aprovado,arvore);
   assert.deepEqual(ok.tabelas.faltando,[]);
+  const env={...process.env};delete env.NODE_TEST_CONTEXT;
+  const saidaReal=execFileSync(process.execPath,['--test','--test-reporter=tap','c.test.cjs'],{cwd:d,encoding:'utf8',env});
+  const comSkip={criterios:[{...criterio,comando:{...criterio.comando,argumentos:['--test','c.test.cjs']}}],requisitos:[{requisito:'alvo',teste:'alvo ignorado'}]};
+  assert.match(saidaReal,/# skipped 1/);
+  assert.equal((await conferirRequisitosCodex(d,comSkip,[{criterio:'teste',estado:'aprovado',saida:saidaReal}],arvore)).semProva.length,1);
   writeFileSync(join(d,'a.test.cjs'),"const {test}=require('node:test'); test('titulo adulterado',()=>{});\n");
   execFileSync('git',['-C',d,'add','a.test.cjs']);
   const adulterado={...plano,requisitos:[{requisito:'x',teste:'titulo adulterado'}]};

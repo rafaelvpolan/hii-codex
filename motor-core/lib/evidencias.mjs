@@ -5,7 +5,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { run, runGit } from './git.mjs';
 import { validarPlano } from './contrato.mjs';
-import { ehCriterioDeTeste, nenhumTesteRodou } from './resultado-de-teste.mjs';
+import { ehCriterioDeTeste, nenhumTesteRodou, temTestesIgnorados } from './resultado-de-teste.mjs';
 export function escreverAtomico(arquivo, conteudo) {
     const temporario = `${arquivo}.${process.pid}.${randomUUID()}.tmp`;
     const fd = openSync(temporario, 'wx', 0o600);
@@ -225,11 +225,13 @@ export async function coletarEvidencias(plano, revisao, wt, dirEvidencias, execu
                     e.exitCode = r.err ? (typeof r.err.code === 'number' ? r.err.code : null) : 0;
                     e.sinal = r.err?.signal ?? '';
                     e.estado = !r.err && !e.timeout ? 'aprovado' : e.timeout || e.exitCode === null ? 'inconclusivo' : 'reprovado';
-                    const semTestes = ehCriterioDeTeste(c) && nenhumTesteRodou(`${r.stdout ?? ''}\n${r.stderr ?? ''}`);
-                    if (semTestes) e.estado = 'inconclusivo';
+                    const saidaTestes = `${r.stdout ?? ''}\n${r.stderr ?? ''}`;
+                    const semTestes = ehCriterioDeTeste(c) && nenhumTesteRodou(saidaTestes);
+                    const ignorados = ehCriterioDeTeste(c) && temTestesIgnorados(saidaTestes);
+                    if (semTestes || ignorados) e.estado = 'inconclusivo';
                     const semBinario = e.exitCode === null && /ENOENT/.test(r.err?.message ?? '') ? `binario ausente: ${cmd.binario} nao foi achado (PATH) — instale, ou dispense por escrito no plano` : '';
                     const porTempo = e.timeout ? `inconclusivo por tempo: passou de ${limite} ms (timeoutMs ${cmd.timeoutMs}${fator !== 1 ? ` x MOTOR_TIMEOUT_FATOR ${fator}` : ''}) — sob carga, rode de novo ou suba MOTOR_TIMEOUT_FATOR (ex.: 2)` : '';
-                    e.saida = ocultarSegredos([semTestes ? 'o executor informou que nenhum teste rodou' : '', semBinario, r.stdout, r.stderr, r.err?.message ?? '', porTempo].filter(Boolean).join('\n')).slice(-32000);
+                    e.saida = ocultarSegredos([semTestes ? 'o executor informou que nenhum teste rodou' : ignorados ? 'o executor informou testes ignorados' : '', semBinario, r.stdout, r.stderr, r.err?.message ?? '', porTempo].filter(Boolean).join('\n')).slice(-32000);
                 }
             }
             catch (erro) {
@@ -291,7 +293,7 @@ export function relatorioConsistente(r, p) {
         if (e.estado === 'nao-aplicavel')
             return !c.obrigatorio && !!c.naoAplicavel;
         if (e.estado === 'aprovado')
-            return !!c.comando && e.exitCode === 0 && !e.timeout && !(ehCriterioDeTeste(c) && nenhumTesteRodou(e.saida)) &&
+            return !!c.comando && e.exitCode === 0 && !e.timeout && !(ehCriterioDeTeste(c) && (nenhumTesteRodou(e.saida) || temTestesIgnorados(e.saida))) &&
                 JSON.stringify(e.comando) === JSON.stringify([c.comando.binario, ...c.comando.argumentos].map(ocultarSegredos));
         return true;
     });

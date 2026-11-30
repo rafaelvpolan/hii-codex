@@ -50,7 +50,7 @@ export function provaAntesDoCodigo(m, todas, feitas, elenco, provador = 'chagas'
         String(x.agente ?? '').toLowerCase() !== provador &&
         (!papelDe.has(x.agente) || papelDe.get(x.agente) === 'implementador'));
 }
-import { ehCriterioDeTeste, nenhumTesteRodou } from './resultado-de-teste.mjs';
+import { ehCriterioDeTeste, nenhumTesteRodou, temTestesIgnorados } from './resultado-de-teste.mjs';
 export { ehCriterioDeTeste } from './resultado-de-teste.mjs';
 const FLAGS_COM_VALOR = {
     jest: ['--config', '-c', '--rootDir', '--selectProjects', '--testNamePattern', '-t', '--reporters', '--testTimeout', '--maxWorkers', '-w', '--coverageDirectory', '--outputFile'],
@@ -285,6 +285,8 @@ export function classificar(r) {
         return { estado: 'inconclusivo', motivo: `exit=${r.exitCode}: comando nao encontrado` };
     if (nenhumTesteRodou(r.saida))
         return { estado: 'inconclusivo', motivo: 'nenhum teste rodou' };
+    if (temTestesIgnorados(r.saida))
+        return { estado: 'inconclusivo', motivo: 'o executor informou testes ignorados' };
     return r.exitCode === 0 ? { estado: 'verde', motivo: '' } : { estado: 'vermelho', motivo: '' };
 }
 const SO_IMPORT = /ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package|Module not found|does not provide an export named|is not exported|has no exported member|Failed to (?:load|resolve) (?:url|import)|Cannot resolve module|ModuleNotFoundError|ImportError|No module named|is not a function|is not a constructor|is not defined/;

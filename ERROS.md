@@ -798,3 +798,7 @@ O fechamento do escritor rodava o verde, mas uma microtask posterior poderia que
 ## HC-196 — alteração semântica do teste não podia refazer o vermelho
 
 Uma proposta que alterava um teste após a prova vermelha ficava bloqueada sem caminho de revalidar a prova. A CLI agora refaz a prova em worktree descartável formado pela árvore anterior à implementação e os blobs atuais dos testes do provador, verifica as garantias não alteradas e exige nova revisão. O teste integrado demonstra que o código da proposta não entra na prova, recusa teste vazio que passa na base, rejeita árvore alterada e não elimina revisão reprovada. Dependências não versionadas podem estar ausentes e tornar a prova inconclusiva; não há isolamento de rede nem ferramentas. Revisão do plano e ciclo completo continuam pendentes.
+
+## HC-197 — teste ignorado em suíte parcialmente verde podia provar requisito
+
+Um runner podia passar outros casos, informar um teste ignorado e ter o título ignorado reconhecido como prova. A coleta e as provas vermelha/verde agora tratam saídas reconhecidas com qualquer `skip` ou `todo` como inconclusivas; a verificação por título também exclui esses critérios. Testes executam Node real com um caso ativo e outro ignorado. A detecção depende do formato informado pelo runner e não garante reconhecimento de todas as saídas; relatórios anteriores devem ser coletados novamente.

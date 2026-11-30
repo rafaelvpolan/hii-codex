@@ -8,6 +8,7 @@ import { arquivoDeEvidencias, coletarEvidencias, escreverAtomico, fingerprintDoT
 import { ancorarOnda, abrirIsolamento, limparIsolamento } from './isolamento.mjs';
 import { runGit } from './git.mjs';
 import { coberturaDosRequisitos } from './requisitos.mjs';
+import { temTestesIgnorados } from './resultado-de-teste.mjs';
 import { linhasSemTeste, temTabelas } from './risco.mjs';
 import { lerElenco } from './despacho.mjs';
 import { blobsNaArvore, comandosDaProva, comoMudou, ehAuxiliarDeTeste, ehCriterioDeTeste, provadorDaCadeia, provadoresAncestrais, regexDeTeste, rodarComando } from './vermelho.mjs';
@@ -44,7 +45,7 @@ export async function conferirRequisitosETabelasCodex(raiz, plano, evidencias, a
         const elenco = lerElenco(raiz), rx = regexDeTeste(elenco, provadorDaCadeia(raiz));
         const lista = await runGit(raiz, ['ls-tree', '-r', '-z', '--full-tree', arvore]);
         if (lista.err) throw new Error('não foi possível enumerar testes da árvore');
-        const criterios = plano.criterios.filter(c => ehCriterioDeTeste(c) && evidencias.some(e => e.criterio === c.id && e.estado === 'aprovado') &&
+        const criterios = plano.criterios.filter(c => ehCriterioDeTeste(c) && evidencias.some(e => e.criterio === c.id && e.estado === 'aprovado' && !temTestesIgnorados(e.saida)) &&
             !c.comando.argumentos.some(a => /^(?:--(?:test-name-pattern|test-skip-pattern|test-only|test-shard|testNamePattern|testPathPattern|grep|match|filter|project|projects|shard|exclude|ignore)(?:=|$)|-[kmtg](?:=|$))/.test(a)));
         const entradas = lista.stdout.split('\0').filter(Boolean);
         for (const entrada of entradas) {
@@ -142,7 +143,7 @@ export async function coletarEvidenciaCodex({ raiz, id }) {
         escreverAtomico(arquivo, `${JSON.stringify(relatorio, null, 2)}\n`);
         const requisitosAptos = !relatorio.requisitos.conferido || (!relatorio.requisitos.semProva.length && !relatorio.requisitos.avisos.length);
         const tabelasAptas = !relatorio.tabelas.conferido || (!relatorio.tabelas.faltando.length && !relatorio.tabelas.avisos.length);
-        const registro = { versao: 4, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
+        const registro = { versao: 5, instante: relatorio.instante, planoHash: ctx.estado.planoHash, planoRevisao: ctx.estado.planoRevisao,
             fingerprint: ctx.fingerprint, arquivo, hash: createHash('sha256').update(readFileSync(arquivo)).digest('hex'), aprovado: relatorio.aprovado && requisitosAptos && tabelasAptas && (!relatorio.verde.conferido || relatorio.verde.aprovado) };
         ctx.estado.evidenciasCodex = registro; salvarExecucao(dir, ctx.estado);
         if (JSON.stringify(lerExecucao(raiz, id).estado.evidenciasCodex) !== JSON.stringify(registro)) throw new Error('evidência não foi persistida');
@@ -157,7 +158,7 @@ export async function evidenciaCodexVigente({ raiz, id }) {
     try {
         const ctx = await contexto(raiz, id), r = ctx.estado.evidenciasCodex;
         const arquivo = arquivoDeEvidencias(join(ctx.dir, 'evidencias-codex'), id, ctx.estado.planoRevisao);
-        if (!r || r.versao !== 4 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
+        if (!r || r.versao !== 5 || r.aprovado !== true || r.arquivo !== arquivo || r.planoHash !== ctx.estado.planoHash ||
             r.planoRevisao !== ctx.estado.planoRevisao || r.fingerprint !== ctx.fingerprint) return false;
         const documento = readFileSync(arquivo);
         if (createHash('sha256').update(documento).digest('hex') !== r.hash) return false;
