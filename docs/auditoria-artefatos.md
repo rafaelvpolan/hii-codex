@@ -399,7 +399,7 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-213: validação local de head existe; obtenção remota e guarda durante revisão de PR não estão integradas (HC-109).
 - E-214: reconhecimento de autorização humana e comando assumir dependem de aval e comandos integrados ausentes.
 - E-215: cobertura de fases por microtasks no fecho depende dos comandos ausentes.
-- E-216: dois testes originais de freio e progresso passaram na política isolada; laço e comparação de desempenho na arena continuam pendentes.
+- E-216: seis correções classificadas em [auditoria E-216](auditoria-e216.md); freio e progresso passaram em testes originais isolados, ciclo e arena pendentes.
 - E-217: CLI de execução e autorização do plano ainda não estão integradas; não há despacho automático completo.
 - E-218: triagem proporcional e seleção de lentes têm testes isolados; guarda de rodada, pilhas e execução integradas pendentes.
 - E-219: extração de linhas do Desenhar existe; registro e apresentação completa pelo comando de despacho pendentes.
