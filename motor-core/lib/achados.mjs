@@ -84,25 +84,26 @@ export function achadosDoVeredito(veredito, classes = classesDeCorrecao()) {
         const contados = idsDeCorrecao({ verdict: f.verdict, reason: f.reason, criterio: f.criterio }, validas);
         if (!contados.length)
             continue;
-        const severidade = veredictoDe(f.verdict) === 'BLOCKED' ? 'alta' : 'media';
+        const severidade = 'alta';
+        const vereditoOriginal = veredictoDe(f.verdict);
         const lente = f.lente ?? 'gate';
         const porColchete = trechosPorColchete(f.reason, contados);
         const cobertos = new Set();
         for (const t of porColchete) {
             for (const id of t.ids) {
                 cobertos.add(id);
-                achados.push({ classe: id, lente, severidade, trecho: t.texto.replace(/\s+/g, ' ').trim().slice(0, TAMANHO_DO_TRECHO), arquivos: arquivosNoTexto(t.texto), termos: termosDistintivos(t.texto) });
+                achados.push({ classe: id, lente, severidade, vereditoOriginal, trecho: t.texto.replace(/\s+/g, ' ').trim().slice(0, TAMANHO_DO_TRECHO), arquivos: arquivosNoTexto(t.texto), termos: termosDistintivos(t.texto) });
             }
         }
         for (const id of contados.filter(id => !cobertos.has(id))) {
             const texto = String(f.reason ?? '');
-            achados.push({ classe: id, lente, severidade, trecho: texto.replace(/\s+/g, ' ').trim().slice(0, TAMANHO_DO_TRECHO), arquivos: arquivosNoTexto(texto), termos: termosDistintivos(texto) });
+            achados.push({ classe: id, lente, severidade, vereditoOriginal, trecho: texto.replace(/\s+/g, ' ').trim().slice(0, TAMANHO_DO_TRECHO), arquivos: arquivosNoTexto(texto), termos: termosDistintivos(texto) });
         }
     }
     if (veredito?.porLente?.length) {
         const jaVistos = new Set(achados.map(a => a.classe));
         for (const id of idsDeCorrecao({ verdict: veredito.verdict, criterio: veredito.criterio }, validas).filter(id => !jaVistos.has(id))) {
-            achados.push({ classe: id, lente: 'gate', severidade: veredictoDe(veredito.verdict) === 'BLOCKED' ? 'alta' : 'media', trecho: '', arquivos: [], termos: [] });
+            achados.push({ classe: id, lente: 'gate', severidade: 'alta', vereditoOriginal: veredictoDe(veredito.verdict), trecho: '', arquivos: [], termos: [] });
         }
     }
     return achados;
@@ -110,7 +111,7 @@ export function achadosDoVeredito(veredito, classes = classesDeCorrecao()) {
 export function achadosDaRodada(rodada) {
     if (Array.isArray(rodada?.achados))
         return rodada.achados;
-    return (rodada?.correcao ?? []).map(c => ({ classe: c, lente: 'gate', severidade: veredictoDe(rodada.verdict) === 'BLOCKED' ? 'alta' : 'media', trecho: String(rodada.reason ?? '').slice(0, 300), arquivos: [], termos: [] }));
+    return (rodada?.correcao ?? []).map(c => ({ classe: c, lente: 'gate', severidade: 'alta', vereditoOriginal: veredictoDe(rodada.verdict), trecho: String(rodada.reason ?? '').slice(0, 300), arquivos: [], termos: [] }));
 }
 export const achadoEfetivo = a => !a.decidido && !a.observacao;
 export function valvulaDoAchadoAberto(env = process.env) {

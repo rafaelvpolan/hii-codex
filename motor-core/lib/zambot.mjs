@@ -10,6 +10,7 @@ export function maxDeReparo() {
 export const CORRECAO_PADRAO = Object.freeze(['c-erro', 'c-costura', 'c-guarda-vazia', 'c-concorrencia', 'c-regressao-base', 'c-contrato-consumidor']);
 export const REGRA_DA_CORRECAO = [
     'ACHADO DE CORRECAO OBRIGA REPARO: perda de dado ou de mudanca, corrida, erro silenciado, guarda que vira no-op, regressao de contrato da base, retry ou fila que esgota e descarta. Cite em "criterio" o id da classe marcada [correcao] acima — o motor manda o achado de volta ao reparador MESMO com o veredito CONDITIONAL, e o fecho fica recusado enquanto ele estiver aberto.',
+    'CLASSE DE CORRECAO descreve defeito de comportamento no codigo, com cenario e evidencia. Lacuna de teste, documentacao e melhoria, por si so, nao levam classe de correcao; se revelarem defeito, descreva e fundamente o defeito. Nao mascare uma contradicao entre gravidade e classe: relate a incerteza para revisao.',
     'CONDITIONAL sem id de correcao so para DECISAO DE PRODUTO ou duvida genuina SEM defeito: ela vai em "questions". Achado de correcao nunca sai como "pergunta para o PR".',
     'O COLCHETE NO REASON MARCA ACHADO: escreva "[c-erro]" (o id entre colchetes) so quando o codigo VIOLA o criterio. Para dizer que conferiu um criterio, escreva sem colchete ("conferi c-erro e c-costura: nada a apontar") — colchete usado para dizer que conferiu vira reparo sem o que mudar.',
 ].join('\n');

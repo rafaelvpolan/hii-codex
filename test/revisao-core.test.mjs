@@ -1,4 +1,5 @@
-import { decidirPeloVeredito } from '../motor-core/lib/zambot.mjs'
+import { achadosDoVeredito, achadosDaRodada } from '../motor-core/lib/achados.mjs'
+import { decidirPeloVeredito, promptDoZambot } from '../motor-core/lib/zambot.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, chmodSync } from 'node:fs'
@@ -6,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { juntarLentes, despacharLentes, TODAS_AS_LENTES, marcarLentesAusentes, podePromoverAprendizado } from '../motor-core/lib/revisao.mjs'
+import { juntarLentes, despacharLentes, TODAS_AS_LENTES, marcarLentesAusentes, podePromoverAprendizado, promptDaLente } from '../motor-core/lib/revisao.mjs'
 test('consolidação não aprova ausência ou veredito inválido',()=>{
  assert.throws(()=>juntarLentes([]),/ausentes/)
  assert.throws(()=>juntarLentes([{lente:{id:'x'},veredito:{verdict:'invalido'}}]),/inválido/)
@@ -50,4 +51,21 @@ test('cobertura incompleta para o gate e impede promoção de aprendizado',()=>{
  assert.equal(podePromoverAprendizado('lentes',completos,[],true),false)
  assert.equal(podePromoverAprendizado('lentes',[...completos,{ok:false}],[],false),false)
  assert.equal(podePromoverAprendizado('lentes',[],[],false),false)
+})
+
+test('E-232: lentes e gate distinguem lacuna de teste de defeito demonstrado',()=>{
+ const diff={nomes:'src/a.js',patch:'+const a=1'}
+ const prompts=[promptDoZambot('ajustar',diff),promptDaLente({id:'qualidade',pergunta:'revise'},'ajustar',diff)]
+ for(const texto of prompts) {
+  assert.match(texto,/Lacuna de teste, documentacao e melhoria, por si so, nao levam classe de correcao/)
+  assert.match(texto,/se revelarem defeito, descreva e fundamente o defeito/)
+ }
+})
+
+test('E-232: classe de correção conserva severidade alta e veredito original',()=>{
+ const v={verdict:'CONDITIONAL',reason:'[c-erro] perda de dado em src/a.js:1',criterio:'c-erro'}
+ const itens=achadosDoVeredito(v,['c-erro'])
+ assert.equal(itens.length,1);assert.equal(itens[0].severidade,'alta');assert.equal(itens[0].vereditoOriginal,'CONDITIONAL')
+ const legado=achadosDaRodada({verdict:'CONDITIONAL',correcao:['c-erro'],reason:'erro'})
+ assert.equal(legado[0].severidade,'alta');assert.equal(legado[0].vereditoOriginal,'CONDITIONAL')
 })

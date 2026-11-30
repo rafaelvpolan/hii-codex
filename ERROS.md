@@ -427,3 +427,7 @@
 ## HC-107 — título de microtask não participava da preservação
 
 **Corrigido no componente isolado.** O título enviado ao especialista podia mudar sem alterar o hash das partes relevantes, preservando trabalho feito para outro objetivo. O título da própria microtask e os títulos das demais tarefas vistos pelo projetista entram agora na comparação. `test/preservacao-core.test.mjs` cobre a mudança e a exceção E-239 para comandos de critérios. A comparação e a retomada no ciclo integrado continuam pendentes.
+
+## HC-108 — classe de correção construída como gravidade média
+
+**Corrigido na extração de achados.** Achados de classes de correção com veredito `CONDITIONAL` eram registrados com gravidade média, embora essas classes exijam tratamento de correção. As novas extrações usam gravidade alta e conservam o veredito original; prompts das lentes e do gate distinguem lacuna de teste de defeito de comportamento. `test/revisao-core.test.mjs` cobre os casos. Listas de achados pré-existentes ainda precisam de validação e a revisão de PR e o gate completos não estão integrados.

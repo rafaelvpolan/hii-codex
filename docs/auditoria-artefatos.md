@@ -415,11 +415,11 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-229: análise funcional e teste correspondente pendentes.
 - E-230: análise funcional e teste correspondente pendentes.
 - E-231: análise funcional e teste correspondente pendentes.
-- E-232: análise funcional e teste correspondente pendentes.
-- E-233: análise funcional e teste correspondente pendentes.
-- E-234: análise funcional e teste correspondente pendentes.
-- E-235: análise funcional e teste correspondente pendentes.
-- E-236: análise funcional e teste correspondente pendentes.
+- E-232: regra adicionada aos prompts e à skill; extração de classe e gravidade testada, integração pendente (HC-108).
+- E-233: recusa sem despacho depende dos comandos e laço ainda ausentes; não comprovada.
+- E-234: componentes de desenho e classificação existem com testes isolados; política integrada e correção automática pendentes.
+- E-235: comando de recomendação determinística publicado e testado; integração de modo ao ciclo pendente.
+- E-236: skill principal e referência condensadas; comparação completa de regras e carregamento sob demanda pendentes.
 - E-237: contornado por relatório na origem; destino ainda não integra registro de achados à arena isolada.
 - E-238: nomes genéricos e controles de domínio testados; detector heurístico e plano integrado pendentes.
 - E-239: diferenças de comando, descrição e título testadas no núcleo; revisão de plano integrada pendente (HC-107).
