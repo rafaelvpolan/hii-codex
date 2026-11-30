@@ -934,3 +934,7 @@ HC-227 — verificação complementar: dois casos literais de `motor.test.mjs` d
 ## HC-228 — Gate recusava caminhos especiais
 
 O preparador do gate exigia cabeçalhos sem espaços e não reconhecia caminhos citados pelo Git. A captura agora desativa detecção de renomeação, lê a lista de nomes em registros NUL e confere seus nomes contra os blocos do patch; o decodificador reconhece escapes do Git e recusa caminhos ambíguos. Teste com Git real cobre espaços, acentos, tabulação, quebra de linha, configuração `core.quotePath=false` e renomeação tratada como remoção e adição. O gate continua recusando patches que não consegue identificar; o teste não prova isolamento da arena.
+
+## HC-229 — Comparação aceitava gate e avaliação de outra árvore
+
+O comparador exigia o mesmo comando de gate, mas não vinculava sua execução nem a avaliação à árvore final produzida por cada competidor. O executor agora registra o fingerprint final; o comparador exige correspondência com gate estável, avaliação e evidência do ciclo do motor. Testes verificam a rejeição de registros divergentes e a gravação no executor simulado. Esses vínculos não autenticam JSON, não provam cegueira nem resolvem o isolamento parcial da arena.

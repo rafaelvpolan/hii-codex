@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { criarAmbiente } from './ambiente.mjs'
 import { verificarPerfil } from './preflight.mjs'
 import { despacharCodex } from '../../lib/codex.mjs'
+import { fingerprint } from './fingerprint.mjs'
 
 const raizPadrao=resolve(dirname(fileURLToPath(import.meta.url)),'../..')
 const hash = b => createHash('sha256').update(b).digest('hex')
@@ -33,7 +34,8 @@ export async function executar({rodada,variante,modelo,repo=raizPadrao,authFile=
     const configHash=hash(JSON.stringify({modelo,versao,perfil:hash(readFileSync(join(repo,'arena','codex','perfil.mjs')))}))
     const prompt=(variante==='hii-codex'?'Use a skill $hii para executar o pedido.\n\n':'')+pedido+'\nNão faça commit, push, merge ou PR. Pare ao concluir a implementação.'
     const r=await despacharCodex({raiz:workspace,dirLog:saida,spec:{id:'execucao',escopo:'escreve'},modelo,perfilArena:ambiente.perfil,prompt,timeoutMs},{...(bin?{bin}:{}),env:ambiente.env})
-    const registro={caso:manifesto.caso,base:manifesto.base,pedidoHash:manifesto.pedidoHash,modelo,configHash,competidor:variante,isolamento:'parcial',preflight:prova,ok:r.ok,motivo:r.motivo,tempoMs:r.ms,uso:r.usage,custoUsd:null,custoEquivalenteApi:r.custoEquivalenteApi ?? null,log:basename(r.log ?? ''),resumo:r.texto}
+    const arvoreFinal=fingerprint(workspace)
+    const registro={arvoreFinal,caso:manifesto.caso,base:manifesto.base,pedidoHash:manifesto.pedidoHash,modelo,configHash,competidor:variante,isolamento:'parcial',preflight:prova,ok:r.ok,motivo:r.motivo,tempoMs:r.ms,uso:r.usage,custoUsd:null,custoEquivalenteApi:r.custoEquivalenteApi ?? null,log:basename(r.log ?? ''),resumo:r.texto}
     writeFileSync(join(saida,'execucao.json'),JSON.stringify(registro,null,2)+'\n',{flag:'wx',mode:0o600})
     return registro
   } finally { ambiente.limpar() }

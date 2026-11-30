@@ -33,3 +33,5 @@ O núcleo oferece uma contenção **opcional** por namespace de PID para comando
 O preflight também inicia um descendente que chama `setsid`, confirma que ele começou, e verifica se consegue escrever após o encerramento do comando no sandbox nativo. Há um teste separado de timeout e uma chamada real ao Codex confirmou esse cenário de shell. Essas provas não cobrem automaticamente outros canais de ferramenta, condições de corrida ou todos os tipos de descendente; o isolamento da arena continua parcial.
 
 O preflight também testa a contenção após timeout e recusa a rodada caso o descendente sobreviva. No runner do GitHub foi observado escape nesse cenário; portanto, resultado bem-sucedido da suíte, que confirma a recusa nesse ambiente, não significa que o runner está apto para a arena.
+
+A execução registra o fingerprint da árvore final. Para comparar, os registros do gate, da avaliação e, no caso do motor, da evidência do ciclo devem apontar ao mesmo fingerprint; o gate deve registrar árvore estável. Isso evita associar resultados de árvores diferentes, mas não autentica registros JSON nem valida isolamento ou avaliação cega.
