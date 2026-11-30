@@ -1,0 +1,15 @@
+# Auditoria das lentes de revisão
+
+Origem: `hii-claude` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`, em [`revisao.mjs`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/revisao.mjs) e [`comandos.mjs`](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/lib/comandos.mjs#L4131). A seleção isolada não é uma execução da revisão completa.
+
+| Comportamento | Evidência no Codex | Situação |
+| --- | --- | --- |
+| Selecionar qualidade e arquitetura sempre; segurança, dados e design pelo caminho dos arquivos; informar corte pelo teto. | `motor-core/lib/revisao.mjs:lentesPara`; dois testes literais extraídos de `hii/test/motor.test.mjs` passam no seletor `tools/testar-origem-selecionada.py`. | Implementado isoladamente; o gate da execução não chama a seleção. Os gatilhos são heurísticos e o teto pode cortar lentes. |
+| Cada lente usa especialista e perfil apropriado, com instruções para sua dimensão. | `revisao.mjs:despacharLentes`, `promptDaLente` e `despacho.mjs:perfilDaLente`; `test/revisao-core.test.mjs` usa Codex simulado. | Existe isoladamente; não demonstra equivalência de modelo ou qualidade real, nem integração ao gate. |
+| Em múltiplos lotes executar cada lente selecionada em cada lote e passar o conjunto. | Origem: `prepararLentes` monta `lente@lote`; Codex: `gate-codex.mjs:executarGateCodex` chama o mesmo `spec` uma vez por lote e outra para o conjunto. | Ausente no gate Codex. A passada de conjunto não substitui perspectivas independentes. |
+| Consolidar os vereditos sem perder reprovação; identificar lentes mudas ou não executadas. | `revisao.mjs:juntarLentes` e `marcarLentesAusentes`; `test/revisao-core.test.mjs`; o gate Codex recusa resultado ausente de lote e exige conjunto (`test/gate-codex.test.mjs`). | Funções isoladas existem; o gate não consolida a matriz lente por lote, nem registra suas ausências. |
+| Risco alto recusa lente muda salvo exceção explícita; risco baixo avisa. | E-010 em `docs/evidencias-historico.md`; gate Codex recusa qualquer lote inválido independentemente de risco. | A guarda de lote é mais estrita em um eixo, mas não detecta lentes nunca previstas. Não existe a exceção nem o painel histórico. |
+| Reduzir lentes na convergência após reparo preservando as necessárias. | Origem: `lentesDaRodadaConvergente`; sem consumidor equivalente no gate Codex. | Pendente; não presumir economia ou segurança equivalentes. |
+| Associar uso e custo a todas as chamadas de revisão. | Gate Codex mantém resultados e equivalente de API por despacho e conjunto. | Parcial: mede os despachos que faz; não mede lentes que não executa, custo faturado ou sessão condutora. |
+
+O teste de seleção original verifica o conjunto e o limite padrão, não prova que os modelos viram o diff nem que o gate inteiro cumpriu os critérios. Para reproduzir, rode `python3 tools/testar-origem-selecionada.py --origem ../hii-claude`. O problema integrado permanece registrado como HC-221 em `ERROS.md`.
