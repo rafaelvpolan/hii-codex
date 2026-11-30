@@ -216,22 +216,22 @@ Os identificadores abaixo foram encontrados nos títulos do histórico da origem
 - E-30: adaptador recusa teto em dólares que não consegue impor; limitação e orçamento do ciclo pendentes.
 - E-31: prompt põe diff antes da dimensão, mas aquecimento compartilhado de cache não é garantido pelo adaptador Codex.
 - E-32: uso e turnos Codex têm testes; campos específicos do provedor anterior e registro integrado não comprovados.
-- E-33: análise funcional e teste correspondente pendentes.
-- E-34: análise funcional e teste correspondente pendentes.
-- E-35: análise funcional e teste correspondente pendentes.
-- E-36: análise funcional e teste correspondente pendentes.
-- E-37: análise funcional e teste correspondente pendentes.
-- E-38: análise funcional e teste correspondente pendentes.
-- E-39: análise funcional e teste correspondente pendentes.
-- E-40: análise funcional e teste correspondente pendentes.
-- E-41: análise funcional e teste correspondente pendentes.
-- E-42: análise funcional e teste correspondente pendentes.
-- E-43: análise funcional e teste correspondente pendentes.
-- E-44: análise funcional e teste correspondente pendentes.
-- E-45: análise funcional e teste correspondente pendentes.
-- E-46: análise funcional e teste correspondente pendentes.
-- E-47: análise funcional e teste correspondente pendentes.
-- E-48: análise funcional e teste correspondente pendentes.
+- E-33: registro do adaptador conserva uso e equivalente estimado nos testes; cobrança real e ingestão no ciclo pendentes.
+- E-34: leitura de sessões Codex e uso têm testes; custo da sessão condutora e relatório integrado pendentes.
+- E-35: tabela e cálculo de equivalente da API Codex testados; não representam cobrança da assinatura nem estimativa integrada completa.
+- E-36: schema e veredito estruturado têm componentes testados; despacho e gate integrados pendentes.
+- E-37: comando de passo depende de `comandos-cadeia.mjs`, ainda ausente.
+- E-38: identificação e leitura de sessões Codex têm testes; descoberta completa em subpastas e Windows/WSL pendente.
+- E-39: certificação integral da árvore da arena e comparação de escopo dependem do fecho integrado ausente.
+- E-40: critérios derivados existem no núcleo; rederivação independente e fecho integrados pendentes.
+- E-41: reavaliação de Blindar após reparo depende dos comandos e ciclo ausentes.
+- E-42: verificação de HEAD no fecho da arena depende dos comandos e ciclo ausentes.
+- E-43: árvore do índice existe e caso normal original passou; falha de cópia e abertura integrada pendentes.
+- E-44: critério obrigatório sem binário é tratado no núcleo; evidência e fecho integrados pendentes.
+- E-45: garantia de que árvore medida é a certificada depende do gate e fecho integrados ausentes.
+- E-46: código de saída do laço depende de `laco.mjs`, ainda ausente.
+- E-47: teste original com atributos Git e configuração de diff passou no núcleo; gate integrado pendente.
+- E-48: teste original de exclusão e renomeação de régua passou no núcleo; fecho integrado pendente.
 - E-49: análise funcional e teste correspondente pendentes.
 - E-50: análise funcional e teste correspondente pendentes.
 - E-51: análise funcional e teste correspondente pendentes.

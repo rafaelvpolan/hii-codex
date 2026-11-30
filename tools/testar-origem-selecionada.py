@@ -14,7 +14,7 @@ TESTES = {
     'fatia04-e265.test.mjs': 5, 'fatia05-e266.test.mjs': 2, 'fatia05-e267.test.mjs': 3,
     'fatia06-e268.test.mjs': 2, 'fatia06-e269.test.mjs': 4, 'fatia09-e275.test.mjs': 2,
     'base-empilhada.test.mjs': 4, 'revisao-humana.test.mjs': 5,
-    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 6,
+    'erros-selecionados.test.mjs': 13, 'arena-selecionada.test.mjs': 8,
 }
 FIXTURES = (
     'e265-desenhar-passada3.md', 'e265-desenhar-passada4.md',
@@ -87,13 +87,14 @@ import { run } from '../lib/git.mjs'
             return arena[arena.index(inicio):arena.index(fim)]
         imports_arena = """import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import * as ev from '../lib/evidencias.mjs'
 import * as cadeia from '../lib/cadeia.mjs'
 import { run } from '../lib/git.mjs'
 import { conferirSabotagem } from '../lib/sabotagem.mjs'
+import * as sabotagem from '../lib/sabotagem.mjs'
 import { lerElenco } from '../lib/despacho.mjs'
 """
         secoes_arena = [
@@ -104,6 +105,11 @@ import { lerElenco } from '../lib/despacho.mjs'
             trecho_arena('const elenco = lerElenco()', "test('E-022: plano do modo cadeia"),
             trecho_arena("test('E-026: a arvore do trabalho", '// --- E-025'),
         ]
+        correcao = (src / 'arena-correcao1.test.mjs').read_text(encoding='utf8')
+        inicio, fim = "test('E-047: .git/info/attributes", '// --- E-049'
+        if correcao.count(inicio) != 1 or correcao.count(fim) != 1:
+            raise ValueError('marcadores da correção de origem mudaram')
+        secoes_arena.append(correcao[correcao.index(inicio):correcao.index(fim)])
         (tmp / 'test' / 'arena-selecionada.test.mjs').write_text(imports_arena + '\n'.join(secoes_arena), encoding='utf8')
         for nome in FIXTURES:
             shutil.copyfile(src / 'fixtures' / nome, tmp / 'test' / 'fixtures' / nome)
