@@ -666,3 +666,7 @@ Não havia caminho de promoção do rascunho ao estado do plano. A função opci
 ## HC-163 — promoção assinada não era acessível pela CLI
 
 A promoção opcional por chave fixada e sua verificação estavam disponíveis somente por função. A CLI agora oferece `chave definir`, `plano --assinar <id> --hash <sha256>` e `plano --verificar <id>`; a definição e assinatura exigem TTY. Os testes cobrem recusa sem TTY e verificação pela CLI. Posse da chave não prova identidade humana, e isso não autoriza despacho, gastos ou certificação.
+
+## HC-164 — não havia consulta verificável do rascunho pela CLI
+
+O rascunho podia ser assinado pelo hash, mas a CLI não apresentava seu conteúdo e suas pendências reavaliadas. `rascunho --mostrar <id>` confere o hash do arquivo, reavalia o plano e sinaliza alteração do elenco. `test/plano-codex.test.mjs` cobre apresentação e recusa de arquivo adulterado. A consulta não prova identidade, aprovação ou validade permanente.

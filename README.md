@@ -16,6 +16,7 @@ node bin/hii.mjs modo 'criar job com concorrência'
 node bin/hii.mjs chave definir
 node bin/hii.mjs abrir 'objetivo' --sobre HEAD
 node bin/hii.mjs rascunho --execucao '<id>' --arquivo plano.json
+node bin/hii.mjs rascunho --mostrar '<id>'
 # Opcional: assinar o hash retornado pelo rascunho em terminal interativo
 node bin/hii.mjs plano --assinar '<id>' --hash '<sha256-do-rascunho>'
 node bin/hii.mjs plano --verificar '<id>'
@@ -36,6 +37,6 @@ O comando `gate` revisa a árvore atual contra a base imutável informada, inclu
 
 A modalidade `gate --execucao` registra a revisão em uma execução existente; `--verificar` recusa vigência quando plano, objetivo, base ou árvore mudam. A abertura fixa commit ancestral, índice ou merge-base e grava estado fora do checkout; planejamento e execução completos ainda não estão disponíveis, e essa verificação não substitui aval, evidência nem certificado.
 
-`rascunho` valida o contrato e registra pendências de tabelas e garantias para uma execução aberta. É somente um rascunho: não aprova o plano nem autoriza despacho; a existência das fontes de arquivo é conferida dentro do checkout, mas sua autoria e a integração do planejamento completo ainda faltam.
+`rascunho` valida o contrato e registra pendências de tabelas e garantias para uma execução aberta. `--mostrar` apresenta o plano integral e reavalia as pendências antes de uma eventual assinatura. É somente um rascunho: não aprova o plano nem autoriza despacho; a existência das fontes de arquivo é conferida dentro do checkout, mas sua autoria e a integração do planejamento completo ainda faltam.
 
 A assinatura opcional exige chave fixada na abertura, rascunho sem pendências e terminal interativo; comprova posse da chave, não identidade humana. Não autoriza o despacho automático nem substitui aval da árvore. Execuções abertas antes da definição da chave não a recebem retroativamente.

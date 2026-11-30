@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { registrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs'
+import { registrarRascunhoCodex, mostrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs'
 import { definirChave } from '../motor-core/lib/chave-humana.mjs'
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs'
 import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
@@ -15,7 +15,7 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id>'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id>'
 try {
   if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano'].includes(comando)) throw new Error(uso)
   if (comando === 'chave') {
@@ -33,11 +33,16 @@ try {
       if (!vigente) process.exitCode = 1
     }
   } else if (comando === 'rascunho') {
-    if (args.length !== 4 || args[0] !== '--execucao' || !args[1] || args[2] !== '--arquivo' || !args[3]) throw new Error('uso: rascunho --execucao <id> --arquivo <json>')
-    if (statSync(args[3]).size > 2 * 1024 * 1024) throw new Error('arquivo de rascunho excede 2 MiB')
-    const plano = JSON.parse(readFileSync(args[3], 'utf8'))
+    const mostrar = args.length === 2 && args[0] === '--mostrar' && args[1]
+    const registrar = args.length === 4 && args[0] === '--execucao' && args[1] && args[2] === '--arquivo' && args[3]
+    if (!mostrar && !registrar) throw new Error('uso: rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id>')
     const raiz = await raizDoRepo(process.cwd())
-    console.log(JSON.stringify(await registrarRascunhoCodex({ raiz, id: args[1], plano }), null, 2))
+    if (mostrar) console.log(JSON.stringify(await mostrarRascunhoCodex({ raiz, id: args[1] }), null, 2))
+    else {
+      if (statSync(args[3]).size > 2 * 1024 * 1024) throw new Error('arquivo de rascunho excede 2 MiB')
+      const plano = JSON.parse(readFileSync(args[3], 'utf8'))
+      console.log(JSON.stringify(await registrarRascunhoCodex({ raiz, id: args[1], plano }), null, 2))
+    }
   } else if (comando === 'abrir') {
     if (!(args.length === 1 || args.length === 3 && args[1] === '--sobre' && args[2])) throw new Error('uso: abrir "objetivo" [--sobre <base|:indice>]')
     console.log(JSON.stringify(await abrirExecucaoCodex(process.cwd(), args[0], args[2] ?? ''), null, 2))

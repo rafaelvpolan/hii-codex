@@ -47,6 +47,11 @@ test('rascunho é vinculado à execução e não aprova plano nem esconde garant
   const arquivo=join(d,'plano.json'); writeFileSync(arquivo,JSON.stringify(plano));
   const saida=JSON.parse(execFileSync(process.execPath,[resolve('bin/hii.mjs'),'rascunho','--execucao',aberta.id,'--arquivo',arquivo],{cwd:repo,encoding:'utf8'}));
   assert.equal(saida.aprovado,false); assert.equal(saida.status,'READY');
+  const mostrar=()=>spawnSync(process.execPath,[resolve('bin/hii.mjs'),'rascunho','--mostrar',aberta.id],{cwd:repo,encoding:'utf8'});
+  const exibido=mostrar(); assert.equal(exibido.status,0); const conteudo=JSON.parse(exibido.stdout);
+  assert.deepEqual(conteudo.plano,plano); assert.equal(conteudo.hash,saida.hash); assert.equal(conteudo.aprovado,false);
+  writeFileSync(join(dirDaExecucao(repo,aberta.id),'rascunhos',saida.arquivo),'{}\n');
+  const adulterado=mostrar(); assert.equal(adulterado.status,2); assert.match(adulterado.stderr,/rascunho foi alterado/);
  } finally {
   if(anterior===undefined) delete process.env.MOTOR_HOME; else process.env.MOTOR_HOME=anterior;
   if(xdg===undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME=xdg;

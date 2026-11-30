@@ -78,6 +78,28 @@ export async function registrarRascunhoCodex({ raiz, id, plano }) {
     } finally { soltarTravaDoLaco(dir); }
 }
 
+function lerDocumentoDoRascunho(dir, rascunho, hash) {
+    if (!rascunho || typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash) || rascunho.hash !== hash ||
+        !/^rascunho-[a-f0-9-]{36}\.json$/.test(rascunho.arquivo ?? '')) throw new Error('hash ou rascunho inválido');
+    const arquivo = join(dir, 'rascunhos', rascunho.arquivo);
+    const stat = lstatSync(arquivo);
+    if (!stat.isFile() || stat.size > 2 * 1024 * 1024) throw new Error('arquivo de rascunho inválido');
+    const documento = readFileSync(arquivo, 'utf8');
+    if (createHash('sha256').update(documento).digest('hex') !== hash) throw new Error('rascunho foi alterado');
+    return { arquivo, plano: JSON.parse(documento) };
+}
+
+export async function mostrarRascunhoCodex({ raiz, id }) {
+    const { dir, estado } = lerExecucao(raiz, id);
+    if (estado.status !== 'READY') throw new Error('consulta de rascunho exige execução em READY');
+    const antes = JSON.stringify(estado), fingerprint = await fingerprintDoTrabalho(raiz);
+    const { arquivo, plano } = lerDocumentoDoRascunho(dir, estado.rascunho, estado.rascunho?.hash);
+    const avaliacao = await avaliarRascunho(estado, plano, raiz);
+    if (JSON.stringify(lerExecucao(raiz, id).estado) !== antes || await fingerprintDoTrabalho(raiz) !== fingerprint ||
+        createHash('sha256').update(readFileSync(arquivo)).digest('hex') !== estado.rascunho.hash) throw new Error('estado, árvore ou rascunho mudou durante consulta');
+    return { id, hash: estado.rascunho.hash, plano, avaliacao, elencoMudou: avaliacao.elencoHash !== estado.rascunho.elencoHash, aprovado: false };
+}
+
 // Caminho opcional por chave fixada na abertura. A assinatura comprova posse da
 // chave, não identidade do operador. Não autoriza gastos ou despacho automático.
 export async function aprovarRascunhoAssinado({ raiz, id, hash }, opcoes = {}) {
@@ -88,14 +110,8 @@ export async function aprovarRascunhoAssinado({ raiz, id, hash }, opcoes = {}) {
         const { estado } = lerExecucao(raiz, id);
         if (estado.status !== 'READY') throw new Error('aprovação exige execução em READY');
         const rascunho = estado.rascunho;
-        if (!rascunho || typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash) || rascunho.hash !== hash ||
-            !/^rascunho-[a-f0-9-]{36}\.json$/.test(rascunho.arquivo ?? '')) throw new Error('hash ou rascunho inválido');
-        const arquivo = join(dir, 'rascunhos', rascunho.arquivo);
-        const stat = lstatSync(arquivo);
-        if (!stat.isFile() || stat.size > 2 * 1024 * 1024) throw new Error('arquivo de rascunho inválido');
-        const documento = readFileSync(arquivo, 'utf8');
-        if (createHash('sha256').update(documento).digest('hex') !== hash) throw new Error('rascunho foi alterado');
-        const plano = JSON.parse(documento), antes = JSON.stringify(estado);
+        const { arquivo, plano } = lerDocumentoDoRascunho(dir, rascunho, hash);
+        const antes = JSON.stringify(estado);
         const fingerprint = await fingerprintDoTrabalho(raiz);
         const avaliacao = await avaliarRascunho(estado, plano, raiz);
         if (avaliacao.pendencias.length) throw new Error(`rascunho tem pendências: ${avaliacao.pendencias.join('; ')}`);
