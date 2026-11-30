@@ -984,3 +984,7 @@ O diagnóstico agora compara a árvore atual aos fingerprints registrados nas mi
 ## HC-239 — Gate preliminar aceitava candidata de segurança desatualizada
 
 A coleta e verificação de evidências agora recusam candidatas concluídas de fases sujeitas a revalidação quando o fingerprint registrado é divergente ou ausente. O gate preliminar e o aval deixam de ser vigentes pelo mesmo caminho. O teste percorre coleta, gate e aval e altera o checkpoint para reproduzir registros antigos e incompletos. Isso ainda não comprova a conclusão das fases nem reabre automaticamente a microtask para reauditoria.
+
+## HC-240 — Reauditoria bloqueava o ciclo sem permitir repetir a microtask
+
+Ao terminar as microtasks, `proxima` agora seleciona a candidata concluída cuja fase exige revalidação e o despacho a executa novamente. O checkpoint mantém as tarefas concluídas e as dependências, registra outra tentativa e invalida evidência e aval anteriores antes do despacho. O teste de integração percorre despacho, integração, revisão, conclusão e nova coleta; o histórico anterior permanece. Ainda há uma limitação: uma candidata escritora que não precise alterar arquivos não pode concluir a reauditoria, pois o despacho exige patch; falta também provar e fechar todas as fases do ciclo.
