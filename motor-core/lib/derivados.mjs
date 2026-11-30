@@ -22,22 +22,34 @@ export function assinaturaDeCobertura(c) {
     });
     return assinaturaDoCriterio({ comando: { ...cmd, argumentos, diretorio: (cmd.diretorio ?? '.').replace(/^\.\/+/, '').replace(/\/+$/, '') || '.' } });
 }
-// A dispensa explícita é registrada como substituição; não é prova de execução.
-export function toolsSemCobertura(derivadas, doPlano) {
-    const validos = Array.isArray(doPlano) ? doPlano : [];
+// Descreve o que está no plano; nenhuma categoria prova execução ou aprovação.
+export function avaliarCoberturaDeTools(derivadas, doPlano) {
+    if (!Array.isArray(derivadas) || !Array.isArray(doPlano)) throw new TypeError('listas de criterios obrigatorias');
     const comandoValido = c => typeof c?.comando?.binario === 'string' && !!c.comando.binario.trim() &&
         Array.isArray(c.comando.argumentos) && c.comando.argumentos.every(a => typeof a === 'string') &&
         (c.comando.diretorio === undefined || typeof c.comando.diretorio === 'string');
-    return (Array.isArray(derivadas) ? derivadas : []).filter(d => {
-        if (!d?.obrigatorio) return false;
-        return !validos.some(c => {
-            if (!c) return false;
-            const substituiu = typeof c.substituiu === 'string' && c.substituiu.trim();
-            if (substituiu && (typeof d.id === 'string' && d.id && (c.id === d.id || citaOId(c.substituiu, d.id)))) return true;
-            return c.obrigatorio === true && comandoValido(d) && comandoValido(c) &&
-                assinaturaDeCobertura(d) === assinaturaDeCobertura(c);
-        });
-    });
+    const resultado = { planejadas: [], substituidas: [], faltando: [] };
+    for (const derivada of derivadas) {
+        if (!derivada?.obrigatorio) continue;
+        const mesmoComando = comandoValido(derivada) && doPlano.find(c => c?.obrigatorio === true &&
+            comandoValido(c) && assinaturaDeCobertura(derivada) === assinaturaDeCobertura(c));
+        if (mesmoComando) {
+            resultado.planejadas.push({ derivada, criterio: mesmoComando });
+            continue;
+        }
+        const substituta = typeof derivada.id === 'string' && derivada.id && doPlano.find(c =>
+            typeof c?.substituiu === 'string' && c.substituiu.trim() &&
+            (c.id === derivada.id || citaOId(c.substituiu, derivada.id)));
+        if (substituta) {
+            resultado.substituidas.push({ derivada, criterio: substituta, motivo: substituta.substituiu.trim() });
+            continue;
+        }
+        resultado.faltando.push(derivada);
+    }
+    return resultado;
+}
+export function toolsSemCobertura(derivadas, doPlano) {
+    return avaliarCoberturaDeTools(derivadas, doPlano).faltando;
 }
 export function documentoDeDerivados(criterios, areas, origem = 'diff') {
     return {

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { documentoDeDerivados, conferirDerivados, toolsSemCobertura } from '../motor-core/lib/derivados.mjs'
+import { documentoDeDerivados, conferirDerivados, toolsSemCobertura, avaliarCoberturaDeTools } from '../motor-core/lib/derivados.mjs'
 test('detecta ausência ou enfraquecimento de critério obrigatório',()=>{
  const criterio={id:'lint',obrigatorio:true,comando:{binario:'eslint',argumentos:['src'],diretorio:'.'}}
  const doc=documentoDeDerivados([criterio],['src'])
@@ -61,4 +61,16 @@ test('E-260: mesma ferramenta obrigatória sob outro id cobre sem enfraquecer o 
  assert.deepEqual(toolsSemCobertura([obrig],[{id:'teste',obrigatorio:true}]),[obrig])
  const posicional={...obrig,comando:{...obrig.comando,argumentos:[...obrig.comando.argumentos,'--','--silent']}}
  assert.deepEqual(toolsSemCobertura([obrig],[posicional]),[obrig])
+})
+
+test('E-260: substituição fica distinta de comando planejado e nenhum deles prova execução',()=>{
+ const obrig={id:'lint',obrigatorio:true,comando:{binario:'eslint',argumentos:['src'],diretorio:'.'}}
+ const plano={...obrig,id:'outro'}
+ const subst={id:'lint',obrigatorio:false,substituiu:'indisponível, motivo registrado'}
+ let r=avaliarCoberturaDeTools([obrig],[subst])
+ assert.equal(r.planejadas.length,0);assert.equal(r.substituidas.length,1);assert.equal(r.faltando.length,0)
+ assert.equal(r.substituidas[0].motivo,subst.substituiu)
+ r=avaliarCoberturaDeTools([obrig],[subst,plano])
+ assert.equal(r.planejadas.length,1);assert.equal(r.substituidas.length,0)
+ assert.throws(()=>avaliarCoberturaDeTools(null,[]),/listas de criterios/)
 })

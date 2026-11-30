@@ -263,7 +263,7 @@ Origem: `hii/ERROS.md` no commit `672ac32d95e80ba474f52c12bad2ac536bf07c02`. A c
 | E-257 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-258 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
 | E-259 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | Validação funcional pendente |
-| E-260 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | `derivados-core.test.mjs`: equivalência restrita e substituição explícita; plano e fecho pendentes (HC-093) |
+| E-260 | `fatia02-e255-e260.test.mjs` | `desenho-sabotagem.test.mjs`, `estado-core.test.mjs`, `preservacao-core.test.mjs` | `derivados-core.test.mjs`: comandos planejados, substituições e faltas diferenciados; plano e fecho pendentes (HC-093 e HC-094) |
 | E-261 | `fatia03-e261-e264.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | `contrato-e261.test.mjs`: membro lido/escrito e DTO de saída; plano integrado pendente (HC-092) |
 | E-262 | `fatia03-e261-e264.test.mjs`, `fatia04-e265.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Fixture E-262 verificada pelo teste original E-265; restante e ciclo pendentes |
 | E-263 | `fatia03-e261-e264.test.mjs` | `argv-core.test.mjs`, `desenho-sabotagem.test.mjs`, `estado-core.test.mjs` | Validação funcional pendente |

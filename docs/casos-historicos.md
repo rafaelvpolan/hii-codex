@@ -1,6 +1,6 @@
 # Casos de teste históricos por título literal
 
-Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `53f4ad573c7f7eb069fe61322767d1a55664ef106737d4644572c0b67905799d`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
+Origem: `672ac32d95e80ba474f52c12bad2ac536bf07c02`. Impressão dos testes locais: `42716889f9a2e10dc262ee63f655adcf4a35084d3f27a25efa789bbb466a36a3`. Gerado por `python3 tools/auditar-casos-historicos.py --origem <checkout> --saida docs/casos-historicos.md`.
 
 Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no início da linha; ignora nomes dinâmicos, chamadas em outras posições e métodos como `test.skip`. É uma busca textual que pode reconhecer exemplos em comentários de bloco; não inspeciona o corpo nem detecta opções de skip, cobertura, execução ou equivalência. IDs ausentes no título não provam falta de teste. Consulte os arquivos e a matriz funcional antes de qualquer conclusão.
 
@@ -265,7 +265,7 @@ Compara apenas IDs E-n em títulos literais de `test(...)` ou `it(...)` no iníc
 | E-257 | [fatia02-e255-e260.test.mjs:101](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/fatia02-e255-e260.test.mjs#L101) | — | Só caso de origem com ID |
 | E-258 | [fatia02-e255-e260.test.mjs:139](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/fatia02-e255-e260.test.mjs#L139) | — | Só caso de origem com ID |
 | E-259 | [fatia02-e255-e260.test.mjs:188](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/fatia02-e255-e260.test.mjs#L188) | — | Só caso de origem com ID |
-| E-260 | [fatia02-e255-e260.test.mjs:240](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/fatia02-e255-e260.test.mjs#L240) | [derivados-core.test.mjs:51](../test/derivados-core.test.mjs#L51) | Casos com ID nos dois lados |
+| E-260 | [fatia02-e255-e260.test.mjs:240](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/fatia02-e255-e260.test.mjs#L240) | [derivados-core.test.mjs:51](../test/derivados-core.test.mjs#L51), [derivados-core.test.mjs:65](../test/derivados-core.test.mjs#L65) | Casos com ID nos dois lados |
 | E-261 | [fatia03-e261-e264.test.mjs:91](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/fatia03-e261-e264.test.mjs#L91) | [contrato-e261.test.mjs:19](../test/contrato-e261.test.mjs#L19) | Casos com ID nos dois lados |
 | E-262 | [fatia03-e261-e264.test.mjs:127](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/fatia03-e261-e264.test.mjs#L127), [fatia04-e265.test.mjs:43](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/fatia04-e265.test.mjs#L43) | [historico-desenho.test.mjs:35](../test/historico-desenho.test.mjs#L35) | Casos com ID nos dois lados |
 | E-263 | [fatia03-e261-e264.test.mjs:155](https://github.com/rafaelvpolan/hii-claude/blob/672ac32d95e80ba474f52c12bad2ac536bf07c02/hii/test/fatia03-e261-e264.test.mjs#L155) | — | Só caso de origem com ID |

@@ -371,3 +371,7 @@
 ## HC-093 — cobertura de ferramentas ignorava flags sem conhecer a ferramenta
 
 **Corrigido no componente isolado.** A assinatura de cobertura ignorava flags de saída em qualquer binário, mesmo quando poderiam alterar o comportamento. Agora a equivalência é limitada ao Jest identificado e não remove argumentos depois de `--`. `toolsSemCobertura` compara comandos obrigatórios e registra substituições explícitas, sem aceitar apenas um ID igual com comando diferente. `test/derivados-core.test.mjs` verifica os casos E-260 e os negativos. A chamada no plano, a execução e o certificado ainda não estão integrados.
+
+## HC-094 — lista de ferramentas faltantes não distinguia dispensa de comando planejado
+
+**Corrigido na interface de auditoria isolada.** `avaliarCoberturaDeTools` agora devolve separadamente critérios planejados, substituições com motivo e critérios faltantes. Nenhuma categoria comprova execução; o consumidor `toolsSemCobertura` mantém a lista de faltantes por compatibilidade e não deve ser usado sozinho como certificado. A integração ao ciclo continua pendente.
