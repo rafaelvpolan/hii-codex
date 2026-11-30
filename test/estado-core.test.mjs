@@ -28,6 +28,9 @@ test('trava incompleta ou órfã não é removida automaticamente',t=>{
   assert.throws(()=>recusarComLacoVivo(dir,'feito'),/inválida ou sem processo vivo/)
   assert.equal(readFileSync(arquivo,'utf8'),conteudo)
  }
+ writeFileSync(arquivo,JSON.stringify({pid:process.pid,comando:'rodar'}))
+ assert.throws(()=>tomarTravaDoLaco(dir,'rodar'),/laco desta execucao esta rodando/)
+ soltarTravaDoLaco(dir);assert.equal(existsSync(arquivo),true)
  rmSync(arquivo);symlinkSync(join(dir,'ausente'),arquivo);assert.throws(()=>tomarTravaDoLaco(dir,'rodar'),/não é arquivo regular/);assert.throws(()=>recusarComLacoVivo(dir,'feito'),/não é arquivo regular/);rmSync(arquivo)
  tomarTravaDoLaco(dir,'rodar');assert.equal(existsSync(arquivo),true)
  recusarComLacoVivo(dir,'feito');soltarTravaDoLaco(dir);assert.equal(existsSync(arquivo),false)
