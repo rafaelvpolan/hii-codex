@@ -862,3 +862,7 @@ A garantia da base era identificada pelo título, permitindo alterar a asserçã
 ## HC-212 — medição de tentativa não estava acessível pela CLI
 
 **Corrigido para consulta individual.** `medicao --execucao <id> --tentativa <id> --sessoes <diretorio>` chama o vínculo de HC-211, retorna tokens mesmo se faltar tarifa e informa que a condutora e filhos não estão incluídos. Falha de identidade ou tentativa retorna erro; uso estrutural incompleto retorna saída inconclusiva. `test/tools-obrigatorias-codex.test.mjs` exercita a CLI com plano assinado, Git real e sessão Codex simulada, inclusive tarifa desconhecida. Não é agregado da execução nem faturamento.
+
+## HC-213 — CLI media tentativas individualmente sem resumo de sessões registradas
+
+**Mitigado para tentativas registradas.** `medicao --execucao <id> --sessoes <diretorio>` associa todas as tentativas do checkpoint, rejeita total em caso de falha ou sessão duplicada e agrega tokens por modelo em inteiros exatos. O equivalente de API só é somado quando todas as parcelas possuem tarifa e uso completos; fontes individuais permanecem no resultado. Testes cobrem duplicidade, ausência, modelo sem preço, precisão decimal e CLI com Codex simulado. Chamadas que falharam antes de registrar tentativa, gate, sessão condutora e filhos não estão incluídos; não é custo total nem faturado.

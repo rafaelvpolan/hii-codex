@@ -7,7 +7,7 @@ import { registrarRascunhoCodex, mostrarRascunhoCodex, aprovarRascunhoAssinado, 
 import { concluirMicrotaskCodex, despacharMicrotaskIsolada, integrarPropostaCodex, prepararProximaMicrotask, recuperarIntegracaoCodex, revisarMicrotaskAplicada } from '../motor-core/lib/despacho-codex.mjs'
 import { coletarEvidenciaCodex, evidenciaCodexVigente } from '../motor-core/lib/evidencia-codex.mjs'
 import { diagnosticarFasesCodex } from '../motor-core/lib/fases-codex.mjs'
-import { medirSessaoDaTentativa } from '../motor-core/lib/medicao-sessao-codex.mjs'
+import { medirSessaoDaTentativa, medirTentativasRegistradas } from '../motor-core/lib/medicao-sessao-codex.mjs'
 import { refazerVermelhoCodex } from '../motor-core/lib/refazer-vermelho-codex.mjs'
 import { definirChave } from '../motor-core/lib/chave-humana.mjs'
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs'
@@ -20,14 +20,16 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> --tentativa <id> --sessoes <diretorio>'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> [--reparo] | integrar --execucao <id> | recuperar --execucao <id> | revisar-microtask --execucao <id> | feito --execucao <id> | evidencias --execucao <id> | evidencias --verificar <id> | fases --execucao <id> | vermelho --refazer <id> --microtask <id> | medicao --execucao <id> [--tentativa <id>] --sessoes <diretorio>'
 try {
   if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito', 'evidencias', 'fases', 'vermelho', 'medicao'].includes(comando)) throw new Error(uso)
   if (comando === 'medicao') {
-    if (args.length !== 6 || args[0] !== '--execucao' || !args[1] || args[2] !== '--tentativa' || !args[3] || args[4] !== '--sessoes' || !args[5]) throw new Error('uso: medicao --execucao <id> --tentativa <id> --sessoes <diretorio>')
+    const individual = args.length === 6 && args[0] === '--execucao' && args[1] && args[2] === '--tentativa' && args[3] && args[4] === '--sessoes' && args[5]
+    const agregado = args.length === 4 && args[0] === '--execucao' && args[1] && args[2] === '--sessoes' && args[3]
+    if (!individual && !agregado) throw new Error('uso: medicao --execucao <id> [--tentativa <id>] --sessoes <diretorio>')
     const raiz = await raizDoRepo(process.cwd())
-    const resultado = medirSessaoDaTentativa({ raiz, id:args[1], tentativaId:args[3], diretorio:args[5] })
-    console.log(JSON.stringify({ ...resultado, aviso:'Medição de uma tentativa; não inclui condutora nem sessões filhas e não representa cobrança da assinatura.' }, null, 2))
+    const resultado = individual ? medirSessaoDaTentativa({ raiz, id:args[1], tentativaId:args[3], diretorio:args[5] }) : medirTentativasRegistradas({raiz,id:args[1],diretorio:args[3]})
+    console.log(JSON.stringify({ ...resultado, aviso:'Medição restrita às tentativas registradas; não inclui condutora, gate, filhos ou falhas não registradas e não representa cobrança da assinatura.' }, null, 2))
     if (!resultado.usoPorModelo) process.exitCode = 1
   } else if (comando === 'vermelho') {
     if (args.length !== 4 || args[0] !== '--refazer' || !args[1] || args[2] !== '--microtask' || !args[3]) throw new Error('uso: vermelho --refazer <id> --microtask <id>')
