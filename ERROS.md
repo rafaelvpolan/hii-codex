@@ -686,3 +686,7 @@ O despacho gerava patch sem rodar os critérios alcançáveis do write set. Agor
 ## HC-168 — proposta isolada não podia ser integrada com recuperação
 
 A proposta não tinha aplicação controlada. `integrar` exige assinatura vigente, ramo e árvore originais, hash íntegro e pré-checagem completa, grava intenção antes de aplicar e compara a árvore resultante. `recuperar` reconhece início ou resultado esperado; divergência é preservada para inspeção. `test/plano-codex.test.mjs` cobre reprovação, patch adulterado e interrupção simulada nos dois pontos. A aplicação não conclui a microtask nem substitui evidência ou revisão; concorrência externa e interrupções reais ainda requerem validação adicional.
+
+## HC-169 — proposta aplicada não avançava o checkpoint
+
+A microtask aplicada não tinha revisão nem fechamento. `revisar-microtask` despacha auditor read-only sobre o diff da microtask e registra decisão vinculada à árvore e aos critérios; `feito` exige revisão e pré-checagem aprovadas e revalida plano, ramo e árvore antes de avançar o checkpoint. O teste cobre lente bloqueada e aprovada com Codex simulado. Revisão reprovada não pode ser substituída por outra sem reparo, e alterações externas invalidam o próximo checkpoint. Prova do vermelho não está integrada e planos que a requerem são recusados; fases, evidência total e transição para EXECUTED continuam pendentes.

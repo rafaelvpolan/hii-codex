@@ -13,6 +13,9 @@ import { blocoDasTabelas } from './risco.mjs';
 import { despacharEspecialista, promptDoEspecialista } from './harness.mjs';
 import { escreverAtomico, fingerprintDoTrabalho } from './evidencias.mjs';
 import { runGit } from './git.mjs';
+import { executarGateCodex, impressaoDosCriterios } from './gate-codex.mjs';
+import { decidirPeloVeredito, idsDeCorrecao, lerCriterios } from './zambot.mjs';
+import { provadorDaCadeia, provaAntesDoCodigo } from './vermelho.mjs';
 import { ancorarOnda, abrirIsolamento, limparIsolamento, pedacoDaMicrotask } from './isolamento.mjs';
 import { preChecarMicrotask } from './pre-checagem.mjs';
 
@@ -44,6 +47,7 @@ export async function prepararProximaMicrotask({ raiz, id }) {
     if (escopo === 'escreve' && (!ramo || ramo === estado.base)) throw new Error('escrita exige ramo de trabalho diferente da base');
     const fingerprint = await fingerprintDoTrabalho(raiz);
     if (!feitas.length && fingerprint !== estado.aprovacaoDoPlano.fingerprint) throw new Error('árvore mudou desde a assinatura do plano');
+    if (feitas.length && fingerprint !== estado.checkpoint.fingerprint) throw new Error('árvore mudou desde o último checkpoint');
     const spec = { ...origem, escopo, perfil: perfilDePapel(origem.papel, elenco.perfis) };
     for (const arquivo of m.arquivos) {
         const verificado = normalizarCaminho(arquivo);
@@ -206,5 +210,69 @@ export async function recuperarIntegracaoCodex({ raiz, id }) {
         salvarExecucao(dir, estado);
         if (tentativaUnica(lerExecucao(raiz, id).estado, [t.estado]).id !== t.id) throw new Error('recuperação não foi persistida');
         return { id: t.id, microtask: t.microtask, estado: t.estado, concluida: false };
+    } finally { soltarTravaDoLaco(dir); }
+}
+
+// Revisão independente em processo de leitura, antes de avançar o checkpoint.
+export async function revisarMicrotaskAplicada({ raiz, id, dirLog }) {
+    exigirForaDoCheckout(raiz, dirLog);
+    const { dir } = lerExecucao(raiz, id);
+    if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
+    tomarTravaDoLaco(dir, 'revisar-microtask');
+    try {
+        const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado), t = tentativaUnica(estado, ['aplicada']);
+        if (estado.status !== 'EXECUTING' || !assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado) || !prechecagemApta(t))
+            throw new Error('plano, ramo ou pré-checagem não está vigente');
+        const fingerprint = hashDaArvore(t.arvoreProposta);
+        if (t.revisao && (t.revisao.veredito?.verdict !== 'APPROVED' || t.revisao.decisao?.acao !== 'seguir'))
+            throw new Error('revisão anterior reprovou; reparo ainda não está integrado');
+        if (await fingerprintDoTrabalho(raiz) !== fingerprint) throw new Error('árvore mudou após integração');
+        const plano = lerPlano(dir, estado.planoRevisao).plano, m = plano.microtasks.find(x => x.id === t.microtask);
+        if (!m) throw new Error('microtask não pertence ao plano');
+        const elenco = lerElenco(raiz), auditor = elenco.especialistas.find(e => e.id === 'lattes');
+        if (!auditor || auditor.escopo !== 'read-only') throw new Error('auditor read-only indisponível');
+        const resultado = await executarGateCodex({ raiz, base: t.ancora, objetivo: `${plano.objetivo}\nMicrotask ${m.id}: ${m.titulo}\n${m.instrucao}`,
+            spec: { ...auditor, perfil: perfilDePapel(auditor.papel, elenco.perfis) }, dirLog, rotulo: `lente-${randomUUID()}`, limite: 60000, maxLotes: 4 });
+        if (resultado.fingerprint !== fingerprint || JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({ raiz, id }) || !await ramoVigente(raiz, estado))
+            throw new Error('estado, árvore, plano ou ramo mudou durante a revisão');
+        const decisao = decidirPeloVeredito({ zambot: { voltas: 0, ultimaAssinatura: '' } }, resultado.veredito,
+            { aceitaAberto: false, correcao: idsDeCorrecao(resultado.veredito, resultado.classesCorrecao) });
+        t.revisao = { instante: new Date().toISOString(), fingerprint, criteriosHash: resultado.criteriosHash, veredito: resultado.veredito, decisao,
+            cobertura: resultado.cobertura, despachos: resultado.despachos, despachoConjunto: resultado.despachoConjunto, custoDosDespachos: resultado.custoDosDespachos };
+        salvarExecucao(dir, estado);
+        const salvo = tentativaUnica(lerExecucao(raiz, id).estado, ['aplicada']);
+        if (JSON.stringify(salvo.revisao) !== JSON.stringify(t.revisao)) throw new Error('revisão não foi persistida');
+        return { microtask: t.microtask, revisao: t.revisao, concluida: false };
+    } finally { soltarTravaDoLaco(dir); }
+}
+
+export async function concluirMicrotaskCodex({ raiz, id }) {
+    const { dir } = lerExecucao(raiz, id);
+    if (existsSync(join(dir, ARQUIVO_DA_TRAVA))) throw new Error('execução já possui trava');
+    tomarTravaDoLaco(dir, 'feito');
+    try {
+        const { estado } = lerExecucao(raiz, id), antes = JSON.stringify(estado), t = tentativaUnica(estado, ['aplicada']);
+        if (estado.status !== 'EXECUTING' || !assinaturaDoPlanoVigente({ raiz, id }) || t.planoHash !== estado.planoHash || !await ramoVigente(raiz, estado) || !prechecagemApta(t))
+            throw new Error('plano, ramo ou pré-checagem não está vigente');
+        const fingerprint = hashDaArvore(t.arvoreProposta), revisao = t.revisao;
+        if (!revisao || revisao.fingerprint !== fingerprint || revisao.criteriosHash !== impressaoDosCriterios(lerCriterios()) ||
+            revisao.veredito?.verdict !== 'APPROVED' || revisao.decisao?.acao !== 'seguir' || revisao.veredito?.coberturaIncompleta ||
+            !Array.isArray(revisao.decisao?.correcao) || revisao.decisao.correcao.length || !Array.isArray(revisao.cobertura?.naoVistos) || revisao.cobertura.naoVistos.length ||
+            !Array.isArray(revisao.cobertura?.parciais) || revisao.cobertura.parciais.length) throw new Error('revisão da microtask ausente, reprovada ou desatualizada');
+        const plano = lerPlano(dir, estado.planoRevisao).plano, m = plano.microtasks.find(x => x.id === t.microtask);
+        if (!m || estado.checkpoint.feitas.includes(m.id) || m.dependeDe.some(d => !estado.checkpoint.feitas.includes(d))) throw new Error('microtask ou dependências inválidas');
+        const elenco = lerElenco(raiz), provador = provadorDaCadeia(raiz);
+        if (provaAntesDoCodigo(m, plano.microtasks, estado.checkpoint.feitas, elenco, provador) ||
+            plano.microtasks.some(x => String(x.agente).toLowerCase() === provador))
+            throw new Error('prova do vermelho ainda não está integrada');
+        if (await fingerprintDoTrabalho(raiz) !== fingerprint || JSON.stringify(lerExecucao(raiz, id).estado) !== antes || !assinaturaDoPlanoVigente({ raiz, id }))
+            throw new Error('estado, árvore ou plano mudou antes do fechamento');
+        t.estado = 'concluida'; t.fim = new Date().toISOString(); t.arvoreDoFecho = t.arvoreProposta; t.fingerprintDoFecho = fingerprint;
+        estado.checkpoint.feitas.push(m.id); estado.checkpoint.fingerprint = fingerprint; estado.checkpoint.arvore = t.arvoreProposta;
+        // As fases e a evidência total ainda não foram implementadas: EXECUTED não é presumido.
+        salvarExecucao(dir, estado);
+        const salvo = lerExecucao(raiz, id).estado;
+        if (!salvo.checkpoint.feitas.includes(m.id)) throw new Error('fechamento não foi persistido');
+        return { microtask: m.id, concluida: true, fingerprint, status: salvo.status, evidenciaCompleta: false };
     } finally { soltarTravaDoLaco(dir); }
 }

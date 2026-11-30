@@ -23,6 +23,8 @@ node bin/hii.mjs plano --verificar '<id>'
 node bin/hii.mjs proxima --execucao '<id>'
 node bin/hii.mjs despachar --execucao '<id>'
 node bin/hii.mjs integrar --execucao '<id>'
+node bin/hii.mjs revisar-microtask --execucao '<id>'
+node bin/hii.mjs feito --execucao '<id>'
 # Após interrupção durante a aplicação:
 node bin/hii.mjs recuperar --execucao '<id>'
 node bin/hii.mjs base
@@ -51,3 +53,5 @@ A assinatura opcional exige chave fixada na abertura, rascunho sem pendências e
 `despachar` executa uma microtask escritora em worktree temporário e salva uma proposta de patch fora do checkout. Ele rejeita alterações fora dos arquivos previstos e registra pré-checagens alcançáveis, `integrar` aplica somente proposta íntegra com pré-checagem executada e aprovada, após conferir plano, ramo e árvore. A microtask ainda não é concluída nem tem evidência completa. O worktree é isolamento de arquivos, não prova de contenção completa das ferramentas ou da rede.
 
 A integração grava uma intenção antes de aplicar o patch. `recuperar` reconhece a árvore anterior ou a árvore esperada; se a árvore for diferente de ambas, recusa e preserva as alterações para inspeção.
+
+Após integrar, `revisar-microtask` executa uma revisão separada em leitura e `feito` avança o checkpoint somente com pré-checagem e revisão aprovadas na mesma árvore. A prova do vermelho, o encerramento de fases, a evidência completa e o laço ainda não estão integrados; planos que exigem o provador são recusados nesse fechamento.

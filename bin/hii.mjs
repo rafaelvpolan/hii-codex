@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { registrarRascunhoCodex, mostrarRascunhoCodex, aprovarRascunhoAssinado, assinaturaDoPlanoVigente } from '../motor-core/lib/plano-codex.mjs'
-import { despacharMicrotaskIsolada, integrarPropostaCodex, prepararProximaMicrotask, recuperarIntegracaoCodex } from '../motor-core/lib/despacho-codex.mjs'
+import { concluirMicrotaskCodex, despacharMicrotaskIsolada, integrarPropostaCodex, prepararProximaMicrotask, recuperarIntegracaoCodex, revisarMicrotaskAplicada } from '../motor-core/lib/despacho-codex.mjs'
 import { definirChave } from '../motor-core/lib/chave-humana.mjs'
 import { abrirExecucaoCodex } from '../motor-core/lib/abrir-codex.mjs'
 import { executarGateCodex } from '../motor-core/lib/gate-codex.mjs'
@@ -16,10 +16,17 @@ import { validarArgumentos } from '../motor-core/lib/argv.mjs'
 import { raizDoRepo } from '../motor-core/lib/git.mjs'
 import { arquivoDaBase, registrar, relatarBase } from '../motor-core/lib/base.mjs'
 const [comando, ...args] = process.argv.slice(2)
-const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> | integrar --execucao <id> | recuperar --execucao <id>'
+const uso = 'Uso: node bin/hii.mjs modo "objetivo" [--arquivos caminho1,caminho2] [--json] | base [nota "chave" "texto"] | gate --base <sha> --objetivo "texto" | gate --execucao <id> | gate --verificar <id> | abrir "objetivo" [--sobre <base|:indice>] | rascunho --execucao <id> --arquivo <json> | rascunho --mostrar <id> | chave definir | plano --assinar <id> --hash <sha256> | plano --verificar <id> | proxima --execucao <id> | despachar --execucao <id> | integrar --execucao <id> | recuperar --execucao <id> | revisar-microtask --execucao <id> | feito --execucao <id>'
 try {
-  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar'].includes(comando)) throw new Error(uso)
-  if (comando === 'integrar' || comando === 'recuperar') {
+  if (!['modo', 'base', 'gate', 'abrir', 'rascunho', 'chave', 'plano', 'proxima', 'despachar', 'integrar', 'recuperar', 'revisar-microtask', 'feito'].includes(comando)) throw new Error(uso)
+  if (comando === 'revisar-microtask' || comando === 'feito') {
+    if (args.length !== 2 || args[0] !== '--execucao' || !args[1]) throw new Error(`uso: ${comando} --execucao <id>`)
+    const raiz = await raizDoRepo(process.cwd())
+    const resultado = comando === 'feito' ? await concluirMicrotaskCodex({ raiz, id: args[1] }) :
+      await revisarMicrotaskAplicada({ raiz, id: args[1], dirLog: mkdtempSync(join(tmpdir(), 'hii-lente-')) })
+    console.log(JSON.stringify(resultado, null, 2))
+    if (comando === 'revisar-microtask' && (resultado.revisao.veredito.verdict !== 'APPROVED' || resultado.revisao.decisao.acao !== 'seguir')) process.exitCode = 1
+  } else if (comando === 'integrar' || comando === 'recuperar') {
     if (args.length !== 2 || args[0] !== '--execucao' || !args[1]) throw new Error(`uso: ${comando} --execucao <id>`)
     const raiz = await raizDoRepo(process.cwd())
     const resultado = comando === 'integrar' ? await integrarPropostaCodex({ raiz, id: args[1] }) : await recuperarIntegracaoCodex({ raiz, id: args[1] })
